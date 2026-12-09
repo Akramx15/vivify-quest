@@ -31,6 +31,12 @@ bool SafeEntryName(std::string const& name) {
   return true;
 }
 
+// The most one archive may write. Vivify maps run to a few hundred MB; entries
+// whose central-directory records all point at the same compressed data can
+// otherwise claim up to 65,535 x 4 GB and fill the headset's storage, each
+// one passing the per-entry ratio check on its own.
+constexpr uint64_t kMaxExtractedBytes = 2ull * 1024 * 1024 * 1024;
+
 bool Inflate(std::span<uint8_t const> in, std::vector<uint8_t>& out) {
   z_stream stream{};
   // Negative window bits: raw deflate, as zip stores it (no zlib header).
@@ -80,6 +86,24 @@ bool ExtractZip(std::span<uint8_t const> data, std::filesystem::path const& dest
   if (ec) {
     error = "cannot create '" + dest.string() + "': " + ec.message();
     return false;
+  }
+
+  // First pass: add up what the entries claim before writing anything. Many
+  // central-directory records may point at the same compressed bytes, each
+  // passing the per-entry ratio check below, so the total has to be judged
+  // as a whole -- refused here, nothing has touched the disk yet.
+  {
+    uint64_t claimed = 0;
+    size_t scan = directoryOffset;
+    for (uint16_t i = 0; i < entries; i++) {
+      if (scan + 46 > eocd || Read32(data, scan) != 0x02014b50) break;  // reported by the main pass
+      claimed += Read32(data, scan + 24);
+      if (claimed > kMaxExtractedBytes) {
+        error = "archive expands past the " + std::to_string(kMaxExtractedBytes >> 20) + " MB limit";
+        return false;
+      }
+      scan += 46 + static_cast<size_t>(Read16(data, scan + 28)) + Read16(data, scan + 30) + Read16(data, scan + 32);
+    }
   }
 
   size_t at = directoryOffset;

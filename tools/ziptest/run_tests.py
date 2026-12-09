@@ -25,6 +25,10 @@ def run(data):
                     files[os.path.relpath(p, dest).replace(os.sep, "/")] = open(p, "rb").read()
         if "AddressSanitizer" in r.stderr or "runtime error" in r.stderr:
             raise AssertionError("sanitizer: " + r.stderr[:500])
+        # Anything beside the archive and the destination got out of `dest`.
+        stray = sorted(set(os.listdir(tmp)) - {"in.zip", "out"})
+        if stray:
+            raise AssertionError("wrote outside the destination: %s" % stray)
         return r.returncode, r.stdout.strip(), files
 
 
@@ -100,6 +104,44 @@ for n in range(300):
         break
 else:
     check("fuzz 300 mutations", True)
+
+
+def overlapping(copies, payload_size):
+    """One deflated entry, its central-directory record repeated `copies` times:
+    every record points at the same compressed bytes. Each passes the per-entry
+    ratio check on its own; only the total gives it away."""
+    base = make({"x.bin": b"\0" * payload_size})
+    eocd = base.rfind(b"PK\x05\x06")
+    cd_size = int.from_bytes(base[eocd + 12:eocd + 16], "little")
+    cd_off = int.from_bytes(base[eocd + 16:eocd + 20], "little")
+    record = base[cd_off:cd_off + cd_size]
+    directory = record * copies
+    end = bytearray(base[eocd:eocd + 22])
+    end[8:10] = copies.to_bytes(2, "little")
+    end[10:12] = copies.to_bytes(2, "little")
+    end[12:16] = len(directory).to_bytes(4, "little")
+    end[16:20] = cd_off.to_bytes(4, "little")
+    return base[:cd_off] + directory + bytes(end)
+
+
+# 3,000 x 1 MB claimed from ~1 KB of data: refused before anything is written.
+code, out, files = run(overlapping(3000, 1 << 20))
+check("overlapping entries past the total limit are refused", code == 1 and "limit" in out, out)
+check("nothing is written for a refused oversized archive", files == {}, str(sorted(files))[:200])
+
+# The same trick under the limit still extracts (one file, written repeatedly).
+code, out, files = run(overlapping(4, 1 << 20))
+check("overlapping entries under the limit extract", code == 0 and files == {"x.bin": b"\0" * (1 << 20)}, out)
+
+# A NUL inside an entry name must not let the OS see a shorter, different path.
+for name in ("..\0/evil", "a/..\0", "ok\0../../evil"):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("placeholder", b"x")
+    raw = buf.getvalue().replace(b"placeholder", name.encode().ljust(11, b"_")[:11])
+    code, out, files = run(raw)
+    escaped = any(k.startswith("..") or k.startswith("/") for k in files)
+    check("NUL in name %r does not escape" % name, not escaped, str(files))
 
 print("%d failure(s)" % failures)
 sys.exit(1 if failures else 0)
