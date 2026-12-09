@@ -826,7 +826,14 @@ void Runtime::ParseAndApplyRenderSetting(std::string const& key, rapidjson::Valu
     }
     case SettingType::Int: {
       if (val.IsNumber()) {
-        ApplyRenderSettingInt(key, static_cast<int>(val.GetFloat()));
+        // Converting a float outside int's range is undefined behaviour, and
+        // map JSON can hold any number (1e40 reads back as +inf).
+        double const number = val.GetFloat();  // GetFloat as before: same rounding for real values
+        int const clamped = number >= 2147483647.0    ? 2147483647
+                            : number <= -2147483648.0 ? -2147483647 - 1
+                            : number == number        ? static_cast<int>(number)
+                                                      : 0;  // NaN
+        ApplyRenderSettingInt(key, clamped);
         return;
       }
       if (val.IsString()) {
