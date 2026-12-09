@@ -8,6 +8,7 @@
 #include "VivifyDepthCopy.hpp"
 #include "VivifyComponents.hpp"
 #include "VivifyBundleConvert.hpp"
+#include "VivifyNetPolicy.hpp"
 #include "VivifyTextureDecode.hpp"
 #include "VivifyReport.hpp"
 #include "VivifyZip.hpp"
@@ -2236,13 +2237,20 @@ void Runtime::DownloadBundleTo(uint32_t checksum, std::string const& destPath, s
       return;
     }
     rapidjson::Document doc;
-    doc.Parse(res.responseData->c_str());
-    if (doc.HasParseError() || !doc.HasMember("downloadUrl") || !doc["downloadUrl"].IsString()) {
+    doc.Parse<rapidjson::kParseIterativeFlag>(res.responseData->c_str());
+    if (doc.HasParseError() || !doc.IsObject() || !doc.HasMember("downloadUrl") || !doc["downloadUrl"].IsString()) {
       PaperLogger.warn("Vivify bundle download failed: metadata response did not contain downloadUrl");
       BSML::MainThreadScheduler::Schedule([callback] { callback(false); });
       return;
     }
     std::string downloadUrl = doc["downloadUrl"].GetString();
+    // The repository's answer alone decides where the second request goes.
+    if (!NetPolicy::IsAllowedDownloadUrl(downloadUrl)) {
+      PaperLogger.warn("Vivify bundle download refused: the repository named a download URL that is not plain "
+                       "https ({} bytes)", downloadUrl.size());
+      BSML::MainThreadScheduler::Schedule([callback] { callback(false); });
+      return;
+    }
     PaperLogger.info("Vivify bundle download URL resolved: '{}'", downloadUrl);
     WebUtils::GetAsync<WebUtils::DataResponse>(WebUtils::URLOptions(downloadUrl), [bundlePath, callback](WebUtils::DataResponse dataRes) {
       if (!dataRes.IsSuccessful() || !dataRes.responseData.has_value()) {
@@ -2261,8 +2269,12 @@ void Runtime::DownloadBundleTo(uint32_t checksum, std::string const& destPath, s
       static constexpr char kSignature[] = "UnityFS";
       bool const isBundle = bytes.size() > sizeof(kSignature) &&
                             std::memcmp(bytes.data(), kSignature, sizeof(kSignature) - 1) == 0;
+      bool const tooBig = bytes.size() > NetPolicy::kMaxBundleDownloadBytes;
       bool written = false;
-      if (isBundle) {
+      if (tooBig) {
+        PaperLogger.warn("Vivify bundle download failed: '{}' is {} bytes, past the {} MB limit; not saved",
+                         bundlePath, bytes.size(), NetPolicy::kMaxBundleDownloadBytes >> 20);
+      } else if (isBundle) {
         std::string const partPath = bundlePath + ".part";
         std::ofstream os(partPath, std::ios::binary | std::ios::trunc);
         if (os.is_open()) {
@@ -4373,38 +4385,23 @@ void WriteVivifyMapsList(std::vector<VivifyMapEntry> const& maps) {
 // The download URL for a map: the exact installed version when BeatSaver
 // still has it (looked up by hash), else the map's current version by key.
 std::string ResolveBeatSaverDownload(VivifyMapEntry& map, std::string& error) {
-  auto fromDocument = [&map](rapidjson::Document const& doc) -> std::string {
-    if (!doc.IsObject()) return {};
-    if (map.key.empty() && doc.HasMember("id") && doc["id"].IsString()) map.key = doc["id"].GetString();
-    if (!doc.HasMember("versions") || !doc["versions"].IsArray()) return {};
-    std::string latest;
-    for (auto const& version : doc["versions"].GetArray()) {
-      if (!version.IsObject() || !version.HasMember("downloadURL") || !version["downloadURL"].IsString()) continue;
-      std::string const url = version["downloadURL"].GetString();
-      if (latest.empty()) latest = url;
-      if (!map.hash.empty() && version.HasMember("hash") && version["hash"].IsString()) {
-        std::string hash = version["hash"].GetString();
-        for (auto& c : hash) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-        if (hash == map.hash) return url;
-      }
-    }
-    return latest;
-  };
   auto lookup = [&](std::string const& url) -> std::string {
     auto response = WebUtils::Get<WebUtils::StringResponse>(WebUtils::URLOptions(url));
     if (!response.IsSuccessful() || !response.responseData.has_value()) {
       error = "BeatSaver lookup failed (http " + std::to_string(response.get_HttpCode()) + ")";
       return {};
     }
-    rapidjson::Document doc;
-    doc.Parse(response.responseData->c_str());
-    if (doc.HasParseError()) {
+    NetPolicy::BeatSaverPick const pick = NetPolicy::PickBeatSaverDownload(*response.responseData, map.hash);
+    if (!pick.parsed) {
       error = "BeatSaver sent an unreadable answer";
       return {};
     }
-    std::string const download = fromDocument(doc);
-    if (download.empty()) error = "BeatSaver lists no download";
-    return download;
+    if (map.key.empty()) map.key = pick.key;
+    if (pick.url.empty()) {
+      error = map.hash.empty() ? "BeatSaver lists no https download"
+                               : "this version is no longer on BeatSaver; kept the installed copy";
+    }
+    return pick.url;
   };
   std::string download;
   if (!map.hash.empty()) download = lookup("https://api.beatsaver.com/maps/hash/" + map.hash);
@@ -4422,6 +4419,10 @@ bool RedownloadOne(VivifyMapEntry& map, std::string& error) {
   if (!response.IsSuccessful() || !response.responseData.has_value()) {
     error = "download failed (http " + std::to_string(response.get_HttpCode()) + ", curl " +
             std::to_string(response.get_CurlStatus()) + ")";
+    return false;
+  }
+  if (response.responseData->size() > NetPolicy::kMaxMapDownloadBytes) {
+    error = "download is past the " + std::to_string(NetPolicy::kMaxMapDownloadBytes >> 20) + " MB limit";
     return false;
   }
 
