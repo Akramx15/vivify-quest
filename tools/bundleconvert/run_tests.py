@@ -140,6 +140,69 @@ if p.returncode != 0 and "status=converted" not in p.stdout:
 else:
     print("FAIL rejects truncated bundle:\n" + p.stdout); fails += 1
 
+
+def header_fields(raw):
+    """Offsets of the UnityFS header's size fields and of the blocks-info."""
+    at = raw.index(b"\0") + 1 + 4             # signature, format version
+    at = raw.index(b"\0", at) + 1             # unity version
+    at = raw.index(b"\0", at) + 1             # unity revision
+    fields = {"size": at, "compressed": at + 8, "uncompressed": at + 12, "flags": at + 16}
+    end = at + 20
+    version = int.from_bytes(raw[raw.index(b"\0") + 1:raw.index(b"\0") + 5], "big")
+    if version >= 7:
+        end = (end + 15) // 16 * 16
+    flags = int.from_bytes(raw[at + 16:at + 20], "big")
+    compressed = int.from_bytes(raw[at + 8:at + 12], "big")
+    fields["blocks_info"] = len(raw) - compressed if flags & 0x80 else end
+    return fields
+
+
+def hostile_case(name, raw, expect):
+    global cases, fails
+    cases += 1
+    open(bad, "wb").write(raw)
+    p = subprocess.run([CONV, bad, os.path.join(TMP, "bad.out")], capture_output=True, text=True)
+    sanitizer = "AddressSanitizer" in p.stderr or "runtime error" in p.stderr
+    if p.returncode in (0, 1) and not sanitizer and "status=converted" not in p.stdout and expect in p.stdout:
+        print(f"ok   {name}")
+    else:
+        print(f"FAIL {name} (exit {p.returncode}):\n{p.stdout}{p.stderr[:2000]}"); fails += 1
+
+
+# A 1.4 KB file once made the converter allocate 1.6 GB for the blocks-info
+# before anything else was checked (fuzzing, docs: V1).
+src = os.path.join(TMP, "hostile_src.vivify")
+build(src, compression=2, block_compression=2)
+raw = bytearray(open(src, "rb").read())
+f = header_fields(raw)
+raw[f["uncompressed"]:f["uncompressed"] + 4] = (0x61700000).to_bytes(4, "big")
+hostile_case("refuses a blocks-info size far past its compressed size", bytes(raw), "implausible blocks-info size")
+
+raw = bytearray(open(src, "rb").read())
+raw[f["uncompressed"]:f["uncompressed"] + 4] = (0x7FFFFFFF).to_bytes(4, "big")
+raw[f["compressed"]:f["compressed"] + 4] = (0x7FFFFFFF).to_bytes(4, "big")
+hostile_case("refuses a blocks-info size past the 64 MB ceiling", bytes(raw), "implausible blocks-info size")
+
+# Uncompressed blocks-info, so the block table can be edited in place: one
+# block claiming 2 GB from its few bytes.
+build(src, compression=0, block_compression=2)
+raw = bytearray(open(src, "rb").read())
+f = header_fields(raw)
+first_block = f["blocks_info"] + 16 + 4
+raw[first_block:first_block + 4] = (0x7FFF0000).to_bytes(4, "big")
+hostile_case("refuses a storage block claiming an impossible ratio", bytes(raw), "impossible compression ratio")
+
+raw = bytearray(open(src, "rb").read())
+raw[first_block + 4:first_block + 8] = (0x7FFF0000).to_bytes(4, "big")
+hostile_case("refuses storage blocks larger than the file", bytes(raw), "")
+
+# The fuzzer's own finds, kept as fixtures so they stay fixed.
+for name, label in (("fuzz_oom_blocks_info.vivify", "1.4 KB bundle claiming 1.6 GB"),
+                    ("fuzz_empty_stored_block.vivify", "empty stored block (memcpy from null)")):
+    fixture = os.path.join(HERE, "fixtures", name)
+    if os.path.exists(fixture):
+        hostile_case("fuzzer find: " + label, open(fixture, "rb").read(), "")
+
 cases += 1
 if not os.path.exists(os.path.join(TMP, "bad.out")):
     print("ok   no output file left behind on failure")
