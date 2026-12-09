@@ -1233,7 +1233,9 @@ for trial in range(400):
         data[random.randrange(len(data))] = random.randrange(256)
     for mode in ("parse", "disasm", "glsl"):
         proc, _, _, _ = run(mode, bytes(data))
-        if proc.returncode != 0:
+        # UBSan reports and carries on (exit 0), so its output counts too:
+        # an out-of-bounds read of kComponentNames hid behind a clean exit.
+        if proc.returncode != 0 or b"runtime error" in proc.stderr or b"AddressSanitizer" in proc.stderr:
             corruption_failures += 1
             if corruption_failures <= 3:
                 print("   corrupted %s trial %d exited %d: %s" %
@@ -1241,6 +1243,19 @@ for trial in range(400):
                        proc.stderr.decode("utf-8", errors="replace")[:400]))
 check("corrupted containers never crash", corruption_failures == 0,
       "%d runs crashed" % corruption_failures)
+
+# Fuzzer finds, kept as fixtures so they stay fixed. Each must be refused or
+# translated without a sanitizer report.
+fixtures = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
+for name in sorted(os.listdir(fixtures)) if os.path.isdir(fixtures) else []:
+    with open(os.path.join(fixtures, name), "rb") as handle:
+        data = handle.read()
+    for mode in ("glsl", "glsl-mv"):
+        proc, _, _, _ = run(mode, data)
+        clean = proc.returncode in (0, 1) and b"runtime error" not in proc.stderr and \
+            b"AddressSanitizer" not in proc.stderr
+        check("fixture %s (%s) is handled cleanly" % (name, mode), clean,
+              proc.stderr.decode("utf-8", errors="replace")[:400])
 
 if GLSLANG is None:
     print("note: glslangValidator not installed; translated programs were not compiled")
