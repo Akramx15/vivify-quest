@@ -1644,6 +1644,13 @@ bool GlslEmitter::BuildResources() {
                            ") " + (writable ? "buffer " : "readonly buffer ") + storage.blockName +
                            " { uint " + binding.name + "[]; };\n";
         }
+        // Same ceiling as textures and constant buffers below: the register
+        // number comes from the program's reflection data and sizes the table,
+        // so an unchecked one asked for 94 GB (found by tools/fuzz).
+        if (binding.bindPoint > 64) {
+          Fail("storage buffer bound at register " + std::to_string(binding.bindPoint));
+          return false;
+        }
         auto& into = (binding.type == 5 || binding.type == 7) ? _rawResources : _storage;
         if (into.size() <= binding.bindPoint) into.resize(binding.bindPoint + 1);
         into[binding.bindPoint] = std::move(storage);
@@ -2314,12 +2321,28 @@ std::string GlslEmitter::ConstantComponent(Operand const& operand, int component
         index += " + " + std::to_string(stride) + " * int(gl_ViewID_OVR)";
       }
     }
-    expression = found->name + "[" + index + "]." + kComponentNames[(withinVariable % found->elementStride) / 4u];
+    uint32_t const lane = (withinVariable % found->elementStride) / 4u;
+    // kComponentNames has four lanes. Reflection data claiming an element
+    // stride or a non-array variable wider than one 16-byte register would
+    // index past it; such a shader cannot be expressed, so it keeps its
+    // stand-in like any other unsupported program.
+    if (lane >= 4) {
+      Fail("the shader reads lane " + std::to_string(lane) + " of '" + found->name +
+           "', past the four of a register");
+      return {};
+    }
+    expression = found->name + "[" + index + "]." + kComponentNames[lane];
   } else if (found->scalarDeclaration) {
     expression = found->name;
   } else {
     uint32_t const withinVariable = byteOffset - found->startOffset;
-    expression = found->name + "." + kComponentNames[withinVariable / 4u];
+    uint32_t const lane = withinVariable / 4u;
+    if (lane >= 4) {
+      Fail("the shader reads lane " + std::to_string(lane) + " of '" + found->name +
+           "', past the four of a register");
+      return {};
+    }
+    expression = found->name + "." + kComponentNames[lane];
   }
 
   if (found->integerTyped) expression = "intBitsToFloat(" + expression + ")";

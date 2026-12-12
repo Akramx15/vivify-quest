@@ -346,3 +346,40 @@ jobs:
 
     - name: Report writer tests
       run: /tmp/reporttest
+
+  netpolicy-tests:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Build the download URL policy for the host, with sanitizers
+      run: |
+        g++ -std=c++20 -O1 -g -fsanitize=address,undefined \
+            -I include -I extern/includes -o /tmp/netpolicy \
+            tools/netpolicy/main.cpp src/VivifyNetPolicy.cpp
+
+    - name: Download URL policy tests
+      run: /tmp/netpolicy
+
+  fuzz-smoke:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Install clang and zlib
+      run: sudo apt-get update -qq && sudo apt-get install -y -qq clang zlib1g-dev
+
+    # A short run of every target: long enough to catch a regression in the
+    # parsers' bounds checks, short enough for every push. Longer campaigns
+    # are run by hand (tools/fuzz/README.md).
+    - name: Fuzz every parser for 30 seconds
+      run: tools/fuzz/run.sh 30
+
+    - name: Keep crashing inputs
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: fuzz-crashes
+        path: tools/fuzz/work/crashes/

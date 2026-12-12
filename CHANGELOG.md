@@ -11,6 +11,59 @@ conversion cache version, and cached conversions are redone automatically.
 
 ## [Unreleased]
 
+### Security
+Found by fuzzing every parser that reads downloaded bytes (tools/fuzz, new)
+and by reviewing the download paths. None needs a setting; none changes how
+a well-formed map looks.
+
+- **A 1.4 KB bundle could make the converter allocate 1.6 GB** and take the
+  game down on every attempt to play the map, since conversion runs on its
+  own. The blocks-info table now has a 64 MB ceiling of its own, and every
+  size read from a bundle header is held to what its codec can produce (LZ4
+  at most 256:1, stored data 1:1) and to what the file holds, before
+  anything is allocated. LZMA keeps only the absolute 2 GiB limit: it has no
+  practical ratio bound. An empty stored block no longer copies from a null
+  pointer (undefined behaviour, found by the same fuzzer). Fixtures:
+  tools/bundleconvert/fixtures.
+- **Out-of-bounds read in the shader translator.** Reflection data claiming a
+  constant-buffer variable wider than one register read past the four lane
+  names (undefined behaviour, garbage GLSL or a crash). Such a shader now
+  keeps its stand-in like any other unsupported program. Fixture:
+  tools/dxbc/fixtures.
+- **A shader's storage-buffer register sized a table unchecked** (94 GB asked
+  for by one fuzzed program). Storage buffers now get the 64-register ceiling
+  textures and constant buffers already had. Fixture: tools/dxbc/fixtures.
+- **Download URLs are checked.** The bundle repository's `downloadUrl` and
+  BeatSaver's `downloadURL` were followed as given, so a bad answer could
+  send the request anywhere curl goes (http, file://, ...). Both must now be
+  plain https with an ordinary host (src/VivifyNetPolicy.cpp, host tests in
+  tools/netpolicy). A bundle larger than 1 GB or a map zip larger than 2 GB
+  is refused.
+- **Map zips: 2 GB total limit, checked before anything is written.** Central
+  directory records pointing at the same compressed bytes each passed the
+  per-entry ratio check and could fill the headset's storage.
+- **Redownload All Vivify Maps keeps a map BeatSaver no longer lists.** When
+  the installed version was known but gone from BeatSaver, the latest
+  version (a different map) replaced it unasked; it is now kept and the list
+  says why. Maps whose version is unknown still take the latest.
+- The bundle repository's answer is checked to be a JSON object before its
+  members are read (an array was undefined behaviour in release builds), and
+  both it and BeatSaver's answer are parsed iteratively, so a deeply nested
+  reply cannot run off the stack. BeatSaver's map key is only taken when it is
+  plain letters and digits, since it goes into the next request's path. The
+  version choice moved to `NetPolicy::PickBeatSaverDownload`, host-tested.
+- A clamped float-to-int conversion for integer rendering settings (1e40 was
+  undefined behaviour).
+- Host tests: the DXBC corruption test now counts UBSan reports (they exit
+  0, which is how the out-of-bounds read went unnoticed). New CI jobs:
+  netpolicy-tests, fuzz-smoke (every fuzz target for 30 s).
+
+Still open: the bundle CRC from Info.dat is not checked against the
+download. Unity can check it (`LoadFromFileAsync(path, crc)`),
+but a second bundle with the same internal files cannot load while the first
+is loaded, which is the PC-shader graft's case; that needs a headset test
+before it can gate a download.
+
 ### Changed
 
 - **CPU Geometry Shader Patch V4 (experimental, off by default).** A new

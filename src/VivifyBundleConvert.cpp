@@ -534,6 +534,32 @@ constexpr uint32_t kOutputBlockSize = 128 * 1024;
 // takes the game down. Vivify bundles are a few hundred MB at the very most.
 constexpr uint64_t kMaxUncompressedBytes = 2ull * 1024 * 1024 * 1024;
 
+// The blocks/directory table is a few KB in a real bundle (one 10-byte record
+// per 128 KB block plus one short path per node). Its uncompressed size is
+// read from the header and allocated before anything else is checked, so it
+// gets its own, much smaller ceiling: a 1.4 KB file claiming 1.6 GB here used
+// to take the game down before the conversion could fail.
+constexpr uint64_t kMaxBlocksInfoBytes = 64ull * 1024 * 1024;
+
+// How far each codec can expand its input. LZ4 tops out just under 255:1
+// (a run is coded as 255-length bytes), so a header claiming more is corrupt
+// or hostile and is refused before the allocation. LZMA has no practical
+// ceiling (long zero runs in real bundles compress past 1000:1), so it is
+// only held to the absolute limits above.
+bool PlausibleExpansion(uint32_t compression, uint64_t compressedSize, uint64_t uncompressedSize) {
+  switch (compression) {
+    case kCompressionNone:
+      return compressedSize == uncompressedSize;
+    case kCompressionLz4:
+    case kCompressionLz4Hc:
+      return uncompressedSize <= compressedSize * 256 + 64;
+    default:
+      // Unsupported codecs fail later with UnsupportedCompression, which is
+      // the more useful message; their sizes are never allocated from.
+      return true;
+  }
+}
+
 struct StorageBlock {
   uint32_t uncompressedSize = 0;
   uint32_t compressedSize = 0;
@@ -568,7 +594,9 @@ bool Decompress(uint32_t compression, uint8_t const* src, size_t srcSize, uint8_
         outStatus = Status::Corrupt;
         return false;
       }
-      std::memcpy(dst, src, dstSize);
+      // An empty block has no buffer behind it (a null data()), and memcpy
+      // from null is undefined even for zero bytes.
+      if (dstSize != 0) std::memcpy(dst, src, dstSize);
       return true;
     case kCompressionLz4:
     case kCompressionLz4Hc:
@@ -686,7 +714,9 @@ bool ParseArchive(FileSource& source, ArchiveHeader& header, std::vector<Storage
   }
   if (header.version >= 7) reader.align(16);
 
-  if (header.uncompressedBlocksInfoSize == 0 || header.uncompressedBlocksInfoSize > kMaxUncompressedBytes) {
+  if (header.uncompressedBlocksInfoSize == 0 || header.uncompressedBlocksInfoSize > kMaxBlocksInfoBytes ||
+      !PlausibleExpansion(header.flags & kArchiveCompressionMask, header.compressedBlocksInfoSize,
+                          header.uncompressedBlocksInfoSize)) {
     result.status = Status::Corrupt;
     result.message = "implausible blocks-info size";
     return false;
@@ -771,7 +801,24 @@ bool ParseArchive(FileSource& source, ArchiveHeader& header, std::vector<Storage
 bool ReadBlocks(FileSource& source, ArchiveHeader const& header,
                 std::vector<StorageBlock> const& blocks, std::vector<uint8_t>& out, Result& result) {
   uint64_t total = 0;
-  for (auto const& block : blocks) total += block.uncompressedSize;
+  uint64_t compressedTotal = 0;
+  for (auto const& block : blocks) {
+    // Checked here, before `out` is sized from these numbers: a table that
+    // claims more data than the file holds, or an expansion no codec can
+    // produce, is refused instead of allocated.
+    if (!PlausibleExpansion(block.flags & kArchiveCompressionMask, block.compressedSize, block.uncompressedSize)) {
+      result.status = Status::Corrupt;
+      result.message = "a storage block claims an impossible compression ratio";
+      return false;
+    }
+    total += block.uncompressedSize;
+    compressedTotal += block.compressedSize;
+  }
+  if (header.blocksStart > source.size() || compressedTotal > source.size() - header.blocksStart) {
+    result.status = Status::Corrupt;
+    result.message = "storage blocks run past the end of the file";
+    return false;
+  }
   if (total == 0 || total > kMaxUncompressedBytes) {
     result.status = total == 0 ? Status::Corrupt : Status::OutOfMemory;
     result.message = total == 0 ? "archive contains no data" : "uncompressed archive exceeds the 2 GiB limit";
