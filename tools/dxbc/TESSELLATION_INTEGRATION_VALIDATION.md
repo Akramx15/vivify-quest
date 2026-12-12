@@ -74,7 +74,9 @@ Build without an Android or Unity SDK:
 clang++ -std=c++20 -O1 -g -fsanitize=address,undefined -I include \
   tools/bundleconvert/main.cpp src/VivifyBundleConvert.cpp \
   src/VivifySerializedFile.cpp src/VivifyDxbc.cpp \
-  src/VivifyTriangleTessellation.cpp -o /tmp/vivify-tess-conv-asan
+  src/VivifyTriangleTessellation.cpp src/VivifyGeometryLowering.cpp \
+  src/VivifyGeometryExpansion.cpp src/VivifyGeometryRouting.cpp \
+  -o /tmp/vivify-tess-conv-asan
 VIVIFY_CONV=/tmp/vivify-tess-conv-asan python3 tools/bundleconvert/run_tests.py
 python3 tools/bundleconvert/tessellation_integration_tests.py \
   /tmp/vivify-tess-conv-asan /path/to/yoi/bundleWindows2021.vivify \

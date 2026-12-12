@@ -51,10 +51,19 @@ inline constexpr int kDefaultMaxOutputVertices = 16;
 // meshes 0.0; a V4 program treats anything below 1.5 as unprepared.
 inline constexpr float kV4Mark = 2.0f;
 
+// A vertex stream other than the position that a lines- or triangles-input
+// vertex program reads, so needs once per corner.
+enum class CornerStream : uint8_t { Normal, Tangent, Color, UV0, UV1, UV2, UV3 };
+inline constexpr int kCornerStreamCount = 7;
+inline constexpr uint8_t Bit(CornerStream stream) { return static_cast<uint8_t>(1u << static_cast<int>(stream)); }
+
 struct Layout {
   InputTopology input = InputTopology::Triangles;
   OutputTopology output = OutputTopology::TriangleStrip;
   int maxVertices = 3;
+  // Bit(CornerStream) for every stream the vertex program reads besides the
+  // position. Always 0 for points input (its one corner is the vertex).
+  uint8_t cornerStreams = 0;
   bool operator==(Layout const&) const = default;
 };
 
@@ -73,8 +82,26 @@ std::string_view Name(OutputTopology output);
 std::optional<InputTopology> ParseInputTopology(std::string_view glslName);
 std::optional<OutputTopology> ParseOutputTopology(std::string_view glslName);
 std::string_view Name(SourceTopology topology);
+std::string_view Name(CornerStream stream);                       // "normal", "tangent", "color", "uv0".."uv3"
+std::string_view GlslName(CornerStream stream);                   // "in_NORMAL0", "in_TANGENT0", "in_COLOR0", "in_TEXCOORD0"..
+std::optional<CornerStream> CornerStreamOfGlsl(std::string_view glslName);
 
-// "in=triangles out=triangle_strip max=3": the text the lowered program's
+// Where corner c's copy of a stream travels. Corner 0 keeps the stream's own
+// channel (so a mesh that was never expanded still draws); corners 1.. use
+// UV channels 3..0 and then the tangents, in that order, skipping every
+// channel the program itself reads. Colours and normals are never used as
+// carriers (Unity may store colours as 8-bit, and normals hold three floats).
+struct CornerSlot {
+  CornerStream source = CornerStream::UV0;
+  int corner = 1;
+  CornerStream carrier = CornerStream::UV3;
+  bool operator==(CornerSlot const&) const = default;
+};
+// nullopt when the program reads more streams than the free channels carry.
+std::optional<std::vector<CornerSlot>> CornerSlots(Layout const& layout);
+
+// "in=triangles out=triangle_strip max=3", plus " corner=uv0+normal" when the
+// vertex program reads streams besides the position: the text the lowered program's
 // marker line carries, and the cache key of a prepared mesh.
 std::string Signature(Layout const& layout);
 // Reads a Signature (anywhere in the text, after "in="). nullopt when it is
@@ -115,6 +142,8 @@ struct Streams {
   int uvChannels = 0;  // UV0.. as Vector2, at most 4
 };
 
+// Counts the copied streams, the selector and corner channels, and every
+// corner stream and carrier channel (16 bytes each).
 uint64_t BytesPerVertex(Layout const& layout, Streams const& streams);
 
 struct Plan {

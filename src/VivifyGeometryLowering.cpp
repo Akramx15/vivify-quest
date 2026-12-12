@@ -484,8 +484,6 @@ bool UnrollConstantLoops(std::string& body, V4Options const& options, std::strin
       close = c;  // one past the closing brace
       var = name;
       found = true;
-      // Iteration values start at `from`.
-      trip = trip;  // (kept for clarity)
       total += trip;
       if (total > options.maxUnrolledIterations) {
         why = "loops that unroll to more than " + std::to_string(options.maxUnrolledIterations) + " iterations";
@@ -595,7 +593,7 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
   if (maxVertices > options.maxOutputVertices)
     return refuse("max_vertices = " + std::to_string(maxVertices) + ", over the V4 limit of " +
                   std::to_string(options.maxOutputVertices));
-  GX::Layout const layout{*input, *output, maxVertices};
+  GX::Layout layout{*input, *output, maxVertices, 0};
   if (GX::ElementsPerPrimitive(layout) == 0)
     return refuse("max_vertices = " + std::to_string(maxVertices) + " cannot complete one " +
                   std::string(GX::Name(*output)) + " element");
@@ -604,6 +602,14 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
 
   // The vertex program's header.
   std::vector<Declaration> vsOutputs;
+  // Streams besides the position that every corner needs (lines and
+  // triangles input): corner 0 reads the stream's own channel, the other
+  // corners the carrier channels GeometryExpansion::CornerSlots assigns.
+  struct CornerInput {
+    GX::CornerStream stream;
+    Declaration declaration;
+  };
+  std::vector<CornerInput> cornerInputs;
   std::string vsGlobals, vsPreamble, vsInputs;
   bool position = false;
   for (auto const& line : Lines(vsHeader)) {
@@ -620,9 +626,17 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
           in->name == "in_TEXCOORD7")
         return refuse("the vertex stage reads " + in->name + ", which carries the V4 selector or corners");
       if (in->name == "in_POSITION0") position = true;
-      else if (!points)
-        return refuse("the vertex stage reads " + in->name + " (only in_POSITION0 reaches every " +
-                      std::string(GX::Name(*input)) + " corner)");
+      else if (!points) {
+        auto const stream = GX::CornerStreamOfGlsl(in->name);
+        if (!stream)
+          return refuse("the vertex stage reads " + in->name +
+                        " (only the position, normal, tangent, colour and UV0-UV3 can reach every " +
+                        std::string(GX::Name(*input)) + " corner)");
+        if (in->type.find("int") != std::string::npos || in->type.find("bool") != std::string::npos)
+          return refuse("the vertex stage reads " + in->name + " as " + in->type + ", which a corner channel cannot carry");
+        layout.cornerStreams |= GX::Bit(*stream);
+        cornerInputs.push_back(CornerInput{*stream, *in});
+      }
       vsInputs += t + "\n";
       continue;
     }
@@ -638,6 +652,15 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
     vsGlobals += t + "\n";
   }
   if (!points && !position) return refuse("the vertex stage has no in_POSITION0");
+  std::vector<GX::CornerSlot> cornerSlots;
+  if (!points && layout.cornerStreams) {
+    auto slots = GX::CornerSlots(layout);
+    if (!slots)
+      return refuse("the vertex stage reads " + std::to_string(cornerInputs.size()) +
+                    " streams besides the position, more than the free channels can carry to every " +
+                    std::string(GX::Name(*input)) + " corner");
+    cornerSlots = *slots;
+  }
   if (Mentions(vsBody, "gl_VertexID")) return refuse("the vertex stage reads gl_VertexID");
   for (auto const& in : gsInputs) {
     bool found = false;
@@ -722,6 +745,10 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
   if (!points) {
     Rename(vs, "in_POSITION0", "vivify_corner_position");
     Rename(vsGlobals, "in_POSITION0", "vivify_corner_position");
+    for (auto const& in : cornerInputs) {
+      Rename(vs, in.declaration.name, "vivify_corner_" + in.declaration.name);
+      Rename(vsGlobals, in.declaration.name, "vivify_corner_" + in.declaration.name);
+    }
   }
   Rename(vs, "gl_Position", "vivify_v_Position");
   for (auto const& out : vsOutputs) Rename(vs, out.name, "vivify_v_" + out.name);
@@ -736,11 +763,23 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
   text += vsPreamble;
   text += std::string(kMarkerV4) + " " + result.signature + "\n";
   if (points) text += vsInputs;
-  else text += "in vec4 in_POSITION0;\n";
+  else {
+    text += "in vec4 in_POSITION0;\n";
+    for (auto const& in : cornerInputs)
+      text += in.declaration.qualifiers + "in " + in.declaration.type + " " + in.declaration.name + ";\n";
+    for (auto const& slot : cornerSlots)
+      for (auto const& in : cornerInputs)
+        if (in.stream == slot.source)
+          text += in.declaration.qualifiers + "in " + in.declaration.type + " " +
+                  std::string(GX::GlslName(slot.carrier)) + ";\n";
+  }
   text += "in vec4 in_TEXCOORD4;\n";
   for (int c = 0; c < GX::CornerChannels(*input); ++c) text += "in vec4 in_TEXCOORD" + std::to_string(5 + c) + ";\n";
   for (auto const& out : gsOutputs) text += out.qualifiers + "out " + out.type + " " + out.name + ";\n";
-  if (!points) text += "vec4 vivify_corner_position;\n";
+  if (!points) {
+    text += "vec4 vivify_corner_position;\n";
+    for (auto const& in : cornerInputs) text += in.declaration.type + " vivify_corner_" + in.declaration.name + ";\n";
+  }
   text += "vec4 vivify_v_Position;\nvec4 vivify_c_Position[" + C + "];\nvec4 vivify_g_Position;\n";
   text += "int vivify_primitive_id;\nint vivify_emit;\nint vivify_strip;\nint vivify_want;\nint vivify_pos[" + MAX + "];\n";
   for (auto const& out : vsOutputs) {
@@ -801,6 +840,13 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
   } else {
     for (int c = 0; c < corners; c++) {
       text += "  vivify_corner_position = vivify_prepared ? in_TEXCOORD" + std::to_string(5 + c) + " : in_POSITION0;\n";
+      for (auto const& in : cornerInputs) {
+        std::string from = in.declaration.name;
+        for (auto const& slot : cornerSlots)
+          if (slot.source == in.stream && slot.corner == c)
+            from = "(vivify_prepared ? " + std::string(GX::GlslName(slot.carrier)) + " : " + in.declaration.name + ")";
+        text += "  vivify_corner_" + in.declaration.name + " = " + from + ";\n";
+      }
       text += "  vivify_vertex();\n";
       text += "  vivify_c_Position[" + std::to_string(c) + "] = vivify_v_Position;\n";
       for (auto const& out : vsOutputs)

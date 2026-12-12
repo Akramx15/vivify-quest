@@ -1,6 +1,7 @@
 #include "VivifyGeometryExpansion.hpp"
 
 #include <charconv>
+#include <iterator>
 #include <cmath>
 #include <limits>
 
@@ -98,6 +99,57 @@ std::string_view Name(SourceTopology topology) {
   return "unknown topology";
 }
 
+std::string_view Name(CornerStream stream) {
+  switch (stream) {
+    case CornerStream::Normal: return "normal";
+    case CornerStream::Tangent: return "tangent";
+    case CornerStream::Color: return "color";
+    case CornerStream::UV0: return "uv0";
+    case CornerStream::UV1: return "uv1";
+    case CornerStream::UV2: return "uv2";
+    case CornerStream::UV3: return "uv3";
+  }
+  return "?";
+}
+
+std::string_view GlslName(CornerStream stream) {
+  switch (stream) {
+    case CornerStream::Normal: return "in_NORMAL0";
+    case CornerStream::Tangent: return "in_TANGENT0";
+    case CornerStream::Color: return "in_COLOR0";
+    case CornerStream::UV0: return "in_TEXCOORD0";
+    case CornerStream::UV1: return "in_TEXCOORD1";
+    case CornerStream::UV2: return "in_TEXCOORD2";
+    case CornerStream::UV3: return "in_TEXCOORD3";
+  }
+  return "?";
+}
+
+std::optional<CornerStream> CornerStreamOfGlsl(std::string_view name) {
+  for (int i = 0; i < kCornerStreamCount; ++i)
+    if (GlslName(static_cast<CornerStream>(i)) == name) return static_cast<CornerStream>(i);
+  return std::nullopt;
+}
+
+std::optional<std::vector<CornerSlot>> CornerSlots(Layout const& layout) {
+  std::vector<CornerSlot> slots;
+  if (layout.input == InputTopology::Points || layout.cornerStreams == 0) return slots;
+  CornerStream const carriers[] = {CornerStream::UV3, CornerStream::UV2, CornerStream::UV1, CornerStream::UV0,
+                                   CornerStream::Tangent};
+  size_t next = 0;
+  int const corners = Corners(layout.input);
+  for (int i = 0; i < kCornerStreamCount; ++i) {
+    auto const source = static_cast<CornerStream>(i);
+    if (!(layout.cornerStreams & Bit(source))) continue;
+    for (int c = 1; c < corners; ++c) {
+      while (next < std::size(carriers) && (layout.cornerStreams & Bit(carriers[next]))) ++next;
+      if (next == std::size(carriers)) return std::nullopt;
+      slots.push_back(CornerSlot{source, c, carriers[next++]});
+    }
+  }
+  return slots;
+}
+
 std::optional<InputTopology> ParseInputTopology(std::string_view name) {
   if (name == "points") return InputTopology::Points;
   if (name == "lines") return InputTopology::Lines;
@@ -113,8 +165,19 @@ std::optional<OutputTopology> ParseOutputTopology(std::string_view name) {
 }
 
 std::string Signature(Layout const& layout) {
-  return "in=" + std::string(Name(layout.input)) + " out=" + std::string(Name(layout.output)) +
-         " max=" + std::to_string(layout.maxVertices);
+  std::string text = "in=" + std::string(Name(layout.input)) + " out=" + std::string(Name(layout.output)) +
+                     " max=" + std::to_string(layout.maxVertices);
+  if (layout.cornerStreams) {
+    text += " corner=";
+    bool first = true;
+    for (int i = 0; i < kCornerStreamCount; ++i) {
+      if (!(layout.cornerStreams & Bit(static_cast<CornerStream>(i)))) continue;
+      if (!first) text += "+";
+      text += Name(static_cast<CornerStream>(i));
+      first = false;
+    }
+  }
+  return text;
 }
 
 std::optional<Layout> ParseSignature(std::string_view text) {
@@ -129,8 +192,29 @@ std::optional<Layout> ParseSignature(std::string_view text) {
   if (!input || !output || parsed.ec != std::errc() || parsed.ptr != max->data() + max->size() || vertices < 1 ||
       vertices > 64)
     return std::nullopt;
-  Layout layout{*input, *output, vertices};
+  Layout layout{*input, *output, vertices, 0};
   if (ElementsPerPrimitive(layout) == 0) return std::nullopt;
+  if (auto corner = Field(text, "corner")) {
+    if (layout.input == InputTopology::Points || corner->empty()) return std::nullopt;
+    std::string_view rest = *corner;
+    while (!rest.empty()) {
+      auto const plus = rest.find('+');
+      auto const part = rest.substr(0, plus);
+      bool known = false;
+      for (int i = 0; i < kCornerStreamCount; ++i) {
+        auto const stream = static_cast<CornerStream>(i);
+        if (Name(stream) != part) continue;
+        if (layout.cornerStreams & Bit(stream)) return std::nullopt;  // listed twice
+        layout.cornerStreams |= Bit(stream);
+        known = true;
+      }
+      if (!known) return std::nullopt;
+      if (plus == std::string_view::npos) break;
+      rest = rest.substr(plus + 1);
+      if (rest.empty()) return std::nullopt;
+    }
+    if (!CornerSlots(layout)) return std::nullopt;
+  }
   return layout;
 }
 
@@ -202,6 +286,11 @@ uint64_t BytesPerVertex(Layout const& layout, Streams const& streams) {
   if (streams.colors) bytes += 4;
   int const uv = streams.uvChannels < 0 ? 0 : (streams.uvChannels > 4 ? 4 : streams.uvChannels);
   bytes += 8ull * static_cast<uint64_t>(uv);
+  if (layout.input != InputTopology::Points && layout.cornerStreams) {
+    for (int i = 0; i < kCornerStreamCount; ++i)
+      if (layout.cornerStreams & Bit(static_cast<CornerStream>(i))) bytes += 16;  // corner 0, own channel
+    if (auto slots = CornerSlots(layout)) bytes += 16ull * slots->size();
+  }
   return bytes;
 }
 

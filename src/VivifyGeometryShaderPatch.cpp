@@ -26,13 +26,17 @@
 #include <unordered_set>
 #include <map>
 #include <optional>
+#include <array>
+#include <vector>
 
 #include "VivifyGeometryExpansion.hpp"
 #include "VivifyRuntimeInternal.hpp"
 #include "VivifySeparateEye.hpp"
 #include "UnityEngine/Bounds.hpp"
 #include "UnityEngine/Application.hpp"
+#include "UnityEngine/Color.hpp"
 #include "UnityEngine/Color32.hpp"
+#include "System/Collections/Generic/List_1.hpp"
 #include "UnityEngine/GameObject.hpp"
 #include "UnityEngine/Material.hpp"
 #include "UnityEngine/Mesh.hpp"
@@ -338,6 +342,47 @@ std::optional<GX::Layout> V4LayoutFor(UnityEngine::Renderer* renderer, std::stri
   return found;
 }
 
+// One source stream as four floats per vertex, for the corner streams of a
+// lines- or triangles-input V4 program. A stream the mesh lacks reads as the
+// GPU's default attribute value.
+std::vector<std::array<float, 4>> ReadCornerStream(UnityEngine::Mesh* source, GX::CornerStream stream, size_t vertexCount) {
+  std::array<float, 4> const fallback =
+      stream == GX::CornerStream::Color ? std::array<float, 4>{1.0f, 1.0f, 1.0f, 1.0f} : std::array<float, 4>{0.0f, 0.0f, 0.0f, 1.0f};
+  std::vector<std::array<float, 4>> out(vertexCount, fallback);
+  switch (stream) {
+    case GX::CornerStream::Normal: {
+      auto normals = source->get_normals();
+      if (normals && normals.size() == vertexCount)
+        for (size_t i = 0; i < vertexCount; ++i) out[i] = {normals[i].x, normals[i].y, normals[i].z, 1.0f};
+      break;
+    }
+    case GX::CornerStream::Tangent: {
+      auto tangents = source->get_tangents();
+      if (tangents && tangents.size() == vertexCount)
+        for (size_t i = 0; i < vertexCount; ++i) out[i] = {tangents[i].x, tangents[i].y, tangents[i].z, tangents[i].w};
+      break;
+    }
+    case GX::CornerStream::Color: {
+      auto colors = source->get_colors();
+      if (colors && colors.size() == vertexCount)
+        for (size_t i = 0; i < vertexCount; ++i) out[i] = {colors[i].r, colors[i].g, colors[i].b, colors[i].a};
+      break;
+    }
+    default: {
+      int const channel = static_cast<int>(stream) - static_cast<int>(GX::CornerStream::UV0);
+      auto* list = System::Collections::Generic::List_1<UnityEngine::Vector4>::New_ctor();
+      source->GetUVs(channel, list);
+      auto const count = static_cast<size_t>(list->get_Count());
+      if (count == vertexCount) {
+        auto items = list->_items;
+        for (size_t i = 0; i < vertexCount; ++i) out[i] = {items[i].x, items[i].y, items[i].z, items[i].w};
+      }
+      break;
+    }
+  }
+  return out;
+}
+
 UnityEngine::Mesh* ExpandV4(UnityEngine::Mesh* source, GX::Layout const& layout, std::string const& shaderName) {
   std::string const name = static_cast<std::string>(source->get_name());
   std::string const signature = GX::Signature(layout);
@@ -383,6 +428,18 @@ UnityEngine::Mesh* ExpandV4(UnityEngine::Mesh* source, GX::Layout const& layout,
   GX::Budget const budget;
   auto const plan = GX::MakePlan(counts, layout, streams, budget, gV4BytesInUse);
   if (!plan.ok) return refuse(plan.reason);
+  auto const cornerSlots = GX::CornerSlots(layout);
+  if (!cornerSlots) return refuse("the program reads more corner streams than the mesh has free channels");
+  // Corner streams: each read stream's source data, and an output channel
+  // per read stream (corner 0) and per carrier (corners 1..).
+  std::vector<std::vector<std::array<float, 4>>> cornerSource(GX::kCornerStreamCount);
+  std::vector<ArrayW<UnityEngine::Vector4>> cornerOut(GX::kCornerStreamCount);
+  if (!points)
+    for (int i = 0; i < GX::kCornerStreamCount; ++i) {
+      auto const stream = static_cast<GX::CornerStream>(i);
+      if (!(layout.cornerStreams & GX::Bit(stream))) continue;
+      cornerSource[static_cast<size_t>(i)] = ReadCornerStream(source, stream, vertices.size());
+    }
 
   auto const count = static_cast<il2cpp_array_size_t>(plan.vertices);
   auto outVertices = ArrayW<UnityEngine::Vector3>(count);
@@ -392,6 +449,15 @@ UnityEngine::Mesh* ExpandV4(UnityEngine::Mesh* source, GX::Layout const& layout,
   ArrayW<UnityEngine::Vector2> outUvs[4];
   for (int c = 0; c < streams.uvChannels; ++c)
     if (uvs[c] && uvs[c].size() == vertices.size()) outUvs[c] = ArrayW<UnityEngine::Vector2>(count);
+  auto const vec4s = [&](GX::CornerStream stream) {
+    auto& slot = cornerOut[static_cast<size_t>(stream)];
+    if (!slot) slot = ArrayW<UnityEngine::Vector4>(count);
+    return slot;
+  };
+  if (!points)
+    for (int i = 0; i < GX::kCornerStreamCount; ++i)
+      if (layout.cornerStreams & GX::Bit(static_cast<GX::CornerStream>(i))) vec4s(static_cast<GX::CornerStream>(i));
+  for (auto const& slot : *cornerSlots) vec4s(slot.carrier);
   int const channels = 1 + GX::CornerChannels(layout.input);
   std::vector<ArrayW<UnityEngine::Vector4>> selector;
   for (int c = 0; c < channels; ++c) selector.push_back(ArrayW<UnityEngine::Vector4>(count));
@@ -415,6 +481,18 @@ UnityEngine::Mesh* ExpandV4(UnityEngine::Mesh* source, GX::Layout const& layout,
         auto const& q = vertices[corner[c - 1]];
         selector[static_cast<size_t>(c)][v] = UnityEngine::Vector4(q.x, q.y, q.z, 1.0f);
       }
+      auto const put = [&](GX::CornerStream to, GX::CornerStream from, uint32_t vertex) {
+        auto const& f = cornerSource[static_cast<size_t>(from)][vertex];
+        cornerOut[static_cast<size_t>(to)][v] = UnityEngine::Vector4(f[0], f[1], f[2], f[3]);
+      };
+      if (!points) {
+        for (int i = 0; i < GX::kCornerStreamCount; ++i) {
+          auto const stream = static_cast<GX::CornerStream>(i);
+          if (layout.cornerStreams & GX::Bit(stream)) put(stream, stream, corner[0]);
+        }
+        for (auto const& slot : *cornerSlots)
+          if (slot.corner < corners) put(slot.carrier, slot.source, corner[slot.corner]);
+      }
     });
     auto indices = ArrayW<int32_t>(static_cast<il2cpp_array_size_t>(at - first));
     for (size_t i = first; i < at; ++i) indices[i - first] = static_cast<int32_t>(i);
@@ -434,6 +512,31 @@ UnityEngine::Mesh* ExpandV4(UnityEngine::Mesh* source, GX::Layout const& layout,
   if (outUvs[1]) mesh->set_uv2(outUvs[1]);
   if (outUvs[2]) mesh->set_uv3(outUvs[2]);
   if (outUvs[3]) mesh->set_uv4(outUvs[3]);
+  for (int i = 0; i < GX::kCornerStreamCount; ++i) {
+    auto data = cornerOut[static_cast<size_t>(i)];
+    if (!data) continue;
+    switch (static_cast<GX::CornerStream>(i)) {
+      case GX::CornerStream::Normal: {
+        auto normals = ArrayW<UnityEngine::Vector3>(count);
+        for (il2cpp_array_size_t k = 0; k < count; ++k) normals[k] = UnityEngine::Vector3(data[k].x, data[k].y, data[k].z);
+        mesh->set_normals(normals);
+        break;
+      }
+      case GX::CornerStream::Tangent:
+        mesh->set_tangents(data);
+        break;
+      case GX::CornerStream::Color: {
+        auto colors = ArrayW<UnityEngine::Color>(count);
+        for (il2cpp_array_size_t k = 0; k < count; ++k)
+          colors[k] = UnityEngine::Color(data[k].x, data[k].y, data[k].z, data[k].w);
+        mesh->set_colors(colors);
+        break;
+      }
+      default:
+        mesh->SetUVs(i - static_cast<int>(GX::CornerStream::UV0), data);
+        break;
+    }
+  }
   for (int c = 0; c < channels; c++) mesh->SetUVs(4 + c, selector[static_cast<size_t>(c)]);
   mesh->set_subMeshCount(subMeshes);
   auto const drawTopology =

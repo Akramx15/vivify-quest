@@ -1,6 +1,7 @@
 // Host tests for Geometry CPU Patch V4's mesh expansion and routing
 // diagnostics (src/VivifyGeometryExpansion.cpp, src/VivifyGeometryRouting.cpp).
 // Build and run: python3 tools/geometry-expansion/run_tests.py
+#include <bit>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -123,6 +124,55 @@ static void Signatures() {
   CHECK(!GX::ParseSignature("in=triangles out=triangle_strip max=999"), "max too large");
 }
 
+static void CornerStreams() {
+  using CS = GX::CornerStream;
+  // Every stream set on lines and triangles: the slots are unique carriers no
+  // program reads, cover each (stream, corner 1..), and survive the signature.
+  for (auto in : {GX::InputTopology::Lines, GX::InputTopology::Triangles})
+    for (unsigned mask = 1; mask < (1u << GX::kCornerStreamCount); ++mask) {
+      GX::Layout layout{in, GX::OutputTopology::TriangleStrip, 3, static_cast<uint8_t>(mask)};
+      auto const slots = GX::CornerSlots(layout);
+      int const streams = std::popcount(mask);
+      int const needed = streams * (GX::Corners(in) - 1);
+      int freeCarriers = 0;
+      for (CS c : {CS::UV3, CS::UV2, CS::UV1, CS::UV0, CS::Tangent})
+        if (!(mask & GX::Bit(c))) freeCarriers++;
+      CHECK(slots.has_value() == (needed <= freeCarriers), "%s: slots %d needed %d free", GX::Signature(layout).c_str(),
+            needed, freeCarriers);
+      auto const back = GX::ParseSignature(GX::Signature(layout));
+      CHECK(back.has_value() == slots.has_value(), "%s round-trip", GX::Signature(layout).c_str());
+      if (!slots) continue;
+      CHECK(back && *back == layout, "%s", GX::Signature(layout).c_str());
+      CHECK(static_cast<int>(slots->size()) == needed, "%s: %zu slots", GX::Signature(layout).c_str(), slots->size());
+      unsigned used = 0;
+      for (auto const& slot : *slots) {
+        CHECK(!(mask & GX::Bit(slot.carrier)), "%s carries in a read stream", GX::Signature(layout).c_str());
+        CHECK(slot.carrier != CS::Color && slot.carrier != CS::Normal, "colour/normal used as a carrier");
+        CHECK(!(used & GX::Bit(slot.carrier)), "%s reuses a carrier", GX::Signature(layout).c_str());
+        CHECK(slot.corner >= 1 && slot.corner < GX::Corners(in), "corner %d", slot.corner);
+        used |= GX::Bit(slot.carrier);
+      }
+      // Each read stream and carrier adds 16 bytes per vertex.
+      GX::Layout plain = layout;
+      plain.cornerStreams = 0;
+      CHECK(GX::BytesPerVertex(layout, {}) == GX::BytesPerVertex(plain, {}) + 16ull * (streams + slots->size()),
+            "%s bytes", GX::Signature(layout).c_str());
+    }
+  GX::Layout const colourUv{GX::InputTopology::Triangles, GX::OutputTopology::TriangleStrip, 3,
+                            static_cast<uint8_t>(GX::Bit(CS::Color) | GX::Bit(CS::UV0))};
+  CHECK(GX::Signature(colourUv) == "in=triangles out=triangle_strip max=3 corner=color+uv0", "%s",
+        GX::Signature(colourUv).c_str());
+  auto const slots = GX::CornerSlots(colourUv);
+  CHECK(slots && *slots == (std::vector<GX::CornerSlot>{{CS::Color, 1, CS::UV3}, {CS::Color, 2, CS::UV2},
+                                                         {CS::UV0, 1, CS::UV1}, {CS::UV0, 2, CS::Tangent}}),
+        "colour+uv0 slots");
+  CHECK(!GX::ParseSignature("in=points out=points max=1 corner=uv0"), "points take no corner streams");
+  CHECK(!GX::ParseSignature("in=triangles out=points max=3 corner=uv9"), "unknown corner stream");
+  CHECK(!GX::ParseSignature("in=triangles out=points max=3 corner=uv0+uv0"), "a stream listed twice");
+  CHECK(!GX::ParseSignature("in=triangles out=points max=3 corner=uv0+"), "a trailing +");
+  CHECK(GX::CornerStreamOfGlsl("in_TEXCOORD2") == CS::UV2 && !GX::CornerStreamOfGlsl("in_TEXCOORD4"), "glsl names");
+}
+
 static void Routing() {
   GR::Decision d{GR::Route::CpuV4, 4, "s0.p1.k2 7", "in=triangles out=triangle_strip max=6"};
   std::string program = "void main() {}\n" + GR::Tag(d) + "\n";
@@ -166,6 +216,7 @@ int main() {
   Expansion();
   Budgets();
   Signatures();
+  CornerStreams();
   Routing();
   std::printf("%d/%d checks passed\n", checks - failures, checks);
   return failures ? 1 : 0;

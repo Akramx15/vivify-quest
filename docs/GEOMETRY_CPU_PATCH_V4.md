@@ -187,10 +187,25 @@ new strip). Each mesh vertex carries a selector `(element, corner, primitive,
 not emit is moved outside the clip volume. Point output writes
 `gl_PointSize = 1.0`. `gl_PrimitiveIDIn` becomes the selector's primitive id.
 
+### Corner streams
+
+On line and triangle input the vertex stage may also read the normal,
+tangent, colour and UV0-UV3 (`in_NORMAL0`, `in_TANGENT0`, `in_COLOR0`,
+`in_TEXCOORD0..3`). Corner 0 reads each stream from its own channel, so a
+mesh that was never expanded still draws. Corners 1 and 2 read copies that
+the expanded mesh carries in channels the program does not read, taken in the
+order UV3, UV2, UV1, UV0, tangents (colours and normals are never carriers:
+Unity may store colours as 8-bit, and normals hold three floats). The
+signature lists the streams, for example
+`in=triangles out=triangle_strip max=3 corner=color+uv0`, and the runtime
+fills the carriers from the same assignment (`CornerSlots`). A program that
+reads more streams than the free channels can carry, an integer stream, or any
+other input is refused.
+
 Refused: instancing (`invocations`), multiple streams, adjacency input, array
 outputs, `gl_Layer`/`gl_ViewportIndex`, image stores, atomics, barriers,
-vertex inputs other than position on line and triangle input (corners can only
-carry positions), and vertex stages that read UV4-UV7 or `gl_VertexID`.
+corner streams beyond the free channels, and vertex stages that read UV4-UV7
+or `gl_VertexID`.
 Refused programs fall through to the kept translated stage (when the effect
 option asks for it), then the flat fallback.
 
@@ -252,7 +267,7 @@ and no watchdog fallbacks from V4 are reported.
 
 ## Not yet implemented
 
-- GLSL compile checks for the V4 fixtures (the host tests skip compiling when
-  glslangValidator is missing).
-- Corner attributes other than position for line and triangle input.
+- GLSL compile checks for the V4 fixtures run in CI (Validate workflow, which
+  installs glslang); the host tests skip compiling when glslangValidator is
+  missing.
 - Headset validation (Quest 2, Quest 3/3S, both eyes, frame time, memory).

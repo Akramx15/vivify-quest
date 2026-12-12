@@ -30,6 +30,8 @@ set(VIVIFY_CONVERT_SOURCES
     ${VIVIFY_ROOT}/src/VivifyDxbc.cpp
     ${VIVIFY_ROOT}/src/VivifyTriangleTessellation.cpp
     ${VIVIFY_ROOT}/src/VivifyGeometryLowering.cpp
+    ${VIVIFY_ROOT}/src/VivifyGeometryExpansion.cpp
+    ${VIVIFY_ROOT}/src/VivifyGeometryRouting.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/vivify_convert.cpp)
 
 option(VIVIFY_CONVERT_LTO "Link-time optimisation" ON)

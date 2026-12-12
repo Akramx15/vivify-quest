@@ -18,7 +18,9 @@ conversion cache version, and cached conversions are redone automatically.
   output, several emissions and primitive boundaries, branches and bounded
   loops. The runtime builds per-primitive meshes with strip-to-list
   conversion and memory budgets. Turn it on with "Geometry Patch V4 (exp.)";
-  V3 stays the default and the crash watchdog falls back to it.
+  V3 stays the default and the crash watchdog falls back to it. Line and
+  triangle programs can read the normal, tangent, colour and UV0-UV3 of
+  every corner.
 - **Geometry route diagnostics.** Each converted shader is tagged with the
   route it takes (native, CPU V3/V4, kept, single-view, flat, refused) and
   why, and the log lists them per level.

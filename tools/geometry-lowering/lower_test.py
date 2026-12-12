@@ -133,6 +133,14 @@ def glslang(*paths):
 # Geometry CPU Patch V4 fixtures: (label, vertex, geometry, fragment, signature).
 VS_POINTS = VS.replace("in vec4 in_POSITION0;\n", "in vec4 in_POSITION0;\nin vec4 in_COLOR0;\n").replace(
     "vs_TEXCOORD1 = world;", "vs_TEXCOORD1 = world * in_COLOR0.x;")
+# Triangles in, with a colour and a UV the geometry stage needs per corner.
+VS_CORNER = VS.replace("in vec4 in_POSITION0;\n", "in vec4 in_POSITION0;\nin vec4 in_COLOR0;\nin vec2 in_TEXCOORD0;\n").replace(
+    "vs_TEXCOORD1 = world;", "vs_TEXCOORD1 = world * in_COLOR0.x + vec4(in_TEXCOORD0, 0.0, 0.0);")
+# Five streams besides the position: more than the free channels carry.
+VS_CROWDED = VS.replace("in vec4 in_POSITION0;\n", "in vec4 in_POSITION0;\nin vec3 in_NORMAL0;\nin vec4 in_TANGENT0;\n"
+                        "in vec4 in_COLOR0;\nin vec2 in_TEXCOORD0;\nin vec2 in_TEXCOORD1;\n").replace(
+    "vs_TEXCOORD1 = world;",
+    "vs_TEXCOORD1 = world + vec4(in_NORMAL0, 0.0) + in_TANGENT0 + in_COLOR0 + vec4(in_TEXCOORD0, in_TEXCOORD1);")
 
 
 def gs_with(layout_in, layout_out, body):
@@ -179,7 +187,23 @@ V4_CASES = [
                                             "  for (int j = 0; j < 2; j++) {\n    for (int i = 0; i <= 1; ++i) {\n" +
                                             put("gl_in[i + j].gl_Position", "vec4(float(i))") + "    }\n  }\n"),
      "in=triangles out=triangle_strip max=6"),
+    ("v4 per-corner colour and UV", VS_CORNER, GS_WIREFRAME, "in=triangles out=triangle_strip max=3 corner=color+uv0"),
 ]
+
+# What a corner-stream program must declare and read: corner 0 from the
+# stream's own channel, corners 1 and 2 from UV3, UV2 (colour) and UV1,
+# the tangents (UV0), as GeometryExpansion::CornerSlots assigns them.
+V4_CORNER_LINES = {
+    "v4 per-corner colour and UV": [
+        "in vec4 in_COLOR0;", "in vec2 in_TEXCOORD0;", "in vec4 in_TEXCOORD3;", "in vec4 in_TEXCOORD2;",
+        "in vec2 in_TEXCOORD1;", "in vec2 in_TANGENT0;",
+        "vivify_corner_in_COLOR0 = in_COLOR0;",
+        "vivify_corner_in_COLOR0 = (vivify_prepared ? in_TEXCOORD3 : in_COLOR0);",
+        "vivify_corner_in_COLOR0 = (vivify_prepared ? in_TEXCOORD2 : in_COLOR0);",
+        "vivify_corner_in_TEXCOORD0 = (vivify_prepared ? in_TEXCOORD1 : in_TEXCOORD0);",
+        "vivify_corner_in_TEXCOORD0 = (vivify_prepared ? in_TANGENT0 : in_TEXCOORD0);",
+    ],
+}
 
 V4_REFUSED = {
     "more than 16 vertices": GS_WIREFRAME.replace("max_vertices = 3", "max_vertices = 32"),
@@ -305,6 +329,11 @@ def check_v4(tool, write, frag):
             problems.append("no corner channel")
         if "out=points" in signature and "gl_PointSize = 1.0;" not in out:
             problems.append("no point size")
+        for line in V4_CORNER_LINES.get(label, []):
+            if line not in out:
+                problems.append("missing " + line)
+        if label in V4_CORNER_LINES and ("world * in_COLOR0" in out or "vec4(in_TEXCOORD0," in out):
+            problems.append("a corner stream read directly")
         if problems:
             print(f"FAIL {label}: " + ", ".join(problems))
             failures += 1
@@ -325,15 +354,23 @@ def check_v4(tool, write, frag):
             failures += 1
         else:
             print(f"ok   v4 refuses {label}: {run.stderr.strip()}")
-    # Triangles in: the vertex stage may read only the position.
-    vs = write("v4.vert.txt", VS_POINTS)
-    gs = write("v4.geom.txt", GS_WIREFRAME)
-    run = subprocess.run([tool, "--v4", vs, gs], capture_output=True, text=True)
-    if run.returncode == 0:
-        print("FAIL v4 refuse a colour stream on triangles: was lowered")
-        failures += 1
-    else:
-        print(f"ok   v4 refuses a colour stream on triangles: {run.stderr.strip()}")
+    # Triangles in: per-corner streams are limited by the free channels, and
+    # streams outside position, normal, tangent, colour and UV0-UV3 are refused.
+    refused_vs = {
+        "more corner streams than free channels": VS_CROWDED,
+        "a corner stream outside the carried set": VS.replace("in vec4 in_POSITION0;\n",
+                                                              "in vec4 in_POSITION0;\nin vec4 in_BLENDWEIGHTS0;\n").replace(
+            "vs_TEXCOORD1 = world;", "vs_TEXCOORD1 = world * in_BLENDWEIGHTS0.x;"),
+    }
+    for label, vs_text in refused_vs.items():
+        vs = write("v4.vert.txt", vs_text)
+        gs = write("v4.geom.txt", GS_WIREFRAME)
+        run = subprocess.run([tool, "--v4", vs, gs], capture_output=True, text=True)
+        if run.returncode == 0:
+            print(f"FAIL v4 refuse {label}: was lowered")
+            failures += 1
+        else:
+            print(f"ok   v4 refuses {label}: {run.stderr.strip()}")
     return failures
 
 

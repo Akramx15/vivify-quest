@@ -36,7 +36,9 @@ def build_conv():
                     os.path.join(ROOT, "src", "VivifySerializedFile.cpp"),
                     os.path.join(ROOT, "src", "VivifyDxbc.cpp"),
                     os.path.join(ROOT, "src", "VivifyTriangleTessellation.cpp"),
-                    os.path.join(ROOT, "src", "VivifyGeometryLowering.cpp")], check=True)
+                    os.path.join(ROOT, "src", "VivifyGeometryLowering.cpp"),
+                    os.path.join(ROOT, "src", "VivifyGeometryExpansion.cpp"),
+                    os.path.join(ROOT, "src", "VivifyGeometryRouting.cpp")], check=True)
     return out
 
 
