@@ -8,8 +8,18 @@
 namespace Vivify::GeometryExpansion {
 namespace {
 
-bool CheckedMul(uint64_t a, uint64_t b, uint64_t& out) { return !__builtin_mul_overflow(a, b, &out); }
-bool CheckedAdd(uint64_t a, uint64_t b, uint64_t& out) { return !__builtin_add_overflow(a, b, &out); }
+// Portable (MSVC has no __builtin_*_overflow): false when the result does
+// not fit, and then out is left unchanged.
+bool CheckedMul(uint64_t a, uint64_t b, uint64_t& out) {
+  if (a != 0 && b > std::numeric_limits<uint64_t>::max() / a) return false;
+  out = a * b;
+  return true;
+}
+bool CheckedAdd(uint64_t a, uint64_t b, uint64_t& out) {
+  if (b > std::numeric_limits<uint64_t>::max() - a) return false;
+  out = a + b;
+  return true;
+}
 
 std::string Number(uint64_t value) { return std::to_string(value); }
 
