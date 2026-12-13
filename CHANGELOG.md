@@ -140,11 +140,48 @@ before it can gate a download.
   remain active, it requests the game's normal pause-menu exit and records the
   failure in Vivify's logs. If the pause-menu exit cannot complete, it saves
   the disabled settings and requests an orderly game shutdown as a last resort.
+- **Auto Off CustomModels and Auto Off ReeSabers** (Gameplay) replace "Map
+  Sabers Turn Off Saber Mods": on a map with its own saber, each saber mod is
+  switched off, or kept, on its own. Both start from the old setting's value.
+- **Bundle Corruption Checks** (Maintenance, on by default): every asset
+  bundle Vivify loads (a map's own, a download, a conversion) has its SHA-256,
+  size and time kept beside it in `<bundle>.sha256`, and is checked against
+  it before it loads, once per launch (ARMv8 SHA instructions where the
+  headset has them, checked against the plain code first). A bundle that
+  hashes differently while its size and time say nothing rewrote it is
+  damaged: a damaged conversion is removed and made again, a damaged Quest
+  bundle downloaded again (or the PC build converted), and otherwise the play
+  button says the map's bundle is damaged. A download is read back and must
+  hash as what was received. A rewritten file is recorded again. Host tests:
+  tools/bundleintegrity.
+- **Replace Replay With Replay4Vivify** (Maintenance, full 1.40.8 build):
+  switches Metalit's Replay off (its library kept in
+  Mods/Vivify/DisabledMods) and Replay4Vivify on, downloading it from this
+  version's release if it is not installed. Off brings Replay back and
+  switches Replay4Vivify off. Takes effect at the next start; a Replay
+  installed again by a mod manager is switched off again at launch. Host
+  tests: tools/replayswap.
 
 ### Fixed
 
 - Fixed a Quest Android compile error in the geometry watchdog's renderer
   activity check by using Unity's `GameObject` wrapper correctly.
+- **Replays render as Vivify replays with either Replay mod installed.** With
+  Replay and Replay4Vivify both loaded, Vivify asked only Replay4Vivify
+  whether a replay was playing or rendering, so a replay started from
+  Replay's button was drawn as live play (headset camera, no single-view
+  programs) and rendered blank or wrong. Both are asked now. The updater no
+  longer installs Replay4Vivify beside Replay (they load together and render
+  wrong) unless Replace Replay With Replay4Vivify is on; the log says when
+  both are installed.
+- **ReeSabers is switched off fully on a map with its own saber.** Its blades
+  and trails could come back: only a renderer's first material was checked
+  for ReeSabers' shaders, the ones it turned back on stayed on until the next
+  sweep (ten seconds), and its kept tricks saber was hidden again only every
+  30th frame. Every material is checked, whatever was switched off is kept off
+  every quarter second (every frame for the tricks saber), and the sweep runs
+  every three seconds. In a replay the tricks saber is not kept (a replay has
+  no trick input), so ReeSabers is off there too.
 
 ## [0.16.11] - beta 12
 

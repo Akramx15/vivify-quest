@@ -1861,15 +1861,53 @@ void Runtime::RestoreGameMirrors() {
 // in a replay render the sabers did not move as recorded. Their objects are
 // switched off for the level, by the namespace or name of their components
 // (ReeSabers' source is not public; any class naming it is taken as its).
-static bool IsSaberModClass(Il2CppClass const* klass) {
+// Which saber mod a class is from (0.16.12): each has its own auto-off setting.
+enum class SaberMod { None, CustomModels, ReeSabers };
+
+static SaberMod SaberModOf(Il2CppClass const* klass) {
   for (int depth = 0; klass != nullptr && depth < 6; ++depth, klass = klass->parent) {
     std::string ns = klass->namespaze ? klass->namespaze : "";
     std::string name = klass->name ? klass->name : "";
     for (auto* text : {&ns, &name})
       std::transform(text->begin(), text->end(), text->begin(), [](unsigned char c) { return std::tolower(c); });
-    if (ns.starts_with("custommodels") || ns.starts_with("qosmetics") || ns.find("reesaber") != std::string::npos ||
-        name.find("reesaber") != std::string::npos)
-      return true;
+    if (ns.find("reesaber") != std::string::npos || name.find("reesaber") != std::string::npos)
+      return SaberMod::ReeSabers;
+    if (ns.starts_with("custommodels") || ns.starts_with("qosmetics")) return SaberMod::CustomModels;
+  }
+  return SaberMod::None;
+}
+
+static bool IsSaberModClass(Il2CppClass const* klass) {
+  return SaberModOf(klass) != SaberMod::None;
+}
+
+// Whether this saber mod's auto-off setting is on.
+static bool SaberModAutoOff(SaberMod mod) {
+  switch (mod) {
+    case SaberMod::CustomModels: return GetAutoOffCustomModelsForMapSabers();
+    case SaberMod::ReeSabers: return GetAutoOffReeSabersForMapSabers();
+    default: return false;
+  }
+}
+
+static bool AutoOffClass(Il2CppClass const* klass) {
+  return SaberModAutoOff(SaberModOf(klass));
+}
+
+static char const* AutoOffSettingName(Il2CppClass const* klass) {
+  return SaberModOf(klass) == SaberMod::ReeSabers ? "Auto Off ReeSabers" : "Auto Off CustomModels";
+}
+
+// Whether any of a renderer's materials draws with a ReeSabers shader
+// ("Ree/..."). 0.15.52 looked at the first material only, and a blade whose
+// first material was another shader stayed on.
+static bool DrawsWithReeShader(UnityEngine::Renderer* renderer) {
+  auto materials = renderer->get_sharedMaterials();
+  if (!materials) return false;
+  for (auto entry : materials) {
+    auto* material = entry.unsafePtr();
+    auto* shader = IsManagedAlive(material) ? material->get_shader().unsafePtr() : nullptr;
+    if (IsManagedAlive(shader) && ToStdString(shader->get_name()).starts_with("Ree/")) return true;
   }
   return false;
 }
@@ -1931,7 +1969,7 @@ bool Runtime::SuppressSaberMods(GlobalNamespace::SaberModelController* smc, Glob
   auto* saberObject = saber->get_gameObject().unsafePtr();
   auto* saberTransform = saber->get_transform().unsafePtr();
   if (!IsAlive(saberObject) || !IsAlive(saberTransform)) return false;
-  bool const controllerIsMods = IsAlive(smc) && IsSaberModClass(reinterpret_cast<Il2CppObject*>(smc)->klass);
+  bool const controllerIsMods = IsAlive(smc) && AutoOffClass(reinterpret_cast<Il2CppObject*>(smc)->klass);
   auto behaviours = saberObject->GetComponentsInChildren<UnityEngine::MonoBehaviour*>(true);
   for (int i = 0; behaviours && i < behaviours.size(); i++) {
     auto* behaviour = behaviours[i];
@@ -1943,14 +1981,15 @@ bool Runtime::SuppressSaberMods(GlobalNamespace::SaberModelController* smc, Glob
     // moved off it onto the game's saber by the caller before spawning.
     bool const isController = controllerIsMods && behaviour == static_cast<UnityEngine::MonoBehaviour*>(smc);
     if (!isController && !IsSaberModSaberObject(gameObject, klass)) continue;
+    if (!isController && !AutoOffClass(klass)) continue;
     if (!isController && HoldsMapSaber(gameObject->get_transform().unsafePtr(), _saberReplacements)) continue;
     if (!isController && KeepReeSaberForTricks(gameObject, klass)) continue;
     gameObject->SetActive(false);
     _suppressedSaberModObjects.push_back(gameObject);
     if (_suppressedSaberModClasses.insert(ClassLabel(klass)).second)
       PaperLogger.info("Vivify: this map has its own saber, so '{}' ({}) from another saber mod is off for this "
-                       "level; 'Map Sabers Turn Off Saber Mods' in settings keeps it",
-                       ToStdString(gameObject->get_name()), ClassLabel(klass));
+                       "level; '{}' off in settings keeps it",
+                       ToStdString(gameObject->get_name()), ClassLabel(klass), AutoOffSettingName(klass));
   }
   return controllerIsMods;
 }
@@ -1968,7 +2007,19 @@ void Runtime::SweepSaberMods() {
   });
   if (!mapSaber) return;
   float const now = UnityEngine::Time::get_unscaledTime();
-  float const interval = _saberModSweeps < 5 ? 1.0f : 10.0f;
+  // What was switched off stays off (0.16.12): ReeSabers turns its renderers
+  // and objects back on (colour changes, a thrown saber coming back), and
+  // they showed until the next sweep, up to ten seconds later.
+  if (now < _lastSaberModReapply || now - _lastSaberModReapply >= 0.25f) {
+    _lastSaberModReapply = now;
+    for (auto* gameObject : _suppressedSaberModObjects)
+      if (IsAlive(gameObject) && gameObject->get_activeSelf()) gameObject->SetActive(false);
+    for (auto* renderer : _suppressedSaberModRenderers)
+      if (IsAlive(renderer) && renderer->get_enabled()) renderer->set_enabled(false);
+  }
+  // Every second for the first five, then every three (ten before 0.16.12,
+  // which left a ReeSabers saber made later in the level on for seconds).
+  float const interval = _saberModSweeps < 5 ? 1.0f : 3.0f;
   if (now >= _lastSaberModSweep && now - _lastSaberModSweep < interval) return;
   _lastSaberModSweep = now;
   _saberModSweeps++;
@@ -1979,7 +2030,7 @@ void Runtime::SweepSaberMods() {
     auto const* klass = reinterpret_cast<Il2CppObject*>(behaviour)->klass;
     auto* gameObject = behaviour->get_gameObject().unsafePtr();
     if (!IsAlive(gameObject) || !gameObject->get_activeSelf()) continue;
-    if (!IsSaberModSaberObject(gameObject, klass)) continue;
+    if (!IsSaberModSaberObject(gameObject, klass) || !AutoOffClass(klass)) continue;
     auto* transform = gameObject->get_transform().unsafePtr();
     // Never an object that holds a saber or the map's own model or trail.
     bool holdsOurs = HoldsMapSaber(transform, _saberReplacements);
@@ -1993,19 +2044,16 @@ void Runtime::SweepSaberMods() {
     _suppressedSaberModObjects.push_back(gameObject);
     if (_suppressedSaberModClasses.insert(ClassLabel(klass)).second)
       PaperLogger.info("Vivify: this map has its own saber, so '{}' ({}) from another saber mod is off for this "
-                       "level; 'Map Sabers Turn Off Saber Mods' in settings keeps it",
-                       ToStdString(gameObject->get_name()), ClassLabel(klass));
+                       "level; '{}' off in settings keeps it",
+                       ToStdString(gameObject->get_name()), ClassLabel(klass), AutoOffSettingName(klass));
   }
+  if (!GetAutoOffReeSabersForMapSabers()) return;
   int reeRenderers = 0;
   auto renderers = UnityEngine::Object::FindObjectsOfType<UnityEngine::Renderer*>();
   for (int i = 0; renderers && i < renderers.size(); i++) {
     auto* renderer = renderers[i];
     if (!IsAlive(renderer) || !renderer->get_enabled()) continue;
-    auto* material = renderer->get_sharedMaterial().unsafePtr();
-    auto* shader = IsAlive(material) ? material->get_shader().unsafePtr() : nullptr;
-    if (!IsAlive(shader)) continue;
-    std::string const shaderName = ToStdString(shader->get_name());
-    if (!shaderName.starts_with("Ree/")) continue;
+    if (!DrawsWithReeShader(renderer)) continue;
     if (HoldsMapSaber(renderer->get_transform().unsafePtr(), _saberReplacements)) continue;
     renderer->set_enabled(false);
     _suppressedSaberModRenderers.push_back(renderer);
@@ -2059,7 +2107,10 @@ float AngleDegrees(UnityEngine::Quaternion a, UnityEngine::Quaternion b) {
 }  // namespace
 
 bool Runtime::KeepReeSaberForTricks(UnityEngine::GameObject* gameObject, Il2CppClass const* klass) {
-  if (!GetReeSabersTricksOnMapSabers() || !IsReeSaberController(klass) || !IsAlive(gameObject)) return false;
+  // Not in a replay (0.16.12): a replay has no trick input, and ReeSaber kept
+  // running there only showed through when it turned its renderers back on.
+  if (!GetReeSabersTricksOnMapSabers() || GetReplayPlaying() || !IsReeSaberController(klass) || !IsAlive(gameObject))
+    return false;
   auto* transform = gameObject->get_transform().unsafePtr();
   if (!IsAlive(transform)) return false;
   HideRenderersUnder(gameObject, _suppressedSaberModRenderers, _saberReplacements);
@@ -2102,11 +2153,15 @@ void Runtime::UndoReeTrickPoses() {
 void Runtime::FollowReeSabersTricks() {
   UndoReeTrickPoses();
   if (_reeTrickSabers.empty() || _currentBeatmapData == nullptr || _isResetting) return;
-  // ReeSabers can turn its renderers (or a thrown copy's) back on.
-  bool const rehide = ++_reeTrickFrames % 30 == 0;
+  // ReeSabers can turn its renderers (or a thrown copy's) back on: every
+  // frame now (0.16.12), not every 30th, which let them show for half a
+  // second. A new renderer under it is looked for every 30th frame.
+  bool const rescan = ++_reeTrickFrames % 30 == 0;
+  for (auto* renderer : _suppressedSaberModRenderers)
+    if (IsAlive(renderer) && renderer->get_enabled()) renderer->set_enabled(false);
   for (auto& entry : _reeTrickSabers) {
     if (!IsAlive(entry.ree) || !IsAlive(entry.saber)) continue;
-    if (rehide) HideRenderersUnder(entry.ree->get_gameObject().unsafePtr(), _suppressedSaberModRenderers, _saberReplacements);
+    if (rescan) HideRenderersUnder(entry.ree->get_gameObject().unsafePtr(), _suppressedSaberModRenderers, _saberReplacements);
     auto* saberTransform = entry.saber->get_transform().unsafePtr();
     UnityEngine::Vector3 const saberPosition = saberTransform->get_position();
     UnityEngine::Quaternion const saberRotation = saberTransform->get_rotation();
@@ -2180,6 +2235,7 @@ void Runtime::RestoreSaberMods() {
   _suppressedSaberModClasses.clear();
   _lastSaberModSweep = -100.0f;
   _saberModSweeps = 0;
+  _lastSaberModReapply = -100.0f;
   _mapSaberReplacesSaber = false;
 }
 
@@ -2452,9 +2508,8 @@ void Runtime::ApplySaberTrailVisuals(GlobalNamespace::SaberModelController* smc,
   auto* sourceTrail = smc->____saberTrail.unsafePtr();
   // A saber mod's trail (CustomModels' CustomSaberTrail) is switched off with
   // its saber on a map with its own (0.15.51): follow the saber instead.
-  bool const modsTrail = IsAlive(sourceTrail) && GetTurnOffSaberModsForMapSabers() &&
-                         (IsSaberModClass(reinterpret_cast<Il2CppObject*>(sourceTrail)->klass) ||
-                          IsSaberModClass(reinterpret_cast<Il2CppObject*>(smc)->klass));
+  bool const modsTrail = IsAlive(sourceTrail) && (AutoOffClass(reinterpret_cast<Il2CppObject*>(sourceTrail)->klass) ||
+                                                  AutoOffClass(reinterpret_cast<Il2CppObject*>(smc)->klass));
   bool const hasOwnTrail = !modsTrail && IsAlive(sourceTrail) &&
                            IsAlive(sourceTrail->____trailRendererPrefab.unsafePtr()) &&
                            IsAlive(sourceTrail->____trailRenderer.unsafePtr());

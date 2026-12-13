@@ -9,6 +9,7 @@
 #include "VivifyComponents.hpp"
 #include "VivifyBundleConvert.hpp"
 #include "VivifyNetPolicy.hpp"
+#include "VivifyBundleIntegrity.hpp"
 #include "VivifyTextureDecode.hpp"
 #include "VivifyReport.hpp"
 #include "VivifyZip.hpp"
@@ -263,9 +264,46 @@ std::string ConversionMarkerPath(std::string const& destPath) {
   return destPath + ".version";
 }
 
+// SHA-256 corruption protection (0.16.12): whether a bundle may be loaded,
+// checked against the hash kept beside it (VivifyBundleIntegrity).
+bool BundleIntact(std::string const& path) {
+  namespace BI = Vivify::BundleIntegrity;
+  if (!BI::Enabled()) return true;
+  auto const started = std::chrono::steady_clock::now();
+  auto const result = BI::Verify(path);
+  if (result.hashed) {
+    auto const ms =
+        std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count();
+    PaperLogger.info("Vivify bundle check: '{}' {} (SHA-256 {}, {} ms{})", path, BI::StatusName(result.status),
+                     result.actual.empty() ? std::string("-") : result.actual.substr(0, 16), ms,
+                     BI::UsingHardwareSha() ? "" : ", no hardware SHA");
+  }
+  if (result.status == BI::Status::Mismatch) {
+    PaperLogger.warn("Vivify bundle check: '{}' is damaged: its SHA-256 is {}, recorded as {}; it is not loaded", path,
+                     result.actual, result.expected);
+    return false;
+  }
+  // Not readable now (or written to while read): left to the load to fail
+  // as it did before, rather than called damaged.
+  return true;
+}
+
+// A damaged conversion is removed with its marker and record, so it is made
+// again instead of loaded.
+bool ConvertedBundleIntact(std::string const& destPath) {
+  if (BundleIntact(destPath)) return true;
+  std::error_code ec;
+  std::filesystem::remove(destPath, ec);
+  std::filesystem::remove(destPath + ".version", ec);
+  Vivify::BundleIntegrity::Forget(destPath);
+  PaperLogger.warn("Vivify bundle check: removed the damaged conversion '{}'; it is converted again", destPath);
+  return false;
+}
+
 // A cached conversion counts only if it was produced by this converter, the
 // same way this session would produce it. A bundle with no marker beside it
-// came from a build that predates them.
+// came from a build that predates them. Since 0.16.12 it also has to match
+// the SHA-256 recorded when it was written.
 bool CachedConversionIsCurrent(std::string const& destPath) {
   std::error_code ec;
   if (!std::filesystem::exists(destPath, ec) || ec) return false;
@@ -274,10 +312,18 @@ bool CachedConversionIsCurrent(std::string const& destPath) {
   if (!(marker >> version)) return false;
   int split = 0;
   if (!(marker >> split)) split = 0;
-  return version == kBundleConversionVersion && split == ConversionSplitMode();
+  if (version != kBundleConversionVersion || split != ConversionSplitMode()) return false;
+  marker.close();
+  return ConvertedBundleIntact(destPath);
 }
 
 void MarkConversionCurrent(std::string const& destPath) {
+  // The hash it is checked against from now on (0.16.12).
+  if (!Vivify::BundleIntegrity::Enabled()) {
+    Vivify::BundleIntegrity::Forget(destPath);
+  } else if (!Vivify::BundleIntegrity::RecordFile(destPath)) {
+    PaperLogger.warn("Vivify could not record the SHA-256 of '{}'; it is recorded the next time it loads", destPath);
+  }
   std::ofstream marker(ConversionMarkerPath(destPath), std::ios::out | std::ios::trunc);
   if (!marker) {
     PaperLogger.warn("Vivify could not record the converter version beside '{}'; the bundle will "
@@ -442,6 +488,11 @@ BundleConversionOutcome RunBundleConversion(std::string const& source, std::stri
 }
 
 BundleConversionOutcome RunBundleConversionUnclaimed(std::string const& source, std::string const& dest) {
+  // A damaged source would make a damaged conversion, or none (0.16.12).
+  if (!BundleIntact(source)) {
+    return {BundleConvert::Status::Corrupt,
+            "the source bundle is damaged (its SHA-256 does not match the one recorded for it)"};
+  }
   if (GetTranslateShadersOnConversion() && TranslationCrashedBefore(dest)) {
     auto const result = BundleConvert::ConvertToAndroid(source, dest);
     // Marked current, unlike the setting's retarget-only path: this is the
@@ -1185,7 +1236,11 @@ void Runtime::SelectBundleForLevel() {
                    BoolText(GetCrashRecovery()), BoolText(GetGameMirrors()), BoolText(GetMapSabers()));
 
   std::string const androidBundlePath = JoinPath(_selectedLevelPath, std::string(kBundleFile));
-  bool const androidExists = std::filesystem::exists(androidBundlePath);
+  // A damaged Quest bundle (0.16.12) counts as none: it is downloaded again
+  // if Info.dat says how, else the PC build is converted.
+  bool const androidOnDisk = std::filesystem::exists(androidBundlePath);
+  bool const androidDamaged = androidOnDisk && !BundleIntact(androidBundlePath);
+  bool const androidExists = androidOnDisk && !androidDamaged;
   // "Use Windows Bundle For This Map" (0.14.29): the map's PC build is
   // converted and played even though it ships a Quest one -- for a Quest build
   // that draws less than its PC build does on this headset.
@@ -1257,6 +1312,11 @@ void Runtime::SelectBundleForLevel() {
     return;
   }
   if (TryDownloadPcBundle(_selectedLevelPath)) return;
+  if (androidDamaged) {
+    PaperLogger.warn("Vivify: '{}' has a damaged Android bundle and nothing to replace it with", _selectedLevelPath);
+    SongCore::API::PlayButton::DisablePlayButton("Vivify", "This map's Vivify bundle is damaged. Redownload the map.");
+    return;
+  }
   PaperLogger.warn("Vivify: '{}' has no Android bundle, no PC bundle to convert, and no bundle checksum in "
                    "Info.dat to download one by", _selectedLevelPath);
   SongCore::API::PlayButton::DisablePlayButton("Vivify", "No Vivify assets found for this map.");
@@ -2284,6 +2344,17 @@ void Runtime::DownloadBundleTo(uint32_t checksum, std::string const& destPath, s
           if (os.good()) std::filesystem::rename(partPath, bundlePath, ec);
           written = os.good() && !ec;
           if (!written) std::filesystem::remove(partPath, ec);
+          // Read back and recorded by its SHA-256 (0.16.12): a write that
+          // went wrong is caught here instead of at load.
+          if (written && !Vivify::BundleIntegrity::Enabled()) {
+            Vivify::BundleIntegrity::Forget(bundlePath);
+          } else if (written && !Vivify::BundleIntegrity::RecordWrittenFile(bundlePath, bytes.data(), bytes.size())) {
+            PaperLogger.warn("Vivify bundle download failed: '{}' did not read back as what was downloaded; removed",
+                             bundlePath);
+            std::filesystem::remove(bundlePath, ec);
+            Vivify::BundleIntegrity::Forget(bundlePath);
+            written = false;
+          }
         }
       } else {
         PaperLogger.warn("Vivify bundle download failed: '{}' is not an asset bundle ({} bytes); not saved",
@@ -2645,6 +2716,16 @@ void Runtime::PreloadBundle(std::string const& bundlePath) {
   if (_mainBundle != nullptr && UnityEngine::Object::op_Implicit_bool(_mainBundle)) {
     _mainBundle->Unload(true);
     _mainBundle = nullptr;
+  }
+  // Checked against its SHA-256 (0.16.12); a hash already checked this
+  // launch is not read again, so this is free after selection.
+  bool const ownBundle = bundlePath.rfind(ConvertedBundleCacheDir(), 0) == 0;
+  if (!(ownBundle ? ConvertedBundleIntact(bundlePath) : BundleIntact(bundlePath))) {
+    _preloadedBundlePath.clear();
+    SongCore::API::PlayButton::DisablePlayButton(
+        "Vivify", ownBundle ? "A converted bundle was damaged. Select the map again to convert it again."
+                            : "This map's Vivify bundle is damaged. Redownload the map.");
+    return;
   }
   _preloadedBundlePath = bundlePath;
   if (TranslationCrashedBefore(bundlePath)) {
@@ -3078,6 +3159,10 @@ void Runtime::LoadMainBundle() {
   }
   if (GetVivifyDebugLogging()) {
     PaperLogger.info("Vivify loading asset bundle: path='{}'", bundlePath);
+  }
+  if (!BundleIntact(bundlePath)) {
+    PaperLogger.warn("Vivify asset bundle not loaded: '{}' is damaged", bundlePath);
+    return;
   }
   _mainBundle = UnityEngine::AssetBundle::LoadFromFile(StringW(bundlePath));
   if (_mainBundle == nullptr) {

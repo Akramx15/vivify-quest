@@ -25,6 +25,7 @@
 #include "VivifyReport.hpp"
 #include "VivifyRecovery.hpp"
 #include "VivifyGeometryRouting.hpp"
+#include "VivifyBundleIntegrity.hpp"
 #include <string>
 #include <string_view>
 #include <fstream>
@@ -116,6 +117,15 @@ constexpr std::string_view kSaberLightsConfigKey = "saberLightsOnMapObjects";
 // sabers (CustomModels, ReeSabers) are switched off for the level, so the
 // map's model and trail are what is drawn and follow the saber (0.15.51).
 constexpr std::string_view kTurnOffSaberModsConfigKey = "turnOffSaberModsForMapSabers";
+// The same, one setting per saber mod (0.16.12): CustomModels (and Qosmetics)
+// and ReeSabers. They start from turnOffSaberModsForMapSabers, which is kept
+// only for that.
+constexpr std::string_view kAutoOffCustomModelsConfigKey = "autoOffCustomModelsForMapSabers";
+constexpr std::string_view kAutoOffReeSabersConfigKey = "autoOffReeSabersForMapSabers";
+// SHA-256 corruption protection on every bundle (0.16.12).
+constexpr std::string_view kBundleIntegrityConfigKey = "bundleIntegrityChecks";
+// Metalit's Replay switched off for Replay4Vivify (0.16.12, Maintenance).
+constexpr std::string_view kReplaceReplayConfigKey = "replaceReplayWithReplay4Vivify";
 // ReeSabers' tricks (spin, throw) move the map's saber too (0.16.11): its own
 // saber keeps running, unseen, and the map's follows what a trick does to it.
 constexpr std::string_view kReeSabersTricksConfigKey = "reeSabersTricksOnMapSabers";
@@ -241,6 +251,10 @@ bool gMapReflectionProbes = true;
 bool gMapSabers = true;
 bool gSaberLights = false;
 bool gTurnOffSaberMods = true;
+bool gAutoOffCustomModels = true;
+bool gAutoOffReeSabers = true;
+bool gBundleIntegrity = true;
+bool gReplaceReplay = false;
 bool gReeSabersTricks = true;
 bool gFlatScreenGuard = true;
 // The game's own mirrors during a Vivify map (0.15.18); per map only.
@@ -795,10 +809,24 @@ char const* SettingHint(std::u16string_view label) {
       {u"Auto Effect Resolution",
        "Lowers the effect resolution by itself while a map runs slowly, and raises it again when there is "
        "room. The separate-eye prototype keeps effects at 100% and ignores automatic scaling."},
+      {u"Replace Replay With Replay4Vivify",
+       "On: Metalit's Replay is switched off and Replay4Vivify, its fork for Vivify maps, is used instead "
+       "(downloaded if it is not installed). With both loaded, replays render wrong. Replay is kept, and turning "
+       "this off brings it back. Takes effect after a restart."},
+      {u"Bundle Corruption Checks",
+       "On (default): every asset bundle (a map's own, a download, a conversion) has a SHA-256 hash kept beside it "
+       "and is checked against it before it loads, once per launch. A damaged conversion is redone, a damaged "
+       "download fetched again, and a damaged map bundle is not loaded."},
+      {u"Auto Off CustomModels",
+       "On (default): on a map with its own saber, CustomModels' (and Qosmetics') saber and trail are switched off "
+       "for the level, so the map's saber is what you see. Off: your CustomModels saber stays."},
+      {u"Auto Off ReeSabers",
+       "On (default): on a map with its own saber, ReeSabers' blades and trails are switched off for the level, so "
+       "the map's saber is what you see. Off: your ReeSabers saber stays."},
       {u"ReeSabers Tricks On Map Sabers",
        "On (default): on a map with its own saber, ReeSabers' tricks (spin, throw) move the map's saber. ReeSabers' "
        "own saber keeps running unseen and the map's follows it. The map's trail stays with your hand. Off: "
-       "ReeSabers' saber is switched off with the other saber mods."},
+       "ReeSabers' saber is switched off with the other saber mods. Needs Auto Off ReeSabers; not used in replays."},
       {u"Auto Tessellation Maps",
        "On (default): a map whose shaders tessellate (Lifelike's grass) turns on the Separate-Eye Renderer and "
        "Triangle Tessellation for itself, which draw that grass; other maps are unchanged. Slower on that map. "
@@ -1587,8 +1615,10 @@ void RegisterModSettings() {
                [](bool value) { SetBoolConfigValue(kMapSabersConfigKey, value, gMapSabers); });
         toggle(u"Saber Lights On Map Objects", gSaberLights,
                [](bool value) { SetBoolConfigValue(kSaberLightsConfigKey, value, gSaberLights); });
-        toggle(u"Map Sabers Turn Off Saber Mods", gTurnOffSaberMods,
-               [](bool value) { SetBoolConfigValue(kTurnOffSaberModsConfigKey, value, gTurnOffSaberMods); });
+        toggle(u"Auto Off CustomModels", gAutoOffCustomModels,
+               [](bool value) { SetBoolConfigValue(kAutoOffCustomModelsConfigKey, value, gAutoOffCustomModels); });
+        toggle(u"Auto Off ReeSabers", gAutoOffReeSabers,
+               [](bool value) { SetBoolConfigValue(kAutoOffReeSabersConfigKey, value, gAutoOffReeSabers); });
         toggle(u"ReeSabers Tricks On Map Sabers", gReeSabersTricks,
                [](bool value) { SetBoolConfigValue(kReeSabersTricksConfigKey, value, gReeSabersTricks); });
         toggle(u"No Vivify Visuals In Multiplayer", GetDisableVisualsInMultiplayer(), [](bool value) {
@@ -1806,6 +1836,23 @@ void RegisterModSettings() {
         }
 
         advancedCategory("Maintenance");
+        advanced(toggle(u"Bundle Corruption Checks", gBundleIntegrity, [](bool value) {
+          SetBoolConfigValue(kBundleIntegrityConfigKey, value, gBundleIntegrity);
+          Vivify::BundleIntegrity::SetEnabled(gBundleIntegrity);
+        }));
+        if (Vivify::Updater::Replay4VivifyAvailable()) {
+          advanced(toggle(u"Replace Replay With Replay4Vivify", gReplaceReplay, [](bool value) {
+            if (Vivify::Updater::Busy()) {
+              SetConvertStatusText("An update is being installed; try again when it is done");
+              return;
+            }
+            bool const was = gReplaceReplay;
+            SetBoolConfigValue(kReplaceReplayConfigKey, value, gReplaceReplay);
+            if (gReplaceReplay == was) return;  // the menu being built, or no change
+            SetConvertStatusText(value ? "Switching Replay off for Replay4Vivify..." : "Switching Replay back on...");
+            Vivify::Updater::SetReplayReplaced(value, [](std::string const& text) { SetConvertStatusText(text); });
+          }));
+        }
         // A cached conversion is keyed on the source bundle, so it is reused even
         // after the converter itself has been fixed. This picks fixes up.
         advanced(button(u"Force Reconvert All", []() { startConversion(true); }));
@@ -2038,7 +2085,19 @@ bool GetSaberLightsOnMapObjects() {
 }
 
 bool GetTurnOffSaberModsForMapSabers() {
-  return gTurnOffSaberMods;
+  return gAutoOffCustomModels || gAutoOffReeSabers;
+}
+
+bool GetAutoOffCustomModelsForMapSabers() {
+  return gAutoOffCustomModels;
+}
+
+bool GetAutoOffReeSabersForMapSabers() {
+  return gAutoOffReeSabers;
+}
+
+bool GetReplaceReplayWithReplay4Vivify() {
+  return gReplaceReplay;
 }
 
 bool GetReeSabersTricksOnMapSabers() {
@@ -2226,64 +2285,70 @@ struct ExposedApi {
 
 using IsInRenderFunction = bool (*)();
 
-// The Replay mod as loaded: Replay4Vivify (its fork for Vivify, built from
-// this repository's replay4vivify/ folder, id "replay4vivify") first, then
-// Metalit's Replay ("replay"). Both export the same IsInRender/IsInReplay.
+// The Replay mods as loaded: Replay4Vivify (its fork for Vivify, built from
+// this repository's replay4vivify/ folder, id "replay4vivify") and Metalit's
+// Replay ("replay"). Both export the same IsInRender/IsInReplay. With both
+// installed, 0.16.11 asked Replay4Vivify alone: a replay watched or rendered
+// with Replay's own button looked like none to Vivify, which then drew it for
+// the headset (no single-view programs, the headset's camera), and the render
+// came out blank or wrong. Both are asked now (0.16.12).
+constexpr char const* kReplayModIds[] = {"replay4vivify", "replay"};
+
 void* ReplayModHandle() {
-  if (void* fork = LoadedModHandle("replay4vivify")) return fork;
-  return LoadedModHandle("replay");
+  for (char const* id : kReplayModIds)
+    if (void* handle = LoadedModHandle(id)) return handle;
+  return nullptr;
 }
 
-// Replay's IsInRender, found through the loader rather than by file path, and
-// type checked the way conditional-dependencies does before using it.
-IsInRenderFunction FindReplayIsInRender() {
-  void* handle = ReplayModHandle();
+// One of Replay's exported flags, found through the loader rather than by file
+// path, and type checked the way conditional-dependencies does before using it.
+IsInRenderFunction FindReplayFlag(void* handle, char const* symbol) {
   if (handle == nullptr) return nullptr;
-  auto* exported = reinterpret_cast<ExposedApi (*)()>(dlsym(handle, "__IsInRender"));
+  auto* exported = reinterpret_cast<ExposedApi (*)()>(dlsym(handle, symbol));
   if (exported == nullptr) return nullptr;
   ExposedApi const api = exported();
   if (api.ret.name != "bool" || api.ret.size != sizeof(bool) || !api.params.empty()) return nullptr;
   return reinterpret_cast<IsInRenderFunction>(api.func);
 }
+
+// Whether any loaded Replay mod says so. The lookups are retried until they
+// succeed, since one made before Replay has loaded would otherwise stay empty
+// for the session.
+struct ReplayFlag {
+  char const* symbol;
+  std::atomic<IsInRenderFunction> functions[std::size(kReplayModIds)] = {};
+  // A mod that is not installed is looked for again every 300th call, not on
+  // every call: this is asked many times a frame.
+  std::atomic<unsigned> misses[std::size(kReplayModIds)] = {};
+  bool Any() {
+    for (size_t i = 0; i < std::size(kReplayModIds); ++i) {
+      auto function = functions[i].load();
+      if (function == nullptr) {
+        if (misses[i].fetch_add(1) % 300 != 0) continue;
+        function = FindReplayFlag(LoadedModHandle(kReplayModIds[i]), symbol);
+        if (function == nullptr) continue;
+        functions[i].store(function);
+      }
+      if (function()) return true;
+    }
+    return false;
+  }
+};
 
 // Replay's IsInReplay: a replay is being watched or rendered (0.15.19).
-IsInRenderFunction FindReplayIsInReplay() {
-  void* handle = ReplayModHandle();
-  if (handle == nullptr) return nullptr;
-  auto* exported = reinterpret_cast<ExposedApi (*)()>(dlsym(handle, "__IsInReplay"));
-  if (exported == nullptr) return nullptr;
-  ExposedApi const api = exported();
-  if (api.ret.name != "bool" || api.ret.size != sizeof(bool) || !api.params.empty()) return nullptr;
-  return reinterpret_cast<IsInRenderFunction>(api.func);
-}
-
 bool ReplayModIsReplaying() {
-  static std::atomic<IsInRenderFunction> isInReplay{nullptr};
-  auto function = isInReplay.load();
-  if (function == nullptr) {
-    function = FindReplayIsInReplay();
-    if (function == nullptr) return false;
-    isInReplay.store(function);
-  }
-  return function();
+  static ReplayFlag flag{"__IsInReplay"};
+  return flag.Any();
 }
 
 bool ReplayModInstalled() {
   return ReplayModHandle() != nullptr;
 }
 
-// Whether the Replay mod is rendering a replay right now. The lookup is
-// retried until it succeeds, since one made before Replay has loaded would
-// otherwise stay empty for the session.
+// Whether a Replay mod is rendering a replay right now.
 bool ReplayModIsRendering() {
-  static std::atomic<IsInRenderFunction> isInRender{nullptr};
-  auto function = isInRender.load();
-  if (function == nullptr) {
-    function = FindReplayIsInRender();
-    if (function == nullptr) return false;
-    isInRender.store(function);
-  }
-  return function();
+  static ReplayFlag flag{"__IsInRender"};
+  return flag.Any();
 }
 }
 
@@ -2591,6 +2656,11 @@ void EnsureConfigDefaults() {
   needsWrite |= EnsureBoolConfigValue(kMapSabersConfigKey, true, gMapSabers);
   needsWrite |= EnsureBoolConfigValue(kSaberLightsConfigKey, false, gSaberLights);
   needsWrite |= EnsureBoolConfigValue(kTurnOffSaberModsConfigKey, true, gTurnOffSaberMods);
+  needsWrite |= EnsureBoolConfigValue(kAutoOffCustomModelsConfigKey, gTurnOffSaberMods, gAutoOffCustomModels);
+  needsWrite |= EnsureBoolConfigValue(kAutoOffReeSabersConfigKey, gTurnOffSaberMods, gAutoOffReeSabers);
+  needsWrite |= EnsureBoolConfigValue(kBundleIntegrityConfigKey, true, gBundleIntegrity);
+  needsWrite |= EnsureBoolConfigValue(kReplaceReplayConfigKey, false, gReplaceReplay);
+  Vivify::BundleIntegrity::SetEnabled(gBundleIntegrity);
   needsWrite |= EnsureBoolConfigValue(kReeSabersTricksConfigKey, true, gReeSabersTricks);
   needsWrite |= EnsureBoolConfigValue(kFlatScreenGuardConfigKey, true, gFlatScreenGuard);
   needsWrite |= EnsureBoolConfigValue(kFullReflectionProbesConfigKey, false, gFullReflectionProbes);
@@ -2758,6 +2828,11 @@ MOD_EXTERN_FUNC void late_load() noexcept {
   }
   try {
     LogLoadedMods();
+  } catch (...) {
+  }
+  // Only one Replay mod loads (0.16.12).
+  try {
+    Vivify::Updater::KeepReplayChoice(gReplaceReplay);
   } catch (...) {
   }
   // Send Logs (0.15.20): with Debug Logging on too, what was logged since the

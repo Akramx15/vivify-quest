@@ -543,6 +543,7 @@ private:
   std::vector<UnityEngine::Renderer*> _suppressedSaberModRenderers;
   std::set<std::string> _suppressedSaberModClasses;
   float _lastSaberModSweep = -100.0f;
+  float _lastSaberModReapply = -100.0f;
   int _saberModSweeps = 0;
   // The game's mirrors turned plain for a map with Game Mirrors off (0.15.18;
   // the surface stays, without the reflection, since 0.15.19).

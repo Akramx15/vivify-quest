@@ -55,7 +55,12 @@ int GetGeometryPatchVersion();
 // Saves the patch version and who chose it (GeometryRouting::kVersionSource*).
 void SetGeometryPatchVersion(int version, std::string_view source);
 bool GetSaberLightsOnMapObjects();
+// Either per-mod auto-off below is on (0.16.12).
 bool GetTurnOffSaberModsForMapSabers();
+bool GetAutoOffCustomModelsForMapSabers();
+bool GetAutoOffReeSabersForMapSabers();
+// "Replace Replay With Replay4Vivify" (0.16.12).
+bool GetReplaceReplayWithReplay4Vivify();
 bool GetReeSabersTricksOnMapSabers();
 bool GetFlatScreenGuard();
 bool GetDisableVisualsInMultiplayer();

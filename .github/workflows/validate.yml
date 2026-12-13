@@ -362,6 +362,36 @@ jobs:
     - name: Download URL policy tests
       run: /tmp/netpolicy
 
+  bundleintegrity-tests:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Build the bundle SHA-256 checks for the host, with sanitizers
+      run: |
+        g++ -std=c++20 -O1 -g -fsanitize=address,undefined \
+            -I include -o /tmp/bundleintegrity \
+            tools/bundleintegrity/main.cpp src/VivifyBundleIntegrity.cpp
+
+    - name: Bundle SHA-256 tests
+      run: /tmp/bundleintegrity
+
+  replayswap-tests:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Build the Replay / Replay4Vivify switch for the host, with sanitizers
+      run: |
+        g++ -std=c++20 -O1 -g -fsanitize=address,undefined \
+            -I include -o /tmp/replayswap \
+            tools/replayswap/main.cpp src/VivifyReplaySwap.cpp
+
+    - name: Replay switch tests
+      run: /tmp/replayswap
+
   fuzz-smoke:
     runs-on: ubuntu-latest
     steps:

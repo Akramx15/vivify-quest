@@ -27,4 +27,17 @@ void ListVersions(std::function<void(std::vector<std::string> const& tags, std::
 
 bool Busy();
 
+// "Replace Replay With Replay4Vivify" (0.16.12). On: Metalit's Replay is
+// switched off (its library moved to Mods/Vivify/DisabledMods) and
+// Replay4Vivify switched on, downloaded from this version's release if it is
+// not installed. Off: Replay back on, if Vivify switched it off, and then
+// Replay4Vivify off, so the two never load together. Takes effect at the next
+// start. `status` is called on the main thread.
+void SetReplayReplaced(bool replace, std::function<void(std::string const&)> status);
+// At launch: with the setting on, a Replay installed again since is switched
+// off again; with it off and both installed, the log says so.
+void KeepReplayChoice(bool replace);
+// Whether this build has a Replay4Vivify (the 1.40.8 full build).
+bool Replay4VivifyAvailable();
+
 }  // namespace Vivify::Updater

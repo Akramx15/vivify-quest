@@ -12,6 +12,7 @@
 
 #include "VivifyTypes.hpp"
 #include "VivifyZip.hpp"
+#include "VivifyReplaySwap.hpp"
 #include "main.hpp"
 
 #include <dlfcn.h>
@@ -33,6 +34,8 @@ constexpr char const* kRepo = "trail-b1az3r/vivify-quest";
 constexpr char const* kModId = "vivify";
 constexpr char const* kModloaderDir = "/sdcard/ModData/com.beatgames.beatsaber/Modloader";
 constexpr char const* kStagingDir = "/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/Update";
+// Mods switched off by "Replace Replay With Replay4Vivify" (0.16.12).
+constexpr char const* kDisabledModsDir = "/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/DisabledMods";
 
 std::atomic<bool> gBusy = false;
 
@@ -371,6 +374,38 @@ std::optional<std::vector<uint8_t>> QmodFromArtifact(std::vector<uint8_t> const&
   return data;
 }
 
+// The file name of Metalit's Replay's library: the loaded one's, when it is
+// loaded (a mod manager may name it otherwise), else its usual name.
+std::string ReplayLibraryName() {
+  if (void* handle = LoadedModHandle("replay")) {
+    Dl_info info{};
+    void* symbol = dlsym(handle, "__IsInRender");
+    if (symbol != nullptr && dladdr(symbol, &info) != 0 && info.dli_fname != nullptr) {
+      std::string const name = std::filesystem::path(info.dli_fname).filename().string();
+      if (!name.empty() && name != ReplaySwap::kForkLibrary) return name;
+    }
+  }
+  return ReplaySwap::kReplayLibrary;
+}
+
+void LogMoves(ReplaySwap::Outcome const& outcome) {
+  for (auto const& move : outcome.moved) PaperLogger.info("Vivify replay mods: {}", move);
+  if (!outcome.error.empty()) PaperLogger.warn("Vivify replay mods: {}", outcome.error);
+}
+
+// Replay4Vivify's QMOD from this version's release, else the latest one.
+bool ResolveReplay4Vivify(std::string& url, std::string& label, std::string& error) {
+  std::string vivifyUrl;
+  std::string const version = VERSION;
+  for (auto const& [channel, tag] : {std::pair{Channel::Version, version}, std::pair{Channel::Version, "v" + version},
+                                     std::pair{Channel::Stable, std::string()}}) {
+    std::string tryError;
+    if (Resolve(channel, tag, vivifyUrl, url, label, tryError) && !url.empty()) return true;
+    error = tryError.empty() ? "no release has Replay4Vivify" : tryError;
+  }
+  return false;
+}
+
 }  // namespace
 
 bool Busy() {
@@ -402,6 +437,15 @@ void Install(Channel channel, std::string const& tag, std::function<void(std::st
     // Replay4Vivify from the same build, once Vivify is in place. Vivify stays
     // installed if this part fails; the message says so.
     std::string replayNote;
+    // Not beside Metalit's Replay unless it is replaced (0.16.12): with both
+    // loaded, renders drew wrong. "Replace Replay With Replay4Vivify" does.
+    bool const replace = GetReplaceReplayWithReplay4Vivify();
+    auto const before = ReplaySwap::Inspect(kModloaderDir, kDisabledModsDir, ReplayLibraryName());
+    if (ok && !replayUrl.empty() && before.replayOn && !replace) {
+      replayNote = "; Replay4Vivify was left out, since Replay is installed (Replace Replay With Replay4Vivify "
+                   "installs it in Replay's place)";
+      replayUrl.clear();
+    }
     if (ok && !replayUrl.empty()) {
       std::string replayError;
       std::string replayVersion;
@@ -410,6 +454,7 @@ void Install(Channel channel, std::string const& tag, std::function<void(std::st
       if (replay && channel == Channel::Dev) replay = QmodFromArtifact(*replay, IsReplayQmod, replayError);
       if (replay && InstallQmod(*replay, kReplayModId, replayVersion, replayError)) {
         replayNote = " and Replay4Vivify " + replayVersion;
+        if (replace) LogMoves(ReplaySwap::UseReplay4Vivify(kModloaderDir, kDisabledModsDir, ReplayLibraryName()));
       } else {
         replayNote = "; Replay4Vivify was not installed: " + replayError;
       }
@@ -421,6 +466,82 @@ void Install(Channel channel, std::string const& tag, std::function<void(std::st
     }
     gBusy = false;
   }).detach();
+}
+
+bool Replay4VivifyAvailable() {
+  return kWithReplay;
+}
+
+void SetReplayReplaced(bool replace, std::function<void(std::string const&)> status) {
+  if (!kWithReplay) {
+    Report(status, "Replay4Vivify is built for Beat Saber 1.40.8 and the full build only");
+    return;
+  }
+  if (gBusy.exchange(true)) {
+    Report(status, "An update is being installed; try again when it is done");
+    return;
+  }
+  std::thread([replace, status = std::move(status)]() {
+    std::string const library = ReplayLibraryName();
+    if (!replace) {
+      auto const outcome = ReplaySwap::UseReplay(kModloaderDir, kDisabledModsDir, library);
+      LogMoves(outcome);
+      if (!outcome.error.empty()) {
+        Report(status, "Not done: " + outcome.error);
+      } else if (outcome.moved.empty()) {
+        Report(status, outcome.replayOn ? "Replay is already the replay mod"
+                                        : "Replay was not switched off by Vivify, so Replay4Vivify stays");
+      } else {
+        Report(status, "Replay is back and Replay4Vivify is off. Restart Beat Saber to use it.");
+      }
+      gBusy = false;
+      return;
+    }
+    auto outcome = ReplaySwap::UseReplay4Vivify(kModloaderDir, kDisabledModsDir, library);
+    LogMoves(outcome);
+    if (!outcome.error.empty()) {
+      Report(status, "Not done: " + outcome.error);
+      gBusy = false;
+      return;
+    }
+    std::string installed;
+    if (!outcome.forkOn) {
+      Report(status, "Looking for Replay4Vivify...");
+      std::string url, label, error, version;
+      bool ok = ResolveReplay4Vivify(url, label, error);
+      if (ok) {
+        Report(status, "Downloading Replay4Vivify...");
+        auto data = GetData(url, error);
+        ok = data && InstallQmod(*data, kReplayModId, version, error);
+      }
+      if (!ok) {
+        // Replay goes back on: no replay mod at all is worse than both.
+        LogMoves(ReplaySwap::UseReplay(kModloaderDir, kDisabledModsDir, library));
+        Report(status, "Replay4Vivify was not installed (" + error + "); Replay stays");
+        gBusy = false;
+        return;
+      }
+      installed = " Replay4Vivify " + version + " installed (" + label + ").";
+    }
+    std::string text = outcome.replayKept ? "Replay is off (kept, to switch back)." : "Replay4Vivify is the replay mod.";
+    Report(status, text + installed + " Restart Beat Saber to use it.");
+    gBusy = false;
+  }).detach();
+}
+
+void KeepReplayChoice(bool replace) {
+  if (!kWithReplay) return;
+  auto const now = ReplaySwap::Inspect(kModloaderDir, kDisabledModsDir, ReplayLibraryName());
+  // A mod manager installed Replay again while it was replaced: off again,
+  // at the next start (0.16.12).
+  if (replace && now.replayOn && now.forkOn) {
+    LogMoves(ReplaySwap::UseReplay4Vivify(kModloaderDir, kDisabledModsDir, ReplayLibraryName()));
+    PaperLogger.warn("Vivify: Replay was installed again beside Replay4Vivify; it is off again from the next start "
+                     "('Replace Replay With Replay4Vivify')");
+  } else if (!replace && now.replayOn && now.forkOn) {
+    PaperLogger.warn("Vivify: Replay and Replay4Vivify are both installed and both load; replays can render wrong. "
+                     "'Replace Replay With Replay4Vivify' in Vivify's Maintenance settings keeps only Replay4Vivify");
+  }
 }
 
 void ListVersions(std::function<void(std::vector<std::string> const&, std::string const&)> done) {
