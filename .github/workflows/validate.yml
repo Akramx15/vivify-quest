@@ -67,7 +67,7 @@ jobs:
       # Khronos reference front-end, so a translation that reads right but that
       # a GLSL ES compiler rejects fails here rather than drawing nothing on a
       # headset.
-      run: sudo apt-get update -qq && sudo apt-get install -y -qq glslang-tools
+      run: (sudo apt-get update -qq || echo "::warning::apt-get update could not reach every package source; installing from those it reached") && sudo apt-get install -y -qq glslang-tools
 
     - name: Build the converter for the host, with sanitizers
       run: |
@@ -111,7 +111,7 @@ jobs:
       uses: actions/checkout@v4
 
     - name: Install clang and libc++ headers
-      run: sudo apt-get update -qq && sudo apt-get install -y -qq clang-18 libc++-18-dev libc++abi-18-dev
+      run: (sudo apt-get update -qq || echo "::warning::apt-get update could not reach every package source; installing from those it reached") && sudo apt-get install -y -qq clang-18 libc++-18-dev libc++abi-18-dev
 
     # Catches type, name-lookup and template errors in this project's own code
     # without needing the Android NDK, so a mistake like calling a Runtime member
@@ -151,7 +151,7 @@ jobs:
       # Every translated test program is also compiled by glslang. This is how
       # the bit-manipulation instructions were found emitting GLSL ES 3.10
       # built-ins under a 3.00 version line.
-      run: sudo apt-get update -qq && sudo apt-get install -y -qq glslang-tools
+      run: (sudo apt-get update -qq || echo "::warning::apt-get update could not reach every package source; installing from those it reached") && sudo apt-get install -y -qq glslang-tools
 
     - name: Build the DXBC translator for the host, with sanitizers
       run: |
@@ -230,7 +230,7 @@ jobs:
 
     - name: Build the map zip extractor for the host, with sanitizers
       run: |
-        sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev
+        (sudo apt-get update -qq || echo "::warning::apt-get update could not reach every package source; installing from those it reached") && sudo apt-get install -y -qq zlib1g-dev
         g++ -std=c++20 -O1 -g -fsanitize=address,undefined \
             -I include -o /tmp/ziptest \
             tools/ziptest/main.cpp src/VivifyZip.cpp -lz
@@ -399,7 +399,7 @@ jobs:
       uses: actions/checkout@v4
 
     - name: Install clang and zlib
-      run: sudo apt-get update -qq && sudo apt-get install -y -qq clang zlib1g-dev
+      run: (sudo apt-get update -qq || echo "::warning::apt-get update could not reach every package source; installing from those it reached") && sudo apt-get install -y -qq clang zlib1g-dev
 
     # A short run of every target: long enough to catch a regression in the
     # parsers' bounds checks, short enough for every push. Longer campaigns

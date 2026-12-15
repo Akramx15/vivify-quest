@@ -60,7 +60,7 @@ jobs:
     - name: Install the desktop app's Linux build dependencies
       if: runner.os == 'Linux'
       run: |
-        sudo apt-get update
+        (sudo apt-get update -qq || echo "::warning::apt-get update could not reach every package source; installing from those it reached")
         sudo apt-get install -y libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl-dev libxkbcommon-dev
 
     - name: Configure
