@@ -1,0 +1,334 @@
+#include "VivifyAccessibility.hpp"
+
+#include <dlfcn.h>
+#include <link.h>
+
+#include <algorithm>
+#include <atomic>
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <thread>
+#include <unordered_map>
+#include <vector>
+
+#include "VivifyCompat.hpp"
+#include "VivifyRuntimeInternal.hpp"
+#include "VivifyRuntime.hpp"
+#include "UnityEngine/Time.hpp"
+#include "GlobalNamespace/StandardLevelDetailView.hpp"
+#include "UnityEngine/GameObject.hpp"
+#include "UnityEngine/Transform.hpp"
+#include "UnityEngine/Vector2.hpp"
+#include "UnityEngine/Vector3.hpp"
+#include "bsml/shared/BSML.hpp"
+#include "bsml/shared/BSML/Components/ModalView.hpp"
+#include "bsml/shared/BSML/MainThreadScheduler.hpp"
+#include "bsml/shared/BSML-Lite/Creation/Buttons.hpp"
+#include "bsml/shared/BSML-Lite/Creation/Layout.hpp"
+#include "bsml/shared/BSML-Lite/Creation/Text.hpp"
+#include "songcore/shared/SongCore.hpp"
+
+namespace Vivify::Accessibility {
+
+// ---- Photosensitivity warning ----------------------------------------------
+
+namespace {
+// A map gets the warning with this many Blit events in a difficulty, or this
+// many starting within two seconds of each other (a strobe).
+constexpr int kBlitsForWarning = 24;
+constexpr int kBurstForWarning = 6;
+constexpr char const* kPlayButtonId = "Vivify Accessibility";
+
+void CollectBlitBeats(rapidjson::Value const& events, bool v2, std::vector<float>& beats) {
+  if (!events.IsArray()) return;
+  for (auto const& event : events.GetArray()) {
+    if (!event.IsObject()) continue;
+    auto type = event.FindMember(v2 ? "_type" : "t");
+    auto time = event.FindMember(v2 ? "_time" : "b");
+    if (type == event.MemberEnd() || !type->value.IsString()) continue;
+    if (std::string_view(type->value.GetString()) != "Blit") continue;
+    beats.push_back(time != event.MemberEnd() && time->value.IsNumber() ? time->value.GetFloat() : 0.0f);
+  }
+}
+}  // namespace
+
+FlashStats ScanChartText(std::string const& text, float beatsPerMinute) {
+  FlashStats stats;
+  // Cheap reject before parsing a large chart.
+  if (text.find("Blit") == std::string::npos) return stats;
+  rapidjson::Document doc;
+  doc.Parse(text.c_str(), text.size());
+  if (doc.HasParseError() || !doc.IsObject()) return stats;
+  std::vector<float> beats;
+  if (auto custom = doc.FindMember("customData"); custom != doc.MemberEnd() && custom->value.IsObject())
+    if (auto events = custom->value.FindMember("customEvents"); events != custom->value.MemberEnd())
+      CollectBlitBeats(events->value, false, beats);
+  if (auto custom = doc.FindMember("_customData"); custom != doc.MemberEnd() && custom->value.IsObject())
+    if (auto events = custom->value.FindMember("_customEvents"); events != custom->value.MemberEnd())
+      CollectBlitBeats(events->value, true, beats);
+  stats.blits = static_cast<int>(beats.size());
+  if (beats.empty()) return stats;
+  std::sort(beats.begin(), beats.end());
+  float const bpm = beatsPerMinute > 1.0f && std::isfinite(beatsPerMinute) ? beatsPerMinute : 120.0f;
+  float const window = 2.0f * bpm / 60.0f;  // two seconds, in beats
+  size_t start = 0;
+  for (size_t end = 0; end < beats.size(); end++) {
+    while (beats[end] - beats[start] > window) start++;
+    stats.peakInTwoSeconds = std::max(stats.peakInTwoSeconds, static_cast<int>(end - start + 1));
+  }
+  return stats;
+}
+
+bool NeedsWarning(FlashStats const& stats) {
+  return stats.blits >= kBlitsForWarning || stats.peakInTwoSeconds >= kBurstForWarning;
+}
+
+namespace {
+std::atomic<uint64_t> gScanGeneration{0};
+std::string gHeldFor;  // level path the play button is held for
+SafePtrUnity<BSML::ModalView> gModal;
+
+std::string ReadSmallFile(std::filesystem::path const& path, size_t limit) {
+  std::error_code ec;
+  auto const size = std::filesystem::file_size(path, ec);
+  if (ec || size > limit) return {};
+  std::ifstream file(path, std::ios::binary);
+  return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+}
+
+float ReadBeatsPerMinute(std::filesystem::path const& folder) {
+  for (auto const* name : {"Info.dat", "info.dat"}) {
+    std::string const text = ReadSmallFile(folder / name, 1024 * 1024);
+    if (text.empty()) continue;
+    rapidjson::Document doc;
+    doc.Parse(text.c_str(), text.size());
+    if (doc.HasParseError() || !doc.IsObject()) continue;
+    if (auto bpm = doc.FindMember("_beatsPerMinute"); bpm != doc.MemberEnd() && bpm->value.IsNumber())
+      return bpm->value.GetFloat();
+    if (auto audio = doc.FindMember("audio"); audio != doc.MemberEnd() && audio->value.IsObject())
+      if (auto bpm = audio->value.FindMember("bpm"); bpm != audio->value.MemberEnd() && bpm->value.IsNumber())
+        return bpm->value.GetFloat();
+  }
+  return 120.0f;
+}
+
+// The busiest difficulty of the map: every chart in the folder is read.
+FlashStats ScanLevel(std::string const& levelPath) {
+  FlashStats worst;
+  std::filesystem::path const folder(levelPath);
+  float const bpm = ReadBeatsPerMinute(folder);
+  std::error_code ec;
+  for (auto const& entry : std::filesystem::directory_iterator(folder, ec)) {
+    auto const name = entry.path().filename().string();
+    if (!entry.is_regular_file() || !name.ends_with(".dat")) continue;
+    std::string lower = name;
+    std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) { return std::tolower(c); });
+    if (lower == "info.dat" || lower == "bpminfo.dat" || lower.find("lightshow") != std::string::npos) continue;
+    auto const stats = ScanChartText(ReadSmallFile(entry.path(), 64 * 1024 * 1024), bpm);
+    worst.blits = std::max(worst.blits, stats.blits);
+    worst.peakInTwoSeconds = std::max(worst.peakInTwoSeconds, stats.peakInTwoSeconds);
+  }
+  return worst;
+}
+
+void Release() {
+  if (gHeldFor.empty()) return;
+  SongCore::API::PlayButton::EnablePlayButton(kPlayButtonId);
+  gHeldFor.clear();
+}
+
+void Answer(std::string const& levelPath, int choice) {
+  if (gModal) gModal->Hide();
+  if (choice == 0) {
+    PaperLogger.info("Vivify epilepsy warning: chose not to play '{}'", levelPath);
+    SongCore::API::PlayButton::DisablePlayButton(
+        kPlayButtonId, "You chose not to play this map (photosensitivity warning). Select it again to choose again.");
+    return;
+  }
+  SetMapEpilepsyChoice(levelPath, choice);
+  PaperLogger.info("Vivify epilepsy warning: '{}' -> {}", levelPath,
+                   choice == 2 ? "blits off for this map" : "proceed");
+  Release();
+  if (choice == 2) ReselectSelectedMap();
+}
+
+void Ask(std::string const& levelPath, FlashStats const& stats) {
+  auto* levelView = UnityEngine::Object::FindObjectOfType<GlobalNamespace::StandardLevelDetailView*>(true);
+  if (!IsManagedAlive(levelView)) return;
+  if (gModal) gModal->Hide();
+  auto* modal = BSML::Lite::CreateModal(levelView->get_transform(), UnityEngine::Vector2(90.0f, 52.0f), nullptr, false);
+  if (!modal) return;
+  gModal = modal;
+  auto* layout = BSML::Lite::CreateVerticalLayoutGroup(modal->get_transform());
+  UnityEngine::Transform* column = layout ? layout->get_transform().unsafePtr() : modal->get_transform().unsafePtr();
+  BSML::Lite::CreateText(column, u"<b>Photosensitivity warning</b>");
+  BSML::Lite::CreateText(
+      column, StringW("<size=75%>This map has " + std::to_string(stats.blits) + " screen effects, up to " +
+                      std::to_string(stats.peakInTwoSeconds) +
+                      " within two seconds. Flashing and full-screen effects can trigger seizures in people with "
+                      "photosensitive epilepsy.</size>"));
+  BSML::Lite::CreateUIButton(column, u"Don't Play", [levelPath]() { Answer(levelPath, 0); });
+  BSML::Lite::CreateUIButton(column, u"Turn Off Blits For This Map", [levelPath]() { Answer(levelPath, 2); });
+  BSML::Lite::CreateUIButton(column, u"Proceed", [levelPath]() { Answer(levelPath, 1); });
+  modal->Show();
+}
+}  // namespace
+
+void OnLevelSelected(std::string const& levelPath) {
+  // Another map's hold does not follow the player to this one.
+  if (gHeldFor != levelPath) Release();
+  if (gModal) gModal->Hide();
+  if (levelPath.empty() || !GetShowEpilepsyWarning()) return;
+  if (int const choice = GetMapEpilepsyChoice(levelPath); choice != 0) return;
+  uint64_t const generation = ++gScanGeneration;
+  std::thread([levelPath, generation]() {
+    FlashStats stats;
+    try {
+      stats = ScanLevel(levelPath);
+    } catch (...) {
+      return;
+    }
+    if (!NeedsWarning(stats)) return;
+    BSML::MainThreadScheduler::Schedule([levelPath, generation, stats]() {
+      if (generation != gScanGeneration.load() || Runtime::Instance().SelectedLevelPath() != levelPath) return;
+      PaperLogger.info("Vivify epilepsy warning: '{}' has {} Blit events, up to {} within 2 s; asking", levelPath,
+                       stats.blits, stats.peakInTwoSeconds);
+      gHeldFor = levelPath;
+      SongCore::API::PlayButton::DisablePlayButton(kPlayButtonId, "Photosensitivity warning: choose in the window");
+      Ask(levelPath, stats);
+    });
+  }).detach();
+}
+
+// ---- Vertigo: the game's runway ----------------------------------------------
+
+namespace {
+struct Kept {
+  UnityEngine::Transform* transform = nullptr;
+  UnityEngine::Vector3 scale{1.0f, 1.0f, 1.0f};
+};
+std::vector<Kept> gRunway;
+bool gRunwaySearched = false;
+float gNextRunwayCheck = 0.0f;
+int gRunwayRestored = 0;
+
+bool IsRunwayName(std::string_view name) {
+  return name == "PlayersPlace" || name == "TrackMirror" || name == "TrackConstruction" || name == "Construction" ||
+         name == "PlayersPlaceShadow";
+}
+
+void KeepRunway() {
+  float const now = UnityEngine::Time::get_unscaledTime();
+  if (now < gNextRunwayCheck) return;
+  gNextRunwayCheck = now + 1.0f;
+  if (!gRunwaySearched) {
+    gRunwaySearched = true;
+    auto transforms = UnityEngine::Object::FindObjectsOfType<UnityEngine::Transform*>(true);
+    for (int i = 0; transforms && i < transforms.size(); i++) {
+      auto* transform = transforms[i];
+      if (!IsManagedAlive(transform)) continue;
+      if (!IsRunwayName(ToStdString(transform->get_gameObject()->get_name()))) continue;
+      auto const scale = transform->get_localScale();
+      bool const flat = std::abs(scale.x) < 1e-3f || std::abs(scale.y) < 1e-3f || std::abs(scale.z) < 1e-3f;
+      gRunway.push_back({transform, flat ? UnityEngine::Vector3(1.0f, 1.0f, 1.0f) : scale});
+    }
+    PaperLogger.info("Vivify vertigo: keeping {} runway object(s) of the game's environment visible",
+                     gRunway.size());
+  }
+  for (auto const& kept : gRunway) {
+    if (!IsManagedAlive(kept.transform)) continue;
+    auto gameObject = kept.transform->get_gameObject();
+    bool changed = false;
+    if (!gameObject->get_activeSelf()) {
+      gameObject->SetActive(true);
+      changed = true;
+    }
+    auto const scale = kept.transform->get_localScale();
+    if (std::abs(scale.x) < 1e-3f || std::abs(scale.y) < 1e-3f || std::abs(scale.z) < 1e-3f) {
+      kept.transform->set_localScale(kept.scale);
+      changed = true;
+    }
+    if (changed && gRunwayRestored++ < 10)
+      PaperLogger.info("Vivify vertigo: '{}' was hidden by the map; shown again", ToStdString(gameObject->get_name()));
+  }
+}
+
+// ---- Vertigo: refresh rate (OVRPlugin, both game versions) -------------------
+
+using GetFrequency = int32_t (*)(float*);
+using SetFrequency = int32_t (*)(float);
+using GetFrequencies = int32_t (*)(float*, int32_t*);
+bool gRefreshApplied = false;
+float gRefreshBefore = 0.0f;
+
+void* FindOvrPlugin() {
+  if (void* handle = dlopen("libOVRPlugin.so", RTLD_NOW | RTLD_NOLOAD)) return handle;
+  std::string path;
+  dl_iterate_phdr(
+      [](dl_phdr_info* info, size_t, void* data) {
+        if (info->dlpi_name == nullptr || !std::string_view(info->dlpi_name).ends_with("/libOVRPlugin.so")) return 0;
+        *static_cast<std::string*>(data) = info->dlpi_name;
+        return 1;
+      },
+      &path);
+  return path.empty() ? nullptr : dlopen(path.c_str(), RTLD_NOW | RTLD_NOLOAD);
+}
+
+void ApplyRefreshRate() {
+  if (gRefreshApplied) return;
+  gRefreshApplied = true;  // tried once a level, whatever comes of it
+  void* ovrp = FindOvrPlugin();
+  auto get = ovrp ? reinterpret_cast<GetFrequency>(dlsym(ovrp, "ovrp_GetSystemDisplayFrequency2")) : nullptr;
+  auto set = ovrp ? reinterpret_cast<SetFrequency>(dlsym(ovrp, "ovrp_SetSystemDisplayFrequency")) : nullptr;
+  auto list = ovrp ? reinterpret_cast<GetFrequencies>(dlsym(ovrp, "ovrp_GetSystemDisplayAvailableFrequencies")) : nullptr;
+  if (!get || !set || !list) {
+    PaperLogger.warn("Vivify vertigo: the refresh rate cannot be changed here (OVRPlugin {})", ovrp ? "too old" : "not found");
+    return;
+  }
+  int32_t count = 0;
+  if (list(nullptr, &count) < 0 || count <= 0 || count > 32) return;
+  std::vector<float> rates(static_cast<size_t>(count));
+  if (list(rates.data(), &count) < 0) return;
+  float best = 0.0f;
+  for (int32_t i = 0; i < count && i < static_cast<int32_t>(rates.size()); i++)
+    if (rates[i] >= 95.5f && rates[i] <= 120.5f) best = std::max(best, rates[i]);
+  get(&gRefreshBefore);
+  if (best <= 0.0f) {
+    PaperLogger.info("Vivify vertigo: this headset offers no refresh rate between 96 and 120 Hz (now {:.0f} Hz)",
+                     gRefreshBefore);
+    return;
+  }
+  if (std::abs(best - gRefreshBefore) < 0.5f) return;
+  int32_t const result = set(best);
+  PaperLogger.info("Vivify vertigo: refresh rate {:.0f} Hz -> {:.0f} Hz for this map{}", gRefreshBefore, best,
+                   result < 0 ? " (refused)" : "");
+}
+
+void RestoreRefreshRate() {
+  bool const was = gRefreshApplied;
+  gRefreshApplied = false;
+  if (!was || gRefreshBefore <= 0.0f) return;
+  if (void* ovrp = FindOvrPlugin())
+    if (auto set = reinterpret_cast<SetFrequency>(dlsym(ovrp, "ovrp_SetSystemDisplayFrequency"))) {
+      set(gRefreshBefore);
+      PaperLogger.info("Vivify vertigo: refresh rate back to {:.0f} Hz", gRefreshBefore);
+    }
+  gRefreshBefore = 0.0f;
+}
+}  // namespace
+
+void LevelFrame() {
+  if (GetHighRefreshRate()) ApplyRefreshRate();
+  if (GetForceNativeRunway()) KeepRunway();
+}
+
+void LevelEnded() {
+  RestoreRefreshRate();
+  gRunway.clear();
+  gRunwaySearched = false;
+  gNextRunwayCheck = 0.0f;
+  gRunwayRestored = 0;
+}
+
+}  // namespace Vivify::Accessibility

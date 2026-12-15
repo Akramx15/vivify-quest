@@ -1687,6 +1687,44 @@ scan_depth_case("a shader naming _CameraDepthTexture is reported as reading scen
 scan_depth_case("it still is after conversion", depth_body, True, convert_first=True)
 scan_depth_case("a shader that names no depth texture is not", stereo_body, False)
 
+
+def scan_depth_normals_case(name, body, expect):
+    """--scan reports a shader reading _CameraDepthNormalsTexture (screen-space
+    ambient occlusion, 0.17.0), which needs the DepthNormals camera mode, and
+    counts it as reading scene depth too."""
+    global fails, cases
+    cases += 1
+    src = os.path.join(TMP, "scan_ao.vivify")
+    sf = mkshader.serialized_file_with_shaders([body], sf_version=22, shader_tree=mkshader2021.RealTypeTree())
+    build(src, sf_bytes=[sf], with_resource=False)
+    proc = subprocess.run([CONV, "--scan", src], capture_output=True, text=True)
+    got = dict(line.split("=", 1) for line in proc.stdout.splitlines() if "=" in line and
+               not line.startswith(("depthShader=", "depthNormalsShader=")))
+    problem = None
+    if proc.returncode != 0 or got.get("parsed") != "1":
+        problem = f"scan failed (exit {proc.returncode})"
+    elif got.get("samplesDepthNormals") != ("1" if expect else "0"):
+        problem = f"samplesDepthNormals={got.get('samplesDepthNormals')}, expected {int(expect)}"
+    elif expect and got.get("samplesCameraDepth") != "1":
+        problem = "a depth-normals reader was not counted as reading scene depth"
+    elif expect and "depthNormalsShader=Test/AmbientOcclusion" not in proc.stdout:
+        problem = "the depth-normals shader was not named"
+    if problem:
+        print(f"FAIL {name}: {problem}\n{proc.stdout}{proc.stderr}")
+        fails += 1
+    else:
+        print(f"ok   {name}")
+
+
+ao_body, _ = pc_shader_2021(
+    "Test/AmbientOcclusion",
+    [(_vs(spi=False), [])],
+    [(_ps(spi=False), [])],
+    keyword_names=(),
+    fragment_params_blobs=[b"\x00\x00\x00\x00PARAMS _CameraDepthNormalsTexture sampler"])
+scan_depth_normals_case("a shader naming _CameraDepthNormalsTexture is reported as ambient occlusion", ao_body, True)
+scan_depth_normals_case("a plain depth reader is not", depth_body, False)
+
 # Metadata-based native scene reuse must classify all geometry stages,
 # including unused store entries and anonymous shaders, and reject legacy metadata.
 def scan_stages_case(label, bodies, expected, complete=True, tree=None, tessellation=()):

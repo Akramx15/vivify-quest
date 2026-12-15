@@ -157,7 +157,32 @@ def put(pos, tex1, tex2="vec4(0.0)"):
             "  EmitVertex();\n")
 
 
+# Unity's stereo-instanced variant (0.17.0): the eye goes to gl_Layer, which
+# multiview ignores, and every instanced program declares the instancing
+# array size in a preprocessor block.
+INSTANCING_BLOCK = ("#ifndef UNITY_RUNTIME_INSTANCING_ARRAY_SIZE\n#define UNITY_RUNTIME_INSTANCING_ARRAY_SIZE 2\n#endif\n"
+                    "layout(std140) uniform UnityInstancing_PerDraw0 { vec4 vivify_cb_UnityInstancing_PerDraw0"
+                    "[8 * UNITY_RUNTIME_INSTANCING_ARRAY_SIZE]; };\n")
+
+
+def stereo_instanced_gs():
+    head = gs_with("triangles", "layout(triangle_strip, max_vertices = 3) out;", "")
+    head = head[:head.index("void main() {")].replace("uniform float _WireThickness;\n",
+                                                        "uniform float _WireThickness;\n" + INSTANCING_BLOCK)
+    body = "".join(f"  gl_Position = gl_in[{i}].gl_Position + vivify_cb_UnityInstancing_PerDraw0[0] * 0.0;\n"
+                   f"  gs_TEXCOORD1 = vs_TEXCOORD1[{i}];\n  vs_TEXCOORD2 = vec4(0.0);\n"
+                   f"  gl_Layer = vivify_ViewIndex[0];\n  EmitVertex();\n" for i in range(3))
+    return head + "void main() {\n" + body + "  return;\n}\n"
+
+
+VS_INSTANCED = VS.replace("uniform vec4 hlslcc_mtx4x4unity_ObjectToWorld[4];\n",
+                          "uniform vec4 hlslcc_mtx4x4unity_ObjectToWorld[4];\n" + INSTANCING_BLOCK)
+
 V4_CASES = [
+    ("v4 stereo-instanced gl_Layer and instancing block", VS, stereo_instanced_gs(),
+     "in=triangles out=triangle_strip max=3"),
+    ("v4 instancing block in both stages", VS_INSTANCED, stereo_instanced_gs(),
+     "in=triangles out=triangle_strip max=3"),
     ("v4 wireframe", VS, GS_WIREFRAME, "in=triangles out=triangle_strip max=3"),
     ("v4 exploding triangles", VS, GS_EXPLODE, "in=triangles out=triangle_strip max=3"),
     ("v4 bounded loop", VS, GS_LOOP, "in=triangles out=triangle_strip max=3"),

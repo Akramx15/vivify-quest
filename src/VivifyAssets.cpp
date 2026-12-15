@@ -1,3 +1,5 @@
+#include "VivifyPrepProgress.hpp"
+#include "VivifyAccessibility.hpp"
 #include "VivifyRuntimeInternal.hpp"
 #include "VivifyLoweredGeometry.hpp"
 #include "VivifyGeometryRouting.hpp"
@@ -38,6 +40,30 @@
 #include <unistd.h>
 #include <thread>
 #include <vector>
+
+
+namespace {
+// The play button held while a map gets ready, and the progress bar where
+// SongCore shows its own (0.17.0): each reason the button is held for is one
+// step of the preparation, and the reasons that end it are failures.
+void HoldPlay(std::string const& reason) {
+  SongCore::API::PlayButton::DisablePlayButton("Vivify", reason);
+  using Vivify::PrepProgress::Step;
+  auto starts = [&reason](char const* prefix) { return reason.rfind(prefix, 0) == 0; };
+  if (starts("Downloading PC shaders")) Vivify::PrepProgress::Show(Step::DownloadPcShaders, -1.0f);
+  else if (starts("Downloading")) Vivify::PrepProgress::Show(Step::Download, -1.0f, reason);
+  else if (starts("Converting PC assets")) Vivify::PrepProgress::Show(Step::Convert, -1.0f);
+  else if (starts("Converting PC shaders") || starts("Merging PC shaders")) Vivify::PrepProgress::Show(Step::Convert, -1.0f, reason);
+  else if (starts("Checking shaders")) Vivify::PrepProgress::Show(Step::CheckShaders, -1.0f);
+  else if (starts("Preparing shaders")) {
+  }  // PollShaderWarmup shows how far
+  else Vivify::PrepProgress::Fail(reason);
+}
+void ReleasePlay() {
+  SongCore::API::PlayButton::EnablePlayButton("Vivify");
+  Vivify::PrepProgress::Done();
+}
+}  // namespace
 
 namespace Vivify {
 
@@ -1174,11 +1200,14 @@ void Runtime::HandleLevelSelected(SongCore::API::LevelSelect::LevelWasSelectedEv
   CancelPendingDownload();
   _stereoDropsTextureShaders.clear();
   if (!event.isCustom || event.customBeatmapLevel == nullptr) {
-    SongCore::API::PlayButton::EnablePlayButton("Vivify");
+    ReleasePlay();
+    Accessibility::OnLevelSelected("");
     return;
   }
   _selectedLevelPath = std::string(event.customBeatmapLevel->customLevelPath);
   LoweredGeometry::SelectLevel(_selectedLevelPath);
+  // Photosensitivity warning for a map with many screen effects (0.17.0).
+  Accessibility::OnLevelSelected(_selectedLevelPath);
   // Always logged and flushed (0.15.0): returning from a level re-selects it,
   // and a crash on the way back to the menu should show how far that got.
   PaperLogger.info("Vivify level selected: path='{}' isCustom={} hasDetails={}", _selectedLevelPath,
@@ -1194,7 +1223,7 @@ void Runtime::HandleLevelSelected(SongCore::API::LevelSelect::LevelWasSelectedEv
   }
   if (!_selectedMapHasVivifyRequirement) {
     MetaCore::Game::SetScoreSubmission("Vivify", true);
-    SongCore::API::PlayButton::EnablePlayButton("Vivify");
+    ReleasePlay();
     return;
   }
 
@@ -1283,7 +1312,7 @@ void Runtime::SelectBundleForLevel() {
   // already-converted levels stay unplayable.
   if (haveCachedConversion) {
     _selectedBundlePath = cachedConversion;
-    SongCore::API::PlayButton::EnablePlayButton("Vivify");
+    ReleasePlay();
     PreloadBundle(cachedConversion);
     PrepareBlitCompanion(_selectedLevelPath, pcBundleFallback);
     PrepareReplayVariantInBackground(pcBundleFallback);
@@ -1314,12 +1343,12 @@ void Runtime::SelectBundleForLevel() {
   if (TryDownloadPcBundle(_selectedLevelPath)) return;
   if (androidDamaged) {
     PaperLogger.warn("Vivify: '{}' has a damaged Android bundle and nothing to replace it with", _selectedLevelPath);
-    SongCore::API::PlayButton::DisablePlayButton("Vivify", "This map's Vivify bundle is damaged. Redownload the map.");
+    HoldPlay("This map's Vivify bundle is damaged. Redownload the map.");
     return;
   }
   PaperLogger.warn("Vivify: '{}' has no Android bundle, no PC bundle to convert, and no bundle checksum in "
                    "Info.dat to download one by", _selectedLevelPath);
-  SongCore::API::PlayButton::DisablePlayButton("Vivify", "No Vivify assets found for this map.");
+  HoldPlay("No Vivify assets found for this map.");
 }
 
 void Runtime::ReselectCurrentLevel() {
@@ -1354,11 +1383,11 @@ bool Runtime::TryDownloadPcBundle(std::string const& levelPath) {
   std::string const dest = JoinPath(levelPath, destName);
   PaperLogger.info("Vivify: no Quest assets for '{}'; downloading its PC bundle (checksum {}) to convert",
                    levelPath, checksum);
-  SongCore::API::PlayButton::DisablePlayButton("Vivify", "Downloading PC assets...");
+  HoldPlay("Downloading PC assets...");
   DownloadBundleTo(checksum, dest, [this, levelPath, dest](bool ok) {
     if (levelPath != _selectedLevelPath) return;
     if (!ok) {
-      SongCore::API::PlayButton::DisablePlayButton("Vivify", "PC asset download failed.");
+      HoldPlay("PC asset download failed.");
       return;
     }
     ConvertPcBundleAsync(levelPath, dest);
@@ -1398,12 +1427,12 @@ void Runtime::CheckDownloadTimeout() {
     return;
   }
   if (TryDownloadPcBundle(levelPath)) return;
-  SongCore::API::PlayButton::DisablePlayButton("Vivify", "Asset download timed out.");
+  HoldPlay("Asset download timed out.");
 }
 
 void Runtime::BeginBundleDownload(uint32_t checksum, std::string const& levelPath,
                                   std::string const& pcBundleFallback) {
-  SongCore::API::PlayButton::DisablePlayButton("Vivify", "Downloading assets...");
+  HoldPlay("Downloading assets...");
   CancelPendingDownload();
   int const generation = _downloadGeneration;
   _downloadDeadline = UnityEngine::Time::get_realtimeSinceStartup() + kAssetDownloadTimeoutSeconds;
@@ -1421,7 +1450,7 @@ void Runtime::BeginBundleDownload(uint32_t checksum, std::string const& levelPat
         BeginAndroidBundleLoad(levelPath, downloaded);
         return;
       }
-      SongCore::API::PlayButton::EnablePlayButton("Vivify");
+      ReleasePlay();
       return;
     }
     // The download is the preferred path, but a map that ships a PC bundle is
@@ -1433,7 +1462,7 @@ void Runtime::BeginBundleDownload(uint32_t checksum, std::string const& levelPat
       return;
     }
     if (TryDownloadPcBundle(levelPath)) return;
-    SongCore::API::PlayButton::DisablePlayButton("Vivify", "Failed to download assets.");
+    HoldPlay("Failed to download assets.");
   });
 }
 
@@ -1448,15 +1477,14 @@ void Runtime::BeginBundleDownload(uint32_t checksum, std::string const& levelPat
 void Runtime::ConvertPcBundleAsync(std::string const& levelPath, std::string const& sourceBundlePath) {
   if (!GetConvertPcBundlesOnDevice()) {
     PaperLogger.warn("Vivify found a PC asset bundle but on-device conversion is disabled: '{}'", sourceBundlePath);
-    SongCore::API::PlayButton::DisablePlayButton("Vivify",
-                                                 "PC bundle found; enable Convert PC Bundles On Device in settings.");
+    HoldPlay("PC bundle found; enable Convert PC Bundles On Device in settings.");
     return;
   }
 
   if (_bundleConversionSource == sourceBundlePath) {
     // Already running for this bundle; its completion handler will re-enable
     // the play button.
-    SongCore::API::PlayButton::DisablePlayButton("Vivify", "Converting PC assets...");
+    HoldPlay("Converting PC assets...");
     return;
   }
 
@@ -1467,14 +1495,14 @@ void Runtime::ConvertPcBundleAsync(std::string const& levelPath, std::string con
       PaperLogger.info("Vivify using cached converted bundle: '{}'", destPath);
     }
     _selectedBundlePath = destPath;
-    SongCore::API::PlayButton::EnablePlayButton("Vivify");
+    ReleasePlay();
     PreloadBundle(destPath);
     PrepareBlitCompanion(levelPath, sourceBundlePath);
     PrepareReplayVariantInBackground(sourceBundlePath);
     return;
   }
 
-  SongCore::API::PlayButton::DisablePlayButton("Vivify", "Converting PC assets...");
+  HoldPlay("Converting PC assets...");
   PaperLogger.info("Vivify converting PC asset bundle on device: '{}' -> '{}'", sourceBundlePath, destPath);
   _bundleConversionSource = sourceBundlePath;
 
@@ -1516,11 +1544,11 @@ void Runtime::ConvertPcBundleAsync(std::string const& levelPath, std::string con
       }
       if (levelPath != _selectedLevelPath) return;
       if (!usable) {
-        SongCore::API::PlayButton::DisablePlayButton("Vivify", "Convert failed: " + statusText);
+        HoldPlay("Convert failed: " + statusText);
         return;
       }
       _selectedBundlePath = loadPath;
-      SongCore::API::PlayButton::EnablePlayButton("Vivify");
+      ReleasePlay();
       PreloadBundle(loadPath);
       if (loadPath != sourceBundlePath) {
         PrepareBlitCompanion(levelPath, sourceBundlePath);
@@ -1982,7 +2010,7 @@ void Runtime::BeginAndroidBundleLoad(std::string const& levelPath, std::string c
     FinishAndroidBundleLoad(levelPath, androidBundlePath);
     return;
   }
-  SongCore::API::PlayButton::DisablePlayButton("Vivify", "Checking shaders...");
+  HoldPlay("Checking shaders...");
   std::thread([this, generation, levelPath, androidBundlePath]() {
     auto const scan = BundleConvert::ScanShaders(androidBundlePath);
     std::vector<std::string> const empty = scan.emptyShaderNames;
@@ -2064,7 +2092,7 @@ void Runtime::BeginAndroidBundleLoad(std::string const& levelPath, std::string c
       }
       PaperLogger.info("Vivify: downloading the map's {} PC bundle for its shaders", dest == preferred ? wantBuild
                                                                                                         : otherBuild);
-      SongCore::API::PlayButton::DisablePlayButton("Vivify", "Downloading PC shaders...");
+      HoldPlay("Downloading PC shaders...");
       // A download that never calls back must not hold the play button:
       // CheckDownloadTimeout loads the Quest bundle as it is when this passes.
       _graftDeadline = UnityEngine::Time::get_realtimeSinceStartup() + 180.0f;  // PC bundles run to tens of MB
@@ -2130,7 +2158,7 @@ void Runtime::ConvertPcForGraft(std::string const& levelPath, std::string const&
   std::string const donor = UnsplitDonorPath(pcBundlePath);
   std::string const merged = ConvertedBundlePath(androidBundlePath);
   bool const cached = DonorIsCurrent(donor);
-  SongCore::API::PlayButton::DisablePlayButton("Vivify", cached ? "Merging PC shaders..." : "Converting PC shaders...");
+  HoldPlay(cached ? "Merging PC shaders..." : "Converting PC shaders...");
   bool const exposeDependencies = RenderDependenciesWanted();
   std::thread([this, generation, levelPath, androidBundlePath, pcBundlePath, donor, merged, names, cached, exposeDependencies]() {
     RenderDependencyScope const dependencyScope(exposeDependencies);
@@ -2274,7 +2302,7 @@ void Runtime::GraftShadersFrom(std::string const& levelPath, std::string const& 
 void Runtime::FinishAndroidBundleLoad(std::string const& levelPath, std::string const& androidBundlePath) {
   if (levelPath != _selectedLevelPath) return;
   _selectedBundlePath = androidBundlePath;
-  SongCore::API::PlayButton::EnablePlayButton("Vivify");
+  ReleasePlay();
   PreloadBundle(androidBundlePath);
 }
 
@@ -2854,6 +2882,14 @@ void Runtime::ScanBundleForSceneDepth(std::string const& bundlePath) {
         needed = scan.samplesCameraDepth;
         for (auto const& name : scan.cameraDepthShaderNames) shaders += (shaders.empty() ? "" : ", ") + name;
       }
+      if (scan.samplesDepthNormals) {
+        std::string names;
+        for (auto const& name : scan.depthNormalsShaderNames) names += (names.empty() ? "" : ", ") + name;
+        PaperLogger.info("Vivify ambient occlusion: '{}' reads depth-normals (screen-space AO, outlines): {}",
+                         bundlePath, names);
+        std::lock_guard lock(_depthScanMutex);
+        _depthNormalsBundles.insert(key);
+      }
       if (!scan.loweredGeometryShaderNames.empty()) {
         LoweredGeometry::NoteShaders(scan.loweredGeometryShaderNames);
         std::string names;
@@ -2927,6 +2963,15 @@ void Runtime::ScanBundleForSceneDepth(std::string const& bundlePath) {
     // rescanned on every load.
     _depthScanResults[key] = needed;
   }).detach();
+}
+
+// A map whose shaders read _CameraDepthNormalsTexture (0.17.0).
+bool Runtime::MapShadersNeedDepthNormals() {
+  MapShadersNeedSceneDepth();  // brings _depthSourceKeys up to date
+  std::lock_guard lock(_depthScanMutex);
+  for (auto const& key : _depthSourceKeys)
+    if (_depthNormalsBundles.contains(key)) return true;
+  return false;
 }
 
 std::optional<bool> Runtime::MapShadersNeedSceneDepth() {
@@ -3004,6 +3049,8 @@ void Runtime::StartShaderWarmup(std::string const& bundlePath) {
   ArmLoadGuard(bundlePath);
   SongCore::API::PlayButton::DisablePlayButton(
       "Vivify", "Preparing shaders 0/" + std::to_string(_warmupQueue.size()) + "...");
+  PrepProgress::Show(PrepProgress::Step::PrepareShaders, 0.0f,
+                     "0 of " + std::to_string(_warmupQueue.size()) + " materials");
   PaperLogger.info("Vivify: preparing the shaders of {} material(s) before play ('{}')", _warmupQueue.size(),
                    bundlePath);
 }
@@ -3064,9 +3111,12 @@ void Runtime::PollShaderWarmup() {
   }
   if (_warmupIndex < _warmupQueue.size()) {
     if (_warmupIndex % 10 == 0 || _warmupIndex < 3) {
-      SongCore::API::PlayButton::DisablePlayButton("Vivify", "Preparing shaders " + std::to_string(_warmupIndex) +
+      HoldPlay("Preparing shaders " + std::to_string(_warmupIndex) +
                                                                  "/" + std::to_string(_warmupQueue.size()) + "...");
     }
+    PrepProgress::Show(PrepProgress::Step::PrepareShaders,
+                       static_cast<float>(_warmupIndex) / static_cast<float>(_warmupQueue.size()),
+                       std::to_string(_warmupIndex) + " of " + std::to_string(_warmupQueue.size()) + " materials");
     return;
   }
   float const seconds = UnityEngine::Time::get_realtimeSinceStartup() - _warmupStarted;
@@ -3075,7 +3125,7 @@ void Runtime::PollShaderWarmup() {
   _warmupQueue.clear();
   _warmupIndex = 0;
   DisarmLoadGuard();
-  SongCore::API::PlayButton::EnablePlayButton("Vivify");
+  ReleasePlay();
 }
 
 void Runtime::ArmLoadGuard(std::string const& bundlePath) {
@@ -4364,7 +4414,7 @@ void Runtime::ReleaseBundlesForReset() {
   _warmupIndex = 0;
   ClearBlitCompanion();
   DisarmLoadGuard();
-  SongCore::API::PlayButton::EnablePlayButton("Vivify");
+  ReleasePlay();
 }
 
 std::atomic<bool> gCleanSlateRunning{false};

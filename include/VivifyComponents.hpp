@@ -63,6 +63,7 @@ private:
   Vivify::OffsetBladeMovementData* _offsetMovementData = nullptr;
   UnityEngine::Color _lastAppliedColor;
   bool _hasLastAppliedColor = false;
+  bool _reportedTurnedOff = false;  // something switched the trail's renderer off (logged once)
 };
 
 DECLARE_CLASS_CODEGEN(Vivify, RuntimeBehaviour, UnityEngine::MonoBehaviour) {
