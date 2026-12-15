@@ -132,6 +132,11 @@ VIVIFY_CONVERT_API int32_t vivify_convert_is_bundle(const char* path);
 /* A short English name for a status code. */
 VIVIFY_CONVERT_API const char* vivify_convert_status_text(int32_t status);
 
+/* How far the conversion running now has got, from any thread: shaders
+ * converted so far and in all (0 and 0 before the shaders are counted, or
+ * with none running). Either pointer may be NULL. */
+VIVIFY_CONVERT_API void vivify_convert_progress(int32_t* done, int32_t* total);
+
 #ifdef __cplusplus
 }
 #endif

@@ -508,11 +508,16 @@ private:
     bool hasRest = false;
     bool hasLast = false;
     int stableFrames = 0;
+    // Frames watched without a rest, and the stillest offset seen meanwhile.
+    int watchedFrames = 0;
+    float stillestScore = 1e9f;
+    UnityEngine::Vector3 stillestPosition{};
+    UnityEngine::Quaternion stillestRotation{0.0f, 0.0f, 0.0f, 1.0f};
+    bool loggedTrick = false;
     // The map saber objects moved this frame, with the local pose they had.
     std::vector<std::tuple<UnityEngine::Transform*, UnityEngine::Vector3, UnityEngine::Quaternion>> moved;
   };
   std::vector<ReeTrickSaber> _reeTrickSabers;
-  bool _reeTrickLogged = false;
   int _reeTrickFrames = 0;
   bool KeepReeSaberForTricks(UnityEngine::GameObject* gameObject, Il2CppClass const* klass);
   void UndoReeTrickPoses();
@@ -520,6 +525,10 @@ private:
   void RestoreReeSabersTricks();
 public:
   void FollowReeSabersTricks();
+  // What a ReeSabers trick does to this saber right now, for the map's trail
+  // (0.17.1): where ReeSaber would rest, where it is, and its turn from rest.
+  bool ReeTrickPose(GlobalNamespace::Saber* saber, UnityEngine::Vector3& restWorld, UnityEngine::Vector3& reePosition,
+                    UnityEngine::Quaternion& trick);
 private:
   void RestoreSaberMods();
   void RestoreForeignSaberLights();

@@ -15,8 +15,12 @@ public:
                                 &GlobalNamespace::IBladeMovementData::get_lastAddedData);
   DECLARE_OVERRIDE_METHOD_MATCH(GlobalNamespace::BladeMovementDataElement, get_prevAddedData,
                                 &GlobalNamespace::IBladeMovementData::get_prevAddedData);
+public:
+  // The game saber whose ReeSabers tricks the trail follows (0.17.1).
+  void SetTrickSaber(GlobalNamespace::Saber* saber) { _trickSaber = saber; }
 private:
   GlobalNamespace::IBladeMovementData* _followed = nullptr;
+  GlobalNamespace::Saber* _trickSaber = nullptr;
   UnityEngine::Transform* _parent = nullptr;
   UnityEngine::Vector3 _topPos = UnityEngine::Vector3(0.0f, 0.0f, 1.0f);
   UnityEngine::Vector3 _bottomPos = UnityEngine::Vector3(0.0f, 0.0f, 0.0f);
@@ -64,6 +68,10 @@ private:
   UnityEngine::Color _lastAppliedColor;
   bool _hasLastAppliedColor = false;
   bool _reportedTurnedOff = false;  // something switched the trail's renderer off (logged once)
+  bool _reportedMoved = false;      // its renderer object was off or under an object that is off (logged once)
+  bool _reportedState = false;      // what the trail draws, logged once after it starts
+  int _frames = 0;
+  void KeepRendererDrawn(GlobalNamespace::SaberTrailRenderer* trailRenderer, UnityEngine::MeshRenderer* meshRenderer);
 };
 
 DECLARE_CLASS_CODEGEN(Vivify, RuntimeBehaviour, UnityEngine::MonoBehaviour) {

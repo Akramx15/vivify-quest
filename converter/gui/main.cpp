@@ -404,8 +404,27 @@ void Frame(App& app) {
   if (app.running) {
     if (ImGui::Button("Stop after this bundle")) app.stopRequested = true;
     ImGui::SameLine();
-    static char const spinner[] = "|/-\\";
-    ImGui::Text("Converting %c", spinner[static_cast<int>(ImGui::GetTime() * 8.0) % 4]);
+    // A bar for the bundle converting now, and how many are left (0.17.1).
+    int running = 0, queued = 0;
+    {
+      std::lock_guard lock(app.jobsMutex);
+      for (auto const& job : app.jobs) {
+        running += job->state == JobState::Running;
+        queued += job->state == JobState::Waiting;
+      }
+    }
+    int32_t done = 0, total = 0;
+    vivify_convert_progress(&done, &total);
+    char label[96];
+    if (total > 0) {
+      std::snprintf(label, sizeof label, "%d / %d shaders", done, total);
+      ImGui::ProgressBar(static_cast<float>(done) / static_cast<float>(total), ImVec2(-1.0f, 0.0f), label);
+    } else {
+      // Not counted yet: a bar that sweeps, so it is plainly working.
+      float const sweep = static_cast<float>(0.5 - 0.5 * std::cos(ImGui::GetTime() * 2.0));
+      ImGui::ProgressBar(sweep, ImVec2(-1.0f, 0.0f), "Reading the bundle...");
+    }
+    ImGui::TextDisabled("%d converting, %d waiting", running, queued);
   } else {
     ImGui::BeginDisabled(!hasJobs);
     if (ImGui::Button(finished ? "Convert all again" : "Convert all")) ConvertAll(app);

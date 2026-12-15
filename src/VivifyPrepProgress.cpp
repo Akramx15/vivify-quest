@@ -18,6 +18,11 @@
 #include "UnityEngine/Vector2.hpp"
 #include "UnityEngine/Vector3.hpp"
 #include "bsml/shared/BSML-Lite/Creation/Text.hpp"
+#include "bsml/shared/Helpers/getters.hpp"
+#include "UnityEngine/Rect.hpp"
+#include "UnityEngine/Sprite.hpp"
+#include "UnityEngine/SpriteMeshType.hpp"
+#include "UnityEngine/Texture2D.hpp"
 
 namespace Vivify::PrepProgress {
 namespace {
@@ -43,6 +48,17 @@ UnityEngine::UI::Image* MakeImage(UnityEngine::Transform* parent, char const* na
   auto* rect = reinterpret_cast<UnityEngine::RectTransform*>(image->get_transform().unsafePtr());
   rect->SetParent(parent, false);
   rect->set_sizeDelta(size);
+  // A white sprite and the game's UI material, as SongCore's bar has
+  // (0.17.1): with neither, the bar's images could draw nothing on Quest.
+  static SafePtrUnity<UnityEngine::Sprite> white;
+  if (!white) {
+    auto* texture = UnityEngine::Texture2D::get_whiteTexture().unsafePtr();
+    white = UnityEngine::Sprite::Create(texture,
+                                        UnityEngine::Rect(0.0f, 0.0f, texture->get_width(), texture->get_height()),
+                                        UnityEngine::Vector2(0.5f, 0.5f), 100.0f, 1, UnityEngine::SpriteMeshType::FullRect);
+  }
+  if (white) image->set_sprite(white.ptr());
+  if (auto material = BSML::Helpers::GetUINoGlowMat(); material) image->set_material(material);
   image->set_color(color);
   return image;
 }

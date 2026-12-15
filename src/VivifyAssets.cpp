@@ -4793,9 +4793,32 @@ void StartBulkPcBundleConversion(std::function<void(BulkConversionProgress const
           while (gSongPlaying.load()) std::this_thread::sleep_for(std::chrono::seconds(1));
         }
         progress.status = level.filename().string();
+        progress.shadersDone = 0;
+        progress.shadersTotal = 0;
+        progress.inMap = true;
         report(progress);
 
+        // Shader by shader while the map converts (0.17.1): a big map took
+        // minutes with the bar standing still.
+        std::atomic<bool> converting{true};
+        std::thread watcher([&converting, &report, progress]() mutable {
+          while (converting.load()) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(400));
+            if (!converting.load()) break;
+            auto const shaders = BundleConvert::CurrentConversionProgress();
+            if (shaders.total <= 0 || (shaders.done == progress.shadersDone && shaders.total == progress.shadersTotal))
+              continue;
+            progress.shadersDone = shaders.done;
+            progress.shadersTotal = shaders.total;
+            report(progress);
+          }
+        });
         auto const result = RunBundleConversion(source, dest);
+        converting.store(false);
+        watcher.join();
+        progress.shadersDone = 0;
+        progress.shadersTotal = 0;
+        progress.inMap = false;
         if (result.status == BundleConvert::Status::Success) {
           progress.converted++;
           PaperLogger.info("Vivify bulk convert: '{}' -> '{}' ({})", source, dest, result.message);

@@ -1935,6 +1935,10 @@ static std::string LowerClassName(Il2CppClass const* klass) {
 // vanished until reused, sabers were invisible, map trails gone. Now only an
 // object whose every script is the mod's, and whose class is a saber or trail
 // (not a note, arrow, manager), is switched off.
+namespace {
+bool IsReeSaberController(Il2CppClass const* klass);
+}
+
 static bool IsSaberModSaberObject(UnityEngine::GameObject* gameObject, Il2CppClass const* klass) {
   if (!IsManagedAlive(gameObject) || !IsSaberModClass(klass)) return false;
   std::string const name = LowerClassName(klass);
@@ -1982,6 +1986,13 @@ bool Runtime::SuppressSaberMods(GlobalNamespace::SaberModelController* smc, Glob
     // CustomModels' controller is the mod's whole saber; the map's model is
     // moved off it onto the game's saber by the caller before spawning.
     bool const isController = controllerIsMods && behaviour == static_cast<UnityEngine::MonoBehaviour*>(smc);
+    // ReeSabers' per-hand saber, whatever else sits on its object (0.17.1):
+    // one that also carried another script was neither switched off nor kept
+    // for tricks, so that hand's tricks moved nothing.
+    if (!isController && IsReeSaberController(klass) && GetAutoOffReeSabersForMapSabers() &&
+        !HoldsMapSaber(gameObject->get_transform().unsafePtr(), _saberReplacements) &&
+        KeepReeSaberForTricks(gameObject, klass))
+      continue;
     if (!isController && !IsSaberModSaberObject(gameObject, klass)) continue;
     if (!isController && !AutoOffClass(klass)) continue;
     if (!isController && HoldsMapSaber(gameObject->get_transform().unsafePtr(), _saberReplacements)) continue;
@@ -2032,7 +2043,8 @@ void Runtime::SweepSaberMods() {
     auto const* klass = reinterpret_cast<Il2CppObject*>(behaviour)->klass;
     auto* gameObject = behaviour->get_gameObject().unsafePtr();
     if (!IsAlive(gameObject) || !gameObject->get_activeSelf()) continue;
-    if (!IsSaberModSaberObject(gameObject, klass) || !AutoOffClass(klass)) continue;
+    bool const reeSaber = IsReeSaberController(klass) && GetAutoOffReeSabersForMapSabers();
+    if (!reeSaber && (!IsSaberModSaberObject(gameObject, klass) || !AutoOffClass(klass))) continue;
     auto* transform = gameObject->get_transform().unsafePtr();
     // Never an object that holds a saber or the map's own model or trail.
     bool holdsOurs = HoldsMapSaber(transform, _saberReplacements);
@@ -2042,6 +2054,9 @@ void Runtime::SweepSaberMods() {
     }
     if (holdsOurs) continue;
     if (KeepReeSaberForTricks(gameObject, klass)) continue;
+    // A ReeSaber with another script on its object (tricks off): its
+    // renderers go with the "Ree/" shader sweep below, the object stays.
+    if (!IsSaberModSaberObject(gameObject, klass)) continue;
     gameObject->SetActive(false);
     _suppressedSaberModObjects.push_back(gameObject);
     if (_suppressedSaberModClasses.insert(ClassLabel(klass)).second)
@@ -2106,6 +2121,12 @@ float AngleDegrees(UnityEngine::Quaternion a, UnityEngine::Quaternion b) {
   float const dot = std::min(1.0f, std::abs(a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w));
   return 2.0f * std::acos(dot) * 57.29578f;
 }
+// A frame that moves less than this against the game's saber counts as still
+// while the rest is learnt; within the second pair of the rest is no trick.
+constexpr float kReeRestStep = 0.01f;
+constexpr float kReeRestTurn = 2.0f;
+constexpr float kReeTrickDistance = 0.03f;
+constexpr float kReeTrickAngle = 6.0f;
 }  // namespace
 
 bool Runtime::KeepReeSaberForTricks(UnityEngine::GameObject* gameObject, Il2CppClass const* klass) {
@@ -2160,32 +2181,30 @@ void Runtime::PairReeTrickSabers() {
   auto distance = [](ReeTrickSaber const* entry, GlobalNamespace::Saber* saber) {
     return Length(Sub(entry->ree->get_position(), saber->get_transform()->get_position()));
   };
+  // The closest ReeSaber and saber go together first, then the next closest
+  // (0.17.1): taken in turn, a third ReeSaber (a thrown copy, or one from
+  // before the level) could take a hand, leaving the real one without it.
+  std::vector<std::tuple<float, size_t, size_t>> pairs;
+  for (size_t k = 0; k < open.size(); k++)
+    for (size_t m = 0; m < sabers.size(); m++) pairs.emplace_back(distance(open[k], sabers[m]), k, m);
+  std::sort(pairs.begin(), pairs.end());
   std::vector<GlobalNamespace::Saber*> chosen(open.size(), nullptr);
-  if (open.size() >= 2 && sabers.size() >= 2) {
-    bool const swap = distance(open[0], sabers[1]) + distance(open[1], sabers[0]) <
-                      distance(open[0], sabers[0]) + distance(open[1], sabers[1]);
-    chosen[0] = swap ? sabers[1] : sabers[0];
-    chosen[1] = swap ? sabers[0] : sabers[1];
-  } else {
-    for (size_t k = 0; k < open.size(); k++) {
-      float best = 1e9f;
-      for (auto* saber : sabers) {
-        bool taken = false;
-        for (size_t m = 0; m < k; m++) taken = taken || chosen[m] == saber;
-        float const d = distance(open[k], saber);
-        if (!taken && d < best) {
-          best = d;
-          chosen[k] = saber;
-        }
-      }
-    }
+  std::vector<bool> saberTaken(sabers.size(), false);
+  for (auto const& [d, k, m] : pairs) {
+    if (chosen[k] != nullptr || saberTaken[m]) continue;
+    chosen[k] = sabers[m];
+    saberTaken[m] = true;
   }
+  for (size_t k = 0; k < open.size(); k++)
+    if (chosen[k] == nullptr) open[k]->saber = nullptr;
   for (size_t k = 0; k < open.size(); k++) {
     auto* entry = open[k];
     if (chosen[k] == nullptr || chosen[k] == entry->saber) continue;
     entry->saber = chosen[k];
     entry->hasLast = false;
     entry->stableFrames = 0;
+    entry->watchedFrames = 0;
+    entry->stillestScore = 1e9f;
     PaperLogger.info("Vivify: ReeSabers' saber goes with the {} hand",
                      chosen[k]->get_saberType().value__ == GlobalNamespace::SaberType::SaberA.value__ ? "left" : "right");
   }
@@ -2213,26 +2232,53 @@ void Runtime::FollowReeSabersTricks() {
     // Where ReeSaber is relative to the game's saber this frame.
     UnityEngine::Vector3 const relativePosition = Rotate(saberInverse, Sub(reePosition, saberPosition));
     UnityEngine::Quaternion const relativeRotation = Mul(saberInverse, reeRotation);
-    // At rest it keeps the same offset frame after frame; a trick changes it
-    // all the time. 15 still frames make that offset the rest.
-    if (entry.hasLast && Length(Sub(relativePosition, entry.lastPosition)) < 0.002f &&
-        AngleDegrees(relativeRotation, entry.lastRotation) < 0.5f) {
-      if (++entry.stableFrames >= 15) {
-        entry.restPosition = relativePosition;
-        entry.restRotation = relativeRotation;
-        entry.hasRest = true;
-      }
-    } else {
-      entry.stableFrames = 0;
-    }
+    // At rest it keeps the same offset from the game's saber; a trick changes
+    // it all the time. Learnt from 10 frames that hold nearly still (15
+    // frames within 2 mm and 0.5 degrees before 0.17.1: ReeSabers smooths its
+    // saber, so a hand that keeps moving never held that still and its tricks
+    // never showed), or else from the stillest frame of the first 180.
+    float const step = entry.hasLast ? Length(Sub(relativePosition, entry.lastPosition)) : 1e9f;
+    float const turn = entry.hasLast ? AngleDegrees(relativeRotation, entry.lastRotation) : 1e9f;
     entry.lastPosition = relativePosition;
     entry.lastRotation = relativeRotation;
     entry.hasLast = true;
-    if (!entry.hasRest) continue;
-    // Close to rest: smoothing or wobble, not a trick.
-    if (Length(Sub(relativePosition, entry.restPosition)) < 0.02f &&
-        AngleDegrees(relativeRotation, entry.restRotation) < 3.0f)
+    bool const left = entry.saber->get_saberType().value__ == GlobalNamespace::SaberType::SaberA.value__;
+    if (!entry.hasRest) {
+      entry.watchedFrames++;
+      if (step < 1e8f && step + turn * 0.01f < entry.stillestScore) {
+        entry.stillestScore = step + turn * 0.01f;
+        entry.stillestPosition = relativePosition;
+        entry.stillestRotation = relativeRotation;
+      }
+      entry.stableFrames = step < kReeRestStep && turn < kReeRestTurn ? entry.stableFrames + 1 : 0;
+      char const* how = nullptr;
+      if (entry.stableFrames >= 10) {
+        how = "held still";
+      } else if (entry.watchedFrames >= 180 && entry.stillestScore < 1e8f) {
+        how = "stillest of its first 180 frames";
+      }
+      if (how != nullptr) {
+        bool const stillest = entry.stableFrames < 10;
+        entry.restPosition = stillest ? entry.stillestPosition : relativePosition;
+        entry.restRotation = stillest ? entry.stillestRotation : relativeRotation;
+        entry.hasRest = true;
+        PaperLogger.info("Vivify: ReeSabers' {} saber rests {:.3f} m from the game's saber ({})",
+                         left ? "left" : "right", Length(entry.restPosition), how);
+      } else if (entry.watchedFrames == 600) {
+        PaperLogger.warn("Vivify: ReeSabers' {} saber has not held still against the game's saber in 10 s "
+                         "(last move {:.3f} m, {:.1f} deg a frame); its tricks wait for that",
+                         left ? "left" : "right", step, turn);
+      }
       continue;
+    }
+    // Close to rest: smoothing or wobble, not a trick. The rest follows
+    // ReeSabers' own offset as it drifts.
+    if (Length(Sub(relativePosition, entry.restPosition)) < kReeTrickDistance &&
+        AngleDegrees(relativeRotation, entry.restRotation) < kReeTrickAngle) {
+      entry.restPosition = UnityEngine::Vector3::Lerp(entry.restPosition, relativePosition, 0.02f);
+      entry.restRotation = UnityEngine::Quaternion::Slerp(entry.restRotation, relativeRotation, 0.02f);
+      continue;
+    }
     // The trick, as a move from where ReeSaber would rest to where it is.
     UnityEngine::Vector3 const restWorldPosition = Add(saberPosition, Rotate(saberRotation, entry.restPosition));
     UnityEngine::Quaternion const trick = Mul(reeRotation, Inverse(Mul(saberRotation, entry.restRotation)));
@@ -2250,19 +2296,41 @@ void Runtime::FollowReeSabersTricks() {
                                           Mul(trick, rotation));
       }
     }
-    if (!entry.moved.empty() && !_reeTrickLogged) {
-      _reeTrickLogged = true;
-      PaperLogger.info("Vivify: a ReeSabers trick moved the map's saber ({:.2f} m, {:.0f} deg from rest)",
-                       Length(Sub(relativePosition, entry.restPosition)),
+    if (!entry.moved.empty() && !entry.loggedTrick) {
+      entry.loggedTrick = true;
+      PaperLogger.info("Vivify: a ReeSabers trick moved the map's {} saber ({:.2f} m, {:.0f} deg from rest)",
+                       left ? "left" : "right", Length(Sub(relativePosition, entry.restPosition)),
                        AngleDegrees(relativeRotation, entry.restRotation));
     }
   }
 }
 
+bool Runtime::ReeTrickPose(GlobalNamespace::Saber* saber, UnityEngine::Vector3& restWorld,
+                           UnityEngine::Vector3& reePosition, UnityEngine::Quaternion& trick) {
+  if (saber == nullptr || _reeTrickSabers.empty() || _currentBeatmapData == nullptr || _isResetting) return false;
+  for (auto const& entry : _reeTrickSabers) {
+    if (entry.saber != saber || !entry.hasRest || !IsAlive(entry.ree) || !IsAlive(entry.saber)) continue;
+    auto* saberTransform = saber->get_transform().unsafePtr();
+    UnityEngine::Vector3 const saberPosition = saberTransform->get_position();
+    UnityEngine::Quaternion const saberRotation = saberTransform->get_rotation();
+    reePosition = entry.ree->get_position();
+    UnityEngine::Quaternion const reeRotation = entry.ree->get_rotation();
+    UnityEngine::Quaternion const saberInverse = Inverse(saberRotation);
+    UnityEngine::Vector3 const relativePosition = Rotate(saberInverse, Sub(reePosition, saberPosition));
+    UnityEngine::Quaternion const relativeRotation = Mul(saberInverse, reeRotation);
+    if (Length(Sub(relativePosition, entry.restPosition)) < kReeTrickDistance &&
+        AngleDegrees(relativeRotation, entry.restRotation) < kReeTrickAngle)
+      return false;
+    restWorld = Add(saberPosition, Rotate(saberRotation, entry.restPosition));
+    trick = Mul(reeRotation, Inverse(Mul(saberRotation, entry.restRotation)));
+    return true;
+  }
+  return false;
+}
+
 void Runtime::RestoreReeSabersTricks() {
   UndoReeTrickPoses();
   _reeTrickSabers.clear();
-  _reeTrickLogged = false;
   _reeTrickFrames = 0;
 }
 

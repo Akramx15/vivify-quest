@@ -8,6 +8,10 @@
 #include "UnityEngine/Renderer.hpp"
 #include "UnityEngine/Matrix4x4.hpp"
 #include "UnityEngine/Camera.hpp"
+#include "UnityEngine/Mesh.hpp"
+#include "UnityEngine/MeshRenderer.hpp"
+#include "UnityEngine/Material.hpp"
+#include "UnityEngine/Shader.hpp"
 // Defines SaberMovementData's interface conversion that InitFromSaber calls;
 // Saber.hpp only declares it, which compiles and then fails to link.
 #include "GlobalNamespace/SaberMovementData.hpp"
@@ -105,12 +109,21 @@ GlobalNamespace::BladeMovementDataElement OffsetBladeMovementData::get_prevAdded
 
 GlobalNamespace::BladeMovementDataElement OffsetBladeMovementData::Modify(GlobalNamespace::BladeMovementDataElement original) {
   if (!IsManagedAlive(_parent)) return original;
-  return GlobalNamespace::BladeMovementDataElement(
-      original.time,
-      original.segmentAngle,
-      AddVectors(original.bottomPos, _parent->TransformVector(_topPos)),
-      AddVectors(original.bottomPos, _parent->TransformVector(_bottomPos)),
-      original.segmentNormal);
+  UnityEngine::Vector3 top = AddVectors(original.bottomPos, _parent->TransformVector(_topPos));
+  UnityEngine::Vector3 bottom = AddVectors(original.bottomPos, _parent->TransformVector(_bottomPos));
+  UnityEngine::Vector3 normal = original.segmentNormal;
+  // A ReeSabers trick turns the map's saber away from the game's (0.17.1):
+  // the trail goes with it, or it stayed where the saber would have been.
+  UnityEngine::Vector3 restWorld, reePosition;
+  UnityEngine::Quaternion trick;
+  if (IsManagedAlive(_trickSaber) && Runtime::Instance().ReeTrickPose(_trickSaber, restWorld, reePosition, trick)) {
+    top = UnityEngine::Vector3::op_Addition(reePosition,
+                                           UnityEngine::Quaternion::op_Multiply(trick, UnityEngine::Vector3::op_Subtraction(top, restWorld)));
+    bottom = UnityEngine::Vector3::op_Addition(
+        reePosition, UnityEngine::Quaternion::op_Multiply(trick, UnityEngine::Vector3::op_Subtraction(bottom, restWorld)));
+    normal = UnityEngine::Quaternion::op_Multiply(trick, normal);
+  }
+  return GlobalNamespace::BladeMovementDataElement(original.time, original.segmentAngle, top, bottom, normal);
 }
 
 void FollowedSaberTrail::Awake() {}
@@ -150,6 +163,8 @@ void FollowedSaberTrail::InitFromSaber(GlobalNamespace::Saber* saber, GlobalName
   _saber = saber;
   _controller = controller;
   // 0.03 is the white section the game's saber prefab serialises.
+  if (_offsetMovementData == nullptr) _offsetMovementData = OffsetBladeMovementData::New_ctor();
+  _offsetMovementData->SetTrickSaber(saber);
   Setup(movementData->i___GlobalNamespace__IBladeMovementData(), rendererPrefab, nullptr, parent, material, topPos,
         bottomPos, duration, samplingFrequency, granularity, 0.03f, color);
 }
@@ -178,9 +193,10 @@ void FollowedSaberTrail::Setup(GlobalNamespace::IBladeMovementData* movementData
         rendererPrefab, UnityEngine::Vector3(0.0f, 0.0f, 0.0f), UnityEngine::Quaternion::get_identity());
     ____trailRenderer = trailRenderer;
     if (!IsManagedAlive(trailRenderer)) return;
-    if (IsManagedAlive(rendererParent)) {
-      trailRenderer->get_transform()->SetParent(rendererParent);
-    }
+    // At the scene's root, as the game makes its own (0.17.1): the trail's
+    // mesh is in world space, so under a parent that moves it was drawn
+    // away from the saber, and under one ReeSabers switched off, not at all.
+    (void)rendererParent;
   }
 
   if (trailRenderer->____meshRenderer) {
@@ -225,6 +241,7 @@ UnityEngine::Color FollowedSaberTrail::SourceColor() {
 void FollowedSaberTrail::SetColorSource(GlobalNamespace::Saber* saber,
                                         GlobalNamespace::SaberModelController* controller) {
   _saber = saber;
+  if (_offsetMovementData != nullptr) _offsetMovementData->SetTrickSaber(saber);
   _controller = controller;
   _hasLastAppliedColor = false;
 }
@@ -255,8 +272,29 @@ void FollowedSaberTrail::LateUpdate() {
     }
     return;
   }
-  // Another saber mod hides every trail renderer it finds (ReeSabers): the
-  // map's is put back on each frame, before the cameras draw (0.17.0).
+  _frames++;
+  KeepRendererDrawn(trailRenderer, meshRenderer);
+  static_cast<GlobalNamespace::SaberTrail*>(this)->LateUpdate();
+  if (!_reportedState && _frames >= 120) {
+    _reportedState = true;
+    auto* mesh = trailRenderer->____mesh.unsafePtr();
+    auto* camera = UnityEngine::Camera::get_main().unsafePtr();
+    int const layer = trailRenderer->get_gameObject()->get_layer();
+    PaperLogger.info("Vivify saber trail: drawing ({} vertices, layer {}{}, {}, shader '{}')",
+                     IsManagedAlive(mesh) ? mesh->get_vertexCount() : -1, layer,
+                     IsManagedAlive(camera) && (camera->get_cullingMask() & (1 << layer)) == 0 ? " the camera skips" : "",
+                     ____inited ? "started" : "not started",
+                     IsManagedAlive(meshRenderer->get_sharedMaterial().unsafePtr())
+                         ? ToStdString(meshRenderer->get_sharedMaterial()->get_shader()->get_name())
+                         : std::string("none"));
+  }
+}
+
+// Another saber mod hides every trail renderer it finds (ReeSabers): the
+// map's is put back on each frame, before the cameras draw (0.17.0), with its
+// object, at the root of the scene, where the camera draws it (0.17.1).
+void FollowedSaberTrail::KeepRendererDrawn(GlobalNamespace::SaberTrailRenderer* trailRenderer,
+                                           UnityEngine::MeshRenderer* meshRenderer) {
   if (!meshRenderer->get_enabled()) {
     meshRenderer->set_enabled(true);
     if (!_reportedTurnedOff) {
@@ -264,7 +302,36 @@ void FollowedSaberTrail::LateUpdate() {
       PaperLogger.info("Vivify saber trail: something switched the map's trail renderer off; it is kept on");
     }
   }
-  static_cast<GlobalNamespace::SaberTrail*>(this)->LateUpdate();
+  if (_frames % 10 != 0) return;
+  auto rendererObject = trailRenderer->get_gameObject();
+  auto* transform = trailRenderer->get_transform().unsafePtr();
+  if (!IsManagedAlive(rendererObject.unsafePtr()) || !IsManagedAlive(transform)) return;
+  bool moved = false;
+  if (!rendererObject->get_activeSelf()) {
+    rendererObject->SetActive(true);
+    moved = true;
+  }
+  if (transform->get_parent() != nullptr) {
+    transform->SetParent(nullptr, false);
+    moved = true;
+  }
+  if (!rendererObject->get_activeInHierarchy()) moved = true;
+  transform->SetPositionAndRotation(UnityEngine::Vector3(0.0f, 0.0f, 0.0f), UnityEngine::Quaternion::get_identity());
+  transform->set_localScale(UnityEngine::Vector3(1.0f, 1.0f, 1.0f));
+  // On a layer the player's camera draws: the saber's own layer may be one
+  // that camera leaves out.
+  if (auto* camera = UnityEngine::Camera::get_main().unsafePtr(); IsManagedAlive(camera)) {
+    int const mask = camera->get_cullingMask();
+    if ((mask & (1 << rendererObject->get_layer())) == 0 && (mask & 1) != 0) {
+      rendererObject->set_layer(0);
+      moved = true;
+    }
+  }
+  if (moved && !_reportedMoved) {
+    _reportedMoved = true;
+    PaperLogger.info("Vivify saber trail: the map's trail renderer was off, under another object or on a layer "
+                     "the camera skips; it is put back");
+  }
 }
 
 void FollowedSaberTrail::Cleanup() {

@@ -144,4 +144,10 @@ const char* vivify_convert_status_text(int32_t status) {
   return StatusText(static_cast<Status>(status)).data();
 }
 
+void vivify_convert_progress(int32_t* done, int32_t* total) {
+  auto const progress = CurrentConversionProgress();
+  if (done != nullptr) *done = progress.done;
+  if (total != nullptr) *total = progress.total;
+}
+
 }  // extern "C"

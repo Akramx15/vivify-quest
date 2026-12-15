@@ -22,6 +22,11 @@ struct BulkConversionProgress {
   int alreadyDone = 0;
   int failed = 0;
   bool finished = false;
+  // Shaders converted so far in the map being converted (0.17.1), so the bar
+  // moves within a map and not only between maps.
+  int shadersDone = 0;
+  int shadersTotal = 0;
+  bool inMap = false;  // the map levelsScanned counts is still converting
   // Name of the song folder currently being worked on, or a closing summary
   // once finished is true.
   std::string status;

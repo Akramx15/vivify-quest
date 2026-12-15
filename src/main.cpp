@@ -1766,10 +1766,20 @@ void RegisterModSettings() {
                   SetConvertStatusText(progress.status);
                   return;
                 }
-                SetConvertStatusText(ProgressBarText(progress.levelsScanned, progress.levelsTotal) + "\n" +
-                                     std::to_string(progress.levelsScanned) + "/" +
-                                     std::to_string(progress.levelsTotal) + "  <size=80%>" + progress.status +
-                                     "</size>");
+                // Maps done, plus how far the one converting now has got
+                // (0.17.1), in thousandths.
+                int const total = std::max(progress.levelsTotal, 1) * 1000;
+                int done = progress.levelsScanned * 1000;
+                if (progress.inMap) {
+                  done -= 1000;
+                  if (progress.shadersTotal > 0) done += progress.shadersDone * 1000 / progress.shadersTotal;
+                }
+                std::string shaders = progress.shadersTotal > 0 ? "  " + std::to_string(progress.shadersDone) + "/" +
+                                                                      std::to_string(progress.shadersTotal) + " shaders"
+                                                                : "";
+                SetConvertStatusText(ProgressBarText(done, total) + "\n" + std::to_string(progress.levelsScanned) +
+                                     "/" + std::to_string(progress.levelsTotal) + " maps" + shaders +
+                                     "  <size=80%>" + progress.status + "</size>");
               },
               force);
         };

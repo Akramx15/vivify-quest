@@ -30,6 +30,12 @@ int main(int argc, char** argv) {
   CHECK(vivify_convert_revision() > 0);
   CHECK(std::strcmp(vivify_convert_status_text(VIVIFY_CONVERT_BAD_ARGUMENT), "bad argument") == 0);
   CHECK(std::strcmp(vivify_convert_status_text(12345), "unknown status") == 0);
+  {
+    int32_t done = -1, total = -1;
+    vivify_convert_progress(&done, &total);
+    CHECK(done >= 0 && total >= 0 && done <= total);
+    vivify_convert_progress(nullptr, nullptr);
+  }
 
   VivifyConvertOptions options;
   vivify_convert_default_options(&options);

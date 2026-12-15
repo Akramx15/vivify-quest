@@ -27,6 +27,15 @@
 #include "bsml/shared/BSML-Lite/Creation/Buttons.hpp"
 #include "bsml/shared/BSML-Lite/Creation/Layout.hpp"
 #include "bsml/shared/BSML-Lite/Creation/Text.hpp"
+#include "HMUI/CurvedTextMeshPro.hpp"
+#include "TMPro/TextAlignmentOptions.hpp"
+#include "TMPro/TextOverflowModes.hpp"
+#include "UnityEngine/RectOffset.hpp"
+#include "UnityEngine/RectTransform.hpp"
+#include "UnityEngine/TextAnchor.hpp"
+#include "UnityEngine/UI/ContentSizeFitter.hpp"
+#include "UnityEngine/UI/LayoutElement.hpp"
+#include "UnityEngine/UI/VerticalLayoutGroup.hpp"
 #include "songcore/shared/SongCore.hpp"
 
 namespace Vivify::Accessibility {
@@ -157,17 +166,50 @@ void Ask(std::string const& levelPath, FlashStats const& stats) {
   auto* levelView = UnityEngine::Object::FindObjectOfType<GlobalNamespace::StandardLevelDetailView*>(true);
   if (!IsManagedAlive(levelView)) return;
   if (gModal) gModal->Hide();
-  auto* modal = BSML::Lite::CreateModal(levelView->get_transform(), UnityEngine::Vector2(90.0f, 52.0f), nullptr, false);
+  auto* modal = BSML::Lite::CreateModal(levelView->get_transform(), UnityEngine::Vector2(90.0f, 66.0f), nullptr, false);
   if (!modal) return;
   gModal = modal;
   auto* layout = BSML::Lite::CreateVerticalLayoutGroup(modal->get_transform());
+  // The column fills the window and wraps its text inside it (0.17.1): BSML's
+  // column sizes itself to its widest line, and with wrapping off the body
+  // was one long line running off the page.
+  if (layout) {
+    if (auto* fitter = layout->GetComponent<UnityEngine::UI::ContentSizeFitter*>(); fitter != nullptr) {
+      fitter->set_horizontalFit(UnityEngine::UI::ContentSizeFitter::FitMode::Unconstrained);
+      fitter->set_verticalFit(UnityEngine::UI::ContentSizeFitter::FitMode::Unconstrained);
+    }
+    auto* rect = reinterpret_cast<UnityEngine::RectTransform*>(layout->get_transform().unsafePtr());
+    rect->set_anchorMin(UnityEngine::Vector2(0.0f, 0.0f));
+    rect->set_anchorMax(UnityEngine::Vector2(1.0f, 1.0f));
+    rect->set_sizeDelta(UnityEngine::Vector2(0.0f, 0.0f));
+    rect->set_anchoredPosition(UnityEngine::Vector2(0.0f, 0.0f));
+    layout->set_padding(UnityEngine::RectOffset::New_ctor(4, 4, 3, 3));
+    layout->set_spacing(1.0f);
+    layout->set_childAlignment(UnityEngine::TextAnchor::UpperCenter);
+    layout->set_childControlWidth(true);
+    layout->set_childControlHeight(true);
+    layout->set_childForceExpandWidth(true);
+    layout->set_childForceExpandHeight(false);
+  }
   UnityEngine::Transform* column = layout ? layout->get_transform().unsafePtr() : modal->get_transform().unsafePtr();
-  BSML::Lite::CreateText(column, u"<b>Photosensitivity warning</b>");
-  BSML::Lite::CreateText(
-      column, StringW("<size=75%>This map has " + std::to_string(stats.blits) + " screen effects, up to " +
-                      std::to_string(stats.peakInTwoSeconds) +
-                      " within two seconds. Flashing and full-screen effects can trigger seizures in people with "
-                      "photosensitive epilepsy.</size>"));
+  auto wrap = [](HMUI::CurvedTextMeshPro* text, float height) {
+    if (text == nullptr) return;
+    text->set_enableWordWrapping(true);
+    text->set_overflowMode(TMPro::TextOverflowModes::Overflow);
+    text->set_alignment(TMPro::TextAlignmentOptions::Center);
+    auto* element = text->get_gameObject()->GetComponent<UnityEngine::UI::LayoutElement*>();
+    if (element == nullptr) element = text->get_gameObject()->AddComponent<UnityEngine::UI::LayoutElement*>();
+    element->set_preferredWidth(82.0f);
+    element->set_minHeight(height);
+    element->set_preferredHeight(height);
+  };
+  wrap(BSML::Lite::CreateText(column, u"<b>Photosensitivity warning</b>"), 6.0f);
+  wrap(BSML::Lite::CreateText(
+           column, StringW("<size=75%>This map has " + std::to_string(stats.blits) + " screen effects, up to " +
+                           std::to_string(stats.peakInTwoSeconds) +
+                           " within two seconds. Flashing and full-screen effects can trigger seizures in people "
+                           "with photosensitive epilepsy.</size>")),
+       16.0f);
   BSML::Lite::CreateUIButton(column, u"Don't Play", [levelPath]() { Answer(levelPath, 0); });
   BSML::Lite::CreateUIButton(column, u"Turn Off Blits For This Map", [levelPath]() { Answer(levelPath, 2); });
   BSML::Lite::CreateUIButton(column, u"Proceed", [levelPath]() { Answer(levelPath, 1); });
