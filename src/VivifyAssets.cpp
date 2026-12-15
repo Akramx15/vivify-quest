@@ -4798,7 +4798,7 @@ void StartBulkPcBundleConversion(std::function<void(BulkConversionProgress const
         progress.inMap = true;
         report(progress);
 
-        // Shader by shader while the map converts (0.17.1): a big map took
+        // Shader by shader while the map converts (0.17.0): a big map took
         // minutes with the bar standing still.
         std::atomic<bool> converting{true};
         std::thread watcher([&converting, &report, progress]() mutable {

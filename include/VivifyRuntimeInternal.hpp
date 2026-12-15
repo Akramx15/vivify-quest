@@ -526,7 +526,7 @@ private:
 public:
   void FollowReeSabersTricks();
   // What a ReeSabers trick does to this saber right now, for the map's trail
-  // (0.17.1): where ReeSaber would rest, where it is, and its turn from rest.
+  // (0.17.0): where ReeSaber would rest, where it is, and its turn from rest.
   bool ReeTrickPose(GlobalNamespace::Saber* saber, UnityEngine::Vector3& restWorld, UnityEngine::Vector3& reePosition,
                     UnityEngine::Quaternion& trick);
 private:

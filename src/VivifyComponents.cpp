@@ -112,7 +112,7 @@ GlobalNamespace::BladeMovementDataElement OffsetBladeMovementData::Modify(Global
   UnityEngine::Vector3 top = AddVectors(original.bottomPos, _parent->TransformVector(_topPos));
   UnityEngine::Vector3 bottom = AddVectors(original.bottomPos, _parent->TransformVector(_bottomPos));
   UnityEngine::Vector3 normal = original.segmentNormal;
-  // A ReeSabers trick turns the map's saber away from the game's (0.17.1):
+  // A ReeSabers trick turns the map's saber away from the game's (0.17.0):
   // the trail goes with it, or it stayed where the saber would have been.
   UnityEngine::Vector3 restWorld, reePosition;
   UnityEngine::Quaternion trick;
@@ -193,7 +193,7 @@ void FollowedSaberTrail::Setup(GlobalNamespace::IBladeMovementData* movementData
         rendererPrefab, UnityEngine::Vector3(0.0f, 0.0f, 0.0f), UnityEngine::Quaternion::get_identity());
     ____trailRenderer = trailRenderer;
     if (!IsManagedAlive(trailRenderer)) return;
-    // At the scene's root, as the game makes its own (0.17.1): the trail's
+    // At the scene's root, as the game makes its own (0.17.0): the trail's
     // mesh is in world space, so under a parent that moves it was drawn
     // away from the saber, and under one ReeSabers switched off, not at all.
     (void)rendererParent;
@@ -292,7 +292,7 @@ void FollowedSaberTrail::LateUpdate() {
 
 // Another saber mod hides every trail renderer it finds (ReeSabers): the
 // map's is put back on each frame, before the cameras draw (0.17.0), with its
-// object, at the root of the scene, where the camera draws it (0.17.1).
+// object, at the root of the scene, where the camera draws it (0.17.0).
 void FollowedSaberTrail::KeepRendererDrawn(GlobalNamespace::SaberTrailRenderer* trailRenderer,
                                            UnityEngine::MeshRenderer* meshRenderer) {
   if (!meshRenderer->get_enabled()) {

@@ -1986,7 +1986,7 @@ bool Runtime::SuppressSaberMods(GlobalNamespace::SaberModelController* smc, Glob
     // CustomModels' controller is the mod's whole saber; the map's model is
     // moved off it onto the game's saber by the caller before spawning.
     bool const isController = controllerIsMods && behaviour == static_cast<UnityEngine::MonoBehaviour*>(smc);
-    // ReeSabers' per-hand saber, whatever else sits on its object (0.17.1):
+    // ReeSabers' per-hand saber, whatever else sits on its object (0.17.0):
     // one that also carried another script was neither switched off nor kept
     // for tricks, so that hand's tricks moved nothing.
     if (!isController && IsReeSaberController(klass) && GetAutoOffReeSabersForMapSabers() &&
@@ -2182,7 +2182,7 @@ void Runtime::PairReeTrickSabers() {
     return Length(Sub(entry->ree->get_position(), saber->get_transform()->get_position()));
   };
   // The closest ReeSaber and saber go together first, then the next closest
-  // (0.17.1): taken in turn, a third ReeSaber (a thrown copy, or one from
+  // (0.17.0): taken in turn, a third ReeSaber (a thrown copy, or one from
   // before the level) could take a hand, leaving the real one without it.
   std::vector<std::tuple<float, size_t, size_t>> pairs;
   for (size_t k = 0; k < open.size(); k++)
@@ -2234,7 +2234,7 @@ void Runtime::FollowReeSabersTricks() {
     UnityEngine::Quaternion const relativeRotation = Mul(saberInverse, reeRotation);
     // At rest it keeps the same offset from the game's saber; a trick changes
     // it all the time. Learnt from 10 frames that hold nearly still (15
-    // frames within 2 mm and 0.5 degrees before 0.17.1: ReeSabers smooths its
+    // frames within 2 mm and 0.5 degrees before 0.17.0: ReeSabers smooths its
     // saber, so a hand that keeps moving never held that still and its tricks
     // never showed), or else from the stillest frame of the first 180.
     float const step = entry.hasLast ? Length(Sub(relativePosition, entry.lastPosition)) : 1e9f;

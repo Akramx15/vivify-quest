@@ -11,29 +11,28 @@ conversion cache version, and cached conversions are redone automatically.
 
 ## [Unreleased]
 
-### Fixed
-- ReeSabers tricks on map sabers work on both hands. A ReeSaber that carried
-  another script was never kept for tricks; three or more ReeSabers could leave
-  one hand unpaired; and a hand that never held still enough never learnt where
-  it rests. The log now says per hand when its rest is learnt and when it first
-  tricks, or why it has not after 10 seconds.
-- Map saber trails draw with ReeSabers: the trail renderer stays at the scene
-  root, switched on, on a layer the camera draws, and it follows tricks. The log
-  says once what the trail draws.
-- The progress bar while a map's PC bundle converts draws on Quest (white
-  sprite and UI material, as SongCore's bar). "Convert All PC Bundles" moves
-  its bar shader by shader, and the desktop converter shows a progress bar.
-- The photosensitivity warning wraps its text inside the window.
-
-### Added
-- Converter C API: `vivify_convert_progress` (API version unchanged).
-
 ## [0.17.0] - beta 14
 
 Not tried on a headset. Conversion cache version 41; converted maps are
 reconverted once.
 
 ### Fixed
+
+- ReeSabers tricks on map sabers work on both hands. A ReeSaber that carried
+  another script was never kept for tricks; three or more ReeSabers could leave
+  one hand unpaired; and a hand that never held still enough never learnt where
+  it rests. The log now says per hand when its rest is learnt and when it first
+  tricks, or why it has not after 10 seconds.
+
+- Map saber trails draw with ReeSabers: the trail renderer stays at the scene
+  root, switched on, on a layer the camera draws, and it follows tricks. The log
+  says once what the trail draws.
+
+- The progress bar while a map's PC bundle converts draws on Quest (white
+  sprite and UI material, as SongCore's bar). "Convert All PC Bundles" moves
+  its bar shader by shader, and the desktop converter shows a progress bar.
+
+- The photosensitivity warning wraps its text inside the window.
 
 - **End Times crashing on Quest 2.** Its memory sequence spawns a camera prefab
   about every 0.7 seconds, each with two cameras drawing the whole scene into
@@ -58,6 +57,8 @@ reconverted once.
   each frame; the log says once if something switched it off.
 
 ### Added
+
+- Converter C API: `vivify_convert_progress` (API version unchanged).
 
 - **Geometry CPU Patch V4 lowers real maps' grass.** Two things every Unity
   stereo-instanced program has made V4 refuse every real map tried: the

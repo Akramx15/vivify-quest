@@ -49,7 +49,7 @@ UnityEngine::UI::Image* MakeImage(UnityEngine::Transform* parent, char const* na
   rect->SetParent(parent, false);
   rect->set_sizeDelta(size);
   // A white sprite and the game's UI material, as SongCore's bar has
-  // (0.17.1): with neither, the bar's images could draw nothing on Quest.
+  // (0.17.0): with neither, the bar's images could draw nothing on Quest.
   static SafePtrUnity<UnityEngine::Sprite> white;
   if (!white) {
     auto* texture = UnityEngine::Texture2D::get_whiteTexture().unsafePtr();

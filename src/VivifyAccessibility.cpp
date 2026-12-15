@@ -170,7 +170,7 @@ void Ask(std::string const& levelPath, FlashStats const& stats) {
   if (!modal) return;
   gModal = modal;
   auto* layout = BSML::Lite::CreateVerticalLayoutGroup(modal->get_transform());
-  // The column fills the window and wraps its text inside it (0.17.1): BSML's
+  // The column fills the window and wraps its text inside it (0.17.0): BSML's
   // column sizes itself to its widest line, and with wrapping off the body
   // was one long line running off the page.
   if (layout) {

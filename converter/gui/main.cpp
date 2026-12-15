@@ -404,7 +404,7 @@ void Frame(App& app) {
   if (app.running) {
     if (ImGui::Button("Stop after this bundle")) app.stopRequested = true;
     ImGui::SameLine();
-    // A bar for the bundle converting now, and how many are left (0.17.1).
+    // A bar for the bundle converting now, and how many are left (0.17.0).
     int running = 0, queued = 0;
     {
       std::lock_guard lock(app.jobsMutex);

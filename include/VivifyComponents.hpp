@@ -16,7 +16,7 @@ public:
   DECLARE_OVERRIDE_METHOD_MATCH(GlobalNamespace::BladeMovementDataElement, get_prevAddedData,
                                 &GlobalNamespace::IBladeMovementData::get_prevAddedData);
 public:
-  // The game saber whose ReeSabers tricks the trail follows (0.17.1).
+  // The game saber whose ReeSabers tricks the trail follows (0.17.0).
   void SetTrickSaber(GlobalNamespace::Saber* saber) { _trickSaber = saber; }
 private:
   GlobalNamespace::IBladeMovementData* _followed = nullptr;

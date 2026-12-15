@@ -1767,7 +1767,7 @@ void RegisterModSettings() {
                   return;
                 }
                 // Maps done, plus how far the one converting now has got
-                // (0.17.1), in thousandths.
+                // (0.17.0), in thousandths.
                 int const total = std::max(progress.levelsTotal, 1) * 1000;
                 int done = progress.levelsScanned * 1000;
                 if (progress.inMap) {
