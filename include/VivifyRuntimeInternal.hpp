@@ -150,6 +150,7 @@ public:
   void ScanBundleForSceneDepth(std::string const& bundlePath);
   // Whether the loaded map's shaders read the scene depth texture: empty
   // until every bundle they come from has been scanned.
+  bool MapShadersNeedDepthNormals();
   std::optional<bool> MapShadersNeedSceneDepth();
   void ApplyFarCulling(UnityEngine::Camera* mainCam);
   void RestoreFarCulling(UnityEngine::Camera* mainCam);
@@ -784,6 +785,8 @@ private:
   std::set<std::string> _grabTextureNames;
   // Scan keys of bundles with a named GrabPass (0.15.48).
   std::set<std::string> _grabBundles;
+  std::set<std::string> _depthNormalsBundles;  // scan keys of bundles reading depth-normals (AO)
+  bool _depthNormalsEnableLogged = false;
   std::unordered_map<std::string, std::string> _tessellationBundles;  // scan key -> tessellating shader names
   std::unordered_map<std::string, std::vector<std::string>> _geometryBundles;  // scan key -> geometry shader names
   bool _skipMapTrailsLogged = false;

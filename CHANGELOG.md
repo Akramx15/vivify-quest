@@ -11,6 +11,85 @@ conversion cache version, and cached conversions are redone automatically.
 
 ## [Unreleased]
 
+## [0.17.0] - beta 14
+
+Not tried on a headset. Conversion cache version 41; converted maps are
+reconverted once.
+
+### Fixed
+
+- **End Times crashing on Quest 2.** Its memory sequence spawns a camera prefab
+  about every 0.7 seconds, each with two cameras drawing the whole scene into
+  a 900x600 texture, and keeps them until 110 seconds in: 157 prefabs, 314
+  extra scene draws a frame at the peak. The Quest 2 session log ends at
+  15.5 seconds with 46 of them. Map cameras that render into textures now
+  have a budget: the newest draw every frame (Quest 2: 4, others: 8) and the
+  rest take turns (2 or 4 a frame), so every in-world screen still updates,
+  less often. On Quest 2, or past 16 such cameras, their textures are drawn
+  at half size (900x600 would be about 680 MB at the peak). The log says
+  when the budget applies.
+- **ReeSabers tricks worked for one hand only.** Each ReeSabers saber was
+  paired with the nearest game saber when it was first seen, sometimes
+  before the game knew both, so one could get the other hand's saber; its
+  offset never held still, no rest was learnt and that hand never tricked.
+  Pairing now waits for both sabers and goes by the least total distance,
+  until each has learnt its rest.
+- **No map saber trail with ReeSabers on.** With no game trail to follow, the
+  map's trail copies whatever trail renderer the game has loaded, and with
+  ReeSabers that is one ReeSabers switched off, so the copy was off too. The
+  map's trail renderer is switched on (object, renderer, layer) and kept on
+  each frame; the log says once if something switched it off.
+
+### Added
+
+- **Geometry CPU Patch V4 lowers real maps' grass.** Two things every Unity
+  stereo-instanced program has made V4 refuse every real map tried: the
+  `UNITY_RUNTIME_INSTANCING_ARRAY_SIZE` preprocessor block and the
+  `gl_Layer = eye;` write. The block is now kept (declared once), and the
+  write dropped in multiview programs, where it does nothing. Yoi Okashi's
+  Roystan/Grass goes from flat (V3) to cpu-v4 on all 8 variants, all linking
+  with glslang; Lifelike's grass, whose blade count is a uniform, stays on
+  the Separate-Eye route as designed. Host tests and
+  docs/GEOMETRY_CPU_PATCH_V4.md ("Real-map results") cover it.
+- **Preparation progress bar.** Where SongCore shows "Loading songs", Vivify
+  now shows which step getting a map ready is on (downloading, converting,
+  checking shaders, downloading PC shaders, preparing shaders, of 5), how far
+  it has got (conversion counts shaders, preparation counts materials), and
+  "Ready" when the play button comes back, or why the map cannot be played.
+- **Export / Import Settings (JSON)** (Advanced, Maintenance): every Vivify
+  setting, each map's own included, to and from
+  Mods/Vivify/VivifySettings.json. Import takes two presses.
+- **Accessibility** (Advanced, new category):
+  - **Show Epilepsy Warning** (on by default). Before a map with 24 or more
+    screen effects (Blit events) in a difficulty, or 6 or more starting
+    within two seconds, a window warns about flashing and offers Don't Play,
+    Turn Off Blits For This Map, or Proceed. The play button waits for the
+    answer, which is kept per map.
+  - **Vertigo: Keep Native Runway.** Keeps the game's own platform and track
+    (PlayersPlace, TrackMirror, Construction) visible under the player on
+    Vivify maps that hide or flatten them.
+  - **Vertigo: 96-120 Hz Refresh Rate.** During Vivify maps the headset runs
+    at the highest rate it offers between 96 and 120 Hz (through OVRPlugin,
+    both game versions), back afterwards, with Auto Effect Resolution kept
+    on so frames keep up.
+  Both vertigo aids can also be set per map (Map Settings).
+- **Ambient occlusion shaders.** Screen-space AO and outline shaders read
+  `_CameraDepthNormalsTexture`, which the main camera never rendered, so they
+  read an empty texture. The bundle scan now finds them, and for such maps
+  the camera renders depth-normals with depth while the map plays. Converter
+  tests cover the scan (164 pass).
+
+### Changed
+
+- **Menu:** each advanced category shows how many settings it holds, and
+  opening one closes the others, so the list stays short in VR.
+
+### Not done
+
+- **"Pseudo-PC" BeatLeader headset spoofing** was not built. Making
+  BeatLeader believe a Quest is a PCVR headset so it accepts scores would
+  misreport the device to a third-party leaderboard to get around its rules.
+
 ## [0.16.12] - beta 13
 
 Not tried on a headset. Conversion cache version 40; converted maps are reconverted once.

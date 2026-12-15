@@ -257,7 +257,7 @@ JSON. It exits 1 when V4 does worse than V3 on any shader.
 - The crash watchdog moves a V4 user back to V3 (source `watchdog`) before it
   turns geometry settings off.
 - V4 conversions use their own cache entries (split mode +64), and the
-  conversion version is 40.
+  conversion version is 41 (40 before 0.17.0).
 
 ### Removing V3
 

@@ -129,6 +129,12 @@ constexpr std::string_view kReplaceReplayConfigKey = "replaceReplayWithReplay4Vi
 // ReeSabers' tricks (spin, throw) move the map's saber too (0.16.11): its own
 // saber keeps running, unseen, and the map's follows what a trick does to it.
 constexpr std::string_view kReeSabersTricksConfigKey = "reeSabersTricksOnMapSabers";
+// Accessibility (0.17.0, VivifyAccessibility.cpp): a photosensitivity warning
+// for maps with many screen effects, and two vertigo aids.
+constexpr std::string_view kEpilepsyWarningConfigKey = "showEpilepsyWarning";
+constexpr std::string_view kEpilepsyChoiceKey = "epilepsyWarningChoice";  // per map: 1 proceed, 2 blits off
+constexpr std::string_view kForceNativeRunwayConfigKey = "forceNativeRunway";
+constexpr std::string_view kHighRefreshRateConfigKey = "highRefreshRate";
 // Switches off a screen effect that turns a normal picture into one flat
 // colour for three seconds, and logs what went in and out (0.15.7).
 constexpr std::string_view kFlatScreenGuardConfigKey = "flatScreenGuard";
@@ -256,6 +262,9 @@ bool gAutoOffReeSabers = true;
 bool gBundleIntegrity = true;
 bool gReplaceReplay = false;
 bool gReeSabersTricks = true;
+bool gShowEpilepsyWarning = true;
+bool gForceNativeRunway = false;
+bool gHighRefreshRate = false;
 bool gFlatScreenGuard = true;
 // The game's own mirrors during a Vivify map (0.15.18); per map only.
 bool gGameMirrors = true;
@@ -644,6 +653,91 @@ std::optional<bool> MapOverride(std::string_view key) {
   return it->second;
 }
 
+// Export / Import Settings (0.17.0): every Vivify setting, each map's own
+// settings included, as one JSON file a player can keep, share or copy to
+// another headset. Written as {"vivifyVersion", "exported", "settings"}; a
+// bare settings object (the config file itself) imports too.
+constexpr char const* kSettingsExportPath = "/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySettings.json";
+
+std::string ExportSettingsJson() {
+  try {
+    auto const& doc = getConfig().config;
+    if (!doc.IsObject()) return "Nothing to export: no settings loaded";
+    rapidjson::Document out;
+    out.SetObject();
+    auto& allocator = out.GetAllocator();
+    out.AddMember("vivifyVersion", rapidjson::Value(VERSION, allocator), allocator);
+    out.AddMember("exported", rapidjson::Value(static_cast<int64_t>(std::time(nullptr))), allocator);
+    rapidjson::Value settings;
+    settings.CopyFrom(doc, allocator);
+    out.AddMember("settings", settings, allocator);
+    rapidjson::StringBuffer buffer;
+    rapidjson::PrettyWriter<rapidjson::StringBuffer> writer(buffer);
+    out.Accept(writer);
+    std::filesystem::create_directories(std::filesystem::path(kSettingsExportPath).parent_path());
+    std::string const temp = std::string(kSettingsExportPath) + ".tmp";
+    {
+      std::ofstream file(temp, std::ios::binary | std::ios::trunc);
+      file.write(buffer.GetString(), static_cast<std::streamsize>(buffer.GetSize()));
+      if (!file) return "Export failed: could not write " + std::string(kSettingsExportPath);
+    }
+    std::filesystem::rename(temp, kSettingsExportPath);
+    int maps = 0;
+    if (auto all = doc.FindMember(kMapSettingsConfigKey); all != doc.MemberEnd() && all->value.IsObject())
+      maps = static_cast<int>(all->value.MemberCount());
+    PaperLogger.info("Vivify settings exported to {} ({} settings, {} maps with their own)", kSettingsExportPath,
+                     doc.MemberCount(), maps);
+    return "Exported " + std::to_string(doc.MemberCount()) + " settings (" + std::to_string(maps) +
+           " maps with their own) to Mods/Vivify/VivifySettings.json";
+  } catch (std::exception const& e) {
+    return std::string("Export failed: ") + e.what();
+  }
+}
+
+std::string ImportSettingsJson() {
+  try {
+    std::ifstream file(kSettingsExportPath, std::ios::binary);
+    if (!file) return "No Mods/Vivify/VivifySettings.json to import";
+    std::string const text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    if (text.size() > 4 * 1024 * 1024) return "Import refused: the file is over 4 MB";
+    rapidjson::Document in;
+    in.Parse(text.c_str(), text.size());
+    if (in.HasParseError() || !in.IsObject()) return "Import refused: the file is not a JSON object";
+    rapidjson::Value const* settings = &in;
+    if (auto wrapped = in.FindMember("settings"); wrapped != in.MemberEnd()) {
+      if (!wrapped->value.IsObject()) return "Import refused: \"settings\" is not an object";
+      settings = &wrapped->value;
+    }
+    auto& doc = getConfig().config;
+    EnsureConfigObject();
+    auto& allocator = doc.GetAllocator();
+    int imported = 0;
+    for (auto const& member : settings->GetObject()) {
+      // Only values a setting can hold; anything else is left out.
+      auto const& value = member.value;
+      if (!(value.IsBool() || value.IsNumber() || value.IsString() || value.IsObject() || value.IsArray())) continue;
+      rapidjson::Value copy;
+      copy.CopyFrom(value, allocator);
+      if (auto it = doc.FindMember(member.name); it != doc.MemberEnd()) it->value = copy;
+      else doc.AddMember(rapidjson::Value(member.name.GetString(), allocator), copy, allocator);
+      imported++;
+    }
+    // Into the values the mod runs on, with defaults for anything missing.
+    EnsureConfigDefaults();
+    getConfig().Write();
+    {
+      std::lock_guard lock(gMapOverridesMutex);
+      gMapOverridesFor.clear();
+      gMapOverrides.clear();
+      gMapIntOverrides.clear();
+    }
+    PaperLogger.info("Vivify settings imported from {} ({} values)", kSettingsExportPath, imported);
+    return "Imported " + std::to_string(imported) + " settings. Reopen this menu to see them";
+  } catch (std::exception const& e) {
+    return std::string("Import failed: ") + e.what();
+  }
+}
+
 bool MapBool(std::string_view key, bool global) {
   auto const value = MapOverride(key);
   return value.has_value() ? *value : global;
@@ -823,6 +917,23 @@ char const* SettingHint(std::u16string_view label) {
       {u"Auto Off ReeSabers",
        "On (default): on a map with its own saber, ReeSabers' blades and trails are switched off for the level, so "
        "the map's saber is what you see. Off: your ReeSabers saber stays."},
+      {u"Show Epilepsy Warning",
+       "On (default): before a map with many screen effects (Blits), especially many in quick succession, a "
+       "window warns about flashing and offers: Don't Play, Turn Off Blits For This Map, or Proceed. The answer "
+       "is kept per map."},
+      {u"Vertigo: Keep Native Runway",
+       "Keeps the game's own platform and track under you on Vivify maps, even where the map hides the "
+       "environment, so there is always a fixed floor to look at."},
+      {u"Vertigo: 96-120 Hz Refresh Rate",
+       "During Vivify maps, runs the headset at the highest refresh rate it offers between 96 and 120 Hz (back "
+       "afterwards), and keeps Auto Effect Resolution on so frames keep up. Smoother motion eases vertigo; "
+       "heavy maps may run slower."},
+      {u"Export Settings (JSON)",
+       "Writes every Vivify setting, each map's own included, to Mods/Vivify/VivifySettings.json, to keep, share "
+       "or copy to another headset."},
+      {u"Import Settings (JSON)",
+       "Reads Mods/Vivify/VivifySettings.json (from Export Settings, or the settings file itself) and uses its "
+       "settings. Press twice within 5 s."},
       {u"ReeSabers Tricks On Map Sabers",
        "On (default): on a map with its own saber, ReeSabers' tricks (spin, throw) move the map's saber. ReeSabers' "
        "own saber keeps running unseen and the map's follows it. The map's trail stays with your hand. Off: "
@@ -1066,7 +1177,11 @@ void ApplyAdvancedVisibility() {
     auto& [button, name] = gAdvancedCategoryButtons[i];
     if (!button) continue;
     bool const open = i < gAdvancedCategoryOpen.size() && gAdvancedCategoryOpen[i];
-    BSML::Lite::SetButtonText(button.ptr(), StringW(std::string(open ? "[-] " : "[+] ") + name));
+    // How many settings the category holds (0.17.0).
+    int count = 0;
+    for (auto const& entry : gAdvancedWidgets) count += entry.category == static_cast<int>(i) ? 1 : 0;
+    BSML::Lite::SetButtonText(button.ptr(),
+                              StringW(std::string(open ? "[-] " : "[+] ") + name + " (" + std::to_string(count) + ")"));
   }
 }
 SafePtrUnity<UnityEngine::UI::Button> gAdvancedButton;
@@ -1082,6 +1197,8 @@ struct MapSettingRow {
   bool (*global)();
 };
 bool GlobalDisableAllBlits() { return gDisableAllBlits; }
+bool GlobalForceNativeRunway() { return !kLiteBuild && gForceNativeRunway; }
+bool GlobalHighRefreshRate() { return gHighRefreshRate; }
 bool GlobalFlatScreenGuard() { return gFlatScreenGuard; }
 bool GlobalMapSabers() { return gMapSabers; }
 bool GlobalTriangleTessellation() { return !kLiteBuild && gUniformTriangleTessellation; }
@@ -1117,6 +1234,9 @@ MapSettingRow const kMapSettingRows[] = {
     {"Separate Eyes Follow Effect Res.", kSeparateEyeFollowsEffectResolutionConfigKey, false, GlobalSeparateEyeFollows},
     {"Separate Eyes Keep Scene Depth", kSeparateEyeKeepSceneDepthConfigKey, false, GlobalSeparateEyeKeepSceneDepth},
     {"Offscreen Culling", kOffscreenCullingConfigKey, false, GlobalOffscreenCulling},
+    // Vertigo aids, per map too (0.17.0).
+    {"Keep Native Runway", kForceNativeRunwayConfigKey, false, GlobalForceNativeRunway},
+    {"96-120 Hz Refresh Rate", kHighRefreshRateConfigKey, false, GlobalHighRefreshRate},
 };
 
 // Performance's number settings for this map (0.16.3). The increment's
@@ -1423,7 +1543,11 @@ void RegisterModSettings() {
           gAdvancedCategoryOpen.push_back(false);
           auto* created = BSML::Lite::CreateUIButton(parent, StringW("[+] " + name), [index]() {
             if (index < static_cast<int>(gAdvancedCategoryOpen.size())) {
-              gAdvancedCategoryOpen[index] = !gAdvancedCategoryOpen[index];
+              bool const opening = !gAdvancedCategoryOpen[index];
+              // One category open at a time (0.17.0): the list stays short
+              // enough to find things in without long scrolling in VR.
+              std::fill(gAdvancedCategoryOpen.begin(), gAdvancedCategoryOpen.end(), false);
+              gAdvancedCategoryOpen[index] = opening;
             }
             ApplyAdvancedVisibility();
           });
@@ -1835,6 +1959,20 @@ void RegisterModSettings() {
           }));
         }
 
+        // Accessibility (0.17.0): photosensitivity and vertigo.
+        advancedCategory("Accessibility");
+        advanced(toggle(u"Show Epilepsy Warning", gShowEpilepsyWarning, [](bool value) {
+          SetBoolConfigValue(kEpilepsyWarningConfigKey, value, gShowEpilepsyWarning);
+        }));
+        if constexpr (!kLiteBuild) {
+          advanced(toggle(u"Vertigo: Keep Native Runway", gForceNativeRunway, [](bool value) {
+            SetBoolConfigValue(kForceNativeRunwayConfigKey, value, gForceNativeRunway);
+          }));
+        }
+        advanced(toggle(u"Vertigo: 96-120 Hz Refresh Rate", gHighRefreshRate, [](bool value) {
+          SetBoolConfigValue(kHighRefreshRateConfigKey, value, gHighRefreshRate);
+        }));
+
         advancedCategory("Maintenance");
         advanced(toggle(u"Bundle Corruption Checks", gBundleIntegrity, [](bool value) {
           SetBoolConfigValue(kBundleIntegrityConfigKey, value, gBundleIntegrity);
@@ -1918,6 +2056,22 @@ void RegisterModSettings() {
               SetConvertStatusText(summary + ". Reopen this menu to see the settings.");
             });
           }));
+          // Every setting, each map's own included, to and from one JSON file
+          // (0.17.0). Import asks for a second press, as it replaces settings.
+          advanced(button(u"Export Settings (JSON)", []() { SetConvertStatusText(ExportSettingsJson()); }));
+          advanced(button(u"Import Settings (JSON)", []() {
+            static std::chrono::steady_clock::time_point armedUntil{};
+            auto const now = std::chrono::steady_clock::now();
+            if (now > armedUntil) {
+              armedUntil = now + std::chrono::seconds(5);
+              SetConvertStatusText("Press Import again within 5 s: replaces your settings with those in "
+                                   "Mods/Vivify/VivifySettings.json");
+              return;
+            }
+            armedUntil = {};
+            SetConvertStatusText(ImportSettingsJson());
+            Vivify::ReselectSelectedMap();
+          }));
           // Lists every Vivify map in VivifyMaps.txt, then replaces each with a
           // fresh BeatSaver download. Two presses within five seconds.
           advanced(button(u"Redownload All Vivify Maps", []() {
@@ -1990,6 +2144,16 @@ void NoteMapGrabsScreen(std::string const& levelPath) {
   if (key == gGrabMapKey) return;
   gGrabMapKey = key;
   PaperLogger.info("Vivify: '{}' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy", key);
+}
+
+// The player's answer to a map's photosensitivity warning (0.17.0), kept with
+// the map's own settings: 0 none yet, 1 proceed, 2 blits off for the map.
+int GetMapEpilepsyChoice(std::string const& levelPath) {
+  return GetMapIntSetting(levelPath, kEpilepsyChoiceKey).value_or(0);
+}
+void SetMapEpilepsyChoice(std::string const& levelPath, int choice) {
+  SetMapIntSetting(levelPath, kEpilepsyChoiceKey, choice);
+  if (choice == 2) SetMapSetting(levelPath, kDisableAllBlitsConfigKey, true);
 }
 
 bool SelectedMapGrabsScreen() {
@@ -2103,6 +2267,10 @@ bool GetReplaceReplayWithReplay4Vivify() {
 bool GetReeSabersTricksOnMapSabers() {
   return gReeSabersTricks;
 }
+
+bool GetShowEpilepsyWarning() { return gShowEpilepsyWarning; }
+bool GetForceNativeRunway() { return !kLiteBuild && MapBool(kForceNativeRunwayConfigKey, gForceNativeRunway); }
+bool GetHighRefreshRate() { return MapBool(kHighRefreshRateConfigKey, gHighRefreshRate); }
 
 bool GetGeometryEffectsBothEyes() {
   return gGeometryBothEyes;
@@ -2514,7 +2682,7 @@ void ReportSeparateEyeFrame(float seconds) {
   // (0.15.40): in 0.15.39 the follow setting turned them off entirely, and
   // Aether's rift held 25 fps at 100%.
   if (kLiteBuild || !GetExperimentalSeparateEye() ||
-      (MapBool(kSeparateEyeFollowsEffectResolutionConfigKey, gSeparateEyeFollowsEffectResolution) && !MapBool(kAutoEffectResolutionConfigKey, gAutoEffectResolution))) return;
+      (MapBool(kSeparateEyeFollowsEffectResolutionConfigKey, gSeparateEyeFollowsEffectResolution) && !(MapBool(kAutoEffectResolutionConfigKey, gAutoEffectResolution) || GetHighRefreshRate()))) return;
   if (!(seconds > 0.0f) || seconds > 0.5f) return;  // a pause or a stall, not pacing
   auto& s = gSeparateEyeAuto;
   s.elapsed += seconds;
@@ -2563,13 +2731,13 @@ int GetSeparateEyeResolutionPercent() {
   int percent = automatic;
   if (MapBool(kSeparateEyeFollowsEffectResolutionConfigKey, gSeparateEyeFollowsEffectResolution)) {
     percent = std::clamp(MapInt(kEffectResolutionConfigKey, gEffectResolution), 25, 100);
-    if (MapBool(kAutoEffectResolutionConfigKey, gAutoEffectResolution)) percent = std::min(percent, automatic);
+    if ((MapBool(kAutoEffectResolutionConfigKey, gAutoEffectResolution) || GetHighRefreshRate())) percent = std::min(percent, automatic);
   }
   return GetRecoveryModeActive() ? std::min(percent, 50) : percent;
 }
 
 void ReportGameplayFrame(float seconds) {
-  if (kLiteBuild || !MapBool(kAutoEffectResolutionConfigKey, gAutoEffectResolution) || GetExperimentalSeparateEye()) return;
+  if (kLiteBuild || !(MapBool(kAutoEffectResolutionConfigKey, gAutoEffectResolution) || GetHighRefreshRate()) || GetExperimentalSeparateEye()) return;
   if (!(seconds > 0.0f) || seconds > 0.5f) return;  // a pause or a stall, not pacing
   auto& s = gAutoEffect;
   s.elapsed += seconds;
@@ -2609,7 +2777,7 @@ int GetEffectResolutionPercent() {
   // Keep the saved user controls intact for the ordinary renderer/recovery.
   if (GetExperimentalSeparateEye() && !GetRecoveryModeActive()) return 100;
   int percent = std::clamp(MapInt(kEffectResolutionConfigKey, gEffectResolution), 25, 100);
-  if (MapBool(kAutoEffectResolutionConfigKey, gAutoEffectResolution)) percent = std::min(percent, gAutoEffectPercent.load());
+  if ((MapBool(kAutoEffectResolutionConfigKey, gAutoEffectResolution) || GetHighRefreshRate())) percent = std::min(percent, gAutoEffectPercent.load());
   // Crash recovery mode: half resolution or less (0.15.2).
   return GetRecoveryModeActive() ? std::min(percent, 50) : percent;
 }
@@ -2662,6 +2830,9 @@ void EnsureConfigDefaults() {
   needsWrite |= EnsureBoolConfigValue(kReplaceReplayConfigKey, false, gReplaceReplay);
   Vivify::BundleIntegrity::SetEnabled(gBundleIntegrity);
   needsWrite |= EnsureBoolConfigValue(kReeSabersTricksConfigKey, true, gReeSabersTricks);
+  needsWrite |= EnsureBoolConfigValue(kEpilepsyWarningConfigKey, true, gShowEpilepsyWarning);
+  needsWrite |= EnsureBoolConfigValue(kForceNativeRunwayConfigKey, false, gForceNativeRunway);
+  needsWrite |= EnsureBoolConfigValue(kHighRefreshRateConfigKey, false, gHighRefreshRate);
   needsWrite |= EnsureBoolConfigValue(kFlatScreenGuardConfigKey, true, gFlatScreenGuard);
   needsWrite |= EnsureBoolConfigValue(kFullReflectionProbesConfigKey, false, gFullReflectionProbes);
   needsWrite |= EnsureBoolConfigValue(kSingleViewMapCamerasConfigKey, true, gSingleViewMapCameras);

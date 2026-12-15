@@ -46,7 +46,8 @@
 #include "VivifyGeometryRouting.hpp"
 
 namespace Vivify::BundleConvert {
-inline constexpr int kShaderConversionVersion = 40;
+// 41 (0.17.0): V4 lowers stereo-instanced geometry (instancing block, gl_Layer).
+inline constexpr int kShaderConversionVersion = 41;
 inline constexpr std::string_view kRenderDependencyCacheProof = "render-dependencies-v5-unique-asset-identity";
 inline constexpr std::string_view kRenderDependencyAssetPrefix = "assets/__vivify_internal__/render/";
 // Main, companion and explicit-eye caches must agree on translator changes.
@@ -190,6 +191,10 @@ struct ShaderScan {
   std::vector<std::string> geometryShaderNames;
   bool samplesCameraDepth = false;
   std::vector<std::string> cameraDepthShaderNames;
+  // Shaders reading _CameraDepthNormalsTexture: screen-space ambient
+  // occlusion, outlines (0.17.0). They need the DepthNormals camera mode.
+  bool samplesDepthNormals = false;
+  std::vector<std::string> depthNormalsShaderNames;
   // Conservative stage classification for runtime multiview reuse. Complete
   // only when every shader has readable parsed pass/program metadata.
   bool sceneStageInfoComplete = false;
@@ -370,6 +375,14 @@ struct ShaderConversionOptions {
 ShaderConversion ConvertShadersToGles(std::string const& sourcePath,
                                       std::string const& destPath,
                                       ShaderConversionOptions const& options = {});
+
+// How far the most recently started ConvertShadersToGles has got (0.17.0),
+// for the preparation progress bar: shaders looked at, of those found so far.
+struct ConversionProgress {
+  int done = 0;
+  int total = 0;
+};
+ConversionProgress CurrentConversionProgress();
 
 ShaderScan ScanShaders(std::string const& bundlePath);
 

@@ -2182,6 +2182,19 @@ void Runtime::RefreshCameraComponents(bool allowCameraApplier) {
           PaperLogger.info("Vivify main camera: scene depth texture enabled for this map");
         }
       }
+      // Ambient occlusion and outline shaders read depth and normals together
+      // (_CameraDepthNormalsTexture, 0.17.0); without this mode they read an
+      // empty texture and drew nothing, or black.
+      int const current = mainCamPtr->get_depthTextureMode().value__;
+      if (MapShadersNeedDepthNormals() && (current & UnityEngine::DepthTextureMode::DepthNormals.value__) == 0) {
+        CaptureMainCameraOriginals(mainCamPtr, mainCamGO);
+        mainCamPtr->set_depthTextureMode(
+            UnityEngine::DepthTextureMode(current | UnityEngine::DepthTextureMode::DepthNormals.value__));
+        if (!_depthNormalsEnableLogged) {
+          _depthNormalsEnableLogged = true;
+          PaperLogger.info("Vivify main camera: depth-normals texture enabled for this map (ambient occlusion)");
+        }
+      }
     }
   }
   _mainCameraPropsDirty = false;

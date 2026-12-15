@@ -81,6 +81,8 @@ int main(int argc, char** argv) {
     std::printf("parsed=%d\nunity=%s\nshaders=%d\nprograms=%d\nsamplesCameraDepth=%d\n", scan.parsed ? 1 : 0,
                 scan.unityVersion.c_str(), scan.shaderObjects, scan.programs, scan.samplesCameraDepth ? 1 : 0);
     for (auto const& name : scan.cameraDepthShaderNames) std::printf("depthShader=%s\n", line_text(name).c_str());
+    std::printf("samplesDepthNormals=%d\n", scan.samplesDepthNormals ? 1 : 0);
+    for (auto const& name : scan.depthNormalsShaderNames) std::printf("depthNormalsShader=%s\n", line_text(name).c_str());
     std::printf("sceneStageInfoComplete=%d\n", scan.sceneStageInfoComplete ? 1 : 0);
     for (auto const& name : scan.separateEyeShaderNames) std::printf("separateEyeShader=%s\n", line_text(name).c_str());
     for (auto const& name : scan.tessellationShaderNames) std::printf("tessellationShader=%s\n", line_text(name).c_str());

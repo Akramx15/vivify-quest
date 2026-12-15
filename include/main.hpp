@@ -62,6 +62,12 @@ bool GetAutoOffReeSabersForMapSabers();
 // "Replace Replay With Replay4Vivify" (0.16.12).
 bool GetReplaceReplayWithReplay4Vivify();
 bool GetReeSabersTricksOnMapSabers();
+// Accessibility (0.17.0).
+bool GetShowEpilepsyWarning();
+bool GetForceNativeRunway();
+bool GetHighRefreshRate();
+int GetMapEpilepsyChoice(std::string const& levelPath);
+void SetMapEpilepsyChoice(std::string const& levelPath, int choice);
 bool GetFlatScreenGuard();
 bool GetDisableVisualsInMultiplayer();
 bool GetDisableVRCenterAdjust();

@@ -1,3 +1,4 @@
+#include <atomic>
 #include "VivifyBundleConvert.hpp"
 #include "VivifyGeometryLowering.hpp"
 #include "VivifyGeometrySpecialization.hpp"
@@ -2547,10 +2548,23 @@ LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
 
 }  // namespace
 
+namespace {
+std::atomic<uint64_t> gProgressGeneration{0};
+std::atomic<int> gProgressDone{0};
+std::atomic<int> gProgressTotal{0};
+}  // namespace
+
+ConversionProgress CurrentConversionProgress() {
+  return {gProgressDone.load(std::memory_order_relaxed), gProgressTotal.load(std::memory_order_relaxed)};
+}
+
 ShaderConversion ConvertShadersToGles(std::string const& sourcePath,
                                       std::string const& destPath,
                                       ShaderConversionOptions const& options) {
   ShaderConversion conversion;
+  uint64_t const progressGeneration = ++gProgressGeneration;
+  gProgressDone.store(0, std::memory_order_relaxed);
+  gProgressTotal.store(0, std::memory_order_relaxed);
   // Tessellation is translated for isolated single-view scene donors: the
   // two explicit eyes, and (0.15.31) the mono donor that draws map-authored
   // texture cameras and the Replay mod's render camera, which uses the
@@ -2685,8 +2699,12 @@ ShaderConversion ConvertShadersToGles(std::string const& sourcePath,
     std::set<std::string> bundleShaderNames;
     for (auto const& shader : file.shaders) if (!shader.name.empty()) bundleShaderNames.insert(shader.name);
     std::vector<SerializedFileParse::ObjectEdit> edits;
+    if (progressGeneration == gProgressGeneration.load(std::memory_order_relaxed))
+      gProgressTotal.fetch_add(static_cast<int>(file.shaders.size()), std::memory_order_relaxed);
     for (auto const& shader : file.shaders) {
       conversion.shadersSeen++;
+      if (progressGeneration == gProgressGeneration.load(std::memory_order_relaxed))
+        gProgressDone.fetch_add(1, std::memory_order_relaxed);
       bool alreadyRuns = false;
       for (int32_t platform : shader.platforms) {
         if (SerializedFileParse::ShaderPlatformRunsOnQuest(platform)) alreadyRuns = true;
@@ -3228,14 +3246,27 @@ ShaderScan ScanShaders(std::string const& bundlePath) {
         if (!grab.empty() && std::find(scan.grabTextureNames.begin(), scan.grabTextureNames.end(), grab) == scan.grabTextureNames.end())
           scan.grabTextureNames.push_back(grab);
       bool depthHere = false;
+      bool depthNormalsHere = false;
       for (auto const& program : decoded.programs) {
         static constexpr std::string_view kDepth = "CameraDepthTexture";  // and _LastCameraDepthTexture
-        auto names = [](std::vector<uint8_t> const& bytes) {
-          return std::search(bytes.begin(), bytes.end(), kDepth.begin(), kDepth.end()) != bytes.end();
+        static constexpr std::string_view kDepthNormals = "CameraDepthNormalsTexture";
+        auto has = [](std::vector<uint8_t> const& bytes, std::string_view word) {
+          return std::search(bytes.begin(), bytes.end(), word.begin(), word.end()) != bytes.end();
         };
+        auto names = [&has](std::vector<uint8_t> const& bytes) { return has(bytes, kDepth); };
         if (!depthHere && (names(program.code) || names(program.rawBytes) || names(program.trailing))) {
           depthHere = true;
         }
+        if (!depthNormalsHere && (has(program.code, kDepthNormals) || has(program.rawBytes, kDepthNormals) ||
+                                  has(program.trailing, kDepthNormals))) {
+          depthNormalsHere = true;
+        }
+      }
+      if (depthNormalsHere) {
+        // Depth-normals are drawn with the depth pass: it needs depth too.
+        depthHere = true;
+        scan.samplesDepthNormals = true;
+        scan.depthNormalsShaderNames.push_back(shader.name.empty() ? std::string("?") : shader.name);
       }
       if (depthHere) {
         scan.samplesCameraDepth = true;
