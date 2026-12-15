@@ -11,6 +11,10 @@ conversion cache version, and cached conversions are redone automatically.
 
 ## [Unreleased]
 
+## [0.16.12] - beta 13
+
+Not tried on a headset. Conversion cache version 40; converted maps are reconverted once.
+
 ### Security
 Found by fuzzing every parser that reads downloaded bytes (tools/fuzz, new)
 and by reviewing the download paths. None needs a setting; none changes how
