@@ -1,3 +1,4 @@
+#include "VivifyTextureCameraBudget.hpp"
 #include "VivifyRuntimeInternal.hpp"
 #include "VivifyLoweredGeometry.hpp"
 #include "VivifyRecovery.hpp"
@@ -82,6 +83,7 @@ int MakeTextureCamerasSingleView(UnityEngine::GameObject* root) {
       cameraGameObject->AddComponent<Vivify::SingleViewCameraShaders*>();
     }
     changed++;
+    Vivify::TextureCameraBudget::Register(camera);
     if (camera->get_stereoTargetEye() == UnityEngine::StereoTargetEyeMask::None) continue;
     camera->set_stereoTargetEye(UnityEngine::StereoTargetEyeMask::None);
     auto cameraObject = camera->get_gameObject();
@@ -2116,29 +2118,16 @@ bool Runtime::KeepReeSaberForTricks(UnityEngine::GameObject* gameObject, Il2CppC
   HideRenderersUnder(gameObject, _suppressedSaberModRenderers, _saberReplacements);
   for (auto const& entry : _reeTrickSabers)
     if (entry.ree == transform) return true;
-  // The hand: the game's saber nearest to it now (they start in the hands).
-  GlobalNamespace::Saber* nearest = nullptr;
-  float best = 1e9f;
-  for (auto const& target : _activeSabers) {
-    if (!IsAlive(target.saber)) continue;
-    bool taken = false;
-    for (auto const& entry : _reeTrickSabers) taken = taken || entry.saber == target.saber;
-    if (taken) continue;
-    float const distance = Length(Sub(target.saber->get_transform()->get_position(), transform->get_position()));
-    if (distance < best) {
-      best = distance;
-      nearest = target.saber;
-    }
-  }
-  if (nearest == nullptr) return true;  // hidden; looked at again by the next sweep
+  // Paired with a hand in FollowReeSabersTricks (0.17.0): when the first
+  // ReeSaber turns up, the game may know only one of its sabers, and pairing
+  // it then could give it the other hand's saber. Its offset from that saber
+  // then never held still, no rest was learnt, and that hand never tricked.
   ReeTrickSaber entry;
   entry.ree = transform;
-  entry.saber = nearest;
   _reeTrickSabers.push_back(std::move(entry));
-  PaperLogger.info("Vivify: ReeSabers' saber '{}' keeps running unseen, so its tricks move the map's {} saber "
+  PaperLogger.info("Vivify: ReeSabers' saber '{}' keeps running unseen, so its tricks move the map's saber "
                    "('ReeSabers Tricks On Map Sabers')",
-                   ToStdString(gameObject->get_name()),
-                   nearest->get_saberType().value__ == GlobalNamespace::SaberType::SaberA.value__ ? "left" : "right");
+                   ToStdString(gameObject->get_name()));
   return true;
 }
 
@@ -2150,9 +2139,62 @@ void Runtime::UndoReeTrickPoses() {
   }
 }
 
+// Each ReeSaber goes with the game saber nearest to it (the pairing with the
+// least distance in total), until both have learnt where they rest; a saber
+// in the middle of a trick is never re-paired, since it has a rest by then.
+void Runtime::PairReeTrickSabers() {
+  std::vector<GlobalNamespace::Saber*> sabers;
+  for (auto const& target : _activeSabers)
+    if (IsAlive(target.saber) && std::find(sabers.begin(), sabers.end(), target.saber) == sabers.end())
+      sabers.push_back(target.saber);
+  std::vector<ReeTrickSaber*> open;
+  for (auto& entry : _reeTrickSabers) {
+    if (!IsAlive(entry.ree)) continue;
+    if (entry.hasRest && IsAlive(entry.saber)) {
+      sabers.erase(std::remove(sabers.begin(), sabers.end(), entry.saber), sabers.end());
+      continue;
+    }
+    open.push_back(&entry);
+  }
+  if (open.empty() || sabers.empty()) return;
+  auto distance = [](ReeTrickSaber const* entry, GlobalNamespace::Saber* saber) {
+    return Length(Sub(entry->ree->get_position(), saber->get_transform()->get_position()));
+  };
+  std::vector<GlobalNamespace::Saber*> chosen(open.size(), nullptr);
+  if (open.size() >= 2 && sabers.size() >= 2) {
+    bool const swap = distance(open[0], sabers[1]) + distance(open[1], sabers[0]) <
+                      distance(open[0], sabers[0]) + distance(open[1], sabers[1]);
+    chosen[0] = swap ? sabers[1] : sabers[0];
+    chosen[1] = swap ? sabers[0] : sabers[1];
+  } else {
+    for (size_t k = 0; k < open.size(); k++) {
+      float best = 1e9f;
+      for (auto* saber : sabers) {
+        bool taken = false;
+        for (size_t m = 0; m < k; m++) taken = taken || chosen[m] == saber;
+        float const d = distance(open[k], saber);
+        if (!taken && d < best) {
+          best = d;
+          chosen[k] = saber;
+        }
+      }
+    }
+  }
+  for (size_t k = 0; k < open.size(); k++) {
+    auto* entry = open[k];
+    if (chosen[k] == nullptr || chosen[k] == entry->saber) continue;
+    entry->saber = chosen[k];
+    entry->hasLast = false;
+    entry->stableFrames = 0;
+    PaperLogger.info("Vivify: ReeSabers' saber goes with the {} hand",
+                     chosen[k]->get_saberType().value__ == GlobalNamespace::SaberType::SaberA.value__ ? "left" : "right");
+  }
+}
+
 void Runtime::FollowReeSabersTricks() {
   UndoReeTrickPoses();
   if (_reeTrickSabers.empty() || _currentBeatmapData == nullptr || _isResetting) return;
+  PairReeTrickSabers();
   // ReeSabers can turn its renderers (or a thrown copy's) back on: every
   // frame now (0.16.12), not every 30th, which let them show for half a
   // second. A new renderer under it is looked for every 30th frame.

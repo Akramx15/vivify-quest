@@ -186,6 +186,17 @@ void FollowedSaberTrail::Setup(GlobalNamespace::IBladeMovementData* movementData
   if (trailRenderer->____meshRenderer) {
     trailRenderer->____meshRenderer->set_material(material);
   }
+  // The renderer is copied from whatever trail renderer the game has loaded
+  // when the saber has no trail of its own. With ReeSabers that is a vanilla
+  // trail ReeSabers switched off (object, renderer or layer), and the map's
+  // copy came out switched off as well: no map trail with ReeSabers (0.17.0).
+  // It is switched on, on the saber's layer.
+  if (auto rendererObject = trailRenderer->get_gameObject(); IsManagedAlive(rendererObject.unsafePtr())) {
+    rendererObject->SetActive(true);
+    if (IsManagedAlive(parent)) rendererObject->set_layer(parent->get_gameObject()->get_layer());
+  }
+  if (auto* meshRenderer = trailRenderer->____meshRenderer.unsafePtr(); IsManagedAlive(meshRenderer))
+    meshRenderer->set_enabled(true);
 
   Init();
   Update();
@@ -243,6 +254,15 @@ void FollowedSaberTrail::LateUpdate() {
       gameObject->SetActive(false);
     }
     return;
+  }
+  // Another saber mod hides every trail renderer it finds (ReeSabers): the
+  // map's is put back on each frame, before the cameras draw (0.17.0).
+  if (!meshRenderer->get_enabled()) {
+    meshRenderer->set_enabled(true);
+    if (!_reportedTurnedOff) {
+      _reportedTurnedOff = true;
+      PaperLogger.info("Vivify saber trail: something switched the map's trail renderer off; it is kept on");
+    }
   }
   static_cast<GlobalNamespace::SaberTrail*>(this)->LateUpdate();
 }

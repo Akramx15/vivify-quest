@@ -1,3 +1,4 @@
+#include "VivifyTextureCameraBudget.hpp"
 #include "VivifyRuntimeInternal.hpp"
 #include "VivifySeparateEye.hpp"
 #include "VivifyThermal.hpp"
@@ -203,6 +204,8 @@ void Runtime::Update() {
     }
     LoweredGeometry::UpdateLowFpsWatchdog(UnityEngine::Time::get_unscaledDeltaTime(), _pauseMenuActive,
                                            _currentBeatmapData != nullptr);
+    // Map texture cameras over the budget sit this frame out (0.17.0).
+    TextureCameraBudget::Tick();
     // Only while a screen effect is on: lowering effect resolution cannot
     // help a slow scene that has none (Heartbeat stepped down to 40% with no
     // effect running, 0.15.9).
@@ -760,6 +763,7 @@ void Runtime::ResetRuntime(std::string_view reason) {
   _slowProbes.clear();
   RestoreForeignSaberLights();
   RestoreSaberMods();
+  TextureCameraBudget::Reset();
   RestoreGameMirrors();
   RestoreForcedBloom();
   RestoreVivifyFoveation();

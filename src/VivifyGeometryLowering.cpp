@@ -534,8 +534,14 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
   std::vector<Declaration> gsOutputs;
   std::vector<Declaration> gsInputs;
   std::string gsGlobals;
+  // Unity's instancing array size, which every instanced program declares
+  // ("#ifndef UNITY_RUNTIME_INSTANCING_ARRAY_SIZE" / "#define ..." / "#endif",
+  // 0.17.0): kept, and declared once when the vertex stage has it too.
+  std::string gsInstancingBlock;
+  int instancingDepth = 0;
   {
     static std::regex const inLayout(R"(^layout\s*\(\s*(\w+)\s*\)\s*in\s*;$)");
+    static std::regex const instancingDefine(R"(^#define\s+UNITY_RUNTIME_INSTANCING_ARRAY_SIZE\s+\d+$)");
     static std::regex const outLayout(R"(^layout\s*\(\s*(\w+)\s*,\s*max_vertices\s*=\s*(\d+)\s*\)\s*out\s*;$)");
     int skipDepth = 0;  // inside the converter's "#ifdef GL_EXT_multiview_tessellation_geometry_shader" blocks
     for (auto const& line : Lines(gsHeader)) {
@@ -553,6 +559,20 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
       if (t.starts_with("#version") || t.starts_with("#extension") || t.starts_with("precision ") ||
           t.starts_with("#define VIVIFY_EYE_COPY"))
         continue;
+      if (instancingDepth == 0 && t == "#ifndef UNITY_RUNTIME_INSTANCING_ARRAY_SIZE") {
+        instancingDepth = 1;
+        gsInstancingBlock += t + "\n";
+        continue;
+      }
+      if (instancingDepth == 1 && std::regex_match(t, instancingDefine)) {
+        gsInstancingBlock += t + "\n";
+        continue;
+      }
+      if (instancingDepth == 1 && t == "#endif") {
+        instancingDepth = 0;
+        gsInstancingBlock += t + "\n";
+        continue;
+      }
       if (t.starts_with("#")) return refuse("a preprocessor line in the geometry stage: " + t);
       std::smatch m;
       if (std::regex_match(t, m, inLayout)) {
@@ -587,6 +607,7 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
       gsGlobals += t + "\n";
     }
   }
+  if (instancingDepth != 0) return refuse("an unterminated #ifndef UNITY_RUNTIME_INSTANCING_ARRAY_SIZE");
   if (!input) return refuse("the geometry stage declares no input topology");
   if (!output) return refuse("the geometry stage declares no output topology");
   if (maxVertices < 1) return refuse("the geometry stage declares max_vertices = 0");
@@ -679,6 +700,9 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
         return refuse("the stages declare " + m[1].str() + " differently");
       kept += line + "\n";
     }
+    // Before the declarations that size arrays by it.
+    if (!gsInstancingBlock.empty() && !Mentions(vsGlobals, "UNITY_RUNTIME_INSTANCING_ARRAY_SIZE"))
+      kept = gsInstancingBlock + kept;
     gsGlobals = kept;
   }
 
@@ -687,9 +711,15 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
   RemoveEyeCopyBlocks(gs);
   {
     std::string kept;
+    // Multiview picks the eye's layer by the view: a stereo-instanced
+    // variant's "gl_Layer = eye;" does nothing there, and the eye it reads
+    // comes from gl_ViewID_OVR in the vertex stage (0.17.0).
+    bool const multiview = Mentions(vertex, "gl_ViewID_OVR");
+    static std::regex const layerWrite(R"(^gl_Layer\s*=[^;]*;$)");
     for (auto const& line : Lines(gs)) {
       std::string const t = Trim(line);
       if (t.starts_with("int vivify_EyeCopy =") || t.starts_with("mat4 vivify_LeftToRight =")) continue;
+      if (multiview && std::regex_match(t, layerWrite)) continue;
       kept += line + "\n";
     }
     gs = kept;

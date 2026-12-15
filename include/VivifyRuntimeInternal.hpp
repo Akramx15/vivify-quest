@@ -515,6 +515,7 @@ private:
   int _reeTrickFrames = 0;
   bool KeepReeSaberForTricks(UnityEngine::GameObject* gameObject, Il2CppClass const* klass);
   void UndoReeTrickPoses();
+  void PairReeTrickSabers();
   void RestoreReeSabersTricks();
 public:
   void FollowReeSabersTricks();

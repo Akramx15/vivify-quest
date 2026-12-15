@@ -244,7 +244,8 @@ list of files) under V3 and V4, reads back the routes and lowered layouts,
 and writes a per-shader verdict (better, same, changed, worse) as Markdown or
 JSON. It exits 1 when V4 does worse than V3 on any shader.
 
-    python3 tools/geometry-compare/compare.py --converter build/bundleconvert maps/
+    python3 tools/geometry-compare/compare.py maps/            # builds its own converter
+    VIVIFY_CONV=path/to/bundleconvert python3 tools/geometry-compare/compare.py maps/
 
 ## Migration
 
@@ -264,6 +265,35 @@ Remove V3 only when all of these hold: V4 is the shipped default for at least
 one release; the comparison tool shows no `worse` shader across the map
 collection; the validation list above passes, including the headset matrix;
 and no watchdog fallbacks from V4 are reported.
+
+## Real-map results (0.17.0)
+
+`compare.py` on Yoi Okashi to Warui Okashi (43a4b) and Lifelike (43a25),
+Windows 2021 bundles, CPU patch mode:
+
+| Shader | V3 | V4 before 0.17.0 | V4 now |
+|---|---|---|---|
+| Roystan/Grass (Yoi) | flat 8 | kept 8 (refused: instancing `#ifndef`, `gl_Layer`) | **cpu-v4 8** |
+| Bytesized/Grass (Lifelike) | flat 20 | kept 20 (refused: `gl_Layer`) | kept 20 (refused: loop bound is a uniform) |
+
+All 8 Roystan/Grass V4 programs compile and link with glslang. Two
+constructs every Unity stereo-instanced program has were refusing V4 on real
+maps, and are now accepted:
+
+- Unity's `#ifndef UNITY_RUNTIME_INSTANCING_ARRAY_SIZE` / `#define` / `#endif`
+  block in the geometry header. It is kept, and emitted once (ahead of the
+  declarations it sizes) when the vertex stage does not already declare it.
+- `gl_Layer = <eye>;` statements, dropped only when the program is multiview
+  (its vertex stage uses `gl_ViewID_OVR`): multiview picks the layer by view,
+  and the eye the geometry program reads comes from
+  `gl_InstanceID * 2 + gl_ViewID_OVR` in the vertex stage. Any other use of
+  `gl_Layer` is still refused.
+
+Lifelike's grass draws a uniform-dependent number of blade segments, which no
+static mesh can hold; as designed it stays on the kept route, and the map turns
+on the Separate-Eye Renderer with Triangle Tessellation by itself (Auto
+Tessellation Maps, 0.16.11). Host tests cover both new constructs
+(`tools/geometry-lowering/lower_test.py`).
 
 ## Not yet implemented
 
