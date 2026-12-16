@@ -11,6 +11,30 @@ conversion cache version, and cached conversions are redone automatically.
 
 ## [Unreleased]
 
+Not tried on a headset.
+
+### Fixed
+
+- **Geometry effects vanishing partway through a map** (Aether's second half,
+  the effects that crawl toward the player). The low-FPS geometry watchdog
+  tripped on one long frame, such as a shader compiling mid-song, and then
+  switched every geometry effect off for the rest of the map. It now waits
+  until 10 seconds into the song, needs 1.5 seconds of slow frames over at
+  least 8 frames or three stalls of half a second in a row, and says in the
+  log which one tripped it. A trip no longer saves the geometry settings off,
+  except when V4 falls back to V3; quitting the game after repeated trips
+  still does, as before.
+
+- **Through The Screen pitch black the whole map.** The AreaLit light pass is
+  a geometry stage that draws only in the light camera, so it is no longer
+  counted or switched off by the watchdog or the separate-eye stall guard.
+  The stall guard now needs a second stall within 5 seconds.
+
+- **Prepare Shaders Before Playing** now draws one small triangle with each
+  pass into a tiny texture, because on Quest the driver only finishes a
+  shader on its first draw. Multiview variants are still only bound. The log
+  line counts drawn passes.
+
 ## [0.17.0] - beta 14
 
 Not tried on a headset. Conversion cache version 41; converted maps are

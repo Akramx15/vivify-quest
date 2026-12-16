@@ -20,6 +20,8 @@
 #include "UnityEngine/AssetBundleRequest.hpp"
 #include "UnityEngine/HideFlags.hpp"
 #include "UnityEngine/Shader.hpp"
+#include "UnityEngine/GL.hpp"
+#include "UnityEngine/RenderTexture.hpp"
 #include "UnityEngine/GameObject.hpp"
 #include "UnityEngine/Renderer.hpp"
 #include "UnityEngine/Material.hpp"
@@ -3013,7 +3015,7 @@ std::optional<bool> Runtime::MapShadersNeedSceneDepth() {
 void Runtime::StartShaderWarmup(std::string const& bundlePath) {
   _warmupQueue.clear();
   _warmupIndex = 0;
-  _warmupPassAttempts = _warmupPassFailures = 0;
+  _warmupPassAttempts = _warmupPassFailures = _warmupPassesDrawn = 0;
   _warmupUnboundPasses.clear();
   if (!GetPrepareShadersBeforePlaying()) return;
   // Native Android bundles are prepared too. Their programs are not
@@ -3073,6 +3075,52 @@ void Runtime::PollShaderWarmup() {
   }
   // Slowly: two materials a frame, so the menu keeps drawing.
   constexpr size_t kPerFrame = 2;
+  // SetPass alone only binds a program. The headset's GLES driver finishes
+  // compiling a program the first time something is drawn with it, so a
+  // bound-but-never-drawn program still stalled the first frame it was used
+  // in the song ("Prepare Shaders doesn't work", 0.17.0 playtest of Aether).
+  // Each bound single-view pass now also draws one triangle into a small
+  // offscreen texture, as Unity's own shader warmup does on GLES. The
+  // two-eye (multiview) programs are only bound: they cannot draw into a
+  // one-layer texture.
+  struct DrawTarget {
+    UnityEngine::RenderTexture* texture = nullptr;
+    UnityEngine::RenderTexture* previous = nullptr;
+    bool stereoWasOn = false;
+    DrawTarget() {
+      try {
+        texture = UnityEngine::RenderTexture::GetTemporary(8, 8, 16).unsafePtr();
+        if (!IsManagedAlive(texture)) { texture = nullptr; return; }
+        previous = UnityEngine::RenderTexture::get_active().unsafePtr();
+      } catch (...) { texture = nullptr; }
+    }
+    ~DrawTarget() {
+      if (!texture) return;
+      try { UnityEngine::RenderTexture::set_active(IsManagedAlive(previous) ? previous : nullptr); } catch (...) {}
+      try { UnityEngine::RenderTexture::ReleaseTemporary(texture); } catch (...) {}
+    }
+    // One triangle with whatever pass is bound (GL.TRIANGLES is 4).
+    void Draw() {
+      if (!texture) return;
+      bool const stereo = UnityEngine::Shader::IsKeywordEnabled(StringW("STEREO_MULTIVIEW_ON"));
+      if (stereo) UnityEngine::Shader::DisableKeyword(StringW("STEREO_MULTIVIEW_ON"));
+      try {
+        UnityEngine::RenderTexture::set_active(texture);
+        UnityEngine::GL::PushMatrix();
+        UnityEngine::GL::LoadOrtho();
+        UnityEngine::GL::Begin(4);
+        UnityEngine::GL::Vertex3(0.0f, 0.0f, 0.5f);
+        UnityEngine::GL::Vertex3(1.0f, 0.0f, 0.5f);
+        UnityEngine::GL::Vertex3(0.0f, 1.0f, 0.5f);
+        UnityEngine::GL::End();
+        UnityEngine::GL::PopMatrix();
+      } catch (...) {
+        if (stereo) UnityEngine::Shader::EnableKeyword(StringW("STEREO_MULTIVIEW_ON"));
+        throw;
+      }
+      if (stereo) UnityEngine::Shader::EnableKeyword(StringW("STEREO_MULTIVIEW_ON"));
+    }
+  } target;
   for (size_t n = 0; n < kPerFrame && _warmupIndex < _warmupQueue.size(); n++) {
     auto* material = _warmupQueue[_warmupIndex++];
     if (!IsAlive(material)) continue;
@@ -3085,10 +3133,15 @@ void Runtime::PollShaderWarmup() {
     } restore{multiview};
     try {
       int const passes = material->get_passCount();
-      auto prepare = [&]() {
+      auto prepare = [&](bool draw) {
         for (int p = 0; p < passes; p++) {
           ++_warmupPassAttempts;
-          if (!material->SetPass(p)) {
+          if (material->SetPass(p)) {
+            if (draw) {
+              ++_warmupPassesDrawn;
+              target.Draw();
+            }
+          } else {
             ++_warmupPassFailures;
             auto* shader = material->get_shader().unsafePtr();
             _warmupUnboundPasses.push_back({IsAlive(shader) ? std::string(shader->get_name()) : "<missing>", p, passes});
@@ -3096,12 +3149,12 @@ void Runtime::PollShaderWarmup() {
           }
         }
       };
-      prepare();
+      prepare(true);
       if (multiview.has_value()) {
         auto keyword = multiview.value();
         bool const was = UnityEngine::Shader::IsKeywordEnabled(::ByRef<UnityEngine::Rendering::GlobalKeyword>(keyword));
         if (!was) { restore.changed = true; UnityEngine::Shader::EnableKeyword(::ByRef<UnityEngine::Rendering::GlobalKeyword>(keyword)); }
-        prepare();
+        prepare(false);
       }
     } catch (...) {
       ++_warmupPassFailures;
@@ -3121,7 +3174,7 @@ void Runtime::PollShaderWarmup() {
   }
   float const seconds = UnityEngine::Time::get_realtimeSinceStartup() - _warmupStarted;
   PaperLogger.info("Vivify: shaders of {} material(s) prepared in {:.1f}s", _warmupQueue.size(), seconds);
-  PaperLogger.info("Vivify shader preparation: {} pass bind attempt(s), {} non-binding/exception result(s), including non-draw passes; compilation is not pixel validation", _warmupPassAttempts, _warmupPassFailures);
+  PaperLogger.info("Vivify shader preparation: {} pass bind attempt(s), {} drawn once offscreen, {} non-binding/exception result(s), including non-draw passes; compilation is not pixel validation", _warmupPassAttempts, _warmupPassesDrawn, _warmupPassFailures);
   _warmupQueue.clear();
   _warmupIndex = 0;
   DisarmLoadGuard();

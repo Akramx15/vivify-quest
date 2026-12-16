@@ -206,7 +206,7 @@ void Runtime::Update() {
       return;
     }
     LoweredGeometry::UpdateLowFpsWatchdog(UnityEngine::Time::get_unscaledDeltaTime(), _pauseMenuActive,
-                                           _currentBeatmapData != nullptr);
+                                           _currentBeatmapData != nullptr, CurrentSongTime());
     // Map texture cameras over the budget sit this frame out (0.17.0).
     TextureCameraBudget::Tick();
     Accessibility::LevelFrame();
@@ -235,13 +235,21 @@ void Runtime::Update() {
                          gap, CurrentSongTime(), _preloadedBundlePath);
       }
     }
-    // A stall after the first seconds (shader compiles are over by then)
-    // while geometry-shader effects were drawn once per eye: Aether's ending
-    // went from 0.8 s to 3.3 s a frame and Android killed the game (0.15.47).
-    // Those effects are turned off for the rest of the map instead.
-    if (_lastGameplayFrame != std::chrono::steady_clock::time_point{} && !_pauseMenuActive &&
-        CurrentSongTime() > 10.0f &&
-        std::chrono::duration<double>(frameStart - _lastGameplayFrame).count() >= 0.5) {
+    // Stalls after the first seconds while geometry-shader effects were drawn
+    // once per eye: Aether's ending went from 0.8 s to 3.3 s a frame and
+    // Android killed the game (0.15.47). Those effects are turned off for the
+    // rest of the map instead. One stall alone no longer does it (0.17.1): a
+    // program compiled the first time it is drawn mid-song holds one frame,
+    // and that turned Aether's geometry effects off for its whole second half.
+    // A second stall within five seconds of the first is the pattern above.
+    static std::chrono::steady_clock::time_point lastStall{};
+    bool const stalledNow = _lastGameplayFrame != std::chrono::steady_clock::time_point{} && !_pauseMenuActive &&
+                            CurrentSongTime() > 10.0f &&
+                            std::chrono::duration<double>(frameStart - _lastGameplayFrame).count() >= 0.5;
+    bool const stalledAgain = stalledNow && lastStall != std::chrono::steady_clock::time_point{} &&
+                              frameStart - lastStall <= std::chrono::seconds(5);
+    if (stalledNow) lastStall = frameStart;
+    if (stalledAgain) {
       for (auto const& shader : SeparateEye::SuspendStalledGeometryEffects()) {
         PaperLogger.warn("Vivify: the game stalled while geometry-shader effect '{}' was drawn for each eye; it is "
                          "turned off for the rest of this map so the game keeps running",

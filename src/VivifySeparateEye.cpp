@@ -1325,6 +1325,13 @@ bool CanUsePerspectiveEmpty(UnityEngine::Material* source, bool perspective, boo
   conditions.donorSupported = Alive(donor) && donor->get_isSupported();
   return CanUseEmptyGeometry(conditions);
 }
+bool DrawsNothingInPerspective(UnityEngine::Material* material) {
+  try {
+    return CanUsePerspectiveEmpty(material, true, ShadowsDisabled());
+  } catch (...) {
+    return false;
+  }
+}
 void InstallNativeMaterials(std::vector<Swap>& swaps, UnityEngine::Camera* main, bool perspective, bool noShadows) {
   ++materialEpoch;
   for (auto& swap : swaps) {

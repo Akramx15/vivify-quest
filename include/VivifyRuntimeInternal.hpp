@@ -920,7 +920,7 @@ private:
   // Shader preparation queue for the selected converted bundle.
   std::vector<UnityEngine::Material*> _warmupQueue;
   size_t _warmupIndex = 0;
-  int _warmupPassAttempts = 0, _warmupPassFailures = 0;
+  int _warmupPassAttempts = 0, _warmupPassFailures = 0, _warmupPassesDrawn = 0;
   struct WarmupUnboundPass { std::string shader; int pass, passCount; };
   std::vector<WarmupUnboundPass> _warmupUnboundPasses;
   std::string _warmupLevel;

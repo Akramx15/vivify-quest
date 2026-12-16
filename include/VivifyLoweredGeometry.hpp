@@ -34,10 +34,13 @@ SuspendResult SuspendGeometryRenderers();
 void RestoreSuspendedGeometryRenderers();
 void ReapplySuspensionIfGuarded();
 
-// Called once per gameplay update. A sustained frame time above 1/15 s for a
-// second disables geometry controls, suspends its renderers, then requests a
-// normal pause-menu exit if two disable checks cannot clear them.
-void UpdateLowFpsWatchdog(float deltaSeconds, bool paused, bool playing);
+// Called once per gameplay update. After the song's first ten seconds, a
+// sustained frame time above 1/15 s (1.5 s and at least 8 frames), or three
+// stalled frames (0.5 s or more) in a row, suspends the map's geometry
+// renderers for the rest of the map, then requests a normal pause-menu exit
+// if two disable checks cannot clear them. A single stalled frame (a shader
+// compile) does not count.
+void UpdateLowFpsWatchdog(float deltaSeconds, bool paused, bool playing, float songTime);
 void ResetLowFpsWatchdog();
 
 // Gives every renderer under root that draws with a lowered shader the

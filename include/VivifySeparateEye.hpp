@@ -49,6 +49,10 @@ void Reset(bool unloadDonors = false);
 // that frame. Returns the shader names newly suspended (none when the scene
 // was not on the separate route or had no geometry shaders).
 std::vector<std::string> SuspendStalledGeometryEffects();
+// Whether this material's geometry stage is proven to draw nothing in a
+// perspective camera (AreaLit's light-mesh pass, drawn only by an orthographic
+// light camera). False when unknown.
+bool DrawsNothingInPerspective(UnityEngine::Material* material);
 // Render before the main camera culls. Suppress its redundant scene draw only
 // AFTER both complete eye images exist. First frame learns the real descriptor.
 void PrepareFrame(UnityEngine::Camera* main, CameraApplier* effects);

@@ -62,6 +62,8 @@ std::vector<SuspendedRenderer> gSuspendedRenderers;
 enum class WatchdogState { Monitoring, RetryDisable, RequestExit, AwaitExit, Latched, FailedSafe };
 WatchdogState gWatchdogState = WatchdogState::Monitoring;
 float gLowFpsSeconds = 0.0f;
+int gLowFpsFrames = 0;
+int gStallFramesInRow = 0;
 int gExitFrames = 0;
 bool gPauseRequested = false;
 bool gGeometryDisabledForLevel = false;
@@ -107,14 +109,23 @@ bool UsesAnyGeometryShader(UnityEngine::Renderer* renderer, std::unordered_set<s
   auto gameObject = renderer->get_gameObject();
   if (!IsManagedAlive(gameObject.unsafePtr()) || !gameObject->get_activeInHierarchy()) return false;
   auto materials = renderer->get_sharedMaterials();
+  bool uses = false;
   for (int i = 0; materials && i < materials.size(); ++i) {
     auto* material = materials[i].unsafePtr();
     if (!IsManagedAlive(material)) continue;
     auto* shader = material->get_shader().unsafePtr();
     if (!IsManagedAlive(shader)) continue;
-    if (names.contains(static_cast<std::string>(shader->get_name()))) return true;
+    if (!names.contains(static_cast<std::string>(shader->get_name()))) continue;
+    // A geometry stage proven to draw nothing in a perspective camera (AreaLit's
+    // light-mesh pass, drawn only by the map's orthographic light camera) costs
+    // the headset view nothing. Suspending it emptied AreaLit's light texture,
+    // and Through The Screen's room stayed black for the whole map once the
+    // watchdog had tripped. SeparateEye::SuspendStalledGeometryEffects already
+    // keeps these (0.16.8); the low-FPS watchdog now does too.
+    if (SeparateEye::DrawsNothingInPerspective(material)) continue;
+    uses = true;
   }
-  return false;
+  return uses;
 }
 
 std::unordered_set<std::string> GeometryNamesSnapshot() {
@@ -148,6 +159,8 @@ bool DisableRenderer(UnityEngine::Renderer* renderer) {
 
 void TerminateGameSafely(std::string const& reason) {
   gWatchdogState = WatchdogState::FailedSafe;
+  // Last resort only: the next launch must not hang the same way.
+  DisableGeometryShaderSettingsForWatchdog();
   PaperLogger.error("Vivify geometry watchdog: {}; geometry settings were saved disabled; closing the game as a last resort",
                     reason);
   FlushVivifyLogs();
@@ -692,12 +705,14 @@ void ReapplySuspensionIfGuarded() {
 void ResetLowFpsWatchdog() {
   gWatchdogState = WatchdogState::Monitoring;
   gLowFpsSeconds = 0.0f;
+  gLowFpsFrames = 0;
+  gStallFramesInRow = 0;
   gExitFrames = 0;
   gPauseRequested = false;
   gGeometryDisabledForLevel = false;
 }
 
-void UpdateLowFpsWatchdog(float deltaSeconds, bool paused, bool playing) {
+void UpdateLowFpsWatchdog(float deltaSeconds, bool paused, bool playing, float songTime) {
   if (gWatchdogState == WatchdogState::AwaitExit && !playing) {
     PaperLogger.error("Vivify geometry watchdog: safe gameplay exit completed");
     gWatchdogState = WatchdogState::Latched;
@@ -734,19 +749,54 @@ void UpdateLowFpsWatchdog(float deltaSeconds, bool paused, bool playing) {
     }
     return;
   }
-  if (!HasGeometryShaders()) { gLowFpsSeconds = 0.0f; return; }
+  auto clear = [] { gLowFpsSeconds = 0.0f; gLowFpsFrames = 0; gStallFramesInRow = 0; };
+  if (!HasGeometryShaders()) { clear(); return; }
   if (paused || !(deltaSeconds > 0.0f) || !std::isfinite(deltaSeconds)) {
-    gLowFpsSeconds = 0.0f;
+    clear();
     return;
   }
+  // The first seconds of a song are when the driver compiles the map's
+  // programs, and one compile can hold a single frame for a second or more.
+  // Before 0.17.1 one such frame alone filled the one-second window: the
+  // watchdog then turned off every geometry effect for the rest of the map
+  // (Aether's second half, Through The Screen's lighting) on a hitch that was
+  // already over. Only a sustained low rate counts now: several slow frames
+  // in a row, or several stalled ones in a row (Aether's ending at 0.8-3.3 s
+  // a frame, 0.15.47), after the song's first ten seconds.
+  constexpr float kWarmupSongSeconds = 10.0f;
   constexpr float kLowFpsFrameSeconds = 1.0f / 15.0f;
-  constexpr float kLowFpsDurationSeconds = 1.0f;
-  if (deltaSeconds >= kLowFpsFrameSeconds) gLowFpsSeconds += deltaSeconds;
-  else gLowFpsSeconds = 0.0f;
-  if (gWatchdogState == WatchdogState::Monitoring && gLowFpsSeconds >= kLowFpsDurationSeconds) {
-    PaperLogger.warn("Vivify geometry watchdog: map stayed below about 15 FPS for {:.2f}s; disabling geometry options and suspending geometry renderers",
-                     gLowFpsSeconds);
-    DisableGeometryShaderSettingsForWatchdog();
+  constexpr float kStallFrameSeconds = 0.5f;
+  constexpr float kLowFpsDurationSeconds = 1.5f;
+  constexpr int kLowFpsMinFrames = 8;
+  constexpr int kStallFramesToTrip = 3;
+  if (songTime < kWarmupSongSeconds) { clear(); return; }
+  if (deltaSeconds >= kStallFrameSeconds) {
+    // A lone stall (a compile, a texture upload) is not a frame rate.
+    ++gStallFramesInRow;
+  } else if (deltaSeconds >= kLowFpsFrameSeconds) {
+    gStallFramesInRow = 0;
+    gLowFpsSeconds += deltaSeconds;
+    ++gLowFpsFrames;
+  } else {
+    clear();
+  }
+  bool const slow = gLowFpsSeconds >= kLowFpsDurationSeconds && gLowFpsFrames >= kLowFpsMinFrames;
+  bool const stalled = gStallFramesInRow >= kStallFramesToTrip;
+  if (gWatchdogState == WatchdogState::Monitoring && (slow || stalled)) {
+    if (stalled)
+      PaperLogger.warn("Vivify geometry watchdog: {} frames in a row took over {:.1f}s each (songTime {:.1f}); "
+                       "suspending geometry renderers for the rest of this map",
+                       gStallFramesInRow, kStallFrameSeconds, songTime);
+    else
+      PaperLogger.warn("Vivify geometry watchdog: map stayed below about 15 FPS for {:.2f}s ({} frames, songTime "
+                       "{:.1f}); suspending geometry renderers for the rest of this map",
+                       gLowFpsSeconds, gLowFpsFrames, songTime);
+    // Settings are left as they are: suspending the renderers is per map. The
+    // saved settings change only when V4 falls back to V3 (V4 is experimental)
+    // or, as the last resort below, before the game is closed. Before 0.17.1
+    // every trip saved the geometry settings off, so one hitch turned the
+    // effects off for every later map too.
+    if (GetGeometryPatchVersion() >= 4) DisableGeometryShaderSettingsForWatchdog();
     gGeometryDisabledForLevel = true;
     auto const first = SuspendGeometryRenderers();
     PaperLogger.warn("Vivify geometry watchdog disable check 1/2: matched={} disabled={} stillEnabled={}",
