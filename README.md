@@ -1,5 +1,7 @@
 # Vivify Quest!
 
+[![Log server](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftrail-b1az3r%2Fvivify-quest%2Fbadges%2Frelay-status.json)](https://github.com/trail-b1az3r/vivify-quest/actions/workflows/relay-status.yml)
+
 
 
 ### If you’re having an issue with the mod, please create an issue following the issue template.

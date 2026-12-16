@@ -1,0 +1,73 @@
+name: Log Server Status Badge
+
+# Checks the log relay's /api/health every hour and publishes a shields.io
+# badge file to the `badges` branch. The README shows that badge.
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: relay-status
+  cancel-in-progress: false
+
+jobs:
+  badge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the log server
+        id: check
+        env:
+          RELAY_URL: ${{ vars.VIVIFY_LOG_RELAY_URL }}
+        run: |
+          set -u
+          status=down
+          if [ -z "${RELAY_URL}" ]; then
+            status=unset
+          else
+            url="${RELAY_URL%/}/api/health"
+            body="$(curl -sS --max-time 20 --retry 2 --retry-delay 5 "$url" || true)"
+            parsed="$(printf '%s' "$body" | jq -r '.status // empty' 2>/dev/null || true)"
+            case "$parsed" in
+              ok|starting|overloaded|down) status="$parsed" ;;
+            esac
+          fi
+          case "$status" in
+            ok)         message=online;      color=brightgreen ;;
+            starting)   message=starting;    color=yellow ;;
+            overloaded) message=overloaded;  color=orange ;;
+            unset)      message="not set up"; color=lightgrey ;;
+            *)          message=down;        color=red ;;
+          esac
+          echo "Log server status: $status"
+          jq -n --arg m "$message" --arg c "$color" \
+            '{schemaVersion: 1, label: "log server", message: $m, color: $c, cacheSeconds: 1800}' > relay-status.json
+          cat relay-status.json
+
+      - name: Publish the badge to the badges branch
+        run: |
+          set -eu
+          mv relay-status.json "$RUNNER_TEMP/relay-status.json"
+          git init -q badges && cd badges
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin badges 2>/dev/null; then
+            git checkout -q -B badges FETCH_HEAD
+          else
+            git checkout -q --orphan badges
+          fi
+          cp "$RUNNER_TEMP/relay-status.json" relay-status.json
+          git add relay-status.json
+          if git diff --cached --quiet; then
+            echo "Badge unchanged."
+            exit 0
+          fi
+          git commit -q -m "Log server status: $(jq -r .message relay-status.json)"
+          git push -q origin badges
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
