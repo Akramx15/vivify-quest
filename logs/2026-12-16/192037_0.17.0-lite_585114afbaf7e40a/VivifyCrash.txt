@@ -1,0 +1,71 @@
+=== Vivify 0.17.0 native crash at 1797448803 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x0
+thread 30661 'UnityMain'
+pc 0x7df39496fc  lr 0x7c7d0f43bc  sp 0x7c90ff1300  fp 0x7c90ff1530
+backtrace:
+  #00 pc 0x7df39496fc  libc.so +0xc76fc
+  #01 lr 0x7c7d0f43bc  libunity.so +0x12cf3bc
+  #02 fp 0x7c7501d78c  libil2cpp.so +0x21ba78c
+  #03 fp 0x7acbc10194  libVivify.so +0x406194
+  #04 fp 0x7acbc074f8  libVivify.so +0x3fd4f8
+  #05 fp 0x7acbc04550  libVivify.so +0x3fa550
+  #06 fp 0x7acbaf9728  libVivify.so +0x2ef728
+  #07 fp 0x7acbbd9984  libVivify.so +0x3cf984
+  #08 fp 0x7acbb8aa54  libVivify.so +0x380a54
+  #09 fp 0x7b0d413b54  libcustom-json-data.so +0x191b54 (_ZN14CustomJSONData32CustomBeatmapDataCallbackWrapper12CallCallbackEPN15GlobalNamespace15BeatmapDataItemE +0x194)
+  #10 fp 0x7c7693fbbc  libil2cpp.so +0x3adcbbc
+  #11 fp 0x7c7501d78c  libil2cpp.so +0x21ba78c
+  #12 fp 0x7b0d4282f0  libcustom-json-data.so +0x1a62f0
+  #13 fp 0x7b0d426ff0  libcustom-json-data.so +0x1a4ff0 (_ZN53Hook_BeatmapCallbacksController_ManualUpdateTranspile53hook_BeatmapCallbacksController_ManualUpdateTranspileEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x238)
+  #14 fp 0x7b0d430f38  libcustom-json-data.so +0x1aef38
+  #15 fp 0x7b0c77fbc8  libtracks.so +0x14cbc8 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x40)
+  #16 fp 0x7b0c77f758  libtracks.so +0x14c758
+  #17 fp 0x7ac18c2098  libchroma.so +0x2a4098 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x38)
+  #18 fp 0x7ac18c1c30  libchroma.so +0x2a3c30
+  #19 fp 0x7ac1906f9c  libchroma.so +0x2e8f9c (_ZN44Hook_BeatmapCallbacksController_ManualUpdate44hook_BeatmapCallbacksController_ManualUpdateEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x2bc)
+  #20 fp 0x7ac19068b0  libchroma.so +0x2e88b0
+  #21 fp 0x7c76a08dd4  libil2cpp.so +0x3ba5dd4
+  #22 fp 0x7c7501d78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8270692241424918635 material='673 - Flash Particles' shader='Swifter/VFX/Star' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8342938345135382067 material='Saber Trail' shader='Swifter/SaberTrail' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8351172872782833534 material='325.5 - Tower' shader='Swifter/GlassTerrain' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8394940426442793870 material='Background Arrows' shader='Swifter/VFX/ScrollingArrow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8442500508169450846 material='D - Ring Particles' shader='Swifter/VFX/RingArtifact' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8464287076303591944 material='times Graphic' shader='Swifter/GraphicText' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8636445668767532385 material='101-109 RingFlare' shader='Swifter/VFX/RingFlare' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8712513597924934787 material='261 - Nearby Terrain' shader='Swifter/GlassTerrain' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8732791820672040879 material='IntroDarkness' shader='Swifter/SimpleColor' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8818150248420177718 material='Obsidian' shader='Swifter/Gemstone' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8880705166808564537 material='D - Terrain' shader='Swifter/GlassTerrain' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8888577165286857974 material='189 Sparkle' shader='Swifter/VFX/Star' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9030437586092342201 material='4 - Squares' shader='Swifter/VFX/Star' supported=true internalError=false
+  Vivify shader asset: path='assets/__vivify_internal__/render/904133989598008376' shader='Swifter/Lattice' supported=true subshaders=1
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9069697641196102583 material='121-125 Lightness' shader='Swifter/SimpleColor' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9117938979128013590 material='A - Skybox' shader='Swifter/RainbowSkybox' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9129112436865966112 material='573 - Fire Particles' shader='Swifter/VFX/GraphicFire' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9141871639415852160 material='587 - Grey Rocks' shader='Swifter/SimpleColor' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9182073322747081275 material='BigRing' shader='Swifter/VFX/RingArtifact' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9200523179168635499 material='585 - Star A' shader='Swifter/VFX/Star' supported=true internalError=false
+  Vivify shader asset: path='assets/__vivify_internal__/render/958565654726985762' shader='Swifter/VFX/GlowingWisp' supported=true subshaders=1
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/964618316375975282 material='Star' shader='Swifter/VFX/Star' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/967982196173838170 material='113-117 Particles 1' shader='Swifter/VFX/RingFlare' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/979858647846039087 material='81-85 Particles 2' shader='Swifter/VFX/RingArtifact' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/ambient/261 - bokeh.mat material='261 - Bokeh' shader='Swifter/Blit/Bokeh' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/bridge/propagating grid.mat material='Propagating Grid' shader='Swifter/PropagatingGrid' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/buildup/541 - terrain.mat material='541 - Terrain' shader='Swifter/SimpleTerrainFog' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/black outline note debris.mat material='Black Outline Note Debris' shader='Swifter/OutlineNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/black outline note.mat material='Black Outline Note' shader='Swifter/OutlineNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/saber/saber trail.mat material='Saber Trail' shader='Swifter/SaberTrail' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/terrain note debris.mat material='Terrain Note Debris' shader='Swifter/SimpleTerrainFog' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/terrain note.mat material='Terrain Note' shader='Swifter/SimpleTerrainFog' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/white outline note debris.mat material='White Outline Note Debris' shader='Swifter/OutlineNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/white outline note.mat material='White Outline Note' shader='Swifter/OutlineNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/fadewhite.mat material='FadeWhite' shader='Swifter/Blit/SimpleColor' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/intro/introbokeh.mat material='IntroBokeh' shader='Swifter/Blit/Bokeh' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/intro/introdarkness.mat material='IntroDarkness' shader='Swifter/SimpleColor' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/intro/introskybox.mat material='IntroSkybox' shader='Swifter/RainbowSkybox' supported=true internalError=false
+  Vivify shaders: bundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743_Aether_________111________-_Swifter_/4968d__743_Aether_________111________-_Swifter__ba544bb5759c4104.vivify' converted=true total=35 r
+  Vivify texture decode: scanned 226 material(s), replaced 0 unsupported texture reference(s) in 7ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+=== end ===
+
