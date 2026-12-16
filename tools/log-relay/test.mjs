@@ -1,13 +1,14 @@
 // Tests worker.js against a fake GitHub API: node test.mjs
 import { createHash } from "node:crypto";
 import worker, { contentHash } from "./worker.js";
-let refSha = null, commits = {}, trees = {}, blobs = {}, n = 0, raceOnce = false, calls = [], authHeaders = [];
+let rateLimited = false, refSha = null, commits = {}, trees = {}, blobs = {}, n = 0, raceOnce = false, calls = [], authHeaders = [];
 globalThis.fetch = async (url, init) => {
   const path = url.replace("https://api.github.com/repos/trail-b1az3r/vivify-quest", "");
   const body = init.body ? JSON.parse(init.body) : null;
   calls.push(init.method + " " + path);
   if (init.method === "GET") authHeaders.push(init.headers?.Authorization);
   const json = (status, data) => new Response(data ? JSON.stringify(data) : null, { status });
+  if (rateLimited && init.method === "GET") return new Response(JSON.stringify({ message: "API rate limit exceeded" }), { status: 403, headers: { "X-RateLimit-Remaining": "0" } });
   if (init.method === "GET" && path === "/git/ref/heads/LOGS") return refSha ? json(200, { object: { sha: refSha } }) : json(404, { message: "Not Found" });
   if (init.method === "GET" && path.startsWith("/git/commits/")) return json(200, commits[path.split("/").pop()]);
   if (init.method === "GET" && path.startsWith("/git/trees/")) {
@@ -31,6 +32,7 @@ globalThis.fetch = async (url, init) => {
   }
   if (init.method === "GET" && path.startsWith("/git/blobs/")) {
     const content = blobs[path.split("/").pop()];
+    if (content !== undefined && String(init.headers?.Accept || "").includes("raw")) return new Response(content, { status: 200 });
     return content === undefined ? json(404, {}) : json(200, { content: Buffer.from(content).toString("base64"), encoding: "base64" });
   }
   if (init.method === "POST" && path === "/git/trees") {
@@ -176,5 +178,29 @@ check("no token refused", (await worker.fetch(new Request("https://relay/api/upl
   r = await post({ ...good, upload: "6123456789abcdef", files: [{ name: "VivifyCrash.txt", text: "index trim " + Date.now() }] });
   const written = JSON.parse(trees[commits[refSha].tree.sha].tree.find(entry => entry.path === ".vivify-sha3-index.json").content);
   check("the dedupe index drops content older than two days", r.status === 200 && !("sha256:stale" in written.hashes) && Object.keys(written.hashes).length > 0);
+}
+{
+  // 0.17.1: an oversized index is not parsed; savings totals carry over.
+  const tree = trees[commits[refSha].tree.sha];
+  const at = tree.tree.findIndex(entry => entry.path === ".vivify-sha3-index.json");
+  const big = { version: 1, algorithm: "sha256", stats: { savedBytes: 4242, savedFiles: 7 }, hashes: {}, lastSeen: {} };
+  for (let i = 0; i < 6000; i++) { big.hashes["sha256:" + String(i).padStart(64, "0")] = `logs/2026-12-01/x${i}/VivifyReport.txt`; big.lastSeen["sha256:" + String(i).padStart(64, "0")] = Date.now(); }
+  tree.tree[at] = { ...tree.tree[at], content: JSON.stringify(big) };
+  calls.length = 0;
+  r = await post({ ...good, upload: "7123456789abcdef", files: [{ name: "VivifyCrash.txt", text: "big index " + Date.now() }] });
+  const written = JSON.parse(trees[commits[refSha].tree.sha].tree.find(entry => entry.path === ".vivify-sha3-index.json").content);
+  check("an oversized dedupe index is replaced, keeping its savings totals", r.status === 200 && Object.keys(written.hashes).length === 1 && written.stats.savedBytes === 4242 && written.stats.savedFiles === 7 && !("reset" in written));
+}
+{
+  const ok = await (await worker.fetch(new Request("https://relay/api/health"), env)).json();
+  check("health status is ok when the relay can save", ok.status === "ok");
+  const starting = await (await worker.fetch(new Request("https://relay/api/health"), {})).json();
+  check("health status is starting without a token", starting.status === "starting");
+  rateLimited = true;
+  const busy = await worker.fetch(new Request("https://relay/api/health"), env);
+  check("health status is overloaded (503) when GitHub rate limits", busy.status === 503 && (await busy.json()).status === "overloaded");
+  const upload = await post({ ...good, upload: "8123456789abcdef" });
+  check("an upload during rate limiting answers 503 overloaded", upload.status === 503 && (await upload.text()).startsWith("overloaded"));
+  rateLimited = false;
 }
 console.log(fails + " failure(s)"); process.exit(fails ? 1 : 0);

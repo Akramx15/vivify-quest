@@ -13,7 +13,23 @@ conversion cache version, and cached conversions are redone automatically.
 
 Not tried on a headset.
 
+### Added
+
+- **Log server warning.** In the main menu, the level list and the results
+  screen (never the pause menu or a level), a popup says when the Send Logs
+  server is overloaded, down or starting up, each with its own message. A
+  state is shown once until the server is healthy again; Vivify checks at
+  most every five minutes, and only with Send Logs on. Logs that could not be
+  sent stay on the Quest and go later.
+
 ### Fixed
+
+- **Send Logs uploads failing since Nov 28.** The relay's 1.6 MB
+  deduplication index cost more CPU per upload than the free Worker allows,
+  so uploads ended in Cloudflare "exceeded resource limits". An index that
+  large is now replaced by a fresh one (the savings totals carry over), and
+  the 0.16.8 relay fixes, which had not been deployed, are live. The relay's
+  health answer now says `status`: ok, starting, overloaded or down.
 
 - **Geometry effects vanishing partway through a map** (Aether's second half,
   the effects that crawl toward the player). The low-FPS geometry watchdog

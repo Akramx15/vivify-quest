@@ -28,6 +28,14 @@ function reply(status, text) {
   return new Response(text + "\n", { status, headers: { "Content-Type": "text/plain" } });
 }
 
+// GitHub's remaining API calls this hour, from the last response (0.17.1).
+// Health reports the relay as overloaded when they run low.
+let lastRateLimitRemaining = null;
+const LOW_RATE_LIMIT = 100;
+function isRateLimited(result) {
+  return result.status === 429 || (result.status === 403 && (result.rateLimitRemaining === "0" || Boolean(result.retryAfter)));
+}
+
 async function github(env, method, path, body) {
   const repo = env.REPO || "trail-b1az3r/vivify-quest";
   const response = await fetch(`https://api.github.com/repos/${repo}${path}`, {
@@ -45,6 +53,8 @@ async function github(env, method, path, body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = response.status === 204 ? null : await response.json().catch(() => null);
+  const remaining = response.headers.get("X-RateLimit-Remaining");
+  if (remaining !== null) lastRateLimitRemaining = Number(remaining);
   return {
     status: response.status,
     data,
@@ -58,7 +68,9 @@ function githubFailure(label, result) {
   const message = typeof result.data?.message === "string" ? result.data.message : "no GitHub error message";
   const rate = result.rateLimitRemaining !== null ? `, rate-limit remaining: ${result.rateLimitRemaining}` : "";
   const retry = result.retryAfter ? `, retry after: ${result.retryAfter}s` : "";
-  return new Error(`${label}: GitHub HTTP ${result.status} (${message})${rate}${retry}`);
+  const error = new Error(`${label}: GitHub HTTP ${result.status} (${message})${rate}${retry}`);
+  error.overloaded = isRateLimited(result);
+  return error;
 }
 
 // Cache the branch index briefly: the dashboard refreshes every 15 seconds,
@@ -97,8 +109,13 @@ async function invalidateLogIndexCache(env) {
 // The index file keeps its name, so its stored savings totals carry over.
 const DEDUPE_INDEX_PATH = ".vivify-sha3-index.json";
 export async function contentHash(text) {
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
-  return "sha256:" + [...digest].map(byte => byte.toString(16).padStart(2, "0")).join("");
+  return contentHashBytes(new TextEncoder().encode(text));
+}
+async function contentHashBytes(bytes) {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  let hex = "sha256:";
+  for (const byte of digest) hex += byte.toString(16).padStart(2, "0");
+  return hex;
 }
 function decodeBase64Text(content) {
   const raw = atob(content.replace(/\n/g, ""));
@@ -147,9 +164,46 @@ async function dayFiles(env, day) {
     .filter(item => item.type === "blob")
     .map(item => ({ path: `logs/${day.date}/${item.path}`, size: Number(item.size) || 0, sha: item.sha }));
 }
+// An index this large is not parsed (0.17.1): reading, parsing and writing
+// back the 1.6 MB index the branch held cost more CPU than a free Worker
+// request may use, so every upload failed before the two-day trim could
+// shrink it. The upload starts a fresh index instead, keeping the savings
+// totals from the file's first bytes; only deduplication against the old
+// index's content is lost.
+const MAX_INDEX_PARSE_BYTES = 256 * 1024;
+async function indexStatsFromStart(env, sha) {
+  const repo = env.REPO || "trail-b1az3r/vivify-quest";
+  try {
+    const response = await fetch(`https://api.github.com/repos/${repo}/git/blobs/${sha}`, {
+      method: "GET",
+      headers: {
+        ...(env.GITHUB_TOKEN ? { Authorization: `Bearer ${env.GITHUB_TOKEN}` } : {}),
+        Accept: "application/vnd.github.raw+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "vivify-log-relay",
+      },
+    });
+    if (response.status !== 200 || !response.body) return null;
+    const reader = response.body.getReader();
+    let head = "";
+    const decoder = new TextDecoder();
+    while (head.length < 4096) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      head += decoder.decode(value, { stream: true });
+    }
+    reader.cancel().catch(() => {});
+    const match = head.match(/"stats":\{"savedBytes":(\d+),"savedFiles":(\d+)\}/);
+    return match ? { savedBytes: Number(match[1]), savedFiles: Number(match[2]) } : null;
+  } catch { return null; }
+}
 async function readIndex(env, rootItems) {
   const indexItem = rootItems.find(item => item.path === DEDUPE_INDEX_PATH && item.type === "blob");
   if (!indexItem) return null;
+  if (Number(indexItem.size) > MAX_INDEX_PARSE_BYTES) {
+    const stats = (await indexStatsFromStart(env, indexItem.sha)) || { savedBytes: 0, savedFiles: 0 };
+    return { version: 1, algorithm: "sha256", stats, hashes: {}, lastSeen: {}, reset: true };
+  }
   const result = await github(env, "GET", `/git/blobs/${indexItem.sha}`);
   if (result.status !== 200 || typeof result.data.content !== "string") throw new Error("reading the dedupe index failed");
   const parsed = JSON.parse(decodeBase64Text(result.data.content));
@@ -183,15 +237,16 @@ async function commit(env, entries, message) {
     const parent = head ? head.headSha : null;
     const baseTree = head ? head.rootTree : undefined;
     let index = head ? await readIndex(env, await treeItems(env, head.rootTree)) : null;
-    const indexNeedsWrite = !index;
+    const indexNeedsWrite = !index || Boolean(index.reset);
     if (!index) index = { version: 1, algorithm: "sha256", stats: { savedBytes: 0, savedFiles: 0 }, hashes: {}, lastSeen: {} };
     const stats = { savedBytes: Number(index.stats?.savedBytes) || 0, savedFiles: Number(index.stats?.savedFiles) || 0 };
     const now = Date.now();
     const uniqueEntries = [], incoming = new Set();
     let savedThisUpload = 0, savedFilesThisUpload = 0;
     for (const entry of entries) {
-      const hash = await contentHash(entry.text);
-      const size = new TextEncoder().encode(entry.text).byteLength;
+      const bytes = new TextEncoder().encode(entry.text);
+      const hash = await contentHashBytes(bytes);
+      const size = bytes.byteLength;
       index.lastSeen[hash] = now;
       if (index.hashes[hash] || incoming.has(hash)) { savedThisUpload += size; savedFilesThisUpload++; continue; }
       incoming.add(hash); index.hashes[hash] = entry.path; uniqueEntries.push(entry);
@@ -207,15 +262,15 @@ async function commit(env, entries, message) {
       tree: [...uniqueEntries.map(entry => ({ path: entry.path, mode: "100644", type: "blob", content: entry.text })),
         { path: DEDUPE_INDEX_PATH, mode: "100644", type: "blob", content: indexText }],
     });
-    if (tree.status !== 201) throw new Error(`writing the files: ${tree.status}`);
+    if (tree.status !== 201) throw githubFailure("writing the files", tree);
     const made = await github(env, "POST", "/git/commits", { message, tree: tree.data.sha, parents: parent ? [parent] : [] });
-    if (made.status !== 201) throw new Error(`making the commit: ${made.status}`);
+    if (made.status !== 201) throw githubFailure("making the commit", made);
     const moved = parent
       ? await github(env, "PATCH", `/git/refs/heads/${branch}`, { sha: made.data.sha, force: false })
       : await github(env, "POST", "/git/refs", { ref: `refs/heads/${branch}`, sha: made.data.sha });
     if (moved.status === 200 || moved.status === 201) return { sha: made.data.sha, stored: uniqueEntries.length, deduplicated, savedBytes: stats.savedBytes };
     // Another upload moved the branch first: build on top of it and try again.
-    if (moved.status !== 422) throw new Error(`moving the branch: ${moved.status}`);
+    if (moved.status !== 422) throw githubFailure("moving the branch", moved);
   }
   throw new Error("the branch kept moving; giving up");
 }
@@ -255,7 +310,10 @@ async function readLogs(env, onlyDate = null) {
 // Commits removals on top of the branch head (never a forced rewrite).
 async function commitRemovals(env, head, changes, index, message) {
   const branch = env.BRANCH || "LOGS";
-  if (index) changes.push({ path: DEDUPE_INDEX_PATH, mode: "100644", type: "blob", content: JSON.stringify(index) });
+  if (index) {
+    const { reset, ...kept } = index;
+    changes.push({ path: DEDUPE_INDEX_PATH, mode: "100644", type: "blob", content: JSON.stringify(kept) });
+  }
   const tree = await github(env, "POST", "/git/trees", { base_tree: head.rootTree, tree: changes });
   if (tree.status !== 201) throw githubFailure("building the cleanup tree", tree);
   const made = await github(env, "POST", "/git/commits", { message, tree: tree.data.sha, parents: [head.headSha] });
@@ -347,12 +405,22 @@ export default {
     if (request.method === "GET" && url.pathname === "/api/health") {
       // Cheap on purpose (0.16.8): the mod calls this before every manual
       // upload. Only the branch's top folder and day list are read.
+      // status (0.17.1), which the mod's menu warning reads: "ok";
+      // "starting" while the relay cannot save yet (no GitHub token);
+      // "overloaded" when GitHub is rate limiting it or about to; "down"
+      // when GitHub cannot be reached or refuses it.
       try {
         const head = await branchHead(env);
         const days = head ? await logDays(env, await treeItems(env, head.rootTree)) : [];
         // writeReady indicates that the upload secret is configured.
-        return json(200, { ok: true, writeReady: Boolean(env.GITHUB_TOKEN), dayCount: days.length, latestDay: days.at(-1)?.date || null, updatedAt: new Date().toISOString() });
-      } catch (error) { return json(502, { error: error.message }); }
+        const writeReady = Boolean(env.GITHUB_TOKEN);
+        const lowOnCalls = lastRateLimitRemaining !== null && lastRateLimitRemaining < LOW_RATE_LIMIT;
+        const status = !writeReady ? "starting" : lowOnCalls ? "overloaded" : "ok";
+        return json(status === "overloaded" ? 503 : 200, { ok: status === "ok", status, writeReady, dayCount: days.length, latestDay: days.at(-1)?.date || null, updatedAt: new Date().toISOString() });
+      } catch (error) {
+        const overloaded = Boolean(error.overloaded);
+        return json(overloaded ? 503 : 502, { ok: false, status: overloaded ? "overloaded" : "down", error: error.message });
+      }
     }
     if (request.method === "GET" && url.pathname === "/api/logs") {
       try {
@@ -421,7 +489,7 @@ export default {
         return reply(200, result.stored === 0
           ? `deduplicated ${result.deduplicated} file(s); ${result.savedBytes || 0} bytes saved cumulatively`
           : `${folder} ${result.sha.slice(0, 7)}; stored ${result.stored}, deduplicated ${result.deduplicated}; ${result.savedBytes || 0} bytes saved cumulatively`);
-      } catch (error) { return reply(502, `could not commit: ${error.message}`); }
+      } catch (error) { return reply(error.overloaded ? 503 : 502, `${error.overloaded ? "overloaded" : "could not commit"}: ${error.message}`); }
     }
     if (request.method === "GET" && env.ASSETS) return env.ASSETS.fetch(request);
     return reply(404, "not found");

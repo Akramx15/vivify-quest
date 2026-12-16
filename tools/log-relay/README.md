@@ -23,6 +23,9 @@ Expressive-inspired interface. It includes:
 
 The dashboard API exposes:
 - `GET /api/health` for relay status, aggregate counts, and deduplication savings.
+  Its `status` is `ok`, `starting` (no GitHub token yet), `overloaded` (HTTP 503:
+  GitHub is rate limiting the relay) or `down` (HTTP 502: GitHub refused or
+  could not be reached); the mod's menu warning reads it.
 - `GET /api/logs` to list uploads, with optional `?date=YYYY-MM-DD` and
   `?upload=<upload-id>` filters.
 - `GET /api/log?path=<encoded-repository-path>` to read one log as plain text.

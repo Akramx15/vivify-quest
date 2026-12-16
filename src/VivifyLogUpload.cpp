@@ -48,6 +48,38 @@ struct UploadConfig {
 };
 
 UploadConfig gConfig;
+std::atomic<int> gRelayStatus{static_cast<int>(RelayStatus::Unknown)};
+std::atomic<bool> gStatusCheckRunning{false};
+std::mutex gStatusMutex;
+std::chrono::steady_clock::time_point gLastStatusCheck{};
+std::function<void()> gStatusListener;
+
+void SetStatus(RelayStatus status) {
+  if (status == RelayStatus::Unknown) return;
+  int const previous = gRelayStatus.exchange(static_cast<int>(status));
+  if (previous == static_cast<int>(status)) return;
+  std::function<void()> listener;
+  {
+    std::lock_guard lock(gStatusMutex);
+    listener = gStatusListener;
+  }
+  if (listener) listener();
+}
+
+// One relay answer as a status: no answer at all is "down" (the relay, or the
+// headset's internet); 429 and 503 are "overloaded" (the relay's own 503, or
+// Cloudflare's when the Worker runs past its CPU or daily limits); a health
+// answer that says it cannot save yet is "starting". Other 4xx answers say
+// nothing about the relay's health.
+RelayStatus Classify(long httpCode, std::string const* body, bool health) {
+  auto says = [body](char const* text) { return body && body->find(text) != std::string::npos; };
+  if (httpCode == 0) return RelayStatus::Down;
+  if (httpCode == 429 || httpCode == 503 || says("\"status\":\"overloaded\"")) return RelayStatus::Overloaded;
+  if (says("\"status\":\"starting\"") || says("\"writeReady\":false")) return RelayStatus::Starting;
+  if (httpCode >= 200 && httpCode < 300) return RelayStatus::Ok;
+  if (httpCode >= 500 || (health && httpCode >= 400)) return RelayStatus::Down;
+  return RelayStatus::Unknown;
+}
 std::mutex gConfigMutex;
 std::atomic<bool> gConfigured{false};
 std::atomic<bool> gUploadRunning{false};
@@ -147,6 +179,7 @@ bool PrepareRelay(UploadConfig const& config) {
     WebUtils::URLOptions options(url, std::nullopt, 15);
     options.noEscape = true;
     auto response = WebUtils::Get<WebUtils::StringResponse>(options);
+    SetStatus(Classify(response.get_HttpCode(), response.responseData ? &*response.responseData : nullptr, true));
     if (response.IsSuccessful()) {
       // A relay without its GitHub token can still show the logs (public
       // reads) but cannot save any: say so instead of uploading into a 500.
@@ -238,6 +271,7 @@ bool PostBatch(UploadConfig const& config, std::vector<UploadFile> const& batch)
     std::this_thread::sleep_for(std::chrono::seconds(kPauseSeconds[attempt]));
     response = WebUtils::Post<WebUtils::StringResponse>(options, payload);
   }
+  SetStatus(Classify(response.get_HttpCode(), response.responseData ? &*response.responseData : nullptr, false));
   if (!response.IsSuccessful()) {
     // The relay answers a refusal with its reason ("bad file: <name>", "too
     // much text", ...); without it a 400 in the log says nothing. A Cloudflare
@@ -407,6 +441,49 @@ void StartIfEnabled(std::string const& directory, std::string const& relayUrl, s
   gConfigured.store(true);
   // Retry any data left behind by a previous failed upload.
   BeginUpload(false);
+}
+
+void CheckRelayStatus() {
+  if (!gConfigured.load() || !GetSendLogs()) return;
+  UploadConfig config;
+  {
+    std::lock_guard lock(gConfigMutex);
+    config = gConfig;
+  }
+  if (config.relayUrl.empty()) return;
+  {
+    std::lock_guard lock(gStatusMutex);
+    auto const now = std::chrono::steady_clock::now();
+    if (gLastStatusCheck != std::chrono::steady_clock::time_point{} && now - gLastStatusCheck < std::chrono::minutes(5))
+      return;
+    gLastStatusCheck = now;
+  }
+  if (gStatusCheckRunning.exchange(true)) return;
+  std::thread([config = std::move(config)]() {
+    try {
+      WebUtils::URLOptions options(RelayEndpoint(config, "/api/health"), std::nullopt, 15);
+      options.noEscape = true;
+      auto response = WebUtils::Get<WebUtils::StringResponse>(options);
+      RelayStatus const status =
+          Classify(response.get_HttpCode(), response.responseData ? &*response.responseData : nullptr, true);
+      if (status != RelayStatus::Ok)
+        PaperLogger.info("Vivify Send Logs: relay status check: http {}, curl {}{}", response.get_HttpCode(),
+                         response.get_CurlStatus(),
+                         response.responseData ? CloudflareError(*response.responseData) : std::string());
+      SetStatus(status);
+    } catch (...) {
+    }
+    gStatusCheckRunning.store(false);
+  }).detach();
+}
+
+RelayStatus CurrentRelayStatus() {
+  return static_cast<RelayStatus>(gRelayStatus.load());
+}
+
+void SetRelayStatusListener(std::function<void()> listener) {
+  std::lock_guard lock(gStatusMutex);
+  gStatusListener = std::move(listener);
 }
 
 void UploadManual() {
