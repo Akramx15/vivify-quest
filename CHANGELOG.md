@@ -34,6 +34,17 @@ reconverted once.
 
 - The photosensitivity warning wraps its text inside the window.
 
+- **Lifelike's mirror on 1.40.8** (the runway and water reflection turning
+  with the head, with an upside-down copy below). New per-map setting
+  **Measured Mirror Layout** (Map Settings, on by default). Off draws the
+  game's mirror reflection exactly as the game does: no turning over, no
+  half-width squeeze and no eye pose from the mirror test. Lifelike uses the
+  Separate-Eye Renderer, so its mirror is drawn by the one-eye eye cameras;
+  the log now says once per map which camera draws it, into which half and
+  whether it is turned over ("Vivify mirror: one-eye camera ..."), or that the
+  setting is off. Not checked on a headset: trying the map with it off, and
+  the "Vivify mirror" log lines, tell which layout is right.
+
 - **End Times crashing on Quest 2.** Its memory sequence spawns a camera prefab
   about every 0.7 seconds, each with two cameras drawing the whole scene into
   a 900x600 texture, and keeps them until 110 seconds in: 157 prefabs, 314

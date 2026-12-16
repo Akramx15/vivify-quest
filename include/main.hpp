@@ -84,6 +84,9 @@ bool GetAudioLinkEnabled();
 bool GetMapRealtimeShadows();
 // The game's own mirrors during a Vivify map; a per-map setting (0.15.18).
 bool GetGameMirrors();
+// Whether the game's mirrors are drawn the way Vivify's mirror test measured
+// (on) or exactly as the game draws them (off); per map (0.17.0).
+bool GetMeasuredMirrorLayout();
 // Per-map settings (0.15.18): the settings above read the selected map's
 // own value first. Called when a map is selected.
 void SelectSettingsMap(std::string const& levelPath);

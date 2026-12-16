@@ -268,6 +268,9 @@ bool gHighRefreshRate = false;
 bool gFlatScreenGuard = true;
 // The game's own mirrors during a Vivify map (0.15.18); per map only.
 bool gGameMirrors = true;
+// Measured Mirror Layout (0.17.0); per map only. Off: the game's mirrors are
+// drawn exactly as the game draws them, without the mirror test's changes.
+bool gMeasuredMirrorLayout = true;
 // Game Bloom (0.15.45): turn the game's bloom post-processing on while a
 // Vivify map plays, whatever the game's graphics setting. Some maps only show
 // parts drawn as glow with it (Lifelike's runway text). Per map too.
@@ -616,6 +619,7 @@ std::string MapKeyOf(std::string const& levelPath) {
 // for another map would pick up this map's choice.
 constexpr char const* kMapSettingsConfigKey = "mapSettings";
 constexpr std::string_view kGameMirrorsConfigKey = "gameMirrors";
+constexpr std::string_view kMeasuredMirrorLayoutConfigKey = "measuredMirrorLayout";
 constexpr std::string_view kForceBloomConfigKey = "forceBloom";
 
 std::mutex gMapOverridesMutex;
@@ -1208,6 +1212,7 @@ bool GlobalMapRealtimeShadows() { return gMapRealtimeShadows; }
 bool GlobalSceneDepth() { return gSceneDepth; }
 bool GlobalAudioLink() { return gAudioLink; }
 bool GlobalGameMirrors() { return gGameMirrors; }
+bool GlobalMeasuredMirrorLayout() { return gMeasuredMirrorLayout; }
 bool GlobalFullReflectionProbes() { return gFullReflectionProbes; }
 bool GlobalForceBloom() { return gForceBloom; }
 bool GlobalSeparateEye() { return !kLiteBuild && gExperimentalSeparateEye; }
@@ -1222,6 +1227,7 @@ MapSettingRow const kMapSettingRows[] = {
     {"Map Sabers", kMapSabersConfigKey, false, GlobalMapSabers},
     {"Custom Note Visuals", kDisableCustomNoteVisualsConfigKey, true, GlobalDisableCustomNoteVisuals},
     {"Game Mirrors", kGameMirrorsConfigKey, false, GlobalGameMirrors},
+    {"Measured Mirror Layout", kMeasuredMirrorLayoutConfigKey, false, GlobalMeasuredMirrorLayout},
     {"Reflection Probes", kMapReflectionProbesConfigKey, false, GlobalMapReflectionProbes},
     {"Full-Res Reflections", kFullReflectionProbesConfigKey, false, GlobalFullReflectionProbes},
     {"Realtime Shadows", kMapRealtimeShadowsConfigKey, false, GlobalMapRealtimeShadows},
@@ -1637,6 +1643,9 @@ void RegisterModSettings() {
                                                (kMapSettingRows[i].key == kGameMirrorsConfigKey
                                                     ? "Off draws the game's mirrors (the runway, mirror water) "
                                                       "without their reflection in this map."
+                                                    : kMapSettingRows[i].key == kMeasuredMirrorLayoutConfigKey
+                                                    ? "Off draws the game's mirror reflections exactly as the "
+                                                      "game does, without Vivify's measured changes, in this map."
                                                     : "")));
             }
             gMapSettingButtons.emplace_back(created);
@@ -2398,6 +2407,9 @@ bool GetForceBloom() { return MapBool(kForceBloomConfigKey, gForceBloom); }
 
 bool GetGameMirrors() {
   return MapBool(kGameMirrorsConfigKey, gGameMirrors);
+}
+bool GetMeasuredMirrorLayout() {
+  return MapBool(kMeasuredMirrorLayoutConfigKey, gMeasuredMirrorLayout);
 }
 bool GetMapRealtimeShadows() {
   return MapBool(kMapRealtimeShadowsConfigKey, gMapRealtimeShadows);

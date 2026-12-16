@@ -304,7 +304,9 @@ MAKE_HOOK_MATCH(MirrorRendererSO_RenderMirrorTexture, &GlobalNamespace::MirrorRe
   // Freshly drawn (not the frame's cached copy) and measured as read upside
   // down by the mirror's shader: turn it over (0.15.54).
   VivifyPart("MirrorRendererSO.RenderMirrorTexture", [&] {
-    if (mirrorDraws == drawsBefore || Runtime::Instance().GetCurrentBeatmapData() == nullptr) return;
+    if (mirrorDraws == drawsBefore || Runtime::Instance().GetCurrentBeatmapData() == nullptr ||
+        !GetMeasuredMirrorLayout())
+      return;
     auto* camera = UnityEngine::Camera::get_current().unsafePtr();
     bool const stereo = IsManagedAlive(camera) && camera->get_stereoEnabled();
     auto const* stereoRemedy = MirrorProbe::Stereo();
@@ -326,6 +328,8 @@ MAKE_HOOK_MATCH(MirrorRendererSO_RenderMirrorTexture, &GlobalNamespace::MirrorRe
 namespace {
 void const* mirrorPoseLevel = nullptr;
 void const* mirrorLayoutLevel = nullptr;
+void const* mirrorMonoLevel = nullptr;
+void const* mirrorAsGameLevel = nullptr;
 }
 MAKE_HOOK_MATCH(MirrorRendererSO_RenderMirror, &GlobalNamespace::MirrorRendererSO::RenderMirror,
                 void, GlobalNamespace::MirrorRendererSO* self, UnityEngine::Vector3 camPosition,
@@ -337,6 +341,19 @@ MAKE_HOOK_MATCH(MirrorRendererSO_RenderMirror, &GlobalNamespace::MirrorRendererS
     if (runtime.GetCurrentBeatmapData() == nullptr) return;
     auto* camera = UnityEngine::Camera::get_current().unsafePtr();
     if (!IsManagedAlive(camera)) return;
+    void const* level = runtime.GetCurrentBeatmapData();
+    if (!GetMeasuredMirrorLayout()) {
+      // Measured Mirror Layout off for this map (0.17.0): the game's own
+      // pose, layout and orientation, untouched.
+      if (level != mirrorAsGameLevel) {
+        mirrorAsGameLevel = level;
+        PaperLogger.info("Vivify mirror: Measured Mirror Layout is off for this map; '{}' ({}) draws the reflection "
+                         "as the game does, rect=({:.2f},{:.2f},{:.2f},{:.2f})",
+                         ToStdString(camera->get_name()), camera->get_stereoEnabled() ? "two-eye" : "one-eye",
+                         screenRect.get_x(), screenRect.get_y(), screenRect.get_width(), screenRect.get_height());
+      }
+      return;
+    }
     if (!camera->get_stereoEnabled()) {
       // A one-eye camera (the Separate-Eye Renderer's eye cameras, map
       // cameras). The Quest game's mirror shader reads only one half of the
@@ -348,6 +365,14 @@ MAKE_HOOK_MATCH(MirrorRendererSO_RenderMirror, &GlobalNamespace::MirrorRendererS
       float const width = screenRect.get_width() * 0.5f;
       screenRect = UnityEngine::Rect(screenRect.get_x() + mono->half * width, screenRect.get_y(), width,
                                      screenRect.get_height());
+      if (level != mirrorMonoLevel) {
+        mirrorMonoLevel = level;
+        PaperLogger.info("Vivify mirror: one-eye camera '{}' draws the reflection into the {} half{} (the mirror "
+                         "test's reading; Measured Mirror Layout off in this map's settings draws it as the game "
+                         "does)",
+                         ToStdString(camera->get_name()), mono->half == 0 ? "left" : "right",
+                         mono->flipV ? ", turned over" : "");
+      }
       return;
     }
     float const x = screenRect.get_x(), width = screenRect.get_width();
@@ -407,7 +432,6 @@ MAKE_HOOK_MATCH(MirrorRendererSO_RenderMirror, &GlobalNamespace::MirrorRendererS
     }
     auto const& position = pose.position;
     auto const& rotation = pose.rotation;
-    void const* level = runtime.GetCurrentBeatmapData();
     if (remedy && level != mirrorLayoutLevel && eye == 0) {
       mirrorLayoutLevel = level;
       PaperLogger.info("Vivify mirror: drawing the reflection as this headset's mirror shader reads it: {}{}",
