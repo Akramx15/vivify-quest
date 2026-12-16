@@ -1,0 +1,57 @@
+=== Vivify 0.16.12 native crash at 1797457914 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27f300002d54
+thread 11673 'UnityMain'
+pc 0x7ed42f59d8  lr 0x7ed42f59a8  sp 0x7d5715d110  fp 0x7d5715d1b0
+backtrace:
+  #00 pc 0x7ed42f59d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x7ed42f59a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7d5d159c64  libmetacore.so +0xcdc64
+  #03 fp 0x7d39565114  libil2cpp.so +0x2226114 (_ZSt14get_unexpectedv +0x0)
+  #04 fp 0x7d39565264  libil2cpp.so +0x2226264
+  #05 fp 0x7daf73fd48  libsl2.so +0x4fad48
+  #06 fp 0x7daf73fce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x7d5d2cd394  liblapiz.so +0xb3394
+  #08 fp 0x7d3be64cd8  libil2cpp.so +0x4b25cd8
+last Vivify log lines (oldest first):
+  Vivify saber chain modelNode(smc): AvatarSaberModel(Clone)[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- LeftSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGame
+  Vivify saber chain saberNode: LeftSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGameAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnectedPl
+  Vivify saber chain initParent: LeftSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGameAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnectedP
+  Vivify saber chain modelNode(smc): AvatarSaberModel(Clone)[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- RightSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGam
+  Vivify saber chain saberNode: RightSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGameAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnectedP
+  Vivify saber chain initParent: RightSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGameAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnected
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(0.07,1.49,-0.01) fwd=(0.09,-0.02,1.00)
+  Vivify saber chain modelNode(smc): BasicSaberModelHologram(Clone)[w=(-3.20,0.20,31.85) l=(0.00,0.00,0.00)] <- LeftSaberBase[w=(-3.20,0.20,31.85) l=(-0.22,1.31,0.06)] <- AvatarAndSabers[w=(-3.20,0.20,31.85) l=(0.00,0.00,26.31)] <- Multiplay
+  Vivify saber chain saberNode: LeftSaberBase[w=(-3.20,0.20,31.85) l=(-0.22,1.31,0.06)] <- AvatarAndSabers[w=(-3.20,0.20,31.85) l=(0.00,0.00,26.31)] <- MultiplayerGameBigAvatar[w=(-25.98,0.20,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnecte
+  Vivify saber chain initParent: LeftSaberBase[w=(-3.20,0.20,31.85) l=(-0.22,1.31,0.06)] <- AvatarAndSabers[w=(-3.20,0.20,31.85) l=(0.00,0.00,26.31)] <- MultiplayerGameBigAvatar[w=(-25.98,0.20,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnect
+  Vivify saber chain modelNode(smc): BasicSaberModelHologram(Clone)[w=(-3.20,0.20,31.85) l=(0.00,0.00,0.00)] <- RightSaberBase[w=(-3.20,0.20,31.85) l=(0.23,1.42,0.12)] <- AvatarAndSabers[w=(-3.20,0.20,31.85) l=(0.00,0.00,26.31)] <- Multiplay
+  Vivify saber chain saberNode: RightSaberBase[w=(-3.20,0.20,31.85) l=(0.23,1.42,0.12)] <- AvatarAndSabers[w=(-3.20,0.20,31.85) l=(0.00,0.00,26.31)] <- MultiplayerGameBigAvatar[w=(-25.98,0.20,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnecte
+  Vivify saber chain initParent: RightSaberBase[w=(-3.20,0.20,31.85) l=(0.23,1.42,0.12)] <- AvatarAndSabers[w=(-3.20,0.20,31.85) l=(0.00,0.00,26.31)] <- MultiplayerGameBigAvatar[w=(-25.98,0.20,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnect
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.13,1.47,-0.01) fwd=(-0.34,-0.03,0.94)
+  Vivify saber chain modelNode(smc): AvatarSaberModel(Clone)[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- LeftSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGame
+  Vivify saber chain saberNode: LeftSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGameAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnectedPl
+  Vivify saber chain initParent: LeftSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGameAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnectedP
+  Vivify saber chain modelNode(smc): AvatarSaberModel(Clone)[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- RightSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGam
+  Vivify saber chain saberNode: RightSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGameAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnectedP
+  Vivify saber chain initParent: RightSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGameAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnected
+  Vivify main camera: name='MainCamera' cullingMask=0x3809ff37 stereoMode=3 multipassSetting=false pos=(0.10,1.50,-0.05) fwd=(-0.03,0.13,0.99)
+  Vivify saber chain modelNode(smc): BasicSaberModelHologram(Clone)[w=(-3.20,0.00,31.85) l=(0.00,0.00,0.00)] <- LeftSaberBase[w=(-3.20,0.00,31.85) l=(-0.56,1.18,0.24)] <- AvatarAndSabers[w=(-3.20,0.00,31.85) l=(0.00,0.00,26.31)] <- Multiplay
+  Vivify saber chain saberNode: LeftSaberBase[w=(-3.20,0.00,31.85) l=(-0.56,1.18,0.24)] <- AvatarAndSabers[w=(-3.20,0.00,31.85) l=(0.00,0.00,26.31)] <- MultiplayerGameBigAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnecte
+  Vivify saber chain initParent: LeftSaberBase[w=(-3.20,0.00,31.85) l=(-0.56,1.18,0.24)] <- AvatarAndSabers[w=(-3.20,0.00,31.85) l=(0.00,0.00,26.31)] <- MultiplayerGameBigAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnect
+  Vivify saber chain modelNode(smc): BasicSaberModelHologram(Clone)[w=(-3.20,0.00,31.85) l=(0.00,0.00,0.00)] <- RightSaberBase[w=(-3.20,0.00,31.85) l=(0.41,1.09,0.45)] <- AvatarAndSabers[w=(-3.20,0.00,31.85) l=(0.00,0.00,26.31)] <- Multiplay
+  Vivify saber chain saberNode: RightSaberBase[w=(-3.20,0.00,31.85) l=(0.41,1.09,0.45)] <- AvatarAndSabers[w=(-3.20,0.00,31.85) l=(0.00,0.00,26.31)] <- MultiplayerGameBigAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnecte
+  Vivify saber chain initParent: RightSaberBase[w=(-3.20,0.00,31.85) l=(0.41,1.09,0.45)] <- AvatarAndSabers[w=(-3.20,0.00,31.85) l=(0.00,0.00,26.31)] <- MultiplayerGameBigAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnect
+  Vivify saber chain modelNode(smc): BasicSaberModel(Clone)[w=(-30.47,1.16,42.76) l=(0.00,0.00,0.00)] <- LeftSaber[w=(-30.47,1.16,42.76) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-30.52,1.19,42.79) l=(0.24,1.19,0.10)] <- VRGameCore[w=(-30.58,0.00,
+  Vivify saber chain saberNode: LeftSaber[w=(-30.47,1.16,42.76) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-30.52,1.19,42.79) l=(0.24,1.19,0.10)] <- VRGameCore[w=(-30.58,0.00,43.04) l=(0.00,0.00,0.00)] <- MultiplayerLocalInactivePlayerResultsContro
+  Vivify saber chain initParent: LeftSaber[w=(-30.47,1.16,42.76) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-30.52,1.19,42.79) l=(0.24,1.19,0.10)] <- VRGameCore[w=(-30.58,0.00,43.04) l=(0.00,0.00,0.00)] <- MultiplayerLocalInactivePlayerResultsContr
+  Vivify saber chain modelNode(smc): BasicSaberModel(Clone)[w=(-30.44,0.77,42.75) l=(0.00,0.00,0.00)] <- RightSaber[w=(-30.44,0.77,42.75) l=(0.00,0.03,0.05)] <- RightHand[w=(-30.50,0.80,42.76) l=(0.25,0.80,0.13)] <- VRGameCore[w=(-30.58,0.00
+  Vivify saber chain saberNode: RightSaber[w=(-30.44,0.77,42.75) l=(0.00,0.03,0.05)] <- RightHand[w=(-30.50,0.80,42.76) l=(0.25,0.80,0.13)] <- VRGameCore[w=(-30.58,0.00,43.04) l=(0.00,0.00,0.00)] <- MultiplayerLocalInactivePlayerResultsContr
+  Vivify saber chain initParent: RightSaber[w=(-30.44,0.77,42.75) l=(0.00,0.03,0.05)] <- RightHand[w=(-30.50,0.80,42.76) l=(0.25,0.80,0.13)] <- VRGameCore[w=(-30.58,0.00,43.04) l=(0.00,0.00,0.00)] <- MultiplayerLocalInactivePlayerResultsCont
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.12,1.48,-0.04) fwd=(-0.03,-0.04,1.00)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43999 (42-flux - Aeroluna)' isCustom=true hasDetails=true
+  Vivify score submission: disabled by setting for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=true multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=false
+  Vivify bundle selection: using local Android bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43999 (42-flux - Aeroluna)/bundleAndroid2021.vivify'
+  Vivify bundle already preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43999 (42-flux - Aeroluna)/bundleAndroid2021.vivify'
+=== end ===
+
