@@ -1,0 +1,313 @@
+=== Vivify 0.16.11 native crash at 1797141761 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x0
+thread 27311 'UnityMain'
+pc 0x7879b3b6fc  lr 0x76e293a3bc  sp 0x7752488330  fp 0x7752488560
+backtrace:
+  #00 pc 0x7879b3b6fc  libc.so +0xc76fc
+  #01 lr 0x76e293a3bc  libunity.so +0x12cf3bc
+  #02 fp 0x76cc86278c  libil2cpp.so +0x21ba78c
+  #03 fp 0x75259d2f70  libVivify.so +0x3adf70
+  #04 fp 0x75259ca2d4  libVivify.so +0x3a52d4
+  #05 fp 0x75259c732c  libVivify.so +0x3a232c
+  #06 fp 0x75258bfd04  libVivify.so +0x29ad04
+  #07 fp 0x752599b6f8  libVivify.so +0x3766f8
+  #08 fp 0x752594df78  libVivify.so +0x328f78
+  #09 fp 0x756868eb54  libcustom-json-data.so +0x191b54 (_ZN14CustomJSONData32CustomBeatmapDataCallbackWrapper12CallCallbackEPN15GlobalNamespace15BeatmapDataItemE +0x194)
+  #10 fp 0x76ce184bbc  libil2cpp.so +0x3adcbbc
+  #11 fp 0x76cc86278c  libil2cpp.so +0x21ba78c
+  #12 fp 0x75686a32f0  libcustom-json-data.so +0x1a62f0
+  #13 fp 0x75686a1ff0  libcustom-json-data.so +0x1a4ff0 (_ZN53Hook_BeatmapCallbacksController_ManualUpdateTranspile53hook_BeatmapCallbacksController_ManualUpdateTranspileEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x238)
+  #14 fp 0x75686abf38  libcustom-json-data.so +0x1aef38
+  #15 fp 0x756756abc8  libtracks.so +0x14cbc8 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x40)
+  #16 fp 0x756756a758  libtracks.so +0x14c758
+  #17 fp 0x751bac0098  libchroma.so +0x2a4098 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x38)
+  #18 fp 0x751babfc30  libchroma.so +0x2a3c30
+  #19 fp 0x751bb04f9c  libchroma.so +0x2e8f9c (_ZN44Hook_BeatmapCallbacksController_ManualUpdate44hook_BeatmapCallbacksController_ManualUpdateEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x2bc)
+  #20 fp 0x751bb048b0  libchroma.so +0x2e88b0
+  #21 fp 0x76ce24ddd4  libil2cpp.so +0x3ba5dd4
+  #22 fp 0x76cc86278c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8270692241424918635 material='673 - Flash Particles' shader='Swifter/VFX/Star' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8342938345135382067 material='Saber Trail' shader='Swifter/SaberTrail' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8351172872782833534 material='325.5 - Tower' shader='Swifter/GlassTerrain' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8394940426442793870 material='Background Arrows' shader='Swifter/VFX/ScrollingArrow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8442500508169450846 material='D - Ring Particles' shader='Swifter/VFX/RingArtifact' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8464287076303591944 material='times Graphic' shader='Swifter/GraphicText' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8636445668767532385 material='101-109 RingFlare' shader='Swifter/VFX/RingFlare' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8712513597924934787 material='261 - Nearby Terrain' shader='Swifter/GlassTerrain' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8732791820672040879 material='IntroDarkness' shader='Swifter/SimpleColor' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8818150248420177718 material='Obsidian' shader='Swifter/Gemstone' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8880705166808564537 material='D - Terrain' shader='Swifter/GlassTerrain' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8888577165286857974 material='189 Sparkle' shader='Swifter/VFX/Star' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9030437586092342201 material='4 - Squares' shader='Swifter/VFX/Star' supported=true internalError=false
+  Vivify shader asset: path='assets/__vivify_internal__/render/904133989598008376' shader='Swifter/Lattice' supported=true subshaders=1
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9069697641196102583 material='121-125 Lightness' shader='Swifter/SimpleColor' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9117938979128013590 material='A - Skybox' shader='Swifter/RainbowSkybox' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9129112436865966112 material='573 - Fire Particles' shader='Swifter/VFX/GraphicFire' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9141871639415852160 material='587 - Grey Rocks' shader='Swifter/SimpleColor' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9182073322747081275 material='BigRing' shader='Swifter/VFX/RingArtifact' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9200523179168635499 material='585 - Star A' shader='Swifter/VFX/Star' supported=true internalError=false
+  Vivify shader asset: path='assets/__vivify_internal__/render/958565654726985762' shader='Swifter/VFX/GlowingWisp' supported=true subshaders=1
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/964618316375975282 material='Star' shader='Swifter/VFX/Star' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/967982196173838170 material='113-117 Particles 1' shader='Swifter/VFX/RingFlare' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/979858647846039087 material='81-85 Particles 2' shader='Swifter/VFX/RingArtifact' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/ambient/261 - bokeh.mat material='261 - Bokeh' shader='Swifter/Blit/Bokeh' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/bridge/propagating grid.mat material='Propagating Grid' shader='Swifter/PropagatingGrid' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/buildup/541 - terrain.mat material='541 - Terrain' shader='Swifter/SimpleTerrainFog' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/black outline note debris.mat material='Black Outline Note Debris' shader='Swifter/OutlineNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/black outline note.mat material='Black Outline Note' shader='Swifter/OutlineNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/saber/saber trail.mat material='Saber Trail' shader='Swifter/SaberTrail' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/terrain note debris.mat material='Terrain Note Debris' shader='Swifter/SimpleTerrainFog' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/terrain note.mat material='Terrain Note' shader='Swifter/SimpleTerrainFog' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/white outline note debris.mat material='White Outline Note Debris' shader='Swifter/OutlineNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/white outline note.mat material='White Outline Note' shader='Swifter/OutlineNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/fadewhite.mat material='FadeWhite' shader='Swifter/Blit/SimpleColor' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/intro/introbokeh.mat material='IntroBokeh' shader='Swifter/Blit/Bokeh' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/intro/introdarkness.mat material='IntroDarkness' shader='Swifter/SimpleColor' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/intro/introskybox.mat material='IntroSkybox' shader='Swifter/RainbowSkybox' supported=true internalError=false
+  Vivify shaders: bundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743_Aether_________111________-_Swifter_/4968d__743_Aether_________111________-_Swifter__0443e195b772af22.vivify' converted=true total=35 r
+  Vivify texture decode: scanned 226 material(s), replaced 0 unsupported texture reference(s) in 7ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+=== end ===
+
+=== Vivify 0.16.11 native crash at 1797224691 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x0
+thread 17225 'UnityMain'
+pc 0x7879b3b6fc  lr 0x76e054a3bc  sp 0x775025c300  fp 0x775025c530
+backtrace:
+  #00 pc 0x7879b3b6fc  libc.so +0xc76fc
+  #01 lr 0x76e054a3bc  libunity.so +0x12cf3bc
+  #02 fp 0x76d933c78c  libil2cpp.so +0x21ba78c
+  #03 fp 0x752d9b1f70  libVivify.so +0x3adf70
+  #04 fp 0x752d9a92d4  libVivify.so +0x3a52d4
+  #05 fp 0x752d9a632c  libVivify.so +0x3a232c
+  #06 fp 0x752d89ed04  libVivify.so +0x29ad04
+  #07 fp 0x752d97a6f8  libVivify.so +0x3766f8
+  #08 fp 0x752d92cf78  libVivify.so +0x328f78
+  #09 fp 0x757293bb54  libcustom-json-data.so +0x191b54 (_ZN14CustomJSONData32CustomBeatmapDataCallbackWrapper12CallCallbackEPN15GlobalNamespace15BeatmapDataItemE +0x194)
+  #10 fp 0x76dac5ebbc  libil2cpp.so +0x3adcbbc
+  #11 fp 0x76d933c78c  libil2cpp.so +0x21ba78c
+  #12 fp 0x75729502f0  libcustom-json-data.so +0x1a62f0
+  #13 fp 0x757294eff0  libcustom-json-data.so +0x1a4ff0 (_ZN53Hook_BeatmapCallbacksController_ManualUpdateTranspile53hook_BeatmapCallbacksController_ManualUpdateTranspileEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x238)
+  #14 fp 0x7572958f38  libcustom-json-data.so +0x1aef38
+  #15 fp 0x7571367bc8  libtracks.so +0x14cbc8 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x40)
+  #16 fp 0x7571367758  libtracks.so +0x14c758
+  #17 fp 0x7524ebc098  libchroma.so +0x2a4098 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x38)
+  #18 fp 0x7524ebbc30  libchroma.so +0x2a3c30
+  #19 fp 0x7524f00f9c  libchroma.so +0x2e8f9c (_ZN44Hook_BeatmapCallbacksController_ManualUpdate44hook_BeatmapCallbacksController_ManualUpdateEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x2bc)
+  #20 fp 0x7524f008b0  libchroma.so +0x2e88b0
+  #21 fp 0x76dad27dd4  libil2cpp.so +0x3ba5dd4
+  #22 fp 0x76d933c78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8270692241424918635 material='673 - Flash Particles' shader='Swifter/VFX/Star' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8342938345135382067 material='Saber Trail' shader='Swifter/SaberTrail' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8351172872782833534 material='325.5 - Tower' shader='Swifter/GlassTerrain' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8394940426442793870 material='Background Arrows' shader='Swifter/VFX/ScrollingArrow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8442500508169450846 material='D - Ring Particles' shader='Swifter/VFX/RingArtifact' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8464287076303591944 material='times Graphic' shader='Swifter/GraphicText' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8636445668767532385 material='101-109 RingFlare' shader='Swifter/VFX/RingFlare' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8712513597924934787 material='261 - Nearby Terrain' shader='Swifter/GlassTerrain' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8732791820672040879 material='IntroDarkness' shader='Swifter/SimpleColor' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8818150248420177718 material='Obsidian' shader='Swifter/Gemstone' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8880705166808564537 material='D - Terrain' shader='Swifter/GlassTerrain' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/8888577165286857974 material='189 Sparkle' shader='Swifter/VFX/Star' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9030437586092342201 material='4 - Squares' shader='Swifter/VFX/Star' supported=true internalError=false
+  Vivify shader asset: path='assets/__vivify_internal__/render/904133989598008376' shader='Swifter/Lattice' supported=true subshaders=1
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9069697641196102583 material='121-125 Lightness' shader='Swifter/SimpleColor' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9117938979128013590 material='A - Skybox' shader='Swifter/RainbowSkybox' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9129112436865966112 material='573 - Fire Particles' shader='Swifter/VFX/GraphicFire' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9141871639415852160 material='587 - Grey Rocks' shader='Swifter/SimpleColor' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9182073322747081275 material='BigRing' shader='Swifter/VFX/RingArtifact' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/9200523179168635499 material='585 - Star A' shader='Swifter/VFX/Star' supported=true internalError=false
+  Vivify shader asset: path='assets/__vivify_internal__/render/958565654726985762' shader='Swifter/VFX/GlowingWisp' supported=true subshaders=1
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/964618316375975282 material='Star' shader='Swifter/VFX/Star' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/967982196173838170 material='113-117 Particles 1' shader='Swifter/VFX/RingFlare' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/979858647846039087 material='81-85 Particles 2' shader='Swifter/VFX/RingArtifact' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/ambient/261 - bokeh.mat material='261 - Bokeh' shader='Swifter/Blit/Bokeh' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/bridge/propagating grid.mat material='Propagating Grid' shader='Swifter/PropagatingGrid' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/buildup/541 - terrain.mat material='541 - Terrain' shader='Swifter/SimpleTerrainFog' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/black outline note debris.mat material='Black Outline Note Debris' shader='Swifter/OutlineNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/black outline note.mat material='Black Outline Note' shader='Swifter/OutlineNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/saber/saber trail.mat material='Saber Trail' shader='Swifter/SaberTrail' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/terrain note debris.mat material='Terrain Note Debris' shader='Swifter/SimpleTerrainFog' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/terrain note.mat material='Terrain Note' shader='Swifter/SimpleTerrainFog' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/white outline note debris.mat material='White Outline Note Debris' shader='Swifter/OutlineNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/white outline note.mat material='White Outline Note' shader='Swifter/OutlineNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/fadewhite.mat material='FadeWhite' shader='Swifter/Blit/SimpleColor' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/intro/introbokeh.mat material='IntroBokeh' shader='Swifter/Blit/Bokeh' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/intro/introdarkness.mat material='IntroDarkness' shader='Swifter/SimpleColor' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/intro/introskybox.mat material='IntroSkybox' shader='Swifter/RainbowSkybox' supported=true internalError=false
+  Vivify shaders: bundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743_Aether_________111________-_Swifter_/4968d__743_Aether_________111________-_Swifter__0443e195b772af22.vivify' converted=true total=35 r
+  Vivify texture decode: scanned 226 material(s), replaced 0 unsupported texture reference(s) in 6ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+=== end ===
+
+=== Vivify 0.16.11 native crash at 1797242106 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x77dce5e07c
+thread 16200 'UnityMain'
+pc 0x7879b3b714  lr 0x75317701cc  sp 0x775a481a50  fp 0x775a481e10
+backtrace:
+  #00 pc 0x7879b3b714  libc.so +0xc7714
+  #01 lr 0x75317701cc  libplaylistcore.so +0x3481cc
+  #02 fp 0x75317705cc  libplaylistcore.so +0x3485cc
+  #03 fp 0x75316d50ec  libplaylistcore.so +0x2ad0ec (_ZN7Hooking13__InstallHookI65Hook_AnnotatedBeatmapLevelCollectionCell_RefreshAvailabilityAsyncKN5Paper18ConstLoggerContextILm13EEELb1EEEvRT0_Pv +0x104)
+  #04 fp 0x7531656b34  libplaylistcore.so +0x22eb34 (late_load +0x278)
+  #05 fp 0x7762201b9c  libsl2.so +0x543b9c
+  #06 fp 0x76f2d00fb4  libunity.so +0xab1fb4
+  #07 fp 0x78733706c3
+  #08 fp 0x775a482f40
+last Vivify log lines (oldest first):
+  Installing hook: GameNoteController_Init to offset: 0x76dcda91d0
+  Installing hook: BombNoteController_Init to offset: 0x76dcda62d4
+  Installing hook: BurstSliderGameNoteController_Init to offset: 0x76dcda7668
+  Installing hook: NoteCutCoreEffectsSpawner_SpawnNoteCutEffect to offset: 0x76dce49bb8
+  Installing hook: NoteDebris_Init to offset: 0x76dcdac2e8
+  Installing hook: CutoutEffect_SetCutout to offset: 0x76dce40144
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x76dd340968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x76dcc9e018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x76dd343e78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x76dd3439f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x76dd344bb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x76dd344f2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x76dd3447f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x76dcdf337c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x76dcdf358c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x76dcdf3658
+  Installing hook: VRCenterAdjust_Update to offset: 0x76dcdf3560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x76dcdf33e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x76dcdf34a4
+  Installing hook: PauseController_Pause to offset: 0x76dce657ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x76dce6fc54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x76dce70734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x76dce70094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x76dce6fd88
+  Installing hook: GamePause_Resume to offset: 0x76dce6b178
+  Installing hook: Recorder_InstallBindings to offset: 0x76dceb4294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x76dcea88b8
+  Installing hook: Recorder_SpawnNote to offset: 0x76dcd9f928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x76dcd9edec
+  Installing hook: Recorder_NoteWasCut to offset: 0x76dcda0de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x76dceae44c
+  Installing hook: Recorder_ScoreStart to offset: 0x76dceae038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x76db971db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x76db972690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x76dcda1ae0
+  Installing hook: Recorder_ShowPause to offset: 0x76dce6fc54
+  Installing hook: Recorder_Resume to offset: 0x76dce7076c
+  Installing hook: Recorder_Finish to offset: 0x76dcdff1dc
+  Vivify: loaded mods (59): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  2.so 0.0.0, FakeId 0.1.9, BSML 0.4.55, FasterScroll 1.17.0, bstheater 0.1.0, CrashReporter 0.2.0, datakeeper 0.2.5, graphicstweaks 0.1.13, MetaCore 1.6.3, Hollywood 1.2.2, imagecoverexpander 0.2.4, Lapiz 0.2.23, mod-list 0.2.7, seasonalthe
+=== end ===
+
+=== Vivify 0.16.11 native crash at 1797242122 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x77db81bb98
+thread 17086 'UnityMain'
+pc 0x7879b3b714  lr 0x750926e890  sp 0x775826e730  fp 0x775826eaf0
+backtrace:
+  #00 pc 0x7879b3b714  libc.so +0xc7714
+  #01 lr 0x750926e890  libreplay4vivify.so +0x39b890
+  #02 fp 0x750926ec90  libreplay4vivify.so +0x39bc90
+  #03 fp 0x7509209cfc  libreplay4vivify.so +0x336cfc (_ZN7Hooking13__InstallHookI45Hook_MenuTransitionsHelper_StartStandardLevelKN5Paper18ConstLoggerContextILm14EEELb1EEEvRT0_Pv +0xfc)
+  #04 fp 0x7509217fb0  libreplay4vivify.so +0x344fb0 (late_load +0xf4)
+  #05 fp 0x7763e08b9c  libsl2.so +0x543b9c
+  #06 fp 0x76deaeefb4  libunity.so +0xab1fb4
+  #07 fp 0x78733706c3
+  #08 fp 0x775826ff40
+last Vivify log lines (oldest first):
+  Installing hook: GameNoteController_Init to offset: 0x76db7ea1d0
+  Installing hook: BombNoteController_Init to offset: 0x76db7e72d4
+  Installing hook: BurstSliderGameNoteController_Init to offset: 0x76db7e8668
+  Installing hook: NoteCutCoreEffectsSpawner_SpawnNoteCutEffect to offset: 0x76db88abb8
+  Installing hook: NoteDebris_Init to offset: 0x76db7ed2e8
+  Installing hook: CutoutEffect_SetCutout to offset: 0x76db881144
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x76dbd81968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x76db6df018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x76dbd84e78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x76dbd849f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x76dbd85bb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x76dbd85f2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x76dbd857f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x76db83437c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x76db83458c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x76db834658
+  Installing hook: VRCenterAdjust_Update to offset: 0x76db834560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x76db8343e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x76db8344a4
+  Installing hook: PauseController_Pause to offset: 0x76db8a67ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x76db8b0c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x76db8b1734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x76db8b1094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x76db8b0d88
+  Installing hook: GamePause_Resume to offset: 0x76db8ac178
+  Installing hook: Recorder_InstallBindings to offset: 0x76db8f5294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x76db8e98b8
+  Installing hook: Recorder_SpawnNote to offset: 0x76db7e0928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x76db7dfdec
+  Installing hook: Recorder_NoteWasCut to offset: 0x76db7e1de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x76db8ef44c
+  Installing hook: Recorder_ScoreStart to offset: 0x76db8ef038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x76da3b2db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x76da3b3690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x76db7e2ae0
+  Installing hook: Recorder_ShowPause to offset: 0x76db8b0c54
+  Installing hook: Recorder_Resume to offset: 0x76db8b176c
+  Installing hook: Recorder_Finish to offset: 0x76db8401dc
+  Vivify: loaded mods (59): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  2.so 0.0.0, FakeId 0.1.9, BSML 0.4.55, FasterScroll 1.17.0, bstheater 0.1.0, CrashReporter 0.2.0, datakeeper 0.2.5, graphicstweaks 0.1.13, MetaCore 1.6.3, Hollywood 1.2.2, imagecoverexpander 0.2.4, Lapiz 0.2.23, mod-list 0.2.7, seasonalthe
+=== end ===
+
+=== Vivify 0.16.11 native crash at 1797242134 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x77e4c2a2b4
+thread 17521 'UnityMain'
+pc 0x7879b3b714  lr 0x7518aca614  sp 0x77584909e0  fp 0x7758490da0
+backtrace:
+  #00 pc 0x7879b3b714  libc.so +0xc7714
+  #01 lr 0x7518aca614  libnoodleextensions.so +0x2a5614
+  #02 fp 0x7518a70b10  libnoodleextensions.so +0x24bb10 (_Z34InstallMirroredNoteControllerHooksv +0x290)
+  #03 fp 0x7518ac41ec  libnoodleextensions.so +0x29f1ec (_Z21InstallAndRegisterAllv +0x1b8)
+  #04 fp 0x7518ac9e34  libnoodleextensions.so +0x2a4e34 (late_load +0x98)
+  #05 fp 0x77625b3b9c  libsl2.so +0x543b9c
+  #06 fp 0x76ea8c3fb4  libunity.so +0xab1fb4
+  #07 fp 0x78733706c3
+  #08 fp 0x7758491f40
+last Vivify log lines (oldest first):
+  Installing hook: GameNoteController_Init to offset: 0x76e4e261d0
+  Installing hook: BombNoteController_Init to offset: 0x76e4e232d4
+  Installing hook: BurstSliderGameNoteController_Init to offset: 0x76e4e24668
+  Installing hook: NoteCutCoreEffectsSpawner_SpawnNoteCutEffect to offset: 0x76e4ec6bb8
+  Installing hook: NoteDebris_Init to offset: 0x76e4e292e8
+  Installing hook: CutoutEffect_SetCutout to offset: 0x76e4ebd144
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x76e53bd968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x76e4d1b018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x76e53c0e78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x76e53c09f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x76e53c1bb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x76e53c1f2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x76e53c17f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x76e4e7037c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x76e4e7058c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x76e4e70658
+  Installing hook: VRCenterAdjust_Update to offset: 0x76e4e70560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x76e4e703e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x76e4e704a4
+  Installing hook: PauseController_Pause to offset: 0x76e4ee27ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x76e4eecc54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x76e4eed734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x76e4eed094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x76e4eecd88
+  Installing hook: GamePause_Resume to offset: 0x76e4ee8178
+  Installing hook: Recorder_InstallBindings to offset: 0x76e4f31294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x76e4f258b8
+  Installing hook: Recorder_SpawnNote to offset: 0x76e4e1c928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x76e4e1bdec
+  Installing hook: Recorder_NoteWasCut to offset: 0x76e4e1dde4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x76e4f2b44c
+  Installing hook: Recorder_ScoreStart to offset: 0x76e4f2b038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x76e39eedb4
+  Installing hook: Recorder_ProcessSwing to offset: 0x76e39ef690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x76e4e1eae0
+  Installing hook: Recorder_ShowPause to offset: 0x76e4eecc54
+  Installing hook: Recorder_Resume to offset: 0x76e4eed76c
+  Installing hook: Recorder_Finish to offset: 0x76e4e7c1dc
+  Vivify: loaded mods (59): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  2.so 0.0.0, FakeId 0.1.9, BSML 0.4.55, FasterScroll 1.17.0, bstheater 0.1.0, CrashReporter 0.2.0, datakeeper 0.2.5, graphicstweaks 0.1.13, MetaCore 1.6.3, Hollywood 1.2.2, imagecoverexpander 0.2.4, Lapiz 0.2.23, mod-list 0.2.7, seasonalthe
+=== end ===
+
