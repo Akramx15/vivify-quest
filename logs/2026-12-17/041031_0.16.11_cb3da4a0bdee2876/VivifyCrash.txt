@@ -1,0 +1,72 @@
+=== Vivify 0.16.11 native crash at 1797479358 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27e300002fd7
+thread 12296 'UnityMain'
+pc 0x712e9489d8  lr 0x712e9489a8  sp 0x70022637a0  fp 0x7002263840
+backtrace:
+  #00 pc 0x712e9489d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x712e9489a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x6fa7d0ec64  libmetacore.so +0xcdc64
+  #03 fp 0x700dfbc55c  libsl2.so +0x4fb55c
+  #04 fp 0x700dfbbe74  libsl2.so +0x4fae74
+  #05 fp 0x6dc61cf9fc  libcustommodels.so +0x1ab9fc
+  #06 fp 0x6dc61cf99c  libcustommodels.so +0x1ab99c (_ZSt9terminatev +0x3c)
+  #07 fp 0x6dc62a4cd4  libcustommodels.so +0x280cd4
+  #08 fp 0x6dbbe6bf24  libreesabers.so +0x1068f24
+  #09 fp 0x6f989b2e8c  libil2cpp.so +0x3b89e8c
+  #10 fp 0x6dc77315dc  libchroma.so +0x2ef5dc (_ZN44Hook_NoteCutEffectSpawner_SpawnNoteCutEffect44hook_NoteCutEffectSpawner_SpawnNoteCutEffectEPN15GlobalNamespace25NoteCutCoreEffectsSpawnerE5ByRefINS0_11NoteCutInfoEEPNS0_14NoteControllerEii +0x1d4)
+  #11 fp 0x6dc7730fd8  libchroma.so +0x2eefd8
+  #12 fp 0x6dbbe6b878  libreesabers.so +0x1068878
+  #13 fp 0x6f989b2b48  libil2cpp.so +0x3b89b48
+  #14 fp 0x6f96fe3840  libil2cpp.so +0x21ba840
+  #15 fp 0x6f96fe378c  libil2cpp.so +0x21ba78c
+  #16 fp 0x6dc0c8562c  libnoodleextensions.so +0x1f462c
+  #17 fp 0x6f9891015c  libil2cpp.so +0x3ae715c
+  #18 fp 0x6dc0ce90bc  libnoodleextensions.so +0x2580bc
+  #19 fp 0x6f98912dd8  libil2cpp.so +0x3ae9dd8
+  #20 fp 0x6dc0ca6144  libnoodleextensions.so +0x215144
+  #21 fp 0x6db8bd94d8  libreplay4vivify.so +0x32e4d8
+  #22 fp 0x6f98a13304  libil2cpp.so +0x3bea304
+  #23 fp 0x6f96fe378c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify PrepareBeatmap done: assets=18 livePrefabs=1 preloadedPrefabs=1
+  Vivify mirror: isolated native reflection cache for camera 'MainCamera' (301530)
+  Vivify mirror: eye pose used for the reflection (right eye): the game's was 0.000 m and 0.00 degrees from the eye's own; rect=(0.50,0.50)
+  Vivify main camera cullingMask is now 0x3d3bff37
+  Vivify main camera: no shader in this map reads the scene depth texture; not rendering it
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify Game Bloom: bloom on for this map (the game had 'NoPostProcessMainEffect', post-processing off)
+  Vivify mirror test: 'TrackMirror' ('Custom/Mirror', reflection in _ReflectionTex): the two-eye program reads no known layout; the one-eye program reads it upright, only its left half; Vivify now draws one-eye reflections that way. Read bac
+  Vivify main camera: game main effect (bloom) is on; rendering it between the map's effects
+  Vivify multiplayer check: inMultiplayerGameplay=false multiplayerModLoaded=false
+  Vivify separate-eye prototype: keeping normal frame: eye shader donors are not ready for this level
+  Vivify text check +1s: prefab='assets/prefabs/map.prefab' text='Lyric_Line' active=false enabled=true chars=29 shown=-1 lossyScale=(1,1,1) font='IBMPlexSerif-Light SDF' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0,0)
+  Vivify text check +1s: prefab='assets/prefabs/map.prefab' text='Lyric_Line2' active=false enabled=true chars=53 shown=-1 lossyScale=(1,1,1) font='IBMPlexSerif-Light SDF' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0,0
+  Vivify text check +1s: prefab='assets/prefabs/map.prefab' text='Lyric_Line3' active=false enabled=true chars=13 shown=-1 lossyScale=(1,1,1) font='IBMPlexSerif-Light SDF' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0,0
+  Vivify text check +1s: prefab='assets/prefabs/map.prefab' text='Lyric_Line3 (1)' active=false enabled=true chars=14 shown=-1 lossyScale=(1,1,1) font='IBMPlexSerif-Light SDF' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0
+  Vivify text check +1s: prefab='assets/prefabs/map.prefab' text='love u' active=false enabled=true chars=8 shown=-1 lossyScale=(1,1,1) font='Red' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0,0) renderer=on material='I
+  Vivify text check +1s: prefab='assets/prefabs/map.prefab' text='Lyric_Line3 (2)' active=false enabled=true chars=20 shown=-1 lossyScale=(1,1,1) font='IBMPlexSerif-Light SDF' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0
+  Vivify text check +1s: prefab='assets/prefabs/map.prefab' text='Lyric_Line4' active=false enabled=true chars=49 shown=-1 lossyScale=(1,1,1) font='IBMPlexSerif-Light SDF' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0,0
+  Vivify text check +1s: prefab='assets/prefabs/map.prefab' text='Lyric_Line8' active=false enabled=true chars=11 shown=-1 lossyScale=(1,1,1) font='IBMPlexSerif-Light SDF' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0,0
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=true hiddenOriginals=3
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=true hiddenOriginals=2
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=true hiddenOriginals=2
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=true hiddenOriginals=2
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=true hiddenOriginals=2
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=true hiddenOriginals=3
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=true hiddenOriginals=2
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=true hiddenOriginals=2
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=true hiddenOriginals=2
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=true hiddenOriginals=2
+  Vivify notes: a note dissolved to cutout 1.00 was on its plain material; gave it the dissolving one (fully dissolved notes stay hidden)
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=true hiddenOriginals=3
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=true hiddenOriginals=3
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=true hiddenOriginals=3
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=true hiddenOriginals=3
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=true hiddenOriginals=3
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=true hiddenOriginals=3
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=true hiddenOriginals=3
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=true hiddenOriginals=3
+  Vivify: Reduce Debris player option = false (custom debris enabled)
+=== end ===
+
