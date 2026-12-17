@@ -1,0 +1,62 @@
+=== Vivify 0.16.12 native crash at 1797470499 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x28a700004e7f
+thread 20191 'UnityMain'
+pc 0x7859158818  lr 0x78591587e8  sp 0x76d4063040  fp 0x76d40630e0
+backtrace:
+  #00 pc 0x7859158818  libc.so +0xcd818 (abort +0xa8)
+  #01 lr 0x78591587e8  libc.so +0xcd7e8 (abort +0x78)
+  #02 fp 0x76e6950c64  libmetacore.so +0xcdc64
+  #03 fp 0x7740d5255c  libsl2.so +0x4fb55c
+  #04 fp 0x7740d51e74  libsl2.so +0x4fae74
+  #05 fp 0x7740d51d48  libsl2.so +0x4fad48
+  #06 fp 0x7740d51ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x750679dcd4  libhitscorevisualizer.so +0x182cd4
+  #08 fp 0x76b938ffe0  libil2cpp.so +0x26b2fe0
+  #09 fp 0x751149cdc8  libbl.so +0x699dc8 (_ZN14ReplayRecorder24Hook_ProcessNewSwingData24hook_ProcessNewSwingDataEPN15GlobalNamespace23SaberSwingRatingCounterENS1_24BladeMovementDataElementES4_b +0x7c)
+  #10 fp 0x75114b0788  libbl.so +0x6ad788
+  #11 fp 0x74fed8afec  libnoodleextensions.so +0x295fec (_ZN43Hook_SaberSwingRatingCounter_ProcessNewData43hook_SaberSwingRatingCounter_ProcessNewDataEPN15GlobalNamespace23SaberSwingRatingCounterENS0_24BladeMovementDataElementES3_b +0x214)
+  #12 fp 0x74fed8a9a8  libnoodleextensions.so +0x2959a8
+  #13 fp 0x76b938e8dc  libil2cpp.so +0x26b18dc
+last Vivify log lines (oldest first):
+  Vivify text check +1s: prefab='assets/prefabs/scene/outrotext.prefab' text='Text' active=true enabled=true chars=3 shown=3 lossyScale=(1,1,1) font='pala SDF' dynamic=true sourceFont=true mesh vertices=16 uv2[0]=(0,0.02084) bounds=(3.14,1.5
+  Vivify text check +6s: prefab='assets/prefabs/scene/outrotext.prefab' text='Text' active=true enabled=true chars=3 shown=3 lossyScale=(1,1,1) font='pala SDF' dynamic=true sourceFont=true mesh vertices=16 uv2[0]=(0,0.02084) bounds=(3.14,1.5
+  Vivify custom event: type='SetMaterialProperty' time=154.92857 songTime=154.93506
+  Vivify frame took 53.6ms, over the 50ms budget
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.04,2.34,-0.21) fwd=(-0.17,0.22,0.96)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify main camera: game main effect (bloom) is on; rendering it between the map's effects
+  Vivify level end: level ended (quit or finished)
+  Vivify ResetRuntime: livePrefabs=2 preloaded=15 synced=0 secondaryCameras=0 declaredTextures=0 assets=63
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify Send Logs: uploaded 2 file part(s), 197 KB (logs/2026-12-17/011920_0.16.12_2d2ba0fec1ad16ba 5e2d9ec; stored 2, deduplicated 0; 90897629 bytes saved cumulatively
+  )
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(-0.04,2.31,-0.19) fwd=(0.16,-0.15,0.98)
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-you-Hard-Standard-D265D40935983502AD6F05DDEB5417F3E37C2290-1797470194.bsor (9796 frames, 172 notes, 0 walls, 1 pauses)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.06,2.28,-0.06) fwd=(-0.25,-0.06,0.97)
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-Be There For You-ExpertPlus-Standard-BeThereForYou-1797470368.bsor (5269 frames, 190 notes, 0 walls, 0 pauses)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3fa68 (ATE THAT - Jonas_0_0)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(0.13,1.50,-0.16) fwd=(0.21,0.02,0.98)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.04,1.51,-0.02) fwd=(-0.41,0.08,0.91)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/2f77c (As You Don_t Know - NTBased)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/2d64a (WYSI - ComplexFrequency)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/1ea8c (Zhuzhzhalka76 - yabje, Irish & fqrb)' isCustom=true hasDetails=true
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-ATE THAT-ExpertPlus-Standard-9171FF739DD493250245DF54C0541E7B0CD385DB-1797470464.bsor (741 frames, 29 notes, 0 walls, 0 pauses)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(0.03,1.49,-0.22) fwd=(0.25,-0.16,0.95)
+=== end ===
+
