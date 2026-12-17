@@ -1,0 +1,61 @@
+=== Vivify 0.16.7 native crash at 1797551607 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x100000349
+thread 2309 'UnityMain'
+pc 0x6ec5284fd0  lr 0x709b722eb8  sp 0x7099770820  fp 0x70997708c0
+backtrace:
+  #00 pc 0x6ec5284fd0  libreversedmusic.so +0x1a9fd0
+  #01 lr 0x709b722eb8  libil2cpp.so +0x1fa8eb8
+  #02 fp 0x709b93478c  libil2cpp.so +0x21ba78c
+  #03 fp 0x6f270c68a4  libcustom-json-data.so +0x19f8a4
+  #04 fp 0x6f270bee6c  libcustom-json-data.so +0x197e6c (_ZN32Hook_BeatmapData_GetFilteredCopy32hook_BeatmapData_GetFilteredCopyEPN15GlobalNamespace11BeatmapDataEPN6System6Func_2IPNS0_15BeatmapDataItemES6_EE +0xa4)
+  #05 fp 0x6f270c8a30  libcustom-json-data.so +0x1a1a30
+  #06 fp 0x709b722eb8  libil2cpp.so +0x1fa8eb8
+  #07 fp 0x709b93478c  libil2cpp.so +0x21ba78c
+  #08 fp 0x6ec525af20  libreversedmusic.so +0x17ff20
+  #09 fp 0x6ec5259890  libreversedmusic.so +0x17e890
+  #10 fp 0x6ec51d9598  libreversedmusic.so +0xfe598
+  #11 fp 0x6ec523e1c0  libreversedmusic.so +0x1631c0
+  #12 fp 0x709d2b4d54  libil2cpp.so +0x3b3ad54
+last Vivify log lines (oldest first):
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.08,1.71,-0.17) fwd=(0.04,0.06,1.00)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify Send Logs: uploaded 4 file part(s), 1101 KB (logs/2026-12-17/234751_0.16.7-lite_03eb0a21762c4b54 0fd9b45; stored 4, deduplicated 0; 90910540 bytes saved cumulatively
+  )
+  Vivify Send Logs: uploaded 1 file part(s), 1536 KB (logs/2026-12-17/234756_0.16.7-lite_e4642ad56243471c 7341e25; stored 1, deduplicated 0; 90910540 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.06,1.69,0.02) fwd=(-0.08,-0.03,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.07,1.67,0.03) fwd=(-0.14,-0.25,0.96)
+  Vivify Send Logs: uploaded 1 file part(s), 1458 KB (logs/2026-12-17/234802_0.16.7-lite_adaee60a52661550 85c4ed5; stored 1, deduplicated 0; 90910540 bytes saved cumulatively
+  )
+  Vivify Send Logs: reached the 4 MB upload limit; use the menu button for the larger manual upload
+  Vivify: the game uses STEREO_MULTIVIEW_ON (60 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f222 (Numb & Getting Colder - SkilljoyJr)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=true
+  Vivify bundle selection: using local Android bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f222 (Numb & Getting Colder - SkilljoyJr)/bundleAndroid2021.vivify'
+  Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f222 (Numb & Getting Colder - SkilljoyJr)/ExpertStandard.dat' at condition 705
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f222 (Numb & Getting Colder - SkilljoyJr)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f222 (Numb & Getting Colder - SkilljoyJr)/bundleAndroid2021.vivify'
+  Vivify depth copy: PC 2D material=true PC array-slice material=true native slice binding=true
+  Vivify material: context=bundle-load asset=assets/objects/3-d/flower/flowermat.mat material='FlowerMat' shader='Custom/SimpleTranslucent_VR_Optimized' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/objects/particles/duhdudoododo/dudodomat.mat material='dudodoMat' shader='Claps/AmbientParticles' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/objects/particles/explosions/explosionparticle.mat material='ExplosionParticle' shader='Claps/AmbientParticles' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/post-fx/blur.mat material='Blur' shader='Custom/GaussianBlur' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/post-fx/chromaticaberration.mat material='chromaticaberration' shader='Custom/ChromaticAberration_VR' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/post-fx/kickwow.mat material='KickWow' shader='Custom/kickwow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/post-fx/vignette.mat material='Vignette' shader='Custom/Vignette' supported=true internalError=false
+  Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=18
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/2798a (Time Leaper - Phoenix)' isCustom=true hasDetails=true
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(0.06,1.70,-0.03) fwd=(0.07,-0.06,1.00)
+  Vivify main camera cullingMask is now 0x3819fd37
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.12,1.69,-0.00) fwd=(-0.05,-0.06,1.00)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3f19a (Change of scene - Loopymtb)' isCustom=true hasDetails=true
+=== end ===
+
