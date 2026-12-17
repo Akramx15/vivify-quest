@@ -1,0 +1,394 @@
+=== Vivify 0.15.45 native crash at 1795372969 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x40
+thread 16920 'UnityMain'
+pc 0x734c9b7994  lr 0x734c9b798c  sp 0x74debfaca0  fp 0x74debfb010
+backtrace:
+  #00 pc 0x734c9b7994  libnoodleextensions.so +0x16a994 (_Z16SortAndOrderListPN14CustomJSONData17CustomBeatmapDataE +0x1a4)
+  #01 lr 0x734c9b798c  libnoodleextensions.so +0x16a98c (_Z16SortAndOrderListPN14CustomJSONData17CustomBeatmapDataE +0x19c)
+  #02 fp 0x734c9b7620  libnoodleextensions.so +0x16a620
+  #03 fp 0x7486fa4af4  libil2cpp.so +0x34d3af4
+  #04 fp 0x7486fa4a68  libil2cpp.so +0x34d3a68
+  #05 fp 0x7587ca469c  libgame.so +0x1969c (_Z8MainLoopP11android_app +0x40)
+  #06 fp 0x7587ca4748  libgame.so +0x19748 (android_main +0x78)
+  #07 fp 0x7587cac920  libgame.so +0x21920
+  #08 fp 0x764f74e470  libc.so +0x138470
+  #09 fp 0x764f6e6334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)/bundleAndroid2021.vivify'
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)/bundleAndroid2021.vivify'
+  Vivify depth copy: PC 2D material=true PC array-slice material=true native slice binding=false
+  Vivify material: context=bundle-load asset=assets/fonts/pala sdf - outro text.mat material='pala SDF - Outro Text' shader='You/OutroText' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/dropveins.mat material='DropVeins' shader='You/DropVeins' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/effects/ambientflare.mat material='AmbientFlare' shader='You/AmbientFlare' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/effects/ambientparticles.mat material='AmbientParticles' shader='You/AmbientParticles' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/effects/builduppanel.mat material='BuildupPanel' shader='You/BuildupPanel' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/effects/buildupwisps.mat material='BuildupWisps' shader='You/BuildupWisp' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/effects/dropwisps.mat material='DropWisps' shader='You/DropWisp' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/effects/explosion.mat material='Explosion' shader='You/Explosion' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/effects/implosion.mat material='Implosion' shader='You/Implosion' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/effects/outline.mat material='Outline' shader='You/CircleOutline' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/effects/shaft.mat material='Shaft' shader='You/Shaft' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/effects/veinbacklight.mat material='VeinBacklight' shader='You/VeinBacklight' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/endingveins.mat material='EndingVeins' shader='You/EndingVeins' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/flowertiddle.mat material='FlowerTiddle' shader='You/SimpleColor' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/note/dropnote.mat material='DropNote' shader='You/PortalNote' supported=false internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/note/dropnote_debris.mat material='DropNote_Debris' shader='You/PortalNote' supported=false internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/note/dropnotearrow.mat material='DropNoteArrow' shader='You/FlickeringArrow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/note/glassarrow.mat material='GlassArrow' shader='You/GlassNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/note/glassnote.mat material='GlassNote' shader='You/GlassNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/note/glassnote_debris.mat material='GlassNote_Debris' shader='You/GlassNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/note/reflectivearrow.mat material='ReflectiveArrow' shader='You/ReflectiveNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/note/reflectivenote.mat material='ReflectiveNote' shader='You/ReflectiveNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/note/reflectivenote_debris.mat material='ReflectiveNote_Debris' shader='You/ReflectiveNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/pedal.mat material='Pedal' shader='You/Leaf' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/post processing/buildupeffects.mat material='BuildupEffects' shader='You/EdgeHighlights' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/post processing/dropeffects.mat material='DropEffects' shader='You/DropEffects' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/ribbon.mat material='Ribbon' shader='You/Ribbon' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/saber/saberguide.mat material='SaberGuide' shader='You/SaberGuide' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/saber/sabertrail.mat material='SaberTrail' shader='You/SaberTrail' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/skybox/ambientskybox.mat material='AmbientSkybox' shader='You/AmbientSkybox' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/skybox/dropskybox.mat material='DropSkybox' shader='You/DropSkybox' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/skybox/endingskybox.mat material='EndingSkybox' shader='You/EndingSkybox' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/skybox/introskybox.mat material='IntroSkybox' shader='You/IntroSkybox' supported=true internalError=false
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)/bundleAndroid2021.vivify' grabs _GrabTexture1
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)/bundleAndroid2021.vivify' -> needed by You/AmbientFlare, You/DropWisp
+  Vivify replay recorder: not recording this level (the Replay mod is not installed)
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797354090 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x28
+thread 17437 'UnityMain'
+pc 0x76dc3a7d90  lr 0x76dc3ab794  sp 0x792787ce90  fp 0x792787ceb0
+backtrace:
+  #00 pc 0x76dc3a7d90  libnoodleextensions.so +0x13dd90
+  #01 lr 0x76dc3ab794  libnoodleextensions.so +0x141794
+  #02 fp 0x76dc3aa744  libnoodleextensions.so +0x140744 (_ZN16NoodleExtensions26NoodleMovementDataProvider10InitObjectEPN15GlobalNamespace17BeatmapObjectDataE +0x140)
+  #03 fp 0x76dc45cf7c  libnoodleextensions.so +0x1f2f7c
+  #04 fp 0x76dc45d584  libnoodleextensions.so +0x1f3584
+  #05 fp 0x781f52ab10  libil2cpp.so +0x5d21b10
+  #06 fp 0x781f51a398  libil2cpp.so +0x5d11398
+  #07 fp 0x781ccdca68  libil2cpp.so +0x34d3a68
+  #08 fp 0x76dfb8711c  libcustom-json-data.so +0x17911c
+  #09 fp 0x76dfb861b4  libcustom-json-data.so +0x1781b4
+  #10 fp 0x76dfb95444  libcustom-json-data.so +0x187444
+  #11 fp 0x76d8781844  libtracks.so +0x15f844
+  #12 fp 0x76e2f24b30  libchroma.so +0x227b30
+  #13 fp 0x76e2f5dafc  libchroma.so +0x260afc
+  #14 fp 0x76dc3d46e0  libnoodleextensions.so +0x16a6e0
+  #15 fp 0x781ccdcaf4  libil2cpp.so +0x34d3af4
+  #16 fp 0x781ccdca68  libil2cpp.so +0x34d3a68
+  #17 fp 0x78c8cdc69c  libgame.so +0x1969c (_Z8MainLoopP11android_app +0x40)
+  #18 fp 0x78c8cdc748  libgame.so +0x19748 (android_main +0x78)
+  #19 fp 0x78c8ce4920  libgame.so +0x21920
+  #20 fp 0x79bd73d470  libc.so +0x138470
+  #21 fp 0x79bd6d5334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify material: context=bundle-load asset=assets/materials/note/glassarrow.mat material='GlassArrow' shader='You/GlassNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/note/glassnote.mat material='GlassNote' shader='You/GlassNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/note/glassnote_debris.mat material='GlassNote_Debris' shader='You/GlassNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/note/reflectivearrow.mat material='ReflectiveArrow' shader='You/ReflectiveNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/note/reflectivenote.mat material='ReflectiveNote' shader='You/ReflectiveNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/note/reflectivenote_debris.mat material='ReflectiveNote_Debris' shader='You/ReflectiveNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/pedal.mat material='Pedal' shader='You/Leaf' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/post processing/buildupeffects.mat material='BuildupEffects' shader='You/EdgeHighlights' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/post processing/dropeffects.mat material='DropEffects' shader='You/DropEffects' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/ribbon.mat material='Ribbon' shader='You/Ribbon' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/saber/saberguide.mat material='SaberGuide' shader='You/SaberGuide' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/saber/sabertrail.mat material='SaberTrail' shader='You/SaberTrail' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/skybox/ambientskybox.mat material='AmbientSkybox' shader='You/AmbientSkybox' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/skybox/dropskybox.mat material='DropSkybox' shader='You/DropSkybox' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/skybox/endingskybox.mat material='EndingSkybox' shader='You/EndingSkybox' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/skybox/introskybox.mat material='IntroSkybox' shader='You/IntroSkybox' supported=true internalError=false
+  Vivify: play button blocked by Vivify ("Preparing shaders 0/50...")
+  Vivify: preparing the shaders of 50 material(s) before play ('/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)/bundleAndroid2021.vivify')
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)/bundleAndroid2021.vivify' grabs _GrabTexture1
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)/bundleAndroid2021.vivify' -> needed by You/AmbientFlare, You/DropWisp
+  Vivify: '43a1f (you - Swifter)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify shader preparation: material 'BlackHole' pass 0 did not bind (non-draw passes such as GrabPass return false)
+  Vivify shader preparation: material 'BlackHole' pass 0 did not bind (non-draw passes such as GrabPass return false)
+  Vivify shader preparation: material 'GlassNote_Debris' pass 0 did not bind (non-draw passes such as GrabPass return false)
+  Vivify shader preparation: material 'GlassNote_Debris' pass 0 did not bind (non-draw passes such as GrabPass return false)
+  Vivify shader preparation: material 'GlassNote' pass 0 did not bind (non-draw passes such as GrabPass return false)
+  Vivify shader preparation: material 'GlassNote' pass 0 did not bind (non-draw passes such as GrabPass return false)
+  Vivify shader preparation: material 'GlassArrow' pass 0 did not bind (non-draw passes such as GrabPass return false)
+  Vivify shader preparation: material 'GlassArrow' pass 0 did not bind (non-draw passes such as GrabPass return false)
+  Vivify: shaders of 50 material(s) prepared in 2.9s
+  Vivify shader preparation: 118 pass bind attempt(s), 8 non-binding/exception result(s), including non-draw passes; compilation is not pixel validation
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify saber chain modelNode(smc): RightBasicSaberModel[w=(0.21,0.14,0.13) l=(0.00,0.00,0.00)] <- RightSaber[w=(0.21,0.14,0.13) l=(0.01,-0.06,0.13)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- RightSaberTrailReference[w=(0.00,0.
+  Vivify saber chain saberNode: RightSaber[w=(0.21,0.14,0.13) l=(0.01,-0.06,0.13)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- RightSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.0
+  Vivify saber chain initParent: RightSaber[w=(0.21,0.14,0.13) l=(0.01,-0.06,0.13)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- RightSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.
+  Vivify saber chain modelNode(smc): LeftBasicSaberModel[w=(-0.20,0.20,0.00) l=(0.00,0.00,0.00)] <- LeftSaber[w=(-0.20,0.20,0.00) l=(0.00,0.00,0.00)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- LeftSaberTrailReference[w=(0.00,0.0
+  Vivify saber chain saberNode: LeftSaber[w=(-0.20,0.20,0.00) l=(0.00,0.00,0.00)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- LeftSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00
+  Vivify saber chain initParent: LeftSaber[w=(-0.20,0.20,0.00) l=(0.00,0.00,0.00)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- LeftSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.0
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfdb7 stereoMode=3 multipassSetting=false pos=(0.02,0.67,0.01) fwd=(0.00,0.21,0.98)
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797354174 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x28
+thread 20326 'UnityMain'
+pc 0x76dded4d90  lr 0x76dded8794  sp 0x7879cfee90  fp 0x7879cfeeb0
+backtrace:
+  #00 pc 0x76dded4d90  libnoodleextensions.so +0x13dd90
+  #01 lr 0x76dded8794  libnoodleextensions.so +0x141794
+  #02 fp 0x76dded7744  libnoodleextensions.so +0x140744 (_ZN16NoodleExtensions26NoodleMovementDataProvider10InitObjectEPN15GlobalNamespace17BeatmapObjectDataE +0x140)
+  #03 fp 0x76ddf89f7c  libnoodleextensions.so +0x1f2f7c
+  #04 fp 0x76ddf8a584  libnoodleextensions.so +0x1f3584
+  #05 fp 0x7818dccb10  libil2cpp.so +0x5d21b10
+  #06 fp 0x7818dbc398  libil2cpp.so +0x5d11398
+  #07 fp 0x781657ea68  libil2cpp.so +0x34d3a68
+  #08 fp 0x76df78511c  libcustom-json-data.so +0x17911c
+  #09 fp 0x76df7841b4  libcustom-json-data.so +0x1781b4
+  #10 fp 0x76df793444  libcustom-json-data.so +0x187444
+  #11 fp 0x76d75bf844  libtracks.so +0x15f844
+  #12 fp 0x76e18b5b30  libchroma.so +0x227b30
+  #13 fp 0x76e18eeafc  libchroma.so +0x260afc
+  #14 fp 0x76ddf016e0  libnoodleextensions.so +0x16a6e0
+  #15 fp 0x781657eaf4  libil2cpp.so +0x34d3af4
+  #16 fp 0x781657ea68  libil2cpp.so +0x34d3a68
+  #17 fp 0x78c8ca069c  libgame.so +0x1969c (_Z8MainLoopP11android_app +0x40)
+  #18 fp 0x78c8ca0748  libgame.so +0x19748 (android_main +0x78)
+  #19 fp 0x78c8ca8920  libgame.so +0x21920
+  #20 fp 0x79bd73d470  libc.so +0x138470
+  #21 fp 0x79bd6d5334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify material: context=bundle-load asset=assets/finalslaughter/heavens/gear.mat material='Gear' shader='FinalSlaughter/Gear' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/heavens/heavens.mat material='Heavens' shader='FinalSlaughter/Heavens' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/heavens/stardust.mat material='Stardust' shader='FinalSlaughter/Particle' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/hyper/hyperdebris.mat material='HyperDebris' shader='FinalSlaughter/HyperDebris' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/hyper/hyperdust.mat material='HyperDust' shader='FinalSlaughter/Particle' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/hyper/warp.mat material='Warp' shader='FinalSlaughter/Warp' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/hyper/warpoverlay.mat material='WarpOverlay' shader='FinalSlaughter/Warp' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/memory/memory.mat material='Memory' shader='Vivify/Post Processing/Memory' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/mirrorvoid/mirrorvoid.mat material='MirrorVoid' shader='FinalSlaughter/MirrorVoid' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/notes/fsnote.mat material='FSNote' shader='FinalSlaughter/Note' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/notes/fsnotedebris.mat material='FSNoteDebris' shader='FinalSlaughter/Note' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/particles/ash.mat material='Ash' shader='FinalSlaughter/Particle' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/particles/glints.mat material='Glints' shader='FinalSlaughter/Particle' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/particles/motes.mat material='Motes' shader='FinalSlaughter/Particle' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/pizzeria/pizzeria.mat material='Pizzeria' shader='FinalSlaughter/Pizzeria' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/redruins/ruinmasks.mat material='RuinMasks' shader='FinalSlaughter/Drowned' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/sixam/digitalclock.mat material='DigitalClock' shader='FinalSlaughter/DigitalClock' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/sunset/beachgrass.mat material='BeachGrass' shader='FinalSlaughter/BeachGrass' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/sunset/beachlantern.mat material='BeachLantern' shader='FinalSlaughter/BeachLantern' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/sunset/beachmote.mat material='BeachMote' shader='FinalSlaughter/BeachMote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/sunset/ocean.mat material='Ocean' shader='FinalSlaughter/Ocean' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/sunset/sand.mat material='Sand' shader='FinalSlaughter/Sand' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/sunset/sunsetsky.mat material='SunsetSky' shader='FinalSlaughter/SunsetSky' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/vcr/vcr.mat material='VCR' shader='Vivify/Post Processing/VCR' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/wreckage/sky.mat material='Sky' shader='FinalSlaughter/Sky' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finalslaughter/wreckage/wreck.mat material='Wreck' shader='FinalSlaughter/Wreck' supported=true internalError=false
+  Vivify: play button blocked by Vivify ("Preparing shaders 0/65...")
+  Vivify: preparing the shaders of 65 material(s) before play ('/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/5569c (Final Slaughter - Err0r_x4o4)/bundleAndroid2021.vivify')
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/5569c (Final Slaughter - Err0r_x4o4)/bundleAndroid2021.vivify' -> needed by Vivify/Post Processing/Cinema, FinalSlaughter/Divine, FinalSlaughter/D
+  Vivify: shaders of 65 material(s) prepared in 9.2s
+  Vivify shader preparation: 150 pass bind attempt(s), 0 non-binding/exception result(s), including non-draw passes; compilation is not pixel validation
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify saber chain modelNode(smc): RightBasicSaberModel[w=(0.21,0.14,0.13) l=(0.00,0.00,0.00)] <- RightSaber[w=(0.21,0.14,0.13) l=(0.01,-0.06,0.13)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- RightSaberTrailReference[w=(0.00,0.
+  Vivify saber chain saberNode: RightSaber[w=(0.21,0.14,0.13) l=(0.01,-0.06,0.13)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- RightSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.0
+  Vivify saber chain initParent: RightSaber[w=(0.21,0.14,0.13) l=(0.01,-0.06,0.13)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- RightSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.
+  Vivify saber chain modelNode(smc): LeftBasicSaberModel[w=(-0.20,0.20,0.00) l=(0.00,0.00,0.00)] <- LeftSaber[w=(-0.20,0.20,0.00) l=(0.00,0.00,0.00)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- LeftSaberTrailReference[w=(0.00,0.0
+  Vivify saber chain saberNode: LeftSaber[w=(-0.20,0.20,0.00) l=(0.00,0.00,0.00)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- LeftSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00
+  Vivify saber chain initParent: LeftSaber[w=(-0.20,0.20,0.00) l=(0.00,0.00,0.00)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- LeftSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.0
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfdb7 stereoMode=3 multipassSetting=false pos=(-0.01,0.64,-0.03) fwd=(-0.09,-0.08,0.99)
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797354259 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x28
+thread 21484 'UnityMain'
+pc 0x76ea6efd90  lr 0x76ea6f3794  sp 0x78825f9e90  fp 0x78825f9eb0
+backtrace:
+  #00 pc 0x76ea6efd90  libnoodleextensions.so +0x13dd90
+  #01 lr 0x76ea6f3794  libnoodleextensions.so +0x141794
+  #02 fp 0x76ea6f2744  libnoodleextensions.so +0x140744 (_ZN16NoodleExtensions26NoodleMovementDataProvider10InitObjectEPN15GlobalNamespace17BeatmapObjectDataE +0x140)
+  #03 fp 0x76ea7a4f7c  libnoodleextensions.so +0x1f2f7c
+  #04 fp 0x76ea7a5584  libnoodleextensions.so +0x1f3584
+  #05 fp 0x7824d88b10  libil2cpp.so +0x5d21b10
+  #06 fp 0x7824d78398  libil2cpp.so +0x5d11398
+  #07 fp 0x782253aa68  libil2cpp.so +0x34d3a68
+  #08 fp 0x770bb8311c  libcustom-json-data.so +0x17911c
+  #09 fp 0x770bb821b4  libcustom-json-data.so +0x1781b4
+  #10 fp 0x770bb91444  libcustom-json-data.so +0x187444
+  #11 fp 0x770b9ca844  libtracks.so +0x15f844
+  #12 fp 0x76eb4a0b30  libchroma.so +0x227b30
+  #13 fp 0x76eb4d9afc  libchroma.so +0x260afc
+  #14 fp 0x76ea71c6e0  libnoodleextensions.so +0x16a6e0
+  #15 fp 0x782253aaf4  libil2cpp.so +0x34d3af4
+  #16 fp 0x782253aa68  libil2cpp.so +0x34d3a68
+  #17 fp 0x78c9d9c69c  libgame.so +0x1969c (_Z8MainLoopP11android_app +0x40)
+  #18 fp 0x78c9d9c748  libgame.so +0x19748 (android_main +0x78)
+  #19 fp 0x78c9da4920  libgame.so +0x21920
+  #20 fp 0x79bd73d470  libc.so +0x138470
+  #21 fp 0x79bd6d5334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify Send Logs: upload attempt 3/4 failed (http 502, curl 0); retrying in 30 s
+  Vivify: not loaded: custom-json-data. Vivify maps need them; for Beat Saber 1.45.3 install the ports from the Vivify Quest release (custom-json-data.qmod, Tracks.qmod, NoodleExtensions.qmod)
+  Vivify: the game uses STEREO_MULTIVIEW_ON (137 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a47 (Breezer - Jan Ilavsky)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=true geometryEffects=true 
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a47 (Breezer - Jan Ilavsky)/bundleAndroid2021.vivify' recorded (SHA-256 3a515bde1cf40072, 30 ms)
+  Vivify bundle selection: using local Android bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a47 (Breezer - Jan Ilavsky)/bundleAndroid2021.vivify'
+  Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a47 (Breezer - Jan Ilavsky)/ExpertLawless.dat' at condition 760
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a47 (Breezer - Jan Ilavsky)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a47 (Breezer - Jan Ilavsky)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=true geometryEffects=true 
+  Vivify bundle selection: using local Android bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a47 (Breezer - Jan Ilavsky)/bundleAndroid2021.vivify'
+  Vivify separate-eye prototype: keeping normal frame: the game's post-processing pass is not running (bloom/post-processing off)
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a47 (Breezer - Jan Ilavsky)/bundleAndroid2021.vivify'
+  Vivify depth copy: PC 2D material=true PC array-slice material=true native slice binding=false
+  Vivify material: context=bundle-load asset=assets/shader/imagpaste.mat material='imagpaste' shader='Hidden/ImagPaste' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shader/staticnotearrow.mat material='staticnotearrow' shader='BeatSaber/StaticNoteArrow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shader/staticnotebody.mat material='staticnotebody' shader='BeatSaber/StaticNoteBody' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shader/vhs.mat material='vhs' shader='BeatSaber/VHS' supported=true internalError=false
+  Vivify Projector interface: managedType=false nativeGetMaterial=false nativeSetMaterial=false
+  Vivify: play button blocked by Vivify ("Preparing shaders 0/17...")
+  Vivify: preparing the shaders of 17 material(s) before play ('/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a47 (Breezer - Jan Ilavsky)/bundleAndroid2021.vivify')
+  Vivify: shaders of 17 material(s) prepared in 0.5s
+  Vivify shader preparation: 46 pass bind attempt(s), 0 non-binding/exception result(s), including non-draw passes; compilation is not pixel validation
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a47 (Breezer - Jan Ilavsky)/bundleAndroid2021.vivify' -> not needed
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify saber chain modelNode(smc): RightBasicSaberModel[w=(0.21,0.14,0.13) l=(0.00,0.00,0.00)] <- RightSaber[w=(0.21,0.14,0.13) l=(0.01,-0.06,0.13)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- RightSaberTrailReference[w=(0.00,0.
+  Vivify saber chain saberNode: RightSaber[w=(0.21,0.14,0.13) l=(0.01,-0.06,0.13)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- RightSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.0
+  Vivify saber chain initParent: RightSaber[w=(0.21,0.14,0.13) l=(0.01,-0.06,0.13)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- RightSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.
+  Vivify saber chain modelNode(smc): LeftBasicSaberModel[w=(-0.20,0.20,0.00) l=(0.00,0.00,0.00)] <- LeftSaber[w=(-0.20,0.20,0.00) l=(0.00,0.00,0.00)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- LeftSaberTrailReference[w=(0.00,0.0
+  Vivify saber chain saberNode: LeftSaber[w=(-0.20,0.20,0.00) l=(0.00,0.00,0.00)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- LeftSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00
+  Vivify saber chain initParent: LeftSaber[w=(-0.20,0.20,0.00) l=(0.00,0.00,0.00)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- LeftSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.0
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfdb7 stereoMode=3 multipassSetting=false pos=(0.01,0.69,-0.01) fwd=(0.12,0.00,0.99)
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797354850 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x28
+thread 24539 'UnityMain'
+pc 0x76e329ed90  lr 0x76e32a2794  sp 0x787b7f9e90  fp 0x787b7f9eb0
+backtrace:
+  #00 pc 0x76e329ed90  libnoodleextensions.so +0x13dd90
+  #01 lr 0x76e32a2794  libnoodleextensions.so +0x141794
+  #02 fp 0x76e32a1744  libnoodleextensions.so +0x140744 (_ZN16NoodleExtensions26NoodleMovementDataProvider10InitObjectEPN15GlobalNamespace17BeatmapObjectDataE +0x140)
+  #03 fp 0x76e3353f7c  libnoodleextensions.so +0x1f2f7c
+  #04 fp 0x76e3354584  libnoodleextensions.so +0x1f3584
+  #05 fp 0x7819405b10  libil2cpp.so +0x5d21b10
+  #06 fp 0x78193f5398  libil2cpp.so +0x5d11398
+  #07 fp 0x7816bb7a68  libil2cpp.so +0x34d3a68
+  #08 fp 0x76e478a11c  libcustom-json-data.so +0x17911c
+  #09 fp 0x76e47891b4  libcustom-json-data.so +0x1781b4
+  #10 fp 0x76e4798444  libcustom-json-data.so +0x187444
+  #11 fp 0x76db5b6844  libtracks.so +0x15f844
+  #12 fp 0x76e70b5b30  libchroma.so +0x227b30
+  #13 fp 0x76e70eeafc  libchroma.so +0x260afc
+  #14 fp 0x76e32cb6e0  libnoodleextensions.so +0x16a6e0
+  #15 fp 0x7816bb7af4  libil2cpp.so +0x34d3af4
+  #16 fp 0x7816bb7a68  libil2cpp.so +0x34d3a68
+  #17 fp 0x78c9a1b69c  libgame.so +0x1969c (_Z8MainLoopP11android_app +0x40)
+  #18 fp 0x78c9a1b748  libgame.so +0x19748 (android_main +0x78)
+  #19 fp 0x78c9a23920  libgame.so +0x21920
+  #20 fp 0x79bd73d470  libc.so +0x138470
+  #21 fp 0x79bd6d5334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(-2.84,1.07,2.41) fwd=(0.98,0.20,-0.10)
+  Vivify separate-eye prototype: keeping normal frame: the game's post-processing pass is not running (bloom/post-processing off)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.00,1.06,0.01) fwd=(0.03,0.09,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.00,1.07,0.01) fwd=(0.06,0.19,0.98)
+  Vivify Send Logs: upload attempt 2/4 failed (http 502, curl 0); retrying in 12 s
+  Vivify: not loaded: custom-json-data. Vivify maps need them; for Beat Saber 1.45.3 install the ports from the Vivify Quest release (custom-json-data.qmod, Tracks.qmod, NoodleExtensions.qmod)
+  Vivify: the game uses STEREO_MULTIVIEW_ON (137 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a47 (Breezer - Jan Ilavsky)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=true geometryEffects=true 
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a47 (Breezer - Jan Ilavsky)/bundleAndroid2021.vivify' ok (SHA-256 3a515bde1cf40072, 22 ms)
+  Vivify bundle selection: using local Android bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a47 (Breezer - Jan Ilavsky)/bundleAndroid2021.vivify'
+  Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a47 (Breezer - Jan Ilavsky)/ExpertLawless.dat' at condition 760
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a47 (Breezer - Jan Ilavsky)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify separate-eye prototype: keeping normal frame: the game's post-processing pass is not running (bloom/post-processing off)
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a47 (Breezer - Jan Ilavsky)/bundleAndroid2021.vivify'
+  Vivify depth copy: PC 2D material=true PC array-slice material=true native slice binding=false
+  Vivify material: context=bundle-load asset=assets/shader/imagpaste.mat material='imagpaste' shader='Hidden/ImagPaste' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shader/staticnotearrow.mat material='staticnotearrow' shader='BeatSaber/StaticNoteArrow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shader/staticnotebody.mat material='staticnotebody' shader='BeatSaber/StaticNoteBody' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shader/vhs.mat material='vhs' shader='BeatSaber/VHS' supported=true internalError=false
+  Vivify Projector interface: managedType=false nativeGetMaterial=false nativeSetMaterial=false
+  Vivify: play button blocked by Vivify ("Preparing shaders 0/17...")
+  Vivify: preparing the shaders of 17 material(s) before play ('/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a47 (Breezer - Jan Ilavsky)/bundleAndroid2021.vivify')
+  Vivify: shaders of 17 material(s) prepared in 0.1s
+  Vivify shader preparation: 46 pass bind attempt(s), 0 non-binding/exception result(s), including non-draw passes; compilation is not pixel validation
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify Send Logs: upload attempt 3/4 failed (http 502, curl 0); retrying in 30 s
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a47 (Breezer - Jan Ilavsky)/bundleAndroid2021.vivify' -> not needed
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify saber chain modelNode(smc): RightBasicSaberModel[w=(0.21,0.14,0.13) l=(0.00,0.00,0.00)] <- RightSaber[w=(0.21,0.14,0.13) l=(0.01,-0.06,0.13)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- RightSaberTrailReference[w=(0.00,0.
+  Vivify saber chain saberNode: RightSaber[w=(0.21,0.14,0.13) l=(0.01,-0.06,0.13)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- RightSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.0
+  Vivify saber chain initParent: RightSaber[w=(0.21,0.14,0.13) l=(0.01,-0.06,0.13)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- RightSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.
+  Vivify saber chain modelNode(smc): LeftBasicSaberModel[w=(-0.20,0.20,0.00) l=(0.00,0.00,0.00)] <- LeftSaber[w=(-0.20,0.20,0.00) l=(0.00,0.00,0.00)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- LeftSaberTrailReference[w=(0.00,0.0
+  Vivify saber chain saberNode: LeftSaber[w=(-0.20,0.20,0.00) l=(0.00,0.00,0.00)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- LeftSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00
+  Vivify saber chain initParent: LeftSaber[w=(-0.20,0.20,0.00) l=(0.00,0.00,0.00)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- LeftSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.0
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfdb7 stereoMode=3 multipassSetting=false pos=(-0.00,1.06,0.01) fwd=(-0.07,0.13,0.99)
+=== end ===
+
+=== Vivify 0.16.11 native crash at 1797473542 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x793c4934dc
+thread 12633 'UnityMain'
+pc 0x79bd6cc6fc  lr 0x76906edff4  sp 0x792a44ca00  fp 0x792a44cdc0
+backtrace:
+  #00 pc 0x79bd6cc6fc  libc.so +0xc76fc
+  #01 lr 0x76906edff4  libmpex.so +0x23dff4
+  #02 fp 0x7690645b90  libmpex.so +0x195b90
+  #03 fp 0x76906ecf74  libmpex.so +0x23cf74 (late_load +0xd70)
+  #04 fp 0x7928003b9c  libsl2.so +0x543b9c
+  #05 fp 0x78538fbfb4  libunity.so +0xab1fb4
+  #06 fp 0x79ced7a6c3
+  #07 fp 0x792a44df40
+last Vivify log lines (oldest first):
+  Installing hook: GameNoteController_Init to offset: 0x783b4f81d0
+  Installing hook: BombNoteController_Init to offset: 0x783b4f52d4
+  Installing hook: BurstSliderGameNoteController_Init to offset: 0x783b4f6668
+  Installing hook: NoteCutCoreEffectsSpawner_SpawnNoteCutEffect to offset: 0x783b598bb8
+  Installing hook: NoteDebris_Init to offset: 0x783b4fb2e8
+  Installing hook: CutoutEffect_SetCutout to offset: 0x783b58f144
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x783ba8f968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x783b3ed018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x783ba92e78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x783ba929f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x783ba93bb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x783ba93f2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x783ba937f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x783b54237c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x783b54258c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x783b542658
+  Installing hook: VRCenterAdjust_Update to offset: 0x783b542560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x783b5423e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x783b5424a4
+  Installing hook: PauseController_Pause to offset: 0x783b5b47ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x783b5bec54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x783b5bf734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x783b5bf094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x783b5bed88
+  Installing hook: GamePause_Resume to offset: 0x783b5ba178
+  Installing hook: Recorder_InstallBindings to offset: 0x783b603294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x783b5f78b8
+  Installing hook: Recorder_SpawnNote to offset: 0x783b4ee928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x783b4eddec
+  Installing hook: Recorder_NoteWasCut to offset: 0x783b4efde4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x783b5fd44c
+  Installing hook: Recorder_ScoreStart to offset: 0x783b5fd038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x783a0c0db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x783a0c1690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x783b4f0ae0
+  Installing hook: Recorder_ShowPause to offset: 0x783b5bec54
+  Installing hook: Recorder_Resume to offset: 0x783b5bf76c
+  Installing hook: Recorder_Finish to offset: 0x783b54e1dc
+  Vivify: loaded mods (41): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  .1.13, MetaCore 1.6.3, Hollywood 1.2.2, Lapiz 0.2.23, SongCore 1.1.26, BetterSongSearch 2.2.13, ModifiersCoreQuest 0.1.0, MultiplayerCore 1.6.7, Play3rdPer 0.14.8, CustomJSONData 0.24.5, Tracks 2.5.4, Vivify 0.16.11, PlaylistCore 1.5.5, bl
+=== end ===
+
