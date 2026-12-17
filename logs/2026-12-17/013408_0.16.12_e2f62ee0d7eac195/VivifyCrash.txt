@@ -1,0 +1,56 @@
+=== Vivify 0.16.12 native crash at 1797471240 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x30
+thread 7924 'UnityMain'
+pc 0x74ff9de6a0  lr 0x74ffa730e0  sp 0x76d6c2df80  fp 0x76d6c2dfc0
+backtrace:
+  #00 pc 0x74ff9de6a0  libscorepercentage.so +0x13c6a0
+  #01 lr 0x74ffa730e0  libscorepercentage.so +0x1d10e0
+  #02 fp 0x74ffa73fe0  libscorepercentage.so +0x1d1fe0
+  #03 fp 0x74ffa275d0  libscorepercentage.so +0x1855d0
+  #04 fp 0x76b9a0f840  libil2cpp.so +0x21ba840
+  #05 fp 0x76b9a0f78c  libil2cpp.so +0x21ba78c
+  #06 fp 0x76b99b1d28  libil2cpp.so +0x215cd28
+  #07 fp 0x76bb58752c  libil2cpp.so +0x3d3252c
+last Vivify log lines (oldest first):
+  Installing hook: GamePause_Resume to offset: 0x76bb400178
+  Installing hook: Recorder_InstallBindings to offset: 0x76bb449294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x76bb43d8b8
+  Installing hook: Recorder_SpawnNote to offset: 0x76bb334928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x76bb333dec
+  Installing hook: Recorder_NoteWasCut to offset: 0x76bb335de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x76bb44344c
+  Installing hook: Recorder_ScoreStart to offset: 0x76bb443038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x76b9f06db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x76b9f07690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x76bb336ae0
+  Installing hook: Recorder_ShowPause to offset: 0x76bb404c54
+  Installing hook: Recorder_Resume to offset: 0x76bb40576c
+  Installing hook: Recorder_Finish to offset: 0x76bb3941dc
+  Vivify: loaded mods (61): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  .1.13, MetaCore 1.6.3, Hollywood 1.2.2, imagecoverexpander 0.2.4, imager 0.1.0, Lapiz 0.2.23, menuvisualizers 0.1.0,  , transparency 0.1.1, tricksaberlite 0.1.1, SongCore 1.1.26, MultiplayerCore 1.6.7, BeatTogether 2.2.5, BetterHaptics 0.2
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 3 file part(s), 17 KB (logs/2026-12-17/012700_0.16.12_9c65d3e38df245be cd5a5e7; stored 3, deduplicated 0; 90897629 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.08,2.38,-0.23) fwd=(0.40,0.78,0.48)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.13,2.32,-0.18) fwd=(0.05,0.02,1.00)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(0.03,2.22,0.01) fwd=(0.18,-0.75,0.63)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.03,2.34,0.03) fwd=(0.49,0.12,0.86)
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-Get Down-Normal-Standard-54A2BF759FEC92914FEE8A3AEB060E0D8A93B6AE-1797470935.bsor (5876 frames, 261 notes, 0 walls, 1 pauses)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; install them from your mod manager
+  Vivify: the game uses STEREO_MULTIVIEW_ON (61 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4cce7 (Dragon Smash Goblin - CyphFrix)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4cce7 (Dragon Smash Goblin - CyphFrix)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4cce7 (Dragon Smash Goblin - CyphFrix)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(0.04,2.31,-0.04) fwd=(0.37,-0.16,0.92)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.02,2.32,-0.07) fwd=(-0.05,0.03,1.00)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4cce7 (Dragon Smash Goblin - CyphFrix)' isCustom=true hasDetails=true
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-99 Luftballons-Normal-Standard-7641EBC043A1C3431F9981FAF2E82B7E8FC24F12-1797471172.bsor (2805 frames, 45 notes, 0 walls, 1 pauses)
+  Vivify replay recorder: recording this level
+=== end ===
+
