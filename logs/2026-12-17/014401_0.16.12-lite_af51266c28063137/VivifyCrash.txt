@@ -1,0 +1,74 @@
+=== Vivify 0.16.12 native crash at 1797471825 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27d400003594
+thread 13757 'UnityMain'
+pc 0x7c1cd399d8  lr 0x7c1cd399a8  sp 0x7a92c58960  fp 0x7a92c58a00
+backtrace:
+  #00 pc 0x7c1cd399d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x7c1cd399a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7a9f4d8c64  libmetacore.so +0xcdc64
+  #03 fp 0x7b031d155c  libsl2.so +0x4fb55c
+  #04 fp 0x7b031d0e74  libsl2.so +0x4fae74
+  #05 fp 0x7b031d0d48  libsl2.so +0x4fad48
+  #06 fp 0x7b031d0ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x7a9a3e2948  libseasonalthemes.so +0x171948
+  #08 fp 0x7a7b139840  libil2cpp.so +0x21ba840
+  #09 fp 0x7a7b13978c  libil2cpp.so +0x21ba78c
+  #10 fp 0x78c042d1fc  libplaylistcore.so +0x2291fc
+  #11 fp 0x78c0429d30  libplaylistcore.so +0x225d30 (_ZN42Hook_LevelCollectionViewController_SetData42hook_LevelCollectionViewController_SetDataEPN15GlobalNamespace29LevelCollectionViewControllerE6ArrayWIPNS0_12BeatmapLevelEP5ArrayIS5_EE13StringWrapperIPN6System6StringEEPN11UnityEngine6SpriteEbbPNSF_10GameObjectE +0x280)
+  #12 fp 0x78c04aee44  libplaylistcore.so +0x2aae44
+  #13 fp 0x7a7cadc048  libil2cpp.so +0x3b5d048
+  #14 fp 0x7a7b13978c  libil2cpp.so +0x21ba78c
+  #15 fp 0x7908efb040  libRecentlyPlayed.so +0xcd040
+  #16 fp 0x7908efa418  libRecentlyPlayed.so +0xcc418
+  #17 fp 0x7908f67918  libRecentlyPlayed.so +0x139918
+  #18 fp 0x791b3cfe54  libsongcore.so +0x3cde54
+  #19 fp 0x7a7b139840  libil2cpp.so +0x21ba840
+  #20 fp 0x7a7b13978c  libil2cpp.so +0x21ba78c
+  #21 fp 0x7908ef9a60  libRecentlyPlayed.so +0xcba60
+  #22 fp 0x7908f687bc  libRecentlyPlayed.so +0x13a7bc
+  #23 fp 0x7a7b2040c8  libil2cpp.so +0x22850c8
+  #24 fp 0x7a7b219df0  libil2cpp.so +0x229adf0
+  #25 fp 0x7a7b13978c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify sync: registered 'White Outline Note Debris(Clone)' with 0 video / 0 animator / 1 particle component(s), startTime=257.78018
+  Vivify custom event: type='AssignObjectPrefab' time=257.7931 songTime=257.79846
+  Vivify AssignObjectPrefab: objectType='colorNotes' kind=0 asset='assets/aether/prefabs/custom objects/terrain note.prefab' tracks=1 additive=false saberType=-
+  Vivify AssignObjectPrefab: objectType='colorNotes' kind=1 asset='assets/aether/prefabs/custom objects/terrain note dot.prefab' tracks=1 additive=false saberType=-
+  Vivify AssignObjectPrefab: objectType='colorNotes' kind=2 asset='assets/aether/prefabs/custom objects/terrain note debris.prefab' tracks=1 additive=false saberType=-
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=5
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=5
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=5
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=5
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=5
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=5
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=5
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=5
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=5
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=5
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify custom event: type='DestroyObject' time=271.86206 songTime=271.96417
+  Vivify DestroyObject: destroying live prefab id='prefab_outro_2'
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.00,1.53,0.04) fwd=(-0.05,0.39,0.92)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify level end: level ended (quit or finished)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=6 synced=6 secondaryCameras=0 declaredTextures=0 assets=37
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+=== end ===
+
