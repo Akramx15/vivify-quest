@@ -1,0 +1,56 @@
+=== Vivify 0.16.12 native crash at 1797549991 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x7838d8b000
+thread 27952 'UnityMain'
+pc 0x7900b6d430  lr 0x7900b6d348  sp 0x7900a21c00  fp 0x7900a21c00
+backtrace:
+  #00 pc 0x7900b6d430  libbeatsaber-hook.so +0x67430 (findPattern +0x140)
+  #01 lr 0x7900b6d348  libbeatsaber-hook.so +0x67348 (findPattern +0x58)
+  #02 fp 0x7655fb92cc  libreplay4vivify.so +0x3422cc
+  #03 fp 0x7655fbbfb0  libreplay4vivify.so +0x344fb0 (late_load +0xf4)
+  #04 fp 0x78999fcb9c  libsl2.so +0x543b9c
+  #05 fp 0x7837abefb4  libunity.so +0xab1fb4
+  #06 fp 0x79a57ec6c3
+  #07 fp 0x7900a22f40
+last Vivify log lines (oldest first):
+  Installing hook: BombNoteController_Init to offset: 0x781a9b82d4
+  Installing hook: BurstSliderGameNoteController_Init to offset: 0x781a9b9668
+  Installing hook: NoteCutCoreEffectsSpawner_SpawnNoteCutEffect to offset: 0x781aa5bbb8
+  Installing hook: NoteDebris_Init to offset: 0x781a9be2e8
+  Installing hook: CutoutEffect_SetCutout to offset: 0x781aa52144
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x781af52968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x781a8b0018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x781af55e78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x781af559f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x781af56bb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x781af56f2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x781af567f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x781aa0537c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x781aa0558c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x781aa05658
+  Installing hook: VRCenterAdjust_Update to offset: 0x781aa05560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x781aa053e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x781aa054a4
+  Installing hook: PauseController_Pause to offset: 0x781aa777ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x781aa81c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x781aa82734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x781aa82094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x781aa81d88
+  Installing hook: GamePause_Resume to offset: 0x781aa7d178
+  Installing hook: Recorder_InstallBindings to offset: 0x781aac6294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x781aaba8b8
+  Installing hook: Recorder_SpawnNote to offset: 0x781a9b1928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x781a9b0dec
+  Installing hook: Recorder_NoteWasCut to offset: 0x781a9b2de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x781aac044c
+  Installing hook: Recorder_ScoreStart to offset: 0x781aac0038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x7819583db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x7819584690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x781a9b3ae0
+  Installing hook: Recorder_ShowPause to offset: 0x781aa81c54
+  Installing hook: Recorder_Resume to offset: 0x781aa8276c
+  Installing hook: Recorder_Finish to offset: 0x781aa111dc
+  Vivify: loaded mods (46): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  graphicstweaks 0.1.13, MetaCore 1.6.3, Hollywood 1.2.2, Lapiz 0.2.23, LiteralFix 0.1.1, BetterHaptics 0.2.2, SongCore 1.1.26, BetterSongSearch 2.2.13, IntroSkip 1.2.2, ModifiersCoreQuest 0.1.0, RecentlyPlayed 1.0.0, CustomJSONData 0.24.5, 
+  Vivify: Replay and Replay4Vivify are both installed and both load; replays can render wrong. 'Replace Replay With Replay4Vivify' in Vivify's Maintenance settings keeps only Replay4Vivify
+=== end ===
+
