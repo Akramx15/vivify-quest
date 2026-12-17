@@ -1,0 +1,64 @@
+=== Vivify 0.16.12 native crash at 1797469569 (seconds since 1970) ===
+SIGBUS (bad memory access), code 1, fault address 0x735f487557
+thread 11143 'UnityMain'
+pc 0x735f487557  lr 0x735f8f7a00  sp 0x7357d00320  fp 0x7357d00410
+backtrace:
+  #00 pc 0x735f487557  libunity.so +0x247557
+  #01 lr 0x735f8f7a00  libunity.so +0x6b7a00
+  #02 fp 0x7359ec378c  libil2cpp.so +0x21ba78c
+  #03 fp 0x7363581eb4  libslicevisualizer.so +0x172eb4
+  #04 fp 0x7363581830  libslicevisualizer.so +0x172830 (_Z11CreateImagePN11UnityEngine9TransformEPNS_6SpriteENSt6__ndk112basic_stringIcNS4_11char_traitsIcEENS4_9allocatorIcEEEE +0xc8)
+  #05 fp 0x7363586958  libslicevisualizer.so +0x177958 (_Z17CreateSliceVisualRNSt6__ndk16vectorI5SliceNS_9allocatorIS1_EEEEN15GlobalNamespace9ColorTypeENS6_16NoteCutDirectionEfffff +0x330)
+  #06 fp 0x73635881a4  libslicevisualizer.so +0x1791a4 (_Z11CreateSliceRN15GlobalNamespace11NoteCutInfoE +0x528)
+  #07 fp 0x7363515b1c  libslicevisualizer.so +0x106b1c (_ZN39Hook_NoteController_SendNoteWasCutEvent39hook_NoteController_SendNoteWasCutEventEPN15GlobalNamespace14NoteControllerE5ByRefINS0_11NoteCutInfoEE +0x168)
+  #08 fp 0x736357d6f4  libslicevisualizer.so +0x16e6f4
+  #09 fp 0x71952c7530  libnoodleextensions.so +0x258530 (_ZN51Hook_NoteController_SendNoteWasCutEvent_LinkedNotes51hook_NoteController_SendNoteWasCutEvent_LinkedNotesEPN15GlobalNamespace14NoteControllerE5ByRefINS0_11NoteCutInfoEE +0x44)
+  #10 fp 0x71952c70bc  libnoodleextensions.so +0x2580bc
+  #11 fp 0x735b7f2dd8  libil2cpp.so +0x3ae9dd8
+  #12 fp 0x718ffa4ebc  libreplay.so +0x32cebc
+  #13 fp 0x718d57015c  libscoresaber.so +0x43215c
+  #14 fp 0x735b8f33b4  libil2cpp.so +0x3bea3b4
+  #15 fp 0x7359ec378c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Installing hook: PauseController_Pause to offset: 0x735b8ae7ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x735b8b8c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x735b8b9734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x735b8b9094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x735b8b8d88
+  Installing hook: GamePause_Resume to offset: 0x735b8b4178
+  Vivify: loaded mods (45): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  .1.13, MetaCore 1.6.3, Hollywood 1.2.2, Lapiz 0.2.23, slicevisualizer 6.3.0, transparency 0.1.1, SongCore 1.1.26, BetterSongSearch 2.2.13, ModifiersCoreQuest 0.1.0, CustomJSONData 0.24.5, Tracks 2.5.4, Vivify 0.16.12, PlaylistCore 1.5.5, b
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 4 file part(s), 67 KB (logs/2026-12-17/004717_0.16.12-lite_876d88369adb96e7 407383f; stored 4, deduplicated 0; 90897629 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.00,1.27,0.02) fwd=(0.04,-0.12,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.28,0.03) fwd=(0.02,-0.08,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.00,1.28,0.03) fwd=(0.03,-0.08,1.00)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; install them from your mod manager
+  Vivify: the game uses STEREO_MULTIVIEW_ON (60 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/32693 (The Phoenix - Bytrius)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/17d7e (C18H27NO3 - Mawntee)' isCustom=true hasDetails=true
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.00,1.28,0.00) fwd=(-0.00,-0.01,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.00,1.28,-0.02) fwd=(0.02,-0.05,1.00)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.01,1.21,0.02) fwd=(0.08,-0.67,0.74)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.01,1.19,0.04) fwd=(-0.08,-0.78,0.62)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.28,0.02) fwd=(0.06,-0.04,1.00)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.01,1.28,0.07) fwd=(-0.00,-0.03,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.00,1.32,-0.02) fwd=(-0.03,0.48,0.88)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.01,1.25,0.12) fwd=(-0.04,-0.21,0.98)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.29,0.02) fwd=(-0.23,-0.03,0.97)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.01,1.29,0.01) fwd=(0.02,-0.01,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.02,1.24,0.04) fwd=(0.23,-0.42,0.88)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.03,1.29,0.06) fwd=(0.05,0.10,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.00,1.26,0.03) fwd=(-0.03,-0.17,0.99)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/170bc (nerfthemediums epic vibro test chart - nerfthemedium)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/16a7a (Vibro Dive - salty)' isCustom=true hasDetails=true
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.01,1.26,0.01) fwd=(-0.01,-0.09,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.08,1.26,0.00) fwd=(0.04,-0.18,0.98)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.00,1.26,0.00) fwd=(0.01,-0.13,0.99)
+=== end ===
+
