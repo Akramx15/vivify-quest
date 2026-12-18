@@ -1,0 +1,57 @@
+=== Vivify 0.16.12 native crash at 1797623181 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x73753c2d20
+thread 6884 'UnityMain'
+pc 0x73f84fb53c  lr 0x7091104614  sp 0x727197f9e0  fp 0x727197fda0
+backtrace:
+  #00 pc 0x73f84fb53c  libc.so +0xc653c
+  #01 lr 0x7091104614  libnoodleextensions.so +0x2a5614
+  #02 fp 0x70910592d0  libnoodleextensions.so +0x1fa2d0 (_Z37InstallNoteCutSoundEffectManagerHooksv +0x234)
+  #03 fp 0x70910fe1ec  libnoodleextensions.so +0x29f1ec (_Z21InstallAndRegisterAllv +0x1b8)
+  #04 fp 0x7091103e34  libnoodleextensions.so +0x2a4e34 (late_load +0x98)
+  #05 fp 0x72e5965b9c  libsl2.so +0x543b9c
+  #06 fp 0x7278ccefb4  libunity.so +0xab1fb4
+  #07 fp 0x7401af56c3
+  #08 fp 0x7271980f40
+last Vivify log lines (oldest first):
+  Installing hook: NoteCutCoreEffectsSpawner_SpawnNoteCutEffect to offset: 0x7275510bb8
+  Installing hook: NoteDebris_Init to offset: 0x72754732e8
+  Installing hook: CutoutEffect_SetCutout to offset: 0x7275507144
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x7275a07968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x7275365018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x7275a0ae78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x7275a0a9f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x7275a0bbb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x7275a0bf2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x7275a0b7f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x72754ba37c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x72754ba58c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x72754ba658
+  Installing hook: VRCenterAdjust_Update to offset: 0x72754ba560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x72754ba3e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x72754ba4a4
+  Installing hook: PauseController_Pause to offset: 0x727552c7ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x7275536c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x7275537734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x7275537094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x7275536d88
+  Installing hook: GamePause_Resume to offset: 0x7275532178
+  Installing hook: Recorder_InstallBindings to offset: 0x727557b294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x727556f8b8
+  Installing hook: Recorder_SpawnNote to offset: 0x7275466928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x7275465dec
+  Installing hook: Recorder_NoteWasCut to offset: 0x7275467de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x727557544c
+  Installing hook: Recorder_ScoreStart to offset: 0x7275575038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x7274038db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x7274039690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x7275468ae0
+  Installing hook: Recorder_ShowPause to offset: 0x7275536c54
+  Installing hook: Recorder_Resume to offset: 0x727553776c
+  Installing hook: Recorder_Finish to offset: 0x72754c61dc
+  Vivify: loaded mods (73): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  o 0.0.0, FakeId 0.1.9, sslocalization 0.7.0, BSML 0.4.55, Loqolizer 0.7.2, MetaCore 1.6.3, SqoreToggler 0.7.0, CrashReporter 0.2.0, datakeeper 0.2.5, graphicstweaks 0.1.13, Hollywood 1.2.2, imagecoverexpander 0.2.4, imager 0.1.0, Lapiz 0.2
+  QuickRestart 1.0.2, Replay 0.5.2, scorepercentage 3.3.4, slicedetails 2.1.3, songchartvisualizer 1.1.3, SongDownloader 0.8.8, Transitions 1.2.3, unicode 0.1.7, vainsabers 0.0.5
+  Vivify Send Logs: uploaded 3 file part(s), 19 KB (logs/2026-12-18/194617_0.16.12_df02c910ea94c765 e35e71c; stored 3, deduplicated 0; 98627354 bytes saved cumulatively
+  )
+=== end ===
+
