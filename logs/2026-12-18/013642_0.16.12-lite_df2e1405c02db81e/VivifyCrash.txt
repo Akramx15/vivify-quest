@@ -1,0 +1,58 @@
+=== Vivify 0.16.12 native crash at 1797557792 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x280e0000254c
+thread 9582 'UnityMain'
+pc 0x72653689d8  lr 0x72653689a8  sp 0x710074bdc0  fp 0x710074be60
+backtrace:
+  #00 pc 0x72653689d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x72653689a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7104f18c64  libmetacore.so +0xcdc64
+  #03 fp 0x70f8cd9114  libil2cpp.so +0x2226114 (_ZSt14get_unexpectedv +0x0)
+  #04 fp 0x70f8cd9264  libil2cpp.so +0x2226264
+  #05 fp 0x715d19ed48  libsl2.so +0x4fad48
+  #06 fp 0x715d19ece8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x6f4a631fd8  libVivify.so +0x38bfd8
+  #08 fp 0x70f8c6d840  libil2cpp.so +0x21ba840
+  #09 fp 0x70f8c6d78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Installing hook: VRCenterAdjust_Update to offset: 0x70fa5e6560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x70fa5e63e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x70fa5e64a4
+  Installing hook: PauseController_Pause to offset: 0x70fa6587ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x70fa662c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x70fa663734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x70fa663094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x70fa662d88
+  Installing hook: GamePause_Resume to offset: 0x70fa65e178
+  Vivify: loaded mods (45): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  .1.13, MetaCore 1.6.3, Hollywood 1.2.2, Lapiz 0.2.23, slicevisualizer 6.3.0, transparency 0.1.1, AccSaberQLite 1.0.3, SongCore 1.1.26, BetterSongSearch 2.2.13, ModifiersCoreQuest 0.1.0, CustomJSONData 0.24.5, Tracks 2.5.4, Vivify 0.16.12, 
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 4 file part(s), 33 KB (logs/2026-12-18/013408_0.16.12-lite_8e3d0df82b445dc4 4a9e0c5; stored 4, deduplicated 0; 97668533 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.03,1.26,0.01) fwd=(0.01,-0.02,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.00,1.27,-0.01) fwd=(0.00,0.03,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.27,0.00) fwd=(-0.03,0.02,1.00)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; install them from your mod manager
+  Vivify: the game uses STEREO_MULTIVIEW_ON (60 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/444bd (Omg 115 - OozVR)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/d53c (Doppelganger - Aeroluna)' isCustom=true hasDetails=true
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.02,1.02,0.22) fwd=(0.02,-0.88,0.47)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.28,-0.00) fwd=(-0.04,0.13,0.99)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4cf62 (DELETE IT ALL - Mawntee)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/32693 (The Phoenix - Bytrius)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/363bc (3 seconds of impossible vibro - me)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4e8d (Centipede (VISUAL) - NiceToMeetYou)' isCustom=true hasDetails=true
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.01,1.27,0.04) fwd=(0.12,0.05,0.99)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.01,1.27,0.03) fwd=(-0.07,-0.00,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.26,0.02) fwd=(0.03,-0.05,1.00)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4eba0 (Shiawase VIP - UglyApe)' isCustom=true hasDetails=true
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.02,1.26,0.05) fwd=(-0.04,-0.14,0.99)
+=== end ===
+
