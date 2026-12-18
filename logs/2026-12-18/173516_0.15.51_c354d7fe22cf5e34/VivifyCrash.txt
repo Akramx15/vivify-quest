@@ -1,0 +1,61 @@
+=== Vivify 0.15.51 native crash at 1797615309 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x302e312e30
+thread 7223 'AssetGarbageCol'
+pc 0x74a935f520  lr 0x74a935f2a0  sp 0x74c0156eb0  fp 0x74c0156f60
+backtrace:
+  #00 pc 0x74a935f520  libil2cpp.so +0x2154520
+  #01 lr 0x74a935f2a0  libil2cpp.so +0x21542a0
+  #02 fp 0x74dbf4c18c  libcustom-types.so +0x2ff18c
+  #03 fp 0x74a935f148  libil2cpp.so +0x2154148
+  #04 fp 0x74a935f148  libil2cpp.so +0x2154148
+  #05 fp 0x74a935f148  libil2cpp.so +0x2154148
+  #06 fp 0x74a935f148  libil2cpp.so +0x2154148
+  #07 fp 0x74a935f148  libil2cpp.so +0x2154148
+  #08 fp 0x74a935f148  libil2cpp.so +0x2154148
+  #09 fp 0x74a935f148  libil2cpp.so +0x2154148
+  #10 fp 0x74a935f148  libil2cpp.so +0x2154148
+  #11 fp 0x74a935f148  libil2cpp.so +0x2154148
+  #12 fp 0x763433a334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=true geometryEffects=false
+  Vivify bundle selection: using local Android bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51492 (Pompeii - RateGyro, MadChase, Pleo)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51492 (Pompeii - RateGyro, MadChase, Pleo)/bundleAndroid2021.vivify' -> not needed
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify bundle already preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51492 (Pompeii - RateGyro, MadChase, Pleo)/bundleAndroid2021.vivify'
+  Vivify replay recorder: not recording this level (the Replay mod is not installed)
+  Vivify saber chain modelNode(smc): CustomSaberAPI(Clone)[w=(0.20,0.23,0.05) l=(0.00,0.00,0.00)] <- RightSaber[w=(0.20,0.23,0.05) l=(0.00,0.03,0.05)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.
+  Vivify saber chain saberNode: RightSaber[w=(0.20,0.23,0.05) l=(0.00,0.03,0.05)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Origin[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Lo
+  Vivify saber chain initParent: RightSaber[w=(0.20,0.23,0.05) l=(0.00,0.03,0.05)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Origin[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- L
+  Vivify saber chain modelNode(smc): CustomSaberAPI(Clone)[w=(-0.20,0.23,0.05) l=(0.00,0.00,0.00)] <- LeftSaber[w=(-0.20,0.23,0.05) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=
+  Vivify saber chain saberNode: LeftSaber[w=(-0.20,0.23,0.05) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Origin[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- 
+  Vivify saber chain initParent: LeftSaber[w=(-0.20,0.23,0.05) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Origin[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <-
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bff37 stereoMode=3 multipassSetting=false pos=(-0.11,1.62,0.02) fwd=(0.49,-0.07,0.87)
+  Vivify main camera cullingMask is now 0x3d3bff37
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify PrepareBeatmap: v2=false customEvents=84 triggerTime=0 beatmapAD=true
+  Vivify graphics: api=OpenGLES3 (11) shaderLevel=50 (SM5.0) geometryShaderStagePossible=true gpu='Adreno (TM) 740'
+  Vivify platform: os='Android OS 14 / API-34 (UP1A.231005.007.A1/4183210024500610)' device='Oculus Quest 3S' gpu='Adreno (TM) 740' vendor='Qualcomm' api=11 stereoMode=3 xrOcclusionMesh=true supportsInstancing=true supportsR8=true supportsDe
+  Vivify bundle preloaded, rebuilding asset caches: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51492 (Pompeii - RateGyro, MadChase, Pleo)/bundleAndroid2021.vivify'
+  Vivify material: context=bundle-load asset=assets/pooods/trail.mat material='trail' shader='Hidden/Locked/.poiyomi/Poiyomi Pro/6ce60892ee0f76d4dbca6460bd36a367' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/pooods/tubestuff/eye/blit.mat material='blit' shader='Custom/blit/CloseEyesBlit' supported=true internalError=false
+  Vivify texture decode: scanned 16 material(s), replaced 0 unsupported texture reference(s) in 1ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify crash recovery: this map did not end cleanly last time, so it plays in recovery mode: unused assets unloaded, textures at half resolution, effects at 50% or less, skipping assets/pooods/tubestuff/eye/blit.mat. 'Forget Crash Recovery
+  Vivify visual check: Crash recovery mode: textures at half resolution, effect(s) skipped: assets/pooods/tubestuff/eye/blit.mat
+  Vivify SetRenderingSettings: resolved 'UnityEngine.QualitySettings::get_masterTextureLimit'
+  Vivify SetRenderingSettings: resolved 'UnityEngine.QualitySettings::set_masterTextureLimit'
+  Vivify SetRenderingSettings: resolved 'UnityEngine.QualitySettings::get_realtimeReflectionProbes'
+  Vivify SetRenderingSettings: resolved 'UnityEngine.QualitySettings::set_realtimeReflectionProbes'
+  Vivify: realtime reflection probes off for this level (crash recovery mode; the game had them off)
+  Vivify: 'Map Realtime Shadows' is on; the game's shadow quality is left as it is
+  Vivify preload prefab: asset='assets/pooods/synth.prefab' id='synth' instance=true
+  Vivify preload prefab: asset='assets/pooods/synth.prefab' id='synth' instance=true
+  Vivify preload prefab: asset='assets/pooods/synth.prefab' id='synth' instance=true
+  Vivify PreloadInstantiatePrefabs: 3 prefab event(s) preloaded
+  Vivify catch-up event: type='Blit' time=0
+  Vivify Blit skipped at time 0: 'assets/pooods/tubestuff/eye/blit.mat' was starting when this map last went down (crash recovery; 'Forget Crash Recovery' in the advanced settings brings it back)
+  Vivify catch-up event: type='SetMaterialProperty' time=0
+  Vivify catch-up: replayed 2 event(s) up to time=0
+  Vivify PrepareBeatmap done: assets=18 livePrefabs=0 preloadedPrefabs=3
+=== end ===
+
