@@ -1,6 +1,9 @@
 #include "VivifyTextureCameraBudget.hpp"
 
 #include <algorithm>
+#include <chrono>
+#include <cstdio>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -31,10 +34,40 @@ bool Quest2OrOlder() {
   return cached == 1;
 }
 
-// Cameras drawing every frame, and how many of the rest take a turn each frame.
-int Newest() { return Quest2OrOlder() ? 4 : 8; }
-int Rotating() { return Quest2OrOlder() ? 2 : 4; }
+// Cameras drawing every frame, and how many of the rest take a turn each frame
+// (0.17.1: Quest 2 from 4 and 2 to 3 and 1; it still went down on End Times).
+int Newest() { return Quest2OrOlder() ? 3 : 8; }
+int Rotating() { return Quest2OrOlder() ? 1 : 4; }
+// Past this many cameras on, the oldest stop taking turns and keep their last
+// picture: End Times reaches 314.
+int Participating() { return Quest2OrOlder() ? 32 : 96; }
 constexpr int kHalfSizeAbove = 16;
+
+// ---- memory (0.17.1) ---------------------------------------------------------
+// What Android has left and what the game holds, every 5 s of a level with
+// texture cameras: a Quest 2 crash left no sign of whether memory ran out.
+// Under kLowMemoryMb, the stopped cameras' textures are given up (their screens
+// go dark) before Android ends the game for memory.
+constexpr long kLowMemoryMb = 450;
+std::chrono::steady_clock::time_point gNextMemoryCheck{};
+long gLastLoggedRssMb = 0;
+bool gReleasedForMemory = false;
+
+long ReadKb(char const* path, char const* key) {
+  FILE* file = std::fopen(path, "r");
+  if (!file) return -1;
+  char line[256];
+  long value = -1;
+  size_t const keyLength = std::strlen(key);
+  while (std::fgets(line, sizeof line, file)) {
+    if (std::strncmp(line, key, keyLength) == 0) {
+      value = std::strtol(line + keyLength, nullptr, 10);
+      break;
+    }
+  }
+  std::fclose(file);
+  return value;
+}
 
 void HalveTexture(UnityEngine::Camera* camera) {
   auto* texture = camera->get_targetTexture().unsafePtr();
@@ -70,6 +103,34 @@ void Register(UnityEngine::Camera* camera) {
   }
 }
 
+void CheckMemory(std::vector<Entry>& cameras, std::vector<size_t> const& on, size_t frozen) {
+  auto const now = std::chrono::steady_clock::now();
+  if (now < gNextMemoryCheck) return;
+  gNextMemoryCheck = now + std::chrono::seconds(5);
+  long const availableMb = ReadKb("/proc/meminfo", "MemAvailable:") / 1024;
+  long const rssMb = ReadKb("/proc/self/status", "VmRSS:") / 1024;
+  if (availableMb < 0 || rssMb < 0) return;
+  bool const low = availableMb < 1200;
+  if (low || rssMb - gLastLoggedRssMb >= 200) {
+    gLastLoggedRssMb = rssMb;
+    PaperLogger.info("Vivify memory: {} MB available, game holds {} MB; {} texture camera(s) live", availableMb,
+                     rssMb, cameras.size());
+  }
+  if (availableMb >= kLowMemoryMb || gReleasedForMemory) return;
+  gReleasedForMemory = true;
+  int released = 0;
+  // The cameras that no longer take turns (the oldest), never the drawing ones.
+  for (size_t k = 0; k < frozen && k < on.size(); k++) {
+    auto* camera = cameras[on[k]].camera;
+    auto* texture = camera->get_targetTexture().unsafePtr();
+    if (!IsManagedAlive(texture) || !texture->IsCreated()) continue;
+    texture->Release();
+    released++;
+  }
+  PaperLogger.warn("Vivify memory: only {} MB left; gave up the textures of {} stopped map camera(s)", availableMb,
+                   released);
+}
+
 void Tick() {
   if (gCameras.empty()) return;
   // Give back last frame's, and forget destroyed cameras.
@@ -89,13 +150,19 @@ void Tick() {
   for (size_t i = 0; i < gCameras.size(); i++)
     if (gCameras[i].camera->get_enabled()) on.push_back(i);
   int const newest = Newest(), rotating = Rotating();
+  // The oldest past the participating limit stay off for good this frame.
+  size_t const frozen = on.size() > static_cast<size_t>(Participating())
+                            ? on.size() - static_cast<size_t>(Participating()) : 0;
+  CheckMemory(gCameras, on, frozen);
   if (static_cast<int>(on.size()) <= newest + rotating) return;
-  size_t const older = on.size() - static_cast<size_t>(newest);
+  size_t const older = on.size() - static_cast<size_t>(newest) - frozen;
   // The newest keep drawing; of the older ones, `rotating` take this frame.
   std::vector<bool> keep(on.size(), false);
-  for (size_t k = older; k < on.size(); k++) keep[k] = true;
-  for (int r = 0; r < rotating; r++) keep[(gRotation + static_cast<size_t>(r)) % older] = true;
-  gRotation = (gRotation + static_cast<size_t>(rotating)) % older;
+  for (size_t k = frozen + older; k < on.size(); k++) keep[k] = true;
+  if (older > 0) {
+    for (int r = 0; r < rotating; r++) keep[frozen + (gRotation + static_cast<size_t>(r)) % older] = true;
+    gRotation = (gRotation + static_cast<size_t>(rotating)) % older;
+  }
   for (size_t k = 0; k < on.size(); k++) {
     if (keep[k]) continue;
     auto& entry = gCameras[on[k]];
@@ -105,8 +172,9 @@ void Tick() {
   if (!gReported) {
     gReported = true;
     PaperLogger.info("Vivify map cameras: {} cameras render into textures; the newest {} draw every frame and the "
-                     "rest take turns, {} a frame (Quest 2: 4 and 2; others: 8 and 4)",
-                     on.size(), newest, rotating);
+                     "rest take turns, {} a frame; past {} the oldest keep their last picture (Quest 2: 3, 1, 32; "
+                     "others: 8, 4, 96)",
+                     on.size(), newest, rotating, Participating());
   }
 }
 
@@ -118,6 +186,9 @@ void Reset() {
                      gCameras.size(), gHalved);
   gCameras.clear();
   gRotation = 0;
+  gNextMemoryCheck = {};
+  gLastLoggedRssMb = 0;
+  gReleasedForMemory = false;
   gReported = false;
   gHalfReported = false;
   gHalved = 0;

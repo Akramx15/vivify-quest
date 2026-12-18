@@ -62,6 +62,8 @@ bool GetAutoOffReeSabersForMapSabers();
 // "Replace Replay With Replay4Vivify" (0.16.12).
 bool GetReplaceReplayWithReplay4Vivify();
 bool GetReeSabersTricksOnMapSabers();
+// "TFVVRH 1 (Meta Quest 2)" etc.: Vivify's display label for the headset (0.17.1).
+std::string DeviceLabel();
 // Accessibility (0.17.0).
 bool GetShowEpilepsyWarning();
 bool GetForceNativeRunway();

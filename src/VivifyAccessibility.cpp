@@ -15,7 +15,15 @@
 #include "VivifyCompat.hpp"
 #include "VivifyRuntimeInternal.hpp"
 #include "VivifyRuntime.hpp"
+#include "VivifySeparateEye.hpp"
 #include "UnityEngine/Time.hpp"
+#include "UnityEngine/Camera.hpp"
+#include "UnityEngine/Collider.hpp"
+#include "UnityEngine/Material.hpp"
+#include "UnityEngine/MeshRenderer.hpp"
+#include "UnityEngine/PrimitiveType.hpp"
+#include "UnityEngine/Renderer.hpp"
+#include "UnityEngine/Shader.hpp"
 #include "GlobalNamespace/StandardLevelDetailView.hpp"
 #include "UnityEngine/GameObject.hpp"
 #include "UnityEngine/Transform.hpp"
@@ -260,6 +268,99 @@ bool IsRunwayName(std::string_view name) {
          name == "PlayersPlaceShadow";
 }
 
+// Vivify's own runway (0.17.1). Turning the game's runway objects back on did
+// nothing to see on most maps: maps flatten their children, or draw their own
+// world over them (Lifelike's terrain). A plain platform under the player and
+// a track ahead, with light edges, is built on the player's play area (so it
+// stays under the player when a map moves them), on the Default layer, which
+// every main camera draws.
+SafePtrUnity<UnityEngine::GameObject> gOwnRunway;
+SafePtrUnity<UnityEngine::Material> gRunwayMaterial;
+SafePtrUnity<UnityEngine::Material> gRunwayEdgeMaterial;
+
+UnityEngine::Material* RunwayMaterial(UnityEngine::Color color) {
+  // The game's plain lit shader first; failing that, a copy of one of the
+  // game's environment materials, whose shader is certain to run here (not a
+  // mirror one, which draws only through the game's mirror renderer).
+  UnityEngine::Material* source = nullptr;
+  if (auto shader = UnityEngine::Shader::Find("Custom/SimpleLit"); IsManagedAlive(shader.unsafePtr())) {
+    auto* material = UnityEngine::Material::New_ctor(shader.unsafePtr());
+    if (IsManagedAlive(material)) {
+      for (auto const* name : {"_Color", "_BaseColor", "_MainColor", "_TintColor"})
+        if (material->HasProperty(name)) material->SetColor(name, color);
+      return material;
+    }
+  }
+  for (auto const& kept : gRunway) {
+    if (source || !IsManagedAlive(kept.transform)) continue;
+    auto renderers = kept.transform->GetComponentsInChildren<UnityEngine::Renderer*>(true);
+    for (int i = 0; renderers && i < renderers.size() && !source; i++)
+      if (IsManagedAlive(renderers[i]) && IsManagedAlive(renderers[i]->get_sharedMaterial().unsafePtr()) &&
+          ToStdString(renderers[i]->get_sharedMaterial()->get_shader()->get_name()).find("Mirror") == std::string::npos)
+        source = renderers[i]->get_sharedMaterial().unsafePtr();
+  }
+  if (!source) return nullptr;
+  auto* material = UnityEngine::Material::New_ctor(source);
+  if (!IsManagedAlive(material)) return nullptr;
+  for (auto const* name : {"_Color", "_BaseColor", "_MainColor", "_TintColor"})
+    if (material->HasProperty(name)) material->SetColor(name, color);
+  return material;
+}
+
+void AddBlock(UnityEngine::Transform* parent, UnityEngine::Material* material, UnityEngine::Vector3 position,
+              UnityEngine::Vector3 scale) {
+  auto block = UnityEngine::GameObject::CreatePrimitive(UnityEngine::PrimitiveType::Cube);
+  if (!IsManagedAlive(block.unsafePtr())) return;
+  if (auto collider = block->GetComponent<UnityEngine::Collider*>(); IsManagedAlive(collider))
+    UnityEngine::Object::Destroy(collider);
+  block->set_layer(0);
+  auto* transform = block->get_transform().unsafePtr();
+  transform->SetParent(parent, false);
+  transform->set_localPosition(position);
+  transform->set_localScale(scale);
+  if (auto renderer = block->GetComponent<UnityEngine::MeshRenderer*>(); IsManagedAlive(renderer)) {
+    renderer->set_sharedMaterial(material);
+    renderer->set_shadowCastingMode(UnityEngine::Rendering::ShadowCastingMode::Off);
+  }
+}
+
+void BuildOwnRunway() {
+  if (gOwnRunway) return;
+  auto* camera = UnityEngine::Camera::get_main().unsafePtr();
+  if (!IsManagedAlive(camera)) return;
+  auto parent = camera->get_transform()->get_parent();
+  if (!IsManagedAlive(parent.unsafePtr())) return;
+  if (!gRunwayMaterial) gRunwayMaterial = RunwayMaterial(UnityEngine::Color(0.06f, 0.06f, 0.08f, 1.0f));
+  if (!gRunwayEdgeMaterial) gRunwayEdgeMaterial = RunwayMaterial(UnityEngine::Color(0.55f, 0.6f, 0.7f, 1.0f));
+  if (!gRunwayMaterial || !gRunwayEdgeMaterial) {
+    PaperLogger.warn("Vivify vertigo: no material to draw the runway with");
+    return;
+  }
+  auto* root = UnityEngine::GameObject::New_ctor("VivifyVertigoRunway");
+  root->set_layer(0);
+  auto* transform = root->get_transform().unsafePtr();
+  transform->SetParent(parent.unsafePtr(), false);
+  transform->set_localPosition(UnityEngine::Vector3(0.0f, -0.02f, 0.0f));
+  transform->set_localRotation(UnityEngine::Quaternion::get_identity());
+  auto* floor = gRunwayMaterial.ptr();
+  auto* edge = gRunwayEdgeMaterial.ptr();
+  // The platform the player stands on, 2 x 1.5 m, with a light rim.
+  AddBlock(transform, floor, {0.0f, 0.0f, 0.0f}, {2.0f, 0.04f, 1.5f});
+  AddBlock(transform, edge, {0.0f, 0.005f, 0.75f}, {2.0f, 0.04f, 0.03f});
+  AddBlock(transform, edge, {0.0f, 0.005f, -0.75f}, {2.0f, 0.04f, 0.03f});
+  AddBlock(transform, edge, {1.0f, 0.005f, 0.0f}, {0.03f, 0.04f, 1.5f});
+  AddBlock(transform, edge, {-1.0f, 0.005f, 0.0f}, {0.03f, 0.04f, 1.5f});
+  // The track ahead, four lanes wide, out to 40 m, with its two edges.
+  AddBlock(transform, floor, {0.0f, -0.01f, 21.0f}, {2.4f, 0.04f, 40.0f});
+  AddBlock(transform, edge, {1.2f, 0.0f, 21.0f}, {0.03f, 0.04f, 40.0f});
+  AddBlock(transform, edge, {-1.2f, 0.0f, 21.0f}, {0.03f, 0.04f, 40.0f});
+  gOwnRunway = root;
+  // The Separate-Eye Renderer draws only renderers it knows.
+  SeparateEye::RememberRenderers(root);
+  PaperLogger.info("Vivify vertigo: drew a runway under the player ({} material)",
+                   ToStdString(floor->get_shader()->get_name()));
+}
+
 void KeepRunway() {
   float const now = UnityEngine::Time::get_unscaledTime();
   if (now < gNextRunwayCheck) return;
@@ -294,6 +395,8 @@ void KeepRunway() {
     if (changed && gRunwayRestored++ < 10)
       PaperLogger.info("Vivify vertigo: '{}' was hidden by the map; shown again", ToStdString(gameObject->get_name()));
   }
+  BuildOwnRunway();
+  if (gOwnRunway && !gOwnRunway->get_activeSelf()) gOwnRunway->SetActive(true);
 }
 
 // ---- Vertigo: refresh rate (OVRPlugin, both game versions) -------------------
@@ -367,6 +470,8 @@ void LevelFrame() {
 
 void LevelEnded() {
   RestoreRefreshRate();
+  if (gOwnRunway) UnityEngine::Object::Destroy(gOwnRunway.ptr());
+  gOwnRunway = nullptr;
   gRunway.clear();
   gRunwaySearched = false;
   gNextRunwayCheck = 0.0f;

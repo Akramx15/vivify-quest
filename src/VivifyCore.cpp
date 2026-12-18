@@ -210,6 +210,25 @@ void Runtime::Update() {
     // Map texture cameras over the budget sit this frame out (0.17.0).
     TextureCameraBudget::Tick();
     Accessibility::LevelFrame();
+    // Whether BeatLeader (and ScoreSaber) can upload this play, and if not,
+    // which mod turned submission off (0.17.1). BeatLeader's Quest mod uploads
+    // unless a mod registers a MetaCore disabler, and its server takes Quest
+    // replays of Vivify maps as it takes PC ones; a player could not see what
+    // stopped theirs. Half a second in, once other mods have set theirs.
+    if (!_scoreSubmissionChecked && _selectedMapHasVivifyRequirement && CurrentSongTime() > 0.5f) {
+      _scoreSubmissionChecked = true;
+      std::string blockers;
+      for (auto const& mod : MetaCore::Game::GetScoreSubmissionDisablers()) {
+        if (!blockers.empty()) blockers += ", ";
+        blockers += mod;
+      }
+      if (blockers.empty())
+        PaperLogger.info("Vivify score submission: on for this play; no mod disables it, so BeatLeader uploads it "
+                         "(headset {}, recorded by BeatLeader under its real name)", DeviceLabel());
+      else
+        PaperLogger.warn("Vivify score submission: off for this play, disabled by {}; BeatLeader will not upload "
+                         "it", blockers);
+    }
     // Only while a screen effect is on: lowering effect resolution cannot
     // help a slow scene that has none (Heartbeat stepped down to 40% with no
     // effect running, 0.15.9).
@@ -825,6 +844,7 @@ void Runtime::ResetRuntime(std::string_view reason) {
   _hasMainDescriptor = false;
   _sceneDepthSkipLogged = false;
   _sceneDepthEnableLogged = false;
+  _scoreSubmissionChecked = false;
   _depthNormalsEnableLogged = false;
   _cullingMaskChangesLogged = 0;
   _recoverySkipLogged.clear();

@@ -613,6 +613,7 @@ private:
   uint32_t _mapHeadsetLayers = 0;
   uint32_t _addedMainCamLayers = 0;
   bool _sceneDepthEnableLogged = false;
+  bool _scoreSubmissionChecked = false;  // logged once per level (0.17.1)
   int _cullingMaskChangesLogged = 0;
   std::set<std::string> _recoverySkipLogged;
   float _lastSaberHideSweep = 0.0f;

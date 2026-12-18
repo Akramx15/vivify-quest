@@ -523,8 +523,62 @@ jobs:
         path: ./Replay4Vivify-v*.qmod
         if-no-files-found: error
 
+  # VTR (Vivify to ReeSabers, trail-b1az3r/vivify-to-reesabers), built from
+  # its main branch the way its own release workflow builds it, so each Vivify
+  # release carries the VTR that matches it (0.17.1). A failure here does not
+  # hold Vivify's release.
+  build-vtr:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vtr
+    steps:
+    - name: Check out VTR
+      uses: actions/checkout@v4
+      with:
+        repository: trail-b1az3r/vivify-to-reesabers
+        path: vtr
+
+    - name: Install qpm
+      uses: Fernthedev/qpm-action@v1
+      with:
+        workflow_token: ${{ secrets.GITHUB_TOKEN }}
+        restore: false
+        resolve_ndk: true
+        cache: false
+
+    - name: qpm restore (with retries)
+      run: |
+        for i in 1 2 3 4; do
+          if qpm restore; then exit 0; fi
+          echo "::warning::qpm restore failed (attempt $i); retrying in $((i * 20)) s"
+          sleep $((i * 20))
+        done
+        exit 1
+
+    - name: Install Ninja
+      run: (sudo apt-get update -q || echo "::warning::apt-get update could not reach every package source") && sudo apt-get install -y -q ninja-build
+
+    - name: Build and package VTR
+      env:
+        VTR_BUILD_CHANNEL: stable
+      run: |
+        set -euo pipefail
+        export VTR_BUILD_COMMIT="$(git rev-parse HEAD)"
+        export VTR_BUILD_TIME="$(date -u +%s)"
+        BUILD_TYPE=RelWithDebInfo qpm s build
+        version=$(python3 -c "import json; print(json.load(open('qpm.json'))['info']['version'])")
+        bash scripts/package-qmod.sh "../VTR-v${version}.qmod"
+
+    - name: Upload the QMOD
+      uses: actions/upload-artifact@v4
+      with:
+        name: VTR
+        path: ./VTR-v*.qmod
+        if-no-files-found: error
+
   release:
-    needs: [build, build-1-45-3, build-replay4vivify]
+    needs: [build, build-1-45-3, build-replay4vivify, build-vtr]
     if: >-
       always() && needs.build.result == 'success' &&
       ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
