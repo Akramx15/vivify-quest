@@ -1,0 +1,62 @@
+=== Vivify 0.15.51 native crash at 1797614274 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x32383734303636
+thread 28297 'AssetGarbageCol'
+pc 0x74c962f520  lr 0x74c962f2a0  sp 0x74c17d9dd0  fp 0x74c17d9e80
+backtrace:
+  #00 pc 0x74c962f520  libil2cpp.so +0x2154520
+  #01 lr 0x74c962f2a0  libil2cpp.so +0x21542a0
+  #02 fp 0x74e134318c  libcustom-types.so +0x2ff18c
+  #03 fp 0x74c962f148  libil2cpp.so +0x2154148
+  #04 fp 0x74c962f148  libil2cpp.so +0x2154148
+  #05 fp 0x74c962f148  libil2cpp.so +0x2154148
+  #06 fp 0x74c962f148  libil2cpp.so +0x2154148
+  #07 fp 0x74c962f148  libil2cpp.so +0x2154148
+  #08 fp 0x74c962f148  libil2cpp.so +0x2154148
+  #09 fp 0x74c962f148  libil2cpp.so +0x2154148
+  #10 fp 0x74c962f148  libil2cpp.so +0x2154148
+  #11 fp 0x74c962f148  libil2cpp.so +0x2154148
+  #12 fp 0x74c962f148  libil2cpp.so +0x2154148
+  #13 fp 0x763433a334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify custom event: type='SetMaterialProperty' time=26.096523 songTime=26.09935
+  Vivify custom event: type='SetRenderingSettings' time=26.096523 songTime=26.09935
+  Vivify SetRenderingSettings: time=26.096523 durationSeconds=0 immediate=true
+  Vivify custom event: type='SetMaterialProperty' time=26.25448 songTime=26.255379
+  Vivify custom event: type='InstantiatePrefab' time=26.25448 songTime=26.255379
+  Vivify InstantiatePrefab: asset='assets/_prefab/particle_10.prefab' id='id10' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='id10' asset='assets/_prefab/particle_10.prefab' tracks=0 animators=0 offscreenCulled=0
+  Vivify visual check at 30s: 3 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check at 30s: 117 active renderer(s), 0 with no runnable shader; most drawn: Custom/Parametric3SliceSprite x28, Custom/TransparentNeonLight x28, Custom/CustomParticles x22, iSF/FirstFire x10, Custom/NoteLW x6, Custom/GlowingI
+  Vivify grab texture '_GrabTexture' at 30s: nothing bound
+  Vivify custom event: type='InstantiatePrefab' time=37.175983 songTime=37.176704
+  Vivify InstantiatePrefab: asset='assets/_prefab/_09dareka.prefab' id='Kashi09' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='Kashi09' asset='assets/_prefab/_09dareka.prefab' tracks=0 animators=0 offscreenCulled=0
+  Vivify custom event: type='DestroyObject' time=37.175983 songTime=37.176704
+  Vivify DestroyObject: destroying live prefab id='id10'
+  Vivify custom event: type='DestroyObject' time=39.56506 songTime=39.57437
+  Vivify DestroyObject: destroying live prefab id='Kashi09'
+  Vivify custom event: type='InstantiatePrefab' time=39.906357 songTime=39.90703
+  Vivify InstantiatePrefab: asset='assets/_prefab/_10kimino.prefab' id='Kashi10' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='Kashi10' asset='assets/_prefab/_10kimino.prefab' tracks=0 animators=0 offscreenCulled=0
+  Vivify custom event: type='DestroyObject' time=42.295433 songTime=42.296463
+  Vivify DestroyObject: destroying live prefab id='Kashi10'
+  Vivify custom event: type='InstantiatePrefab' time=42.63673 songTime=42.640182
+  Vivify InstantiatePrefab: asset='assets/_prefab/_11koreha.prefab' id='Kashi11' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='Kashi11' asset='assets/_prefab/_11koreha.prefab' tracks=0 animators=0 offscreenCulled=0
+  Vivify pause menu opened: syncedObjects=0 secondaryCameras=0
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.01,1.62,0.07) fwd=(-0.12,-0.19,0.97)
+  Vivify main camera cullingMask is now 0x3d3aff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify level end: level ended (quit or finished)
+  Vivify ResetRuntime: livePrefabs=1 preloaded=42 synced=0 secondaryCameras=0 declaredTextures=0 assets=45
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+=== end ===
+
