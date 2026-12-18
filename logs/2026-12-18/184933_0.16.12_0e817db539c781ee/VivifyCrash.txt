@@ -1,0 +1,70 @@
+=== Vivify 0.16.12 native crash at 1797611819 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x43fa0028
+thread 27475 'UnityMain'
+pc 0x7013a4e610  lr 0x6e74cabd90  sp 0x7016df28d0  fp 0x7016df3940
+backtrace:
+  #00 pc 0x7013a4e610  libil2cpp.so +0x21ce610 (il2cpp_class_is_valuetype +0x0)
+  #01 lr 0x6e74cabd90  libVivify.so +0x273d90
+  #02 fp 0x6e74caf224  libVivify.so +0x277224
+  #03 fp 0x6e74cd5d9c  libVivify.so +0x29dd9c
+  #04 fp 0x6e74cd8340  libVivify.so +0x2a0340
+  #05 fp 0x6e74cd2d04  libVivify.so +0x29ad04
+  #06 fp 0x6e74dae6f8  libVivify.so +0x3766f8
+  #07 fp 0x6e74d60f78  libVivify.so +0x328f78
+  #08 fp 0x6eb75dfb54  libcustom-json-data.so +0x191b54 (_ZN14CustomJSONData32CustomBeatmapDataCallbackWrapper12CallCallbackEPN15GlobalNamespace15BeatmapDataItemE +0x194)
+  #09 fp 0x701535cbbc  libil2cpp.so +0x3adcbbc
+  #10 fp 0x7013a3a78c  libil2cpp.so +0x21ba78c
+  #11 fp 0x6eb75f42f0  libcustom-json-data.so +0x1a62f0
+  #12 fp 0x6eb75f2ff0  libcustom-json-data.so +0x1a4ff0 (_ZN53Hook_BeatmapCallbacksController_ManualUpdateTranspile53hook_BeatmapCallbacksController_ManualUpdateTranspileEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x238)
+  #13 fp 0x6eb75fcf38  libcustom-json-data.so +0x1aef38
+  #14 fp 0x70cc7a1bc8  libtracks.so +0x14cbc8 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x40)
+  #15 fp 0x70cc7a1758  libtracks.so +0x14c758
+  #16 fp 0x6e728cd098  libchroma.so +0x2a4098 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x38)
+  #17 fp 0x6e728ccc30  libchroma.so +0x2a3c30
+  #18 fp 0x6e72911f9c  libchroma.so +0x2e8f9c (_ZN44Hook_BeatmapCallbacksController_ManualUpdate44hook_BeatmapCallbacksController_ManualUpdateEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x2bc)
+  #19 fp 0x6e729118b0  libchroma.so +0x2e88b0
+  #20 fp 0x7015425dd4  libil2cpp.so +0x3ba5dd4
+  #21 fp 0x7013a3a78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/512ea (Sweet Memories - ThijsvZwam X Pixy31)' androidBundle=yes, Windows bundle chosen for this map android2021=2625965631 pcBundle='/sdcard
+  Vivify: play button blocked by Vivify ("Converting PC assets...")
+  Vivify converting PC asset bundle on device: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/512ea (Sweet Memories - ThijsvZwam X Pixy31)/bundleAndroid2021.vivify' -> '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify
+  Vivify shader conversion: 0 of 72 shader(s) linked for multiview GLES, 0 keyword variant(s) linked and 0 left on DirectX (one of their stages did not translate), 0 variant(s) given their single-pass stereo twin's per-eye code, 0 stereo var
+  Vivify source bundle shaders: unity=2021.3.16f1 serializedFiles=1 shaders=72 runnableOnQuest=72 platforms=[OpenGL ES 3.x(9), Vulkan(18)] programs=8966 glslSource=3277 binary=5689 shadersWithTessellation=0 programTypes=[unknown, GLES 3.1 AE
+  Vivify bundle conversion succeeded: already targets Android and has no DirectX shaders to translate
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify bundle already preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/512ea (Sweet Memories - ThijsvZwam X Pixy31)/bundleAndroid2021.vivify'
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify saber chain modelNode(smc): BasicSaberModel(Clone)[w=(0.20,0.23,0.05) l=(0.00,0.00,0.00)] <- RightSaber[w=(0.20,0.23,0.05) l=(0.00,0.03,0.05)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0
+  Vivify saber chain saberNode: RightSaber[w=(0.20,0.23,0.05) l=(0.00,0.03,0.05)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Origin[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Lo
+  Vivify saber chain initParent: RightSaber[w=(0.20,0.23,0.05) l=(0.00,0.03,0.05)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Origin[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- L
+  Vivify saber chain modelNode(smc): BasicSaberModel(Clone)[w=(-0.20,0.23,0.05) l=(0.00,0.00,0.00)] <- LeftSaber[w=(-0.20,0.23,0.05) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l
+  Vivify saber chain saberNode: LeftSaber[w=(-0.20,0.23,0.05) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Origin[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- 
+  Vivify saber chain initParent: LeftSaber[w=(-0.20,0.23,0.05) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Origin[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <-
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.61,0.02) fwd=(0.19,0.03,0.98)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify PrepareBeatmap: v2=false customEvents=42 triggerTime=0 beatmapAD=true
+  Vivify bundle preloaded, rebuilding asset caches: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/512ea (Sweet Memories - ThijsvZwam X Pixy31)/bundleAndroid2021.vivify'
+  Vivify material: context=bundle-load asset=assets/materials/blit/blackwhite.mat material='BlackWhite' shader='Custom/BlackWhite' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/blit/blur.mat material='Blur' shader='Custom/Blur' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/blit/chromaticabb.mat material='ChromaticAbb' shader='Custom/ChromaticAberration' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/blit/exposureglitch.mat material='ExposureGlitch' shader='Custom/DarkOutline_VR' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/blit/juice.mat material='juice' shader='Custom/Glitch_VR' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/blit/kick.mat material='kick' shader='Custom/kickwow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/blit/pixelsort.mat material='PixelSort' shader='Custom/PixelSortEffect' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/blit/scram.mat material='Scram' shader='PostProcessing/Scram' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/blit/tvdist.mat material='tvdist' shader='Custom/TvDist' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/blit/vhs.mat material='vhs' shader='BeatSaber/VHS' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/grabpass/moonpass.mat material='moonpass' shader='Custom/GrabpassShit' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/rsih saber/mats/rsih_saber_trail.mat material='RSIH_Saber_Trail' shader='Custom/rsih saber trail' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/vivifytemplate/utilities/materials/bloompreview.mat material='BloomPreview' shader='VivifyTemplate/Utility/BloomPreview' supported=true internalError=false
+  Vivify texture decode: scanned 88 material(s), replaced 0 unsupported texture reference(s) in 2ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify shader diagnostic: context=assets/prefabs/tvgimmick.prefab material='broidk' shader='Hidden/InternalErrorShader' supported=false internalError=true passes=3
+  Vivify shader index: 135 runnable shader name(s) available in this process
+  Vivify shader index contents: hidden/locked/.poiyomi/poiyomi pro/72295516dbb4068479909629566510f9, hidden/locked/.poiyomi/poiyomi pro/d92a82b34d4796b4e91c9816e83daee4, hidden/locked/.poiyomi/poiyomi pro/871a9b7c2bf9b114c91cafa75a1ad6f4, cu
+  ocked/.poiyomi/poiyomi pro/54f6c8569ffd7754ba869093982e5cc8, hidden/locked/.poiyomi/poiyomi pro/0cc18474d829d564bbf61942fe95f975, hidden/locked/.poiyomi/poiyomi pro/f84779b04482c11488b630673d075d9e, vr/spatialmapping/wireframe, hidden/lock
+  n/locked/.poiyomi/poiyomi pro/45dc3a380c7ff4f43bd2fefbeaaa85db, custom/tvdist, custom/glitch_vr, custom/darkoutline_vr, custom/rsih saber mat, hidden/locked/.poiyomi/poiyomi pro/67e557cbcc366224d91491105f2e4e70, hidden/locked/.poiyomi/poiy
+  ter, custom/shadowcasteronly, custom/transparentneonlight, custom/bloomprepassline, custom/slidernotecrossedstrips, custom/waterlit, custom/screendisplacementhd, custom/parametricboxframelw, custom/parametricboxframehd, custom/glowing poin
+=== end ===
+
