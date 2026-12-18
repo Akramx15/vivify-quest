@@ -1,0 +1,72 @@
+=== Vivify 0.17.0 native crash at 1797580115 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0xffff8b301ac5b4
+thread 14196 'IL2CPP Threadpo'
+pc 0x77527aac58  lr 0x77527aac54  sp 0x74b03d7620  fp 0x74b03d76f0
+backtrace:
+  #00 pc 0x77527aac58  libbeatsaber-hook.so +0x5ec58 (_ZN12il2cpp_utils17ResolveVtableSlotEP11Il2CppClassS1_t +0x40)
+  #01 lr 0x77527aac54  libbeatsaber-hook.so +0x5ec54 (_ZN12il2cpp_utils17ResolveVtableSlotEP11Il2CppClassS1_t +0x3c)
+  #02 fp 0x7561af5e5c  libcustom-json-data.so +0x1c1e5c
+  #03 fp 0x7561af50b8  libcustom-json-data.so +0x1c10b8
+  #04 fp 0x7561af51dc  libcustom-json-data.so +0x1c11dc
+  #05 fp 0x7561af55dc  libcustom-json-data.so +0x1c15dc
+  #06 fp 0x7561af52d4  libcustom-json-data.so +0x1c12d4
+  #07 fp 0x7561af55dc  libcustom-json-data.so +0x1c15dc
+  #08 fp 0x7561af52d4  libcustom-json-data.so +0x1c12d4
+  #09 fp 0x7561af55dc  libcustom-json-data.so +0x1c15dc
+  #10 fp 0x7561af52d4  libcustom-json-data.so +0x1c12d4
+  #11 fp 0x7561af55dc  libcustom-json-data.so +0x1c15dc
+  #12 fp 0x7561af52d4  libcustom-json-data.so +0x1c12d4
+  #13 fp 0x7561af55dc  libcustom-json-data.so +0x1c15dc
+  #14 fp 0x7561af52d4  libcustom-json-data.so +0x1c12d4
+  #15 fp 0x7561ae69ec  libcustom-json-data.so +0x1b29ec (_ZN52Hook_BeatmapDataLoader_GetBeatmapDataFromSaveData_v252hook_BeatmapDataLoader_GetBeatmapDataFromSaveData_v2EPN37BeatmapSaveDataVersion2_6_0AndEarlier15BeatmapSaveDataEPN23BeatmapSaveDataVersion417LightshowSaveDataEN15GlobalNamespace17BeatmapDifficultyEfbPNS6_19EnvironmentKeywordsEPNS6_23IEnvironmentLightGroupsEPNS6_22PlayerSpecificSettingsEPNS6_27IBeatmapLightEventConverterE +0x4f4)
+  #16 fp 0x7561b00efc  libcustom-json-data.so +0x1ccefc
+  #17 fp 0x76c9ae325c  libil2cpp.so +0x1fde25c
+  #18 fp 0x76c9cbf78c  libil2cpp.so +0x21ba78c
+  #19 fp 0x7561ae5bf4  libcustom-json-data.so +0x1b1bf4
+  #20 fp 0x7561ae5354  libcustom-json-data.so +0x1b1354 (_ZN56Hook_BeatmapDataLoader_GetBeatmapDataFromSaveDataJson_v256hook_BeatmapDataLoader_GetBeatmapDataFromSaveDataJson_v2E13StringWrapperIPN6System6StringEES4_N15GlobalNamespace17BeatmapDifficultyEfbPNS5_16IEnvironmentInfoENS5_23BeatmapLevelDataVersionEPNS5_22PlayerSpecificSettingsEPNS5_27IBeatmapLightEventConverterE +0x1f4)
+  #21 fp 0x7561b008f0  libcustom-json-data.so +0x1cc8f0
+  #22 fp 0x76ca21bdcc  libil2cpp.so +0x2716dcc
+  #23 fp 0x76c9c72d08  libil2cpp.so +0x216dd08
+last Vivify log lines (oldest first):
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify custom event: type='DestroyObject' time=217.26317 songTime=217.27646
+  Vivify DestroyObject: destroying live prefab id='Sky1'
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-Get Your Wish-ExpertPlus-Standard-087C1386BB333E774CC41A5238C66860818AC97E-1797579758.bsor (11274 frames, 939 notes, 0 walls, 1 pauses)
+  Vivify frame stall: the game did not draw for 0.6s (songTime 225.40, bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4f82e__Get_Your_Wish_-_nasafrasa_/4f82e__Get_Your_Wish_-_nasafrasa__7cc51de28b24eeb0.vivify')
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.55,-0.01) fwd=(0.03,-0.42,0.91)
+  Vivify main camera cullingMask is now 0x3d3aff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify main camera: game main effect (bloom) is on; rendering it between the map's effects
+  Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+  Vivify level end: level ended (quit or finished)
+  Vivify ResetRuntime: livePrefabs=17 preloaded=35 synced=0 secondaryCameras=0 declaredTextures=0 assets=154
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify Send Logs: uploaded 2 file part(s), 426 KB (logs/2026-12-18/074630_0.17.0_f370228be5638c46 efb5c13; stored 2, deduplicated 0; 98599243 bytes saved cumulatively
+  )
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f82e (Get Your Wish - nasafrasa)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=true geometryEffects=true 
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f82e (Get Your Wish - nasafrasa)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLeve
+  Vivify bundle already preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4f82e__Get_Your_Wish_-_nasafrasa_/4f82e__Get_Your_Wish_-_nasafrasa__7cc51de28b24eeb0.vivify'
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f82e (Get Your Wish - nasafrasa)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=true geometryEffects=true 
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f82e (Get Your Wish - nasafrasa)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLeve
+  Vivify bundle already preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4f82e__Get_Your_Wish_-_nasafrasa_/4f82e__Get_Your_Wish_-_nasafrasa__7cc51de28b24eeb0.vivify'
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/2980e (Curses - Swifter)' isCustom=true hasDetails=true
+=== end ===
+
