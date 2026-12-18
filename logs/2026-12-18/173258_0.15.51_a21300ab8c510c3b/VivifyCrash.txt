@@ -1,0 +1,57 @@
+=== Vivify 0.15.51 native crash at 1797615170 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x48
+thread 32373 'UnityMain'
+pc 0x72f234af30  lr 0x72f234af30  sp 0x74c0c1bb50  fp 0x74c0c1bb60
+backtrace:
+  #00 pc 0x72f234af30  libplaylistdownloader.so +0x33ef30 (_ZN18PlaylistDownloader14PlaylistDetail21UpdateDownloadButtonsEv +0x4c)
+  #01 lr 0x72f234af30  libplaylistdownloader.so +0x33ef30 (_ZN18PlaylistDownloader14PlaylistDetail21UpdateDownloadButtonsEv +0x4c)
+  #02 fp 0x72f2352db4  libplaylistdownloader.so +0x346db4 (_ZN18PlaylistDownloader14PlaylistDetail11PopDownloadEv +0x1c4)
+  #03 fp 0x72f235e250  libplaylistdownloader.so +0x352250
+  #04 fp 0x72f235e0dc  libplaylistdownloader.so +0x3520dc
+  #05 fp 0x74d983e040  libbsml.so +0x3d8040 (_ZN4BSML19MainThreadScheduler6UpdateEv +0x1104)
+  #06 fp 0x74d9760e08  libbsml.so +0x2fae08
+  #07 fp 0x74aa11a840  libil2cpp.so +0x21ba840
+  #08 fp 0x74aa11a78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/518e5 (Love the way you lie - SwervyMan)/bundleWindows2019.vivify'
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/518e5 (Love the way you lie - SwervyMan)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/Cus
+  Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/518e5__Love_the_way_you_lie_-_SwervyMan_/518e5__Love_the_way_you_lie_-_SwervyMan__04236dcfaca965db.vivify'
+  Vivify material: context=bundle-load asset=assets/shaders/materials/flash.mat material='flash' shader='Custom/Standard_BPM_Flash_Fixed' supported=true internalError=false
+  Vivify: play button blocked by Noodle Extensions ("Map uses both NE and ME. This is not supported!"), Vivify ("Preparing shaders 0/7...")
+  Vivify: preparing the shaders of 7 material(s) before play ('/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/518e5__Love_the_way_you_lie_-_SwervyMan_/518e5__Love_the_way_you_lie_-_SwervyMan__04236dcfaca965db.vivify')
+  Vivify: play button blocked by Vivify ("Preparing shaders 0/7...")
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/518e5__Love_the_way_you_lie_-_SwervyMan_/518e5__Love_the_way_you_lie_-_SwervyMan__04236dcfaca965db.vivify' grabs _GrabTexture
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/518e5__Love_the_way_you_lie_-_SwervyMan_/518e5__Love_the_way_you_lie_-_SwervyMan__04236dcfaca965db.vivify' -> not needed
+  Vivify: '518e5 (Love the way you lie - SwervyMan)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify shader preparation: material 'New Material 2' pass 0 did not bind (non-draw passes such as GrabPass return false)
+  Vivify shader preparation: material 'New Material 2' pass 0 did not bind (non-draw passes such as GrabPass return false)
+  Vivify: shaders of 7 material(s) prepared in 0.7s
+  Vivify shader preparation: 28 pass bind attempt(s), 2 non-binding/exception result(s), including non-draw passes; compilation is not pixel validation
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=18
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/200bd (We Don_t Talk About Bruno - Alice)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/b18a (Cliffs of Dover - Checkthepan)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/1ef48 (Sweet Dreams - Narkhotika)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/180dc (Kaikai Kitan - Zoinkai)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4772e (Decimate [MASS PANIC FLIP] - Rxerti, Skilljoyjr)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=true geometryEffects=false
+  Vivify bundle selection: using local Android bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4772e (Decimate [MASS PANIC FLIP] - Rxerti, Skilljoyjr)/bundleAndroid2021.vivify'
+  Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4772e (Decimate [MASS PANIC FLIP] - Rxerti, Skilljoyjr)/ExpertPlusStandard.dat' at condition 691
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4772e (Decimate [MASS PANIC FLIP] - Rxerti, Skilljoyjr)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4772e (Decimate [MASS PANIC FLIP] - Rxerti, Skilljoyjr)/bundleAndroid2021.vivify'
+  Vivify material: context=bundle-load asset=assets/materials/bluepyromat.mat material='BluePyroMat' shader='Custom/Fire' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/chromaticaberrationmat.mat material='chromaticaberrationMat' shader='Custom/ChromaticAberration_VR' supported=true internalError=false
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4772e (Decimate [MASS PANIC FLIP] - Rxerti, Skilljoyjr)/bundleAndroid2021.vivify' -> not needed
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=8
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/22694 (Ping! 2 - GojiCrafter)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/9878 (Nice Logo - Calico)' isCustom=true hasDetails=true
+=== end ===
+
