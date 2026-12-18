@@ -1,0 +1,71 @@
+=== Vivify 0.17.0 native crash at 1797578144 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x0
+thread 13805 'UnityMain'
+pc 0x78600fb6fc  lr 0x76d90ec3bc  sp 0x7750a83500  fp 0x7750a83730
+backtrace:
+  #00 pc 0x78600fb6fc  libc.so +0xc76fc
+  #01 lr 0x76d90ec3bc  libunity.so +0x12cf3bc
+  #02 fp 0x76d452a78c  libil2cpp.so +0x21ba78c
+  #03 fp 0x7523412194  libVivify.so +0x406194
+  #04 fp 0x75234094f8  libVivify.so +0x3fd4f8
+  #05 fp 0x7523406550  libVivify.so +0x3fa550
+  #06 fp 0x75232fb728  libVivify.so +0x2ef728
+  #07 fp 0x75233db984  libVivify.so +0x3cf984
+  #08 fp 0x752338ca54  libVivify.so +0x380a54
+  #09 fp 0x7565748b54  libcustom-json-data.so +0x191b54 (_ZN14CustomJSONData32CustomBeatmapDataCallbackWrapper12CallCallbackEPN15GlobalNamespace15BeatmapDataItemE +0x194)
+  #10 fp 0x76d5e4cbbc  libil2cpp.so +0x3adcbbc
+  #11 fp 0x76d452a78c  libil2cpp.so +0x21ba78c
+  #12 fp 0x756575d2f0  libcustom-json-data.so +0x1a62f0
+  #13 fp 0x756575bff0  libcustom-json-data.so +0x1a4ff0 (_ZN53Hook_BeatmapCallbacksController_ManualUpdateTranspile53hook_BeatmapCallbacksController_ManualUpdateTranspileEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x238)
+  #14 fp 0x7565765f38  libcustom-json-data.so +0x1aef38
+  #15 fp 0x756478bbc8  libtracks.so +0x14cbc8 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x40)
+  #16 fp 0x756478b758  libtracks.so +0x14c758
+  #17 fp 0x75142d2098  libchroma.so +0x2a4098 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x38)
+  #18 fp 0x75142d1c30  libchroma.so +0x2a3c30
+  #19 fp 0x7514316f9c  libchroma.so +0x2e8f9c (_ZN44Hook_BeatmapCallbacksController_ManualUpdate44hook_BeatmapCallbacksController_ManualUpdateEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x2bc)
+  #20 fp 0x75143168b0  libchroma.so +0x2e88b0
+  #21 fp 0x76d5f15dd4  libil2cpp.so +0x3ba5dd4
+  #22 fp 0x76d452a78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/m15.mat material='m15' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/m16.mat material='m16' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/m2.mat material='m2' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/m3.mat material='m3' shader='BeatSaber/Uber' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/m4.mat material='m4' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/m5.mat material='m5' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/m6.mat material='m6' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/m7.mat material='m7' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/m8.mat material='m8' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/m9.mat material='m9' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/mw0.mat material='mw0' shader='BeatSaber/Unlit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/mw1.mat material='mw1' shader='BeatSaber/Unlit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/mw2.mat material='mw2' shader='BeatSaber/Unlit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/mw3.mat material='mw3' shader='BeatSaber/Unlit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/rl0.mat material='rl0' shader='BeatSaber/Unlit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/rl1.mat material='rl1' shader='BeatSaber/Unlit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/rl2.mat material='rl2' shader='BeatSaber/Unlit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/rl3.mat material='rl3' shader='BeatSaber/Unlit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/rl4.mat material='rl4' shader='BeatSaber/Unlit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/rl5.mat material='rl5' shader='BeatSaber/Unlit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/rl6.mat material='rl6' shader='BeatSaber/Unlit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/rl7.mat material='rl7' shader='BeatSaber/Unlit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/sky.mat material='sky' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/skybttm.mat material='skybttm' shader='BeatSaber/Unlit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/t0.mat material='t0' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/t1.mat material='t1' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/t2.mat material='t2' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/t3.mat material='t3' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/t4.mat material='t4' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/t5.mat material='t5' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/t6.mat material='t6' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/t7.mat material='t7' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/t8.mat material='t8' shader='BeatSaber/UberFogNT' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/textam.mat material='textam' shader='Unlit/BasicParticleBlending' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/textbm.mat material='textbm' shader='Unlit/BasicParticleBlending' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/textcm.mat material='textcm' shader='Unlit/BasicParticleBlending' supported=true internalError=false
+  Vivify shaders: bundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast_/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast__3dc7ddf5818f85bb.vivify' converted=true total=24 runnabl
+  Vivify texture decode: scanned 77 material(s), replaced 0 unsupported texture reference(s) in 2ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify lowered geometry V4: mesh 'Plane' under 'Roystan/Grass' expanded 121 -> 600 vertices, 600 indices, 101 KiB (101 KiB this level)
+  Vivify lowered geometry: 'sectionA' -- 4 renderer(s) given prepared meshes for their lowered geometry shaders (1 mesh(es) built so far)
+=== end ===
+
