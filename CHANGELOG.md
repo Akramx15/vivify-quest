@@ -28,10 +28,7 @@ Not tried on a headset.
   a mod registers a MetaCore submission disabler, and BeatLeader's server
   checks Quest replays of Vivify maps exactly as it checks PC ones (nothing in
   either names Vivify or requires a PC headset), so no change to the reported
-  headset is needed or made. The menu shows Vivify's name for the headset
-  beside the version: TFVVRH 1 (Meta Quest 2), TFVVRH 2 (Meta Quest 3),
-  TFVVRH 2 lite (Meta Quest 3S). It is a display label only; BeatLeader keeps
-  recording the real headset.
+  headset is needed or made.
 - **Preparation bar for Convert All PC Bundles.** The bar on the floor, where
   SongCore shows its loading bar, now also follows the bulk conversion (maps
   done, shaders in the current map). The bar logs once when it first shows,

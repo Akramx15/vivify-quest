@@ -1,5 +1,4 @@
 #include "VivifyUpdater.hpp"
-#include "UnityEngine/SystemInfo.hpp"
 #include "VivifyPrepProgress.hpp"
 #include "main.hpp"
 #include "VivifySeparateEye.hpp"
@@ -1509,8 +1508,7 @@ void RegisterModSettings() {
         // this menu is: the std::u16string this used to assemble by hand is
         // what took the menu down.
         FixTextHeight(
-            BSML::Lite::CreateText(parent, StringW(std::string("Vivify ") + VERSION + kBuildLabel + (kLiteBuild ? " (lite)" : "") +
-                                                   "  <size=70%>" + DeviceLabel() + "</size>")),
+            BSML::Lite::CreateText(parent, StringW(std::string("Vivify ") + VERSION + kBuildLabel + (kLiteBuild ? " (lite)" : ""))),
             1);
 
         // Conversion progress and updater messages, at the top (0.15.21) so
@@ -2372,23 +2370,6 @@ bool GetEstimatedLook() { return gEstimatedLook; }
 
 bool GetSceneDepthTexture() {
   return MapBool(kSceneDepthConfigKey, gSceneDepth);
-}
-
-// Pseudo-PC's names for the headsets (0.17.1): Vivify's own label, shown in
-// its menu and logs beside the real model. Never sent anywhere: BeatLeader
-// reads and records the real headset itself, and its server takes Quest
-// replays of Vivify maps under the same checks as PC ones.
-std::string DeviceLabel() {
-  static std::string const label = [] {
-    StringW const name = UnityEngine::SystemInfo::get_deviceModel();
-    std::string const model = name ? static_cast<std::string>(name) : std::string();
-    auto has = [&model](char const* text) { return model.find(text) != std::string::npos; };
-    if (has("Quest 3S")) return std::string("TFVVRH 2 lite (Meta Quest 3S)");
-    if (has("Quest 3")) return std::string("TFVVRH 2 (Meta Quest 3)");
-    if (has("Quest 2")) return std::string("TFVVRH 1 (Meta Quest 2)");
-    return model.empty() ? std::string("unknown headset") : model;
-  }();
-  return label;
 }
 
 bool GetSubmitScoresOnVivifyMaps() {

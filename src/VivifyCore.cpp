@@ -223,8 +223,7 @@ void Runtime::Update() {
         blockers += mod;
       }
       if (blockers.empty())
-        PaperLogger.info("Vivify score submission: on for this play; no mod disables it, so BeatLeader uploads it "
-                         "(headset {}, recorded by BeatLeader under its real name)", DeviceLabel());
+        PaperLogger.info("Vivify score submission: on for this play; no mod disables it, so BeatLeader uploads it");
       else
         PaperLogger.warn("Vivify score submission: off for this play, disabled by {}; BeatLeader will not upload "
                          "it", blockers);
