@@ -2686,6 +2686,12 @@ ShaderConversion ConvertShadersToGles(std::string const& sourcePath,
       if (geometryHere) {
         for (auto const& mesh : file.meshes) {
           if (mesh.readable) continue;
+          // Vertex data in a .resS node has no CPU copy to keep; marking such a
+          // mesh readable crashes the game when the mod reads it (0.17.1).
+          if (mesh.streamed || !mesh.streamChecked) {
+            conversion.meshesLeftStreamed++;
+            continue;
+          }
           size_t const at = nodes[index].offset + mesh.fileOffset;
           if (at >= data.size() || data[at] > 1) continue;
           data[at] = 1;

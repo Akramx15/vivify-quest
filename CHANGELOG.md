@@ -24,6 +24,12 @@ Not tried on a headset.
 
 ### Fixed
 
+- **Aether (and other maps) crashing as the level starts.** The converter
+  marked every mesh readable so lowered geometry could rebuild it, including
+  meshes whose vertices Unity streams from a companion .resS file and never
+  keeps on the CPU. Reading those crashed the game (Aether has 8). Such meshes
+  are now left as they are and draw as the plain mesh. Converted bundles are
+  rebuilt once (converter 42).
 - **Send Logs uploads failing since Nov 28.** The relay's 1.6 MB
   deduplication index cost more CPU per upload than the free Worker allows,
   so uploads ended in Cloudflare "exceeded resource limits". An index that

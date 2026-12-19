@@ -1389,26 +1389,50 @@ ShaderObject ReadShaderObject(uint8_t const* data, size_t size, size_t fileOffse
 // arrived in different versions -- so every field is found by the name the
 // file's own type tree gives it, and anything unrecognised is walked past to
 // stay in step with the byte stream.
-// A Mesh's top-level m_IsReadable, found by name and walked to like a
-// texture's fields; nothing after it is read.
+// A Mesh's top-level m_IsReadable and m_StreamData, found by name and walked
+// to like a texture's fields.
 MeshReadableFlag ReadMeshReadable(uint8_t const* data, size_t size, size_t fileOffset,
                                   SerializedTypeInfo const& type) {
   MeshReadableFlag mesh;
   if (type.nodes.empty()) return mesh;
+  bool hasStreamData = false;
+  for (size_t child : ChildIndices(type.nodes, 0))
+    if (NodeName(type, type.nodes[child]) == "m_StreamData") hasStreamData = true;
+  // A Unity old enough to have no m_StreamData keeps every mesh inline.
+  if (!hasStreamData) mesh.streamChecked = true;
   Reader reader(data, size);
   for (size_t child : ChildIndices(type.nodes, 0)) {
     if (!reader.ok()) break;
     std::string const name = NodeName(type, type.nodes[child]);
     size_t const before = reader.position();
+    if (name == "m_StreamData") {
+      bool sawPath = false;
+      for (size_t sub : ChildIndices(type.nodes, child)) {
+        if (!reader.ok()) break;
+        std::string const subName = NodeName(type, type.nodes[sub]);
+        size_t const subBefore = reader.position();
+        WalkNode(reader, type, sub, nullptr, 2);
+        if (reader.position() <= subBefore) continue;
+        if (subName == "path" && subBefore + 4 <= size) {
+          // A string is a length-prefixed byte array; a non-empty one means the
+          // vertex data is somewhere else.
+          uint32_t length = 0;
+          std::memcpy(&length, data + subBefore, 4);
+          mesh.streamed = length > 0;
+          sawPath = true;
+        }
+      }
+      if ((type.nodes[child].metaFlag & kMetaFlagAlignBytes) != 0) reader.align4();
+      mesh.streamChecked = sawPath && reader.ok();
+      break;
+    }
     WalkNode(reader, type, child, nullptr, 1);
     if (reader.position() <= before) continue;
-    if (name == "m_IsReadable") {
-      if (type.nodes[child].byteSize == 1 && before < size) {
-        mesh.present = true;
-        mesh.fileOffset = fileOffset + before;
-        mesh.readable = data[before] != 0;
-      }
-      break;
+    if (name == "m_IsReadable" && type.nodes[child].byteSize == 1 && before < size) {
+      mesh.present = true;
+      mesh.fileOffset = fileOffset + before;
+      mesh.readable = data[before] != 0;
+      if (!hasStreamData) break;
     }
   }
   return mesh;
