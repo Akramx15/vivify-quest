@@ -1,0 +1,70 @@
+=== Vivify 0.16.12 native crash at 1797705086 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x28
+thread 22622 'UnityMain'
+pc 0x6dc7c1ed90  lr 0x6dc7c22794  sp 0x6f53f1fe90  fp 0x6f53f1feb0
+backtrace:
+  #00 pc 0x6dc7c1ed90  libnoodleextensions.so +0x13dd90
+  #01 lr 0x6dc7c22794  libnoodleextensions.so +0x141794
+  #02 fp 0x6dc7c21744  libnoodleextensions.so +0x140744 (_ZN16NoodleExtensions26NoodleMovementDataProvider10InitObjectEPN15GlobalNamespace17BeatmapObjectDataE +0x140)
+  #03 fp 0x6dc7cd3f7c  libnoodleextensions.so +0x1f2f7c
+  #04 fp 0x6dc7cd4584  libnoodleextensions.so +0x1f3584
+  #05 fp 0x6f0280eb10  libil2cpp.so +0x5d21b10
+  #06 fp 0x6f027fe398  libil2cpp.so +0x5d11398
+  #07 fp 0x6efffc0a68  libil2cpp.so +0x34d3a68
+  #08 fp 0x6dc9f8a11c  libcustom-json-data.so +0x17911c
+  #09 fp 0x6dc9f891b4  libcustom-json-data.so +0x1781b4
+  #10 fp 0x6dc9f98444  libcustom-json-data.so +0x187444
+  #11 fp 0x6dc29c6844  libtracks.so +0x15f844
+  #12 fp 0x6dcd4e6b30  libchroma.so +0x227b30
+  #13 fp 0x6dcd51fafc  libchroma.so +0x260afc
+  #14 fp 0x6dc7c4b6e0  libnoodleextensions.so +0x16a6e0
+  #15 fp 0x6efffc0af4  libil2cpp.so +0x34d3af4
+  #16 fp 0x6efffc0a68  libil2cpp.so +0x34d3a68
+  #17 fp 0x6ff95df69c  libgame.so +0x1969c (_Z8MainLoopP11android_app +0x40)
+  #18 fp 0x6ff95df748  libgame.so +0x19748 (android_main +0x78)
+  #19 fp 0x6ff95e7920  libgame.so +0x21920
+  #20 fp 0x70a697e470  libc.so +0x138470
+  #21 fp 0x70a6916334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3f6f7 (Security Breach Main Theme - FeudBoy_YT)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/12eb0 (Five Nights at Freddy_s - Doctor)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51873 (I Got No Time - SwervyMan)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51873 (I Got No Time - SwervyMan)/ExpertStandard.dat' at condition 760
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51873 (I Got No Time - SwervyMan)/bundleWindows2021.vivify'
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51873 (I Got No Time - SwervyMan)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLeve
+  Vivify: play button blocked by Vivify ("Converting PC assets...")
+  Vivify converting PC asset bundle on device: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51873 (I Got No Time - SwervyMan)/bundleWindows2021.vivify' -> '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedB
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51873 (I Got No Time - SwervyMan)/bundleWindows2021.vivify' recorded (SHA-256 b949f16f4d80af38, 45 ms)
+  Vivify shader conversion: 36 of 36 shader(s) linked for multiview GLES, 833 keyword variant(s) linked and 0 left on DirectX (one of their stages did not translate), 1658 variant(s) given their single-pass stereo twin's per-eye code, 0 ster
+  Vivify source bundle shaders: unity=2019.4.28f1 serializedFiles=1 shaders=36 runnableOnQuest=0 platforms=[Direct3D 11(4)] programs=3130 glslSource=0 binary=3130 shadersWithTessellation=0 programTypes=[D3D11 vertex sm4.0, D3D11 vertex sm5.0
+  Vivify bundle conversion succeeded: translated 36 of 36 shader(s) (1554 program(s)) across 1 serialized file(s); 0 already ran here, 0 left as they were; 0 of 0 block-compressed texture(s) marked readable (0 streamed)
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/51873__I_Got_No_Time_-_SwervyMan_/51873__I_Got_No_Time_-_SwervyMan__55db0349c6f1c7ef.vivify'
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/51873__I_Got_No_Time_-_SwervyMan_/51873__I_Got_No_Time_-_SwervyMan__55db0349c6f1c7ef.vivify' -> not needed
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=5
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51873 (I Got No Time - SwervyMan)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51873 (I Got No Time - SwervyMan)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLeve
+  Vivify bundle already preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/51873__I_Got_No_Time_-_SwervyMan_/51873__I_Got_No_Time_-_SwervyMan__55db0349c6f1c7ef.vivify'
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51873 (I Got No Time - SwervyMan)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51873 (I Got No Time - SwervyMan)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLeve
+  Vivify bundle already preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/51873__I_Got_No_Time_-_SwervyMan_/51873__I_Got_No_Time_-_SwervyMan__55db0349c6f1c7ef.vivify'
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify saber chain modelNode(smc): RightBasicSaberModel[w=(0.21,0.16,0.10) l=(0.00,0.00,0.00)] <- RightSaber[w=(0.21,0.16,0.10) l=(0.01,-0.05,0.10)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- RightSaberTrailReference[w=(0.00,0.
+  Vivify saber chain saberNode: RightSaber[w=(0.21,0.16,0.10) l=(0.01,-0.05,0.10)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- RightSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.0
+  Vivify saber chain initParent: RightSaber[w=(0.21,0.16,0.10) l=(0.01,-0.05,0.10)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- RightSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.
+  Vivify saber chain modelNode(smc): LeftBasicSaberModel[w=(-0.21,0.16,0.10) l=(0.00,0.00,0.00)] <- LeftSaber[w=(-0.21,0.16,0.10) l=(-0.01,-0.05,0.10)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- LeftSaberTrailReference[w=(0.00,0
+  Vivify saber chain saberNode: LeftSaber[w=(-0.21,0.16,0.10) l=(-0.01,-0.05,0.10)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- LeftSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.
+  Vivify saber chain initParent: LeftSaber[w=(-0.21,0.16,0.10) l=(-0.01,-0.05,0.10)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- LeftSaberTrailReference[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0
+  Vivify main camera: name='MainCamera' cullingMask=0x381bff37 stereoMode=3 multipassSetting=false pos=(0.18,1.53,0.01) fwd=(0.05,-0.34,0.94)
+=== end ===
+
