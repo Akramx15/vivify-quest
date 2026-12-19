@@ -1,0 +1,61 @@
+=== Vivify 0.16.9 native crash at 1797710713 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27c300006a91
+thread 27310 'UnityMain'
+pc 0x71f04e99d8  lr 0x71f04e99a8  sp 0x707cd109e0  fp 0x707cd10a80
+backtrace:
+  #00 pc 0x71f04e99d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x71f04e99a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x708c351c64  libmetacore.so +0xcdc64
+  #03 fp 0x70e994355c  libsl2.so +0x4fb55c
+  #04 fp 0x70e9942e74  libsl2.so +0x4fae74
+  #05 fp 0x70e9942d48  libsl2.so +0x4fad48
+  #06 fp 0x70e9942ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x7071f935a8  libseasonalthemes.so +0x16a5a8
+  #08 fp 0x70676e3234  libil2cpp.so +0x2285234
+  #09 fp 0x706761878c  libil2cpp.so +0x21ba78c
+  #10 fp 0x7068fb1958  libil2cpp.so +0x3b53958
+  #11 fp 0x70676f8df0  libil2cpp.so +0x229adf0
+  #12 fp 0x706761878c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Installing hook: VRCenterAdjust_Update to offset: 0x7068f91560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x7068f913e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x7068f914a4
+  Installing hook: PauseController_Pause to offset: 0x70690037ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x706900dc54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x706900e734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x706900e094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x706900dd88
+  Installing hook: GamePause_Resume to offset: 0x7069009178
+  Vivify: loaded mods (96): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  .so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libtinyxml2.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/early_mods/libBSMapLoader.so 0.0.0, BSML 0.4.55, CongXinJian 0.1.0, DlcSorter 0.1.13, EasyOffsetQuest 0.1.7, FakeId
+  , BeatSync 0.1.2, bl 0.9.666, bomb-qolorer 0.2.1, ChatPlexSDK-BS 6.4.5, Chroma 2.10.3, CustomModels 1.2.1, cyrillic-fix 1.0.0, DiscordRichPresence 0.3.5, Qounters++ 1.1.5, expcounter 0.2.0, sq 1.0.3, MappingExtensions 0.25.4, morebuttons 1
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 4 file part(s), 51 KB (logs/2026-12-19/200154_0.16.9-lite_87081e312072f51d ba97bc1; stored 4, deduplicated 0; 114973986 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.12,1.54,0.00) fwd=(0.04,-0.12,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.03,1.55,-0.01) fwd=(-0.15,-0.08,0.99)
+  Vivify: the game uses STEREO_MULTIVIEW_ON (61 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3449b (Unwelcome School - Flasks)' isCustom=true hasDetails=true
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(0.08,1.54,-0.03) fwd=(-0.02,-0.25,0.97)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.22,1.54,-0.01) fwd=(-0.06,0.08,0.99)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51e62 (main theme penis - Droobix)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=true
+  Vivify bundle selection: using local Android bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51e62 (main theme penis - Droobix)/bundleAndroid2021.vivify'
+  Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51e62 (main theme penis - Droobix)/ExpertPlusStandard.dat' at condition 705
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51e62 (main theme penis - Droobix)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51e62 (main theme penis - Droobix)/bundleAndroid2021.vivify'
+  Vivify depth copy: PC 2D material=true PC array-slice material=true native slice binding=true
+  Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=1
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51945 (Does this song sound better sped up, or slowed down - XiryuriKalo)' isCustom=true hasDetails=true
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(-0.11,1.54,0.01) fwd=(0.07,0.03,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.45,0.02) fwd=(-0.42,-0.66,0.62)
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(0.05,1.55,-0.03) fwd=(-0.22,0.02,0.97)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.12,1.51,0.01) fwd=(-0.04,-0.31,0.95)
+=== end ===
+
