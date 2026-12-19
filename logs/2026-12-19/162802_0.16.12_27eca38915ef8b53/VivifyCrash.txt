@@ -1,0 +1,112 @@
+=== Vivify 0.16.12 native crash at 1797644302 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x10
+thread 13864 'UnityMain'
+pc 0x7c54af87dc  lr 0x7c54af87c8  sp 0x7c54422ea0  fp 0x7c54422f00
+backtrace:
+  #00 pc 0x7c54af87dc  libunity.so +0x6cd7dc
+  #01 lr 0x7c54af87c8  libunity.so +0x6cd7c8
+  #02 fp 0x7c38e2078c  libil2cpp.so +0x21ba78c
+  #03 fp 0x7c671a1f08  libgraphicstweaks.so +0x14af08
+  #04 fp 0x7c67205028  libgraphicstweaks.so +0x1ae028
+  #05 fp 0x7c71fdd9c4  libcustom-types.so +0x2d49c4
+  #06 fp 0x7c3b5104a8  libil2cpp.so +0x48aa4a8
+  #07 fp 0x7c38e2078c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x7c3ace6968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x7c3a644018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x7c3ace9e78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x7c3ace99f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x7c3aceabb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x7c3aceaf2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x7c3acea7f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x7c3a79937c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x7c3a79958c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x7c3a799658
+  Installing hook: VRCenterAdjust_Update to offset: 0x7c3a799560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x7c3a7993e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x7c3a7994a4
+  Installing hook: PauseController_Pause to offset: 0x7c3a80b7ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x7c3a815c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x7c3a816734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x7c3a816094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x7c3a815d88
+  Installing hook: GamePause_Resume to offset: 0x7c3a811178
+  Installing hook: Recorder_InstallBindings to offset: 0x7c3a85a294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x7c3a84e8b8
+  Installing hook: Recorder_SpawnNote to offset: 0x7c3a745928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x7c3a744dec
+  Installing hook: Recorder_NoteWasCut to offset: 0x7c3a746de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x7c3a85444c
+  Installing hook: Recorder_ScoreStart to offset: 0x7c3a854038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x7c39317db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x7c39318690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x7c3a747ae0
+  Installing hook: Recorder_ShowPause to offset: 0x7c3a815c54
+  Installing hook: Recorder_Resume to offset: 0x7c3a81676c
+  Installing hook: Recorder_Finish to offset: 0x7c3a7a51dc
+  Vivify: loaded mods (74): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  o 0.0.0, FakeId 0.1.9, sslocalization 0.7.0, BSML 0.4.55, Loqolizer 0.7.2, MetaCore 1.6.3, SqoreToggler 0.7.0, CrashReporter 0.2.0, datakeeper 0.2.5, graphicstweaks 0.1.13, Hollywood 1.2.2, imagecoverexpander 0.2.4, imager 0.1.0, Lapiz 0.2
+  QuickRestart 1.0.2, QustomMenu 1.0.3, Replay 0.5.2, scorepercentage 3.3.4, slicedetails 2.1.3, songchartvisualizer 1.1.3, SongDownloader 0.8.8, Transitions 1.2.3, unicode 0.1.7, vainsabers 0.0.5
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 4 file part(s), 32 KB (logs/2026-12-19/013813_0.16.12_780b7e183f41607e d3f3f26; stored 4, deduplicated 0; 114731465 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.01,2.32,0.08) fwd=(-0.08,-0.14,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.04,2.37,-0.05) fwd=(-0.13,0.59,0.80)
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797649059 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x7d5a4b6f90
+thread 25262 'UnityMain'
+pc 0x7dceaea53c  lr 0x7a970f6468  sp 0x7c5bff8b00  fp 0x7c5bff8ec0
+backtrace:
+  #00 pc 0x7dceaea53c  libc.so +0xc653c
+  #01 lr 0x7a970f6468  libbsl.so +0x1e9468
+  #02 fp 0x7a9707e7c4  libbsl.so +0x1717c4
+  #03 fp 0x7a970f3bf4  libbsl.so +0x1e6bf4 (late_load +0x48)
+  #04 fp 0x7cc8003b9c  libsl2.so +0x543b9c
+  #05 fp 0x7c6030efb4  libunity.so +0xab1fb4
+  #06 fp 0x7de5d246c3
+  #07 fp 0x7c5bff9f40
+last Vivify log lines (oldest first):
+  Installing hook: BombNoteController_Init to offset: 0x7c5a5462d4
+  Installing hook: BurstSliderGameNoteController_Init to offset: 0x7c5a547668
+  Installing hook: NoteCutCoreEffectsSpawner_SpawnNoteCutEffect to offset: 0x7c5a5e9bb8
+  Installing hook: NoteDebris_Init to offset: 0x7c5a54c2e8
+  Installing hook: CutoutEffect_SetCutout to offset: 0x7c5a5e0144
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x7c5aae0968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x7c5a43e018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x7c5aae3e78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x7c5aae39f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x7c5aae4bb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x7c5aae4f2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x7c5aae47f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x7c5a59337c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x7c5a59358c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x7c5a593658
+  Installing hook: VRCenterAdjust_Update to offset: 0x7c5a593560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x7c5a5933e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x7c5a5934a4
+  Installing hook: PauseController_Pause to offset: 0x7c5a6057ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x7c5a60fc54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x7c5a610734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x7c5a610094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x7c5a60fd88
+  Installing hook: GamePause_Resume to offset: 0x7c5a60b178
+  Installing hook: Recorder_InstallBindings to offset: 0x7c5a654294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x7c5a6488b8
+  Installing hook: Recorder_SpawnNote to offset: 0x7c5a53f928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x7c5a53edec
+  Installing hook: Recorder_NoteWasCut to offset: 0x7c5a540de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x7c5a64e44c
+  Installing hook: Recorder_ScoreStart to offset: 0x7c5a64e038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x7c59111db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x7c59112690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x7c5a541ae0
+  Installing hook: Recorder_ShowPause to offset: 0x7c5a60fc54
+  Installing hook: Recorder_Resume to offset: 0x7c5a61076c
+  Installing hook: Recorder_Finish to offset: 0x7c5a59f1dc
+  Vivify: loaded mods (74): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  o 0.0.0, FakeId 0.1.9, sslocalization 0.7.0, BSML 0.4.55, Loqolizer 0.7.2, MetaCore 1.6.3, SqoreToggler 0.7.0, CrashReporter 0.2.0, datakeeper 0.2.5, graphicstweaks 0.1.13, Hollywood 1.2.2, imagecoverexpander 0.2.4, imager 0.1.0, Lapiz 0.2
+  QuickRestart 1.0.2, QustomMenu 1.0.3, Replay 0.5.2, scorepercentage 3.3.4, slicedetails 2.1.3, songchartvisualizer 1.1.3, SongDownloader 0.8.8, Transitions 1.2.3, unicode 0.1.7, vainsabers 0.0.5
+=== end ===
+
