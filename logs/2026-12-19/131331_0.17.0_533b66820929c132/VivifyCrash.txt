@@ -1,0 +1,59 @@
+=== Vivify 0.17.0 native crash at 1797686001 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x285500004014
+thread 16438 'UnityMain'
+pc 0x7665d169d8  lr 0x7665d169a8  sp 0x74e970abe0  fp 0x74e970ac80
+backtrace:
+  #00 pc 0x7665d169d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x7665d169a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x74f850dc64  libmetacore.so +0xcdc64
+  #03 fp 0x75547b455c  libsl2.so +0x4fb55c
+  #04 fp 0x75547b3e74  libsl2.so +0x4fae74
+  #05 fp 0x75547b3d48  libsl2.so +0x4fad48
+  #06 fp 0x75547cfb9c  libsl2.so +0x516b9c (__cxa_get_exception_ptr +0x0)
+  #07 fp 0x75547cfb78  libsl2.so +0x516b78
+  #08 fp 0x737bb5ccd0  libQuestSounds.so +0x140cd0
+  #09 fp 0x737bb5c304  libQuestSounds.so +0x140304 (_ZN11QuestSounds2UI26QuestSoundsFlowCoordinator20BackButtonWasPressedEPN4HMUI14ViewControllerE +0x110)
+  #10 fp 0x74edfd2000  libil2cpp.so +0x48c0000
+last Vivify log lines (oldest first):
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(0.03,1.79,-0.15) fwd=(-0.02,-0.22,0.97)
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-Ghost-Expert-Standard-Ghost-1797685830.bsor (626 frames, 12 notes, 0 walls, 0 pauses)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.00,1.81,-0.12) fwd=(0.19,-0.03,0.98)
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-fail-Ghost-Expert-Standard-Ghost-1797685843.bsor (1893 frames, 108 notes, 0 walls, 0 pauses)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(0.06,1.80,-0.01) fwd=(0.06,-0.26,0.96)
+  Vivify replay recorder: quit at 2.5 s; not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.05,1.81,-0.09) fwd=(0.02,-0.14,0.99)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.00,1.79,-0.03) fwd=(0.19,-0.29,0.94)
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-fail-Ghost-Expert-Standard-Ghost-1797685878.bsor (2710 frames, 237 notes, 0 walls, 1 pauses)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.12,1.78,0.02) fwd=(0.11,-0.32,0.94)
+  Vivify replay recorder: quit at 1.2 s; not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.07,1.80,-0.03) fwd=(-0.11,-0.20,0.97)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/52ec6 (Raise Up Your Bat - CyanIsGooder)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/52ec6 (Raise Up Your Bat - CyanIsGooder)/bundleAndroid2021.vivify' ok (SHA-256 d1cf7efb61692185, 8 ms)
+  Vivify bundle selection: using local Android bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/52ec6 (Raise Up Your Bat - CyanIsGooder)/bundleAndroid2021.vivify'
+  Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/52ec6 (Raise Up Your Bat - CyanIsGooder)/ExpertPlusStandard.dat' at condition 788
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/52ec6 (Raise Up Your Bat - CyanIsGooder)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/52ec6 (Raise Up Your Bat - CyanIsGooder)/bundleAndroid2021.vivify'
+  Vivify material: context=bundle-load asset=assets/materials/spritesbackground.mat material='SpritesBackground' shader='RUYB/Sprite' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/ui/game/susiehitfx 1.mat material='SusieHitFX 1' shader='RUYB/SpriteGrab' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/ui/game/susiehitfx.mat material='SusieHitFX' shader='RUYB/SpriteGrab' supported=true internalError=false
+  Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/52ec6 (Raise Up Your Bat - CyanIsGooder)/bundleAndroid2021.vivify' -> not needed
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=24
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4d4eb (Problems - Dr_Marc, Danboru)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(0.07,1.79,0.05) fwd=(0.16,-0.29,0.95)
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-fail-Ghost-ExpertPlus-Standard-Ghost-1797685940.bsor (1471 frames, 60 notes, 0 walls, 0 pauses)
+  Vivify replay recorder: quit at 5.0 s; not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.03,1.80,0.01) fwd=(-0.01,-0.16,0.99)
+=== end ===
+
