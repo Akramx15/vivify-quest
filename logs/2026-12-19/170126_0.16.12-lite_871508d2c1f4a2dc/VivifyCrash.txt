@@ -1,0 +1,561 @@
+=== Vivify 0.17.0 native crash at 1797454614 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x101a9bf5116
+thread 28129 'UnityMain'
+pc 0x7d51451eec  lr 0x7d510ee0c4  sp 0x7d50a57ef0  fp 0x7d50a57f90
+backtrace:
+  #00 pc 0x7d51451eec  libunity.so +0x9edeec
+  #01 lr 0x7d510ee0c4  libunity.so +0x68a0c4
+  #02 fp 0x7d3997a78c  libil2cpp.so +0x21ba78c
+  #03 fp 0x7b952d9034  libnoodleextensions.so +0x260034 (_ZN24Hook_NoteController_Init24hook_NoteController_InitEPN15GlobalNamespace14NoteControllerEPNS0_8NoteDataE5ByRefINS0_13NoteSpawnDataEEffbb +0xbc4)
+  #04 fp 0x7b952d8040  libnoodleextensions.so +0x25f040
+  #05 fp 0x7b952f02b0  libnoodleextensions.so +0x2772b0 (_ZN24Hook_ReplaceNoteMovement24hook_ReplaceNoteMovementEPN15GlobalNamespace14NoteControllerEPNS0_8NoteDataE5ByRefINS0_13NoteSpawnDataEEffbb +0x29c)
+  #06 fp 0x7b952efbe4  libnoodleextensions.so +0x276be4
+  #07 fp 0x7d3b2a937c  libil2cpp.so +0x3ae937c
+  #08 fp 0x7d3b299a64  libil2cpp.so +0x3ad9a64
+  #09 fp 0x7d3997a78c  libil2cpp.so +0x21ba78c
+  #10 fp 0x7be0ff62f0  libcustom-json-data.so +0x1a62f0
+  #11 fp 0x7be0ff4ff0  libcustom-json-data.so +0x1a4ff0 (_ZN53Hook_BeatmapCallbacksController_ManualUpdateTranspile53hook_BeatmapCallbacksController_ManualUpdateTranspileEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x238)
+  #12 fp 0x7be0ffef38  libcustom-json-data.so +0x1aef38
+  #13 fp 0x7bdf396bc8  libtracks.so +0x14cbc8 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x40)
+  #14 fp 0x7bdf396758  libtracks.so +0x14c758
+  #15 fp 0x7b9a6c8098  libchroma.so +0x2a4098 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x38)
+  #16 fp 0x7b9a6c7c30  libchroma.so +0x2a3c30
+  #17 fp 0x7b9a70cf9c  libchroma.so +0x2e8f9c (_ZN44Hook_BeatmapCallbacksController_ManualUpdate44hook_BeatmapCallbacksController_ManualUpdateEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x2bc)
+  #18 fp 0x7b9a70c8b0  libchroma.so +0x2e88b0
+  #19 fp 0x7b95241c28  libnoodleextensions.so +0x1c8c28 (_ZN39Hook_BeatmapCallbacksUpdater_LateUpdate39hook_BeatmapCallbacksUpdater_LateUpdateEPN15GlobalNamespace23BeatmapCallbacksUpdaterE +0x21c)
+  #20 fp 0x7b952415dc  libnoodleextensions.so +0x1c85dc
+  #21 fp 0x7d3997a840  libil2cpp.so +0x21ba840
+  #22 fp 0x7d3997a78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify saber chain saberNode: RightSaber[w=(0.20,0.23,0.05) l=(0.00,0.03,0.05)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Origin[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Lo
+  Vivify saber chain initParent: RightSaber[w=(0.20,0.23,0.05) l=(0.00,0.03,0.05)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Origin[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- L
+  Vivify saber chain modelNode(smc): CustomSaberAPI(Clone)[w=(-0.20,0.23,0.05) l=(0.00,0.00,0.00)] <- LeftSaber[w=(-0.20,0.23,0.05) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=
+  Vivify saber chain saberNode: LeftSaber[w=(-0.20,0.23,0.05) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Origin[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- 
+  Vivify saber chain initParent: LeftSaber[w=(-0.20,0.23,0.05) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Origin[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <-
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(-0.00,1.48,-0.13) fwd=(0.01,-0.17,0.98)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify PrepareBeatmap: v2=false customEvents=3 triggerTime=0 beatmapAD=true
+  Vivify bundle preloaded, rebuilding asset caches: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4f0a9__Credits_-_Sonoluminn__Fatalution_/4f0a9__Credits_-_Sonoluminn__Fatalution__a71e1be172321187.vivify'
+  Vivify material: context=bundle-load asset=assets/arrow material.mat material='Arrow Material' shader='Hidden/Locked/.poiyomi/Poiyomi Toon/0712f467dba7852459c2469c4c37ec71' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/chromatic abberation.mat material='Chromatic Abberation' shader='Custom/Chromatic Aberation' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/outline material.mat material='Outline Material' shader='Hidden/Locked/.poiyomi/Poiyomi Toon/633fa613484300848ab5ef2b3d2eed8c' supported=true internalError=false
+  Vivify texture decode: scanned 7 material(s), replaced 0 unsupported texture reference(s) in 0ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify: maps may turn realtime reflection probes on (full quality)
+  Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+  Vivify preload prefab: asset='assets/credits_tmp.prefab' id='Credits' instance=true
+  Vivify PreloadInstantiatePrefabs: 1 prefab event(s) preloaded
+  Vivify catch-up event: type='Blit' time=0
+  Vivify Blit skipped at time 0: Disable All Blits enabled asset='assets/chromatic abberation.mat'
+  Vivify catch-up event: type='InstantiatePrefab' time=0
+  Vivify InstantiatePrefab: asset='assets/credits_tmp.prefab' id='Credits' alreadyLive=false
+  Vivify InstantiatePrefab: GPU instancing off on 1 particle system(s) of 'assets/credits_tmp.prefab'
+  Vivify InstantiatePrefab spawned: id='Credits' asset='assets/credits_tmp.prefab' tracks=0 animators=1 offscreenCulled=0
+  Vivify catch-up event: type='AssignObjectPrefab' time=0
+  Vivify AssignObjectPrefab: objectType='colorNotes' kind=0 asset='assets/creditsnote.prefab' tracks=1 additive=false saberType=-
+  Vivify AssignObjectPrefab: objectType='colorNotes' kind=2 asset='assets/creditsnotecut.prefab' tracks=1 additive=false saberType=-
+  Vivify catch-up: replayed 3 event(s) up to time=0
+  Vivify PrepareBeatmap done: assets=6 livePrefabs=1 preloadedPrefabs=1
+  Vivify main camera: scene depth texture enabled for this map
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify foveated rendering: level 1 for this map (was 0), eye-tracked false, accepted true; device 'Oculus Quest 3S'
+  Vivify text check +1s: prefab='assets/credits_tmp.prefab' text='Circle Normal_TMP' active=false enabled=true chars=330 shown=0 lossyScale=(1,1,1) font='CodePage437 2 fix' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0,
+  Vivify text check +1s: prefab='assets/credits_tmp.prefab' text='Circle Inverse_TMP' active=false enabled=true chars=330 shown=-1 lossyScale=(1,1,1) font='CodePage437 2 fix' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,
+  Vivify text check +1s: prefab='assets/credits_tmp.prefab' text='Circle Small 1_TMP' active=false enabled=true chars=146 shown=0 lossyScale=(1,1,1) font='CodePage437 2 fix' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0
+  Vivify text check +1s: prefab='assets/credits_tmp.prefab' text='Circle Small 2_TMP' active=false enabled=true chars=62 shown=0 lossyScale=(1,1,1) font='CodePage437 2 fix' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0,
+  Vivify text check +1s: prefab='assets/credits_tmp.prefab' text='Info1_TMP' active=false enabled=true chars=79 shown=0 lossyScale=(1,1,1) font='CodePage437 2 fix' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0,0) render
+  Vivify text check +1s: prefab='assets/credits_tmp.prefab' text='Info2_TMP' active=false enabled=true chars=123 shown=-1 lossyScale=(1,1,1) font='CodePage437 2 fix' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0,0) rend
+  Vivify text check +1s: prefab='assets/credits_tmp.prefab' text='Info3_TMP' active=false enabled=true chars=171 shown=-1 lossyScale=(1,1,1) font='CodePage437 2 fix' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0,0) rend
+  Vivify text check +1s: prefab='assets/credits_tmp.prefab' text='Info4_TMP' active=false enabled=true chars=178 shown=-1 lossyScale=(1,1,1) font='CodePage437 2 fix' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0,0) rend
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797454908 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x30e48
+thread 1628 'Thread-3'
+pc 0x7d58c49740  lr 0x7d58c496f8  sp 0x7c6ef88480  fp 0x7c6ef887b0
+backtrace:
+  #00 pc 0x7d58c49740  libunity.so +0x13ee740
+  #01 lr 0x7d58c496f8  libunity.so +0x13ee6f8
+  #02 fp 0x7d58e2f9f4  libunity.so +0x15d49f4
+  #03 fp 0x7ed42f7334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify main camera cullingMask is now 0x3819fd37
+  Vivify main camera: scene depth texture enabled for this map
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify foveated rendering: level 1 for this map (was 0), eye-tracked false, accepted true; device 'Oculus Quest 3S'
+  Vivify visual check at 5s: 2 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check: a live note has 4 renderer(s):
+  Vivify visual check:   'NoteCube' enabled=true active=true layer=8 material='NoteHD' shader='Custom/NoteHD' supported=true queue=2004 block: _Cutout=0.43 _Color=(0.40,0.40,0.40,1.00)
+  Vivify visual check:   'NoteArrow' enabled=true active=true layer=8 material='NoteArrowHD' shader='Custom/GlowingInstancedHD' supported=true queue=2002 block: _Cutout=0.43 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'NoteArrowGlow' enabled=true active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.40,0.40,0.40,0.58)
+  Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.40,0.40,0.40,0.58)
+  Vivify visual check: 4 light(s) on, 0 with shadows: 'LightRight' type=2 intensity=1.00 shadows=0; 'LightLeft' type=2 intensity=1.00 shadows=0; 'LightFront' type=2 intensity=2.00 shadows=0; 'LightBottom' type=2 intensity=8.00 shadows=0; amb
+  Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check: mirror 'Mirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceReflectionProbeBlurry' shader='Custom/SimpleLit' supported=true queue=2007 block: _Cutout
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3819fd37
+  Vivify visual check at 5s: 83 active renderer(s), 2 with no runnable shader; most drawn: Custom/CustomParticles x17, BeatSaber/Unlit Glow x16, Abstract/Debris2 x16, Saber/SaberReflective x6, Custom/NoteHD x3, Custom/SimpleLit x2, Custom/Gl
+  Vivify visual check: main camera cullingMask=0x3819fd37 depthTextureMode=1 clearFlags=2
+  Vivify custom event: type='Blit' time=11.2 songTime=11.2125845
+  Vivify Blit skipped at time 11.2: Disable All Blits enabled asset='assets/shaders/blackout.mat'
+  Vivify notes: a note dissolved to cutout 1.00 was on its plain material; gave it the dissolving one (fully dissolved notes stay hidden)
+  Vivify custom event: type='CreateCamera' time=12.533333 songTime=12.545562
+  Vivify CreateCamera skipped: isolation toggle enabled id='NotesOneCam'
+  Vivify: Reduce Debris player option = true (custom debris disabled)
+  Vivify custom event: type='Blit' time=12.773334 songTime=12.781859
+  Vivify Blit skipped at time 12.773334: Disable All Blits enabled asset='<none>'
+  Vivify custom event: type='SetRenderingSettings' time=12.8 songTime=12.808623
+  Vivify SetRenderingSettings: time=12.8 durationSeconds=0 immediate=true
+  Vivify custom event: type='DestroyObject' time=12.8 songTime=12.808623
+  Vivify DestroyObject: destroying live prefab id='clockscene'
+  Vivify custom event: type='SetGlobalProperty' time=12.8 songTime=12.808623
+  Vivify custom event: type='InstantiatePrefab' time=12.8 songTime=12.808623
+  Vivify InstantiatePrefab: asset='assets/monitor/monitorscene.prefab' id='monitorscene' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='monitorscene' asset='assets/monitor/monitorscene.prefab' tracks=0 animators=1 offscreenCulled=0
+  Vivify custom event: type='Blit' time=12.8 songTime=12.808623
+  Vivify Blit skipped at time 12.8: Disable All Blits enabled asset='assets/blendexperiment/blender.mat'
+  Vivify custom event: type='SetCameraProperty' time=12.8 songTime=12.808623
+  Vivify SetCameraProperty: camera='_Main' depthTextureMode=-1 clearFlags=-1 hasBackground=false culling=true bloomPrePass=unset mainEffect=unset
+  Vivify custom event: type='Blit' time=12.8 songTime=12.808623
+  Vivify Blit skipped at time 12.8: Disable All Blits enabled asset='assets/shaders/distortnotes/one.mat'
+  Vivify culling pass on 'MainCamera': whitelist=false tracks=1 trackedGOs=4 movedGOs=16 camMask=0x3819fd37
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797454969 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x30e48
+thread 5861 'Thread-3'
+pc 0x7d53c29740  lr 0x7d53c296f8  sp 0x7c66302480  fp 0x7c663027b0
+backtrace:
+  #00 pc 0x7d53c29740  libunity.so +0x13ee740
+  #01 lr 0x7d53c296f8  libunity.so +0x13ee6f8
+  #02 fp 0x7d53e0f9f4  libunity.so +0x15d49f4
+  #03 fp 0x7ed42f7334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify foveated rendering: level 1 for this map (was 0), eye-tracked false, accepted true; device 'Oculus Quest 3S'
+  VRCenterAdjust.Update skipped: isolation toggle enabled (logged once)
+  Vivify heat: GPU temperature 68 C, Android thermal status 0
+  Vivify visual check at 5s: 2 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check: a live note has 4 renderer(s):
+  Vivify visual check:   'NoteCube' enabled=true active=true layer=8 material='NoteHD' shader='Custom/NoteHD' supported=true queue=2004 block: _Cutout=0.43 _Color=(0.40,0.40,0.40,1.00)
+  Vivify visual check:   'NoteArrow' enabled=true active=true layer=8 material='NoteArrowHD' shader='Custom/GlowingInstancedHD' supported=true queue=2002 block: _Cutout=0.43 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'NoteArrowGlow' enabled=true active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.40,0.40,0.40,0.58)
+  Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.40,0.40,0.40,0.58)
+  Vivify visual check: 4 light(s) on, 0 with shadows: 'LightRight' type=2 intensity=1.00 shadows=0; 'LightLeft' type=2 intensity=1.00 shadows=0; 'LightFront' type=2 intensity=2.00 shadows=0; 'LightBottom' type=2 intensity=8.00 shadows=0; amb
+  Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check: mirror 'Mirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceReflectionProbeBlurry' shader='Custom/SimpleLit' supported=true queue=2007 block: _Cutout
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3819fd37
+  Vivify visual check at 5s: 83 active renderer(s), 2 with no runnable shader; most drawn: Custom/CustomParticles x17, BeatSaber/Unlit Glow x16, Abstract/Debris2 x16, Saber/SaberReflective x6, Custom/NoteHD x3, Custom/SimpleLit x2, Custom/Gl
+  Vivify visual check: main camera cullingMask=0x3819fd37 depthTextureMode=1 clearFlags=2
+  Vivify custom event: type='Blit' time=11.2 songTime=11.212291
+  Vivify Blit skipped at time 11.2: Disable All Blits enabled asset='assets/shaders/blackout.mat'
+  Vivify notes: a note dissolved to cutout 1.00 was on its plain material; gave it the dissolving one (fully dissolved notes stay hidden)
+  Vivify custom event: type='CreateCamera' time=12.533333 songTime=12.546641
+  Vivify CreateCamera skipped: isolation toggle enabled id='NotesOneCam'
+  Vivify: Reduce Debris player option = true (custom debris disabled)
+  Vivify custom event: type='Blit' time=12.773334 songTime=12.782573
+  Vivify Blit skipped at time 12.773334: Disable All Blits enabled asset='<none>'
+  Vivify custom event: type='SetRenderingSettings' time=12.8 songTime=12.810267
+  Vivify SetRenderingSettings: time=12.8 durationSeconds=0 immediate=true
+  Vivify custom event: type='DestroyObject' time=12.8 songTime=12.810267
+  Vivify DestroyObject: destroying live prefab id='clockscene'
+  Vivify custom event: type='SetGlobalProperty' time=12.8 songTime=12.810267
+  Vivify custom event: type='InstantiatePrefab' time=12.8 songTime=12.810267
+  Vivify InstantiatePrefab: asset='assets/monitor/monitorscene.prefab' id='monitorscene' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='monitorscene' asset='assets/monitor/monitorscene.prefab' tracks=0 animators=1 offscreenCulled=0
+  Vivify custom event: type='Blit' time=12.8 songTime=12.810267
+  Vivify Blit skipped at time 12.8: Disable All Blits enabled asset='assets/blendexperiment/blender.mat'
+  Vivify custom event: type='SetCameraProperty' time=12.8 songTime=12.810267
+  Vivify SetCameraProperty: camera='_Main' depthTextureMode=-1 clearFlags=-1 hasBackground=false culling=true bloomPrePass=unset mainEffect=unset
+  Vivify custom event: type='Blit' time=12.8 songTime=12.810267
+  Vivify Blit skipped at time 12.8: Disable All Blits enabled asset='assets/shaders/distortnotes/one.mat'
+  Vivify culling pass on 'MainCamera': whitelist=false tracks=1 trackedGOs=4 movedGOs=16 camMask=0x3819fd37
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797455395 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x30e48
+thread 7015 'Thread-3'
+pc 0x7d541f6740  lr 0x7d541f66f8  sp 0x7c66654480  fp 0x7c666547b0
+backtrace:
+  #00 pc 0x7d541f6740  libunity.so +0x13ee740
+  #01 lr 0x7d541f66f8  libunity.so +0x13ee6f8
+  #02 fp 0x7d543dc9f4  libunity.so +0x15d49f4
+  #03 fp 0x7ed42f7334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify custom event: type='Blit' time=11.2 songTime=0
+  Vivify Blit skipped at time 11.2: Disable All Blits enabled asset='assets/shaders/blackout.mat'
+  Vivify custom event: type='CreateCamera' time=12.533333 songTime=0
+  Vivify CreateCamera skipped: isolation toggle enabled id='NotesOneCam'
+  Vivify custom event: type='Blit' time=12.773334 songTime=0
+  Vivify Blit skipped at time 12.773334: Disable All Blits enabled asset='<none>'
+  Vivify custom event: type='SetRenderingSettings' time=12.8 songTime=0
+  Vivify SetRenderingSettings: time=12.8 durationSeconds=0 immediate=true
+  Vivify custom event: type='DestroyObject' time=12.8 songTime=0
+  Vivify DestroyObject: destroying live prefab id='clockscene'
+  Vivify custom event: type='SetGlobalProperty' time=12.8 songTime=0
+  Vivify custom event: type='InstantiatePrefab' time=12.8 songTime=0
+  Vivify InstantiatePrefab: asset='assets/monitor/monitorscene.prefab' id='monitorscene' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='monitorscene' asset='assets/monitor/monitorscene.prefab' tracks=0 animators=1 offscreenCulled=0
+  Vivify custom event: type='Blit' time=12.8 songTime=0
+  Vivify Blit skipped at time 12.8: Disable All Blits enabled asset='assets/blendexperiment/blender.mat'
+  Vivify custom event: type='SetCameraProperty' time=12.8 songTime=0
+  Vivify SetCameraProperty: camera='_Main' depthTextureMode=-1 clearFlags=-1 hasBackground=false culling=true bloomPrePass=unset mainEffect=unset
+  Vivify custom event: type='Blit' time=12.8 songTime=0
+  Vivify Blit skipped at time 12.8: Disable All Blits enabled asset='assets/shaders/distortnotes/one.mat'
+  Vivify culling pass on 'MainCamera': whitelist=false tracks=1 trackedGOs=3 movedGOs=12 camMask=0x3819fd37
+  Vivify main camera cullingMask is now 0x3819fd37
+  Vivify main camera: scene depth texture enabled for this map
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify foveated rendering: level 1 for this map (was 0), eye-tracked false, accepted true; device 'Oculus Quest 3S'
+  Vivify culling pass on 'MainCamera': whitelist=false tracks=1 trackedGOs=3 movedGOs=12 camMask=0x3819fd37
+  Vivify visual check at 24s: 3 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check: a live note has 4 renderer(s):
+  Vivify visual check:   'NoteCube' enabled=true active=true layer=8 material='NoteHD' shader='Custom/NoteHD' supported=true queue=2004 block: _Cutout=0.36 _Color=(0.30,0.31,0.31,1.00)
+  Vivify visual check:   'NoteArrow' enabled=true active=true layer=8 material='NoteArrowHD' shader='Custom/GlowingInstancedHD' supported=true queue=2002 block: _Cutout=0.36 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'NoteArrowGlow' enabled=true active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.30,0.31,0.31,0.64)
+  Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.30,0.31,0.31,0.64)
+  Vivify visual check: 0 light(s) on, 0 with shadows; ambient mode=3 intensity=1.00 sun='<none>'
+  Vivify visual check at 24s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check: mirror 'Mirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceReflectionProbeBlurry' shader='Custom/SimpleLit' supported=true queue=2007 block: _Cutout
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3819fd37
+  Vivify visual check at 24s: 825 active renderer(s), 2 with no runnable shader; most drawn: Library/ReflectiveFog x384, Monitor/ScrollingScreen x281, Monitor/Screen x44, Monitor/StaticScreen x43, Custom/CustomParticles x18, Monitor/AudioLin
+  Vivify visual check: main camera cullingMask=0x3819fd37 depthTextureMode=1 clearFlags=2
+  Vivify culling pass on 'MainCamera': whitelist=false tracks=1 trackedGOs=3 movedGOs=12 camMask=0x3819fd37
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797455407 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x7e3c0e9108
+thread 10859 'UnityMain'
+pc 0x7ed42ee6fc  lr 0x7d57b164ac  sp 0x7d53623a50  fp 0x7d53623e10
+backtrace:
+  #00 pc 0x7ed42ee6fc  libc.so +0xc76fc
+  #01 lr 0x7d57b164ac  libtricksaberlite.so +0x1014ac
+  #02 fp 0x7d57b0ce24  libtricksaberlite.so +0xf7e24 (late_load +0x8a4)
+  #03 fp 0x7db07a97a8  libsl2.so +0x5437a8
+  #04 fp 0x7d540dcfb4  libunity.so +0xab1fb4
+  #05 fp 0x7ec86c96c3
+  #06 fp 0x7d53624f40
+last Vivify log lines (oldest first):
+  Vivify crash report:   Vivify custom event: type='CreateCamera' time=12.533333 songTime=0
+  Vivify crash report:   Vivify CreateCamera skipped: isolation toggle enabled id='NotesOneCam'
+  Vivify crash report:   Vivify custom event: type='Blit' time=12.773334 songTime=0
+  Vivify crash report:   Vivify Blit skipped at time 12.773334: Disable All Blits enabled asset='<none>'
+  Vivify crash report:   Vivify custom event: type='SetRenderingSettings' time=12.8 songTime=0
+  Vivify crash report:   Vivify SetRenderingSettings: time=12.8 durationSeconds=0 immediate=true
+  Vivify crash report:   Vivify custom event: type='DestroyObject' time=12.8 songTime=0
+  Vivify crash report:   Vivify DestroyObject: destroying live prefab id='clockscene'
+  Vivify crash report:   Vivify custom event: type='SetGlobalProperty' time=12.8 songTime=0
+  Vivify crash report:   Vivify custom event: type='InstantiatePrefab' time=12.8 songTime=0
+  Vivify crash report:   Vivify InstantiatePrefab: asset='assets/monitor/monitorscene.prefab' id='monitorscene' alreadyLive=false
+  Vivify crash report:   Vivify InstantiatePrefab spawned: id='monitorscene' asset='assets/monitor/monitorscene.prefab' tracks=0 animators=1 offscreenCulled=0
+  Vivify crash report:   Vivify custom event: type='Blit' time=12.8 songTime=0
+  Vivify crash report:   Vivify Blit skipped at time 12.8: Disable All Blits enabled asset='assets/blendexperiment/blender.mat'
+  Vivify crash report:   Vivify custom event: type='SetCameraProperty' time=12.8 songTime=0
+  Vivify crash report:   Vivify SetCameraProperty: camera='_Main' depthTextureMode=-1 clearFlags=-1 hasBackground=false culling=true bloomPrePass=unset mainEffect=unset
+  Vivify crash report:   Vivify custom event: type='Blit' time=12.8 songTime=0
+  Vivify crash report:   Vivify Blit skipped at time 12.8: Disable All Blits enabled asset='assets/shaders/distortnotes/one.mat'
+  Vivify crash report:   Vivify culling pass on 'MainCamera': whitelist=false tracks=1 trackedGOs=3 movedGOs=12 camMask=0x3819fd37
+  Vivify crash report:   Vivify main camera cullingMask is now 0x3819fd37
+  Vivify crash report:   Vivify main camera: scene depth texture enabled for this map
+  Vivify crash report:   Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify crash report:   Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify crash report:   Vivify foveated rendering: level 1 for this map (was 0), eye-tracked false, accepted true; device 'Oculus Quest 3S'
+  Vivify crash report:   Vivify culling pass on 'MainCamera': whitelist=false tracks=1 trackedGOs=3 movedGOs=12 camMask=0x3819fd37
+  Vivify crash report:   Vivify visual check at 24s: 3 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify crash report:   Vivify visual check: a live note has 4 renderer(s):
+  Vivify crash report:   Vivify visual check:   'NoteCube' enabled=true active=true layer=8 material='NoteHD' shader='Custom/NoteHD' supported=true queue=2004 block: _Cutout=0.36 _Color=(0.30,0.31,0.31,1.00)
+  Vivify crash report:   Vivify visual check:   'NoteArrow' enabled=true active=true layer=8 material='NoteArrowHD' shader='Custom/GlowingInstancedHD' supported=true queue=2002 block: _Cutout=0.36 _Color=(0.00,0.00,0.00,0.00)
+  Vivify crash report:   Vivify visual check:   'NoteArrowGlow' enabled=true active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.30,0.31,0.31,0.64)
+  Vivify crash report:   Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.30,0.31,0.31,0.64)
+  Vivify crash report:   Vivify visual check: 0 light(s) on, 0 with shadows; ambient mode=3 intensity=1.00 sun='<none>'
+  Vivify crash report:   Vivify visual check at 24s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify crash report:   Vivify visual check: mirror 'Mirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceReflectionProbeBlurry' shader='Custom/SimpleLit' supported=true qu
+  Vivify crash report:   Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3819fd37
+  Vivify crash report:   Vivify visual check at 24s: 825 active renderer(s), 2 with no runnable shader; most drawn: Library/ReflectiveFog x384, Monitor/ScrollingScreen x281, Monitor/Screen x44, Monitor/StaticScreen x43, Custom/CustomParticle
+  Vivify crash report:   Vivify visual check: main camera cullingMask=0x3819fd37 depthTextureMode=1 clearFlags=2
+  Vivify crash report:   Vivify culling pass on 'MainCamera': whitelist=false tracks=1 trackedGOs=3 movedGOs=12 camMask=0x3819fd37
+  Vivify crash report: === end ===
+  Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797457914 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27f300002d54
+thread 11673 'UnityMain'
+pc 0x7ed42f59d8  lr 0x7ed42f59a8  sp 0x7d5715d110  fp 0x7d5715d1b0
+backtrace:
+  #00 pc 0x7ed42f59d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x7ed42f59a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7d5d159c64  libmetacore.so +0xcdc64
+  #03 fp 0x7d39565114  libil2cpp.so +0x2226114 (_ZSt14get_unexpectedv +0x0)
+  #04 fp 0x7d39565264  libil2cpp.so +0x2226264
+  #05 fp 0x7daf73fd48  libsl2.so +0x4fad48
+  #06 fp 0x7daf73fce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x7d5d2cd394  liblapiz.so +0xb3394
+  #08 fp 0x7d3be64cd8  libil2cpp.so +0x4b25cd8
+last Vivify log lines (oldest first):
+  Vivify saber chain modelNode(smc): AvatarSaberModel(Clone)[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- LeftSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGame
+  Vivify saber chain saberNode: LeftSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGameAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnectedPl
+  Vivify saber chain initParent: LeftSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGameAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnectedP
+  Vivify saber chain modelNode(smc): AvatarSaberModel(Clone)[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- RightSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGam
+  Vivify saber chain saberNode: RightSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGameAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnectedP
+  Vivify saber chain initParent: RightSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGameAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnected
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(0.07,1.49,-0.01) fwd=(0.09,-0.02,1.00)
+  Vivify saber chain modelNode(smc): BasicSaberModelHologram(Clone)[w=(-3.20,0.20,31.85) l=(0.00,0.00,0.00)] <- LeftSaberBase[w=(-3.20,0.20,31.85) l=(-0.22,1.31,0.06)] <- AvatarAndSabers[w=(-3.20,0.20,31.85) l=(0.00,0.00,26.31)] <- Multiplay
+  Vivify saber chain saberNode: LeftSaberBase[w=(-3.20,0.20,31.85) l=(-0.22,1.31,0.06)] <- AvatarAndSabers[w=(-3.20,0.20,31.85) l=(0.00,0.00,26.31)] <- MultiplayerGameBigAvatar[w=(-25.98,0.20,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnecte
+  Vivify saber chain initParent: LeftSaberBase[w=(-3.20,0.20,31.85) l=(-0.22,1.31,0.06)] <- AvatarAndSabers[w=(-3.20,0.20,31.85) l=(0.00,0.00,26.31)] <- MultiplayerGameBigAvatar[w=(-25.98,0.20,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnect
+  Vivify saber chain modelNode(smc): BasicSaberModelHologram(Clone)[w=(-3.20,0.20,31.85) l=(0.00,0.00,0.00)] <- RightSaberBase[w=(-3.20,0.20,31.85) l=(0.23,1.42,0.12)] <- AvatarAndSabers[w=(-3.20,0.20,31.85) l=(0.00,0.00,26.31)] <- Multiplay
+  Vivify saber chain saberNode: RightSaberBase[w=(-3.20,0.20,31.85) l=(0.23,1.42,0.12)] <- AvatarAndSabers[w=(-3.20,0.20,31.85) l=(0.00,0.00,26.31)] <- MultiplayerGameBigAvatar[w=(-25.98,0.20,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnecte
+  Vivify saber chain initParent: RightSaberBase[w=(-3.20,0.20,31.85) l=(0.23,1.42,0.12)] <- AvatarAndSabers[w=(-3.20,0.20,31.85) l=(0.00,0.00,26.31)] <- MultiplayerGameBigAvatar[w=(-25.98,0.20,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnect
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.13,1.47,-0.01) fwd=(-0.34,-0.03,0.94)
+  Vivify saber chain modelNode(smc): AvatarSaberModel(Clone)[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- LeftSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGame
+  Vivify saber chain saberNode: LeftSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGameAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnectedPl
+  Vivify saber chain initParent: LeftSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGameAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnectedP
+  Vivify saber chain modelNode(smc): AvatarSaberModel(Clone)[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- RightSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGam
+  Vivify saber chain saberNode: RightSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGameAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnectedP
+  Vivify saber chain initParent: RightSaberBase[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- AvatarContainer[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerGameAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnected
+  Vivify main camera: name='MainCamera' cullingMask=0x3809ff37 stereoMode=3 multipassSetting=false pos=(0.10,1.50,-0.05) fwd=(-0.03,0.13,0.99)
+  Vivify saber chain modelNode(smc): BasicSaberModelHologram(Clone)[w=(-3.20,0.00,31.85) l=(0.00,0.00,0.00)] <- LeftSaberBase[w=(-3.20,0.00,31.85) l=(-0.56,1.18,0.24)] <- AvatarAndSabers[w=(-3.20,0.00,31.85) l=(0.00,0.00,26.31)] <- Multiplay
+  Vivify saber chain saberNode: LeftSaberBase[w=(-3.20,0.00,31.85) l=(-0.56,1.18,0.24)] <- AvatarAndSabers[w=(-3.20,0.00,31.85) l=(0.00,0.00,26.31)] <- MultiplayerGameBigAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnecte
+  Vivify saber chain initParent: LeftSaberBase[w=(-3.20,0.00,31.85) l=(-0.56,1.18,0.24)] <- AvatarAndSabers[w=(-3.20,0.00,31.85) l=(0.00,0.00,26.31)] <- MultiplayerGameBigAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnect
+  Vivify saber chain modelNode(smc): BasicSaberModelHologram(Clone)[w=(-3.20,0.00,31.85) l=(0.00,0.00,0.00)] <- RightSaberBase[w=(-3.20,0.00,31.85) l=(0.41,1.09,0.45)] <- AvatarAndSabers[w=(-3.20,0.00,31.85) l=(0.00,0.00,26.31)] <- Multiplay
+  Vivify saber chain saberNode: RightSaberBase[w=(-3.20,0.00,31.85) l=(0.41,1.09,0.45)] <- AvatarAndSabers[w=(-3.20,0.00,31.85) l=(0.00,0.00,26.31)] <- MultiplayerGameBigAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnecte
+  Vivify saber chain initParent: RightSaberBase[w=(-3.20,0.00,31.85) l=(0.41,1.09,0.45)] <- AvatarAndSabers[w=(-3.20,0.00,31.85) l=(0.00,0.00,26.31)] <- MultiplayerGameBigAvatar[w=(-25.98,0.00,45.00) l=(0.00,0.00,0.00)] <- MultiplayerConnect
+  Vivify saber chain modelNode(smc): BasicSaberModel(Clone)[w=(-30.47,1.16,42.76) l=(0.00,0.00,0.00)] <- LeftSaber[w=(-30.47,1.16,42.76) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-30.52,1.19,42.79) l=(0.24,1.19,0.10)] <- VRGameCore[w=(-30.58,0.00,
+  Vivify saber chain saberNode: LeftSaber[w=(-30.47,1.16,42.76) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-30.52,1.19,42.79) l=(0.24,1.19,0.10)] <- VRGameCore[w=(-30.58,0.00,43.04) l=(0.00,0.00,0.00)] <- MultiplayerLocalInactivePlayerResultsContro
+  Vivify saber chain initParent: LeftSaber[w=(-30.47,1.16,42.76) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-30.52,1.19,42.79) l=(0.24,1.19,0.10)] <- VRGameCore[w=(-30.58,0.00,43.04) l=(0.00,0.00,0.00)] <- MultiplayerLocalInactivePlayerResultsContr
+  Vivify saber chain modelNode(smc): BasicSaberModel(Clone)[w=(-30.44,0.77,42.75) l=(0.00,0.00,0.00)] <- RightSaber[w=(-30.44,0.77,42.75) l=(0.00,0.03,0.05)] <- RightHand[w=(-30.50,0.80,42.76) l=(0.25,0.80,0.13)] <- VRGameCore[w=(-30.58,0.00
+  Vivify saber chain saberNode: RightSaber[w=(-30.44,0.77,42.75) l=(0.00,0.03,0.05)] <- RightHand[w=(-30.50,0.80,42.76) l=(0.25,0.80,0.13)] <- VRGameCore[w=(-30.58,0.00,43.04) l=(0.00,0.00,0.00)] <- MultiplayerLocalInactivePlayerResultsContr
+  Vivify saber chain initParent: RightSaber[w=(-30.44,0.77,42.75) l=(0.00,0.03,0.05)] <- RightHand[w=(-30.50,0.80,42.76) l=(0.25,0.80,0.13)] <- VRGameCore[w=(-30.58,0.00,43.04) l=(0.00,0.00,0.00)] <- MultiplayerLocalInactivePlayerResultsCont
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.12,1.48,-0.04) fwd=(-0.03,-0.04,1.00)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43999 (42-flux - Aeroluna)' isCustom=true hasDetails=true
+  Vivify score submission: disabled by setting for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=true multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=false
+  Vivify bundle selection: using local Android bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43999 (42-flux - Aeroluna)/bundleAndroid2021.vivify'
+  Vivify bundle already preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43999 (42-flux - Aeroluna)/bundleAndroid2021.vivify'
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797474058 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x3308
+thread 28044 'Thread-429'
+pc 0x707f039740  lr 0x707f0396f8  sp 0x6f912c2480  fp 0x6f912c27b0
+backtrace:
+  #00 pc 0x707f039740  libunity.so +0x13ee740
+  #01 lr 0x707f0396f8  libunity.so +0x13ee6f8
+  #02 fp 0x707f21f9f4  libunity.so +0x15d49f4
+  #03 fp 0x71e5155334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify material 'Water 2': '_DetailTextureMode' is an int in shader 'Mochie/Water'; set as integer 0
+  Vivify material 'Water 2': '_FlowMapUV' is an int in shader 'Mochie/Water'; set as integer 0
+  Vivify material 'Water 2': '_InvertNormals' is an int in shader 'Mochie/Water'; set as integer 0
+  Vivify material 'Water 2': '_TexCoordSpace' is an int in shader 'Mochie/Water'; set as integer 0
+  Vivify material 'Water 2': '_TexCoordSpaceSwizzle' is an int in shader 'Mochie/Water'; set as integer 1
+  Vivify material 'Water 2': '_VisualizeFlowmap' is an int in shader 'Mochie/Water'; set as integer 0
+  Vivify: maps may turn realtime reflection probes on (full quality)
+  Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+  Vivify preload prefab: asset='assets/main.prefab' id='main1' instance=true
+  Vivify preload prefab: asset='assets/drop thing.prefab' id='drop1' instance=true
+  Vivify preload prefab: asset='assets/post drop.prefab' id='idk1' instance=true
+  Vivify PreloadInstantiatePrefabs: 3 prefab event(s) preloaded
+  Vivify catch-up event: type='Blit' time=0
+  Vivify material: context=Blit asset=assets/shaders/material.mat material='material' shader='Custom/BitcrushEffect' supported=true internalError=false
+  Vivify Blit event: time=0 asset='assets/shaders/material.mat' source='_Main' targets=1 priority=0 pass=-1 order=7 durationBeats=99999
+  Vivify catch-up event: type='InstantiatePrefab' time=0
+  Vivify InstantiatePrefab: asset='assets/main.prefab' id='main1' alreadyLive=false
+  Vivify: watching cameras (reflection probes, the map's HUD)
+  Vivify InstantiatePrefab spawned: id='main1' asset='assets/main.prefab' tracks=0 animators=1 offscreenCulled=0
+  Vivify catch-up event: type='AssignObjectPrefab' time=0
+  Vivify AssignObjectPrefab: objectType='saber' kind=0 asset='assets/rsih saber.prefab' tracks=0 additive=false saberType=0
+  Vivify AssignObjectPrefab(trail): asset='assets/rsih saber/mats/rsih_saber_trail.mat' saberType=0 additive=false
+  Vivify AssignObjectPrefab: objectType='saber' kind=0 asset='assets/rsih saber.prefab' tracks=0 additive=false saberType=1
+  Vivify AssignObjectPrefab(trail): asset='assets/rsih saber/mats/rsih_saber_trail.mat' saberType=1 additive=false
+  Vivify multiplayer check: inMultiplayerGameplay=false multiplayerModLoaded=true
+  Vivify: this map has its own saber, so 'CustomSaberAPI(Clone)' (CustomModels::CustomSaberAPI) from another saber mod is off for this level; 'Auto Off CustomModels' off in settings keeps it
+  Vivify: this map has its own saber, so 'CustomModelsTrail1' (CustomModels::CustomSaberTrail) from another saber mod is off for this level; 'Auto Off CustomModels' off in settings keeps it
+  Vivify saber trail: controller has no game trail (another saber mod); following the saber
+  Vivify saber trail: 1 map trail(s) created (following the saber)
+  Vivify saber replaced (type 1): models=1 trails=1 spawned=2 renderers=8 hiddenOriginals=4
+  Vivify saber trail: controller has no game trail (another saber mod); following the saber
+  Vivify saber trail: 1 map trail(s) created (following the saber)
+  Vivify saber replaced (type 0): models=1 trails=1 spawned=2 renderers=8 hiddenOriginals=4
+  Vivify catch-up event: type='SetRenderingSettings' time=0
+  Vivify SetRenderingSettings: ignoring the map's realtime shadow settings ('shadows' and the rest); turn on 'Map Realtime Shadows' to let maps enable them
+  Vivify SetRenderingSettings: resolved 'UnityEngine.QualitySettings::get_realtimeReflectionProbes'
+  Vivify SetRenderingSettings: resolved 'UnityEngine.QualitySettings::set_realtimeReflectionProbes'
+  Vivify SetRenderingSettings: time=0 durationSeconds=0 immediate=true
+  Vivify catch-up: replayed 4 event(s) up to time=0
+  Vivify PrepareBeatmap done: assets=7 livePrefabs=1 preloadedPrefabs=3
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797532980 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27f300002141
+thread 8549 'UnityMain'
+pc 0x71e51539d8  lr 0x71e51539a8  sp 0x7070fea9f0  fp 0x7070feaa90
+backtrace:
+  #00 pc 0x71e51539d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x71e51539a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x708554ec64  libmetacore.so +0xcdc64
+  #03 fp 0x7073218114  libil2cpp.so +0x2226114 (_ZSt14get_unexpectedv +0x0)
+  #04 fp 0x7073218264  libil2cpp.so +0x2226264
+  #05 fp 0x70d6399d48  libsl2.so +0x4fad48
+  #06 fp 0x70d6399ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x707e6c4394  liblapiz.so +0xb3394
+  #08 fp 0x7075b17cd8  libil2cpp.so +0x4b25cd8
+last Vivify log lines (oldest first):
+  Vivify material: context=bundle-load asset=assets/materials/skybox1.5.mat material='Skybox1.5' shader='nasafrasa/Unlit' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/skybox1.6.mat material='Skybox1.6' shader='nasafrasa/Unlit' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/star.mat material='Star' shader='nasafrasa/Stars' supported=true internalError=false
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=31
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/44dbc (Nin Mint - Mayple & Aquaflee)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43999 (42-flux - Aeroluna)' isCustom=true hasDetails=true
+  Vivify score submission: disabled by setting for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle selection: using local Android bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43999 (42-flux - Aeroluna)/bundleAndroid2021.vivify'
+  Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43999 (42-flux - Aeroluna)/bundleAndroid2021.vivify'
+  Vivify material: context=bundle-load asset=assets/blendexperiment/blender.mat material='Blender' shader='PostProcessing/Difference' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/cylinder/shader/panel.mat material='Panel' shader='Cylinder/Panel' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/icosphere/rain/reflectivewet.mat material='ReflectiveWet' shader='Podium/ReflectiveWet' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/libary/portalfloor.mat material='PortalFloor' shader='Library/ReflectiveFogPortal' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/libary/static.mat material='Static' shader='PostProcessing/FilmGrain' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/monitor/materials/wingdingscreen.mat material='WingDingScreen' shader='Monitor/DangerScreen' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/podium/lit/materials/volumetricfog.mat material='VolumetricFog' shader='PostProcessing/VolumetricFog' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/sabers/sabertrail.mat material='SaberTrail' shader='Saber/SaberTrail' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/blackout.mat material='BlackOut' shader='PostProcessing/BlackOut' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/bloom.mat material='Bloom' shader='PostProcessing/Bloom' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/boxcolorize.mat material='BoxColorize' shader='PostProcessing/BoxColorize' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/colormultiply.mat material='ColorMultiply' shader='PostProcessing/ColorMultiply' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/colorzoom.mat material='ColorZoom' shader='PostProcessing/ColorZoom' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/distortnotes/one.mat material='One' shader='PostProcessing/DistortNotes' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/filmgrain.mat material='FilmGrain' shader='PostProcessing/FilmGrain' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/invert.mat material='Invert' shader='PostProcessing/Invert' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/justaglitch.mat material='JustAGlitch' shader='PostProcessing/JustAGlitch' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/outline.mat material='Outline' shader='PostProcessing/Outline' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/pixelsort.mat material='PixelSort' shader='PostProcessing/PixelSort' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/scram.mat material='Scram' shader='PostProcessing/Scram' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/tile.mat material='Tile' shader='PostProcessing/Tile' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/transversechromaticaberration.mat material='TransverseChromaticAberration' shader='PostProcessing/TransverseChromaticAberration' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/tvdistort.mat material='TVDistort' shader='PostProcessing/TVDistort' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/tveffect.mat material='TvEffect' shader='PostProcessing/TvEffect' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/wipe.mat material='Wipe' shader='PostProcessing/Wipe' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/skybox/nebulaskybox.mat material='NebulaSkybox' shader='SkyboxCustom/Cubemap' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/wingdings/overlay.mat material='Overlay' shader='PostProcessing/OverlayTexture' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/wingdings/overlayquadmat.mat material='OverlayQuadMat' shader='Unlit/OverlayQuadTexture' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/wormhole/wormhole.mat material='Wormhole' shader='Wormhole/Wormhole' supported=true internalError=false
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797534194 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27f300003b43
+thread 15220 'UnityMain'
+pc 0x71e51539d8  lr 0x71e51539a8  sp 0x7087bf9150  fp 0x7087bf91f0
+backtrace:
+  #00 pc 0x71e51539d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x71e51539a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x707f958c64  libmetacore.so +0xcdc64
+  #03 fp 0x70742b3114  libil2cpp.so +0x2226114 (_ZSt14get_unexpectedv +0x0)
+  #04 fp 0x70742b3264  libil2cpp.so +0x2226264
+  #05 fp 0x70d4563d48  libsl2.so +0x4fad48
+  #06 fp 0x70d4563ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x707fad4394  liblapiz.so +0xb3394
+  #08 fp 0x7076bb2cd8  libil2cpp.so +0x4b25cd8
+last Vivify log lines (oldest first):
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/52a01 (Flower Man - GrassBl0ck)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/52a01 (Flower Man - GrassBl0ck)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/52a01 (Flower Man - GrassBl0ck)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/52a01 (Flower Man - GrassBl0ck)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/52a01 (Flower Man - GrassBl0ck)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f0a9 (Credits - Sonoluminn, Fatalution)' isCustom=true hasDetails=true
+  Vivify score submission: disabled by setting for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=true multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=false
+  Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f0a9 (Credits - Sonoluminn, Fatalution)/ExpertStandard.dat' at condition 760
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f0a9 (Credits - Sonoluminn, Fatalution)/bundleWindows2021.vivify'
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4f0a9__Credits_-_Sonoluminn__Fatalution_/4f0a9__Credits_-_Sonoluminn__Fatalution__a71e1be172321187.vivify' ok (SHA-256 4fcc8ebea578c6da, 22 ms)
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f0a9 (Credits - Sonoluminn, Fatalution)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/Cus
+  Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4f0a9__Credits_-_Sonoluminn__Fatalution_/4f0a9__Credits_-_Sonoluminn__Fatalution__a71e1be172321187.vivify'
+  Vivify material: context=bundle-load asset=assets/arrow material.mat material='Arrow Material' shader='Hidden/Locked/.poiyomi/Poiyomi Toon/0712f467dba7852459c2469c4c37ec71' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/chromatic abberation.mat material='Chromatic Abberation' shader='Custom/Chromatic Aberation' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/outline material.mat material='Outline Material' shader='Hidden/Locked/.poiyomi/Poiyomi Toon/633fa613484300848ab5ef2b3d2eed8c' supported=true internalError=false
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=6
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4a (3 BIG SHOTS FROM [KITCHEN GUN] - Droobix)' isCustom=true hasDetails=true
+  Vivify score submission: disabled by setting for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=true multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=false
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4a (3 BIG SHOTS FROM [KITCHEN GUN] - Droobix)/bundleAndroid2021.vivify' ok (SHA-256 08b73d30c73d6cb8, 73 ms)
+  Vivify bundle selection: using local Android bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4a (3 BIG SHOTS FROM [KITCHEN GUN] - Droobix)/bundleAndroid2021.vivify'
+  Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4a (3 BIG SHOTS FROM [KITCHEN GUN] - Droobix)/ExpertStandard.dat' at condition 760
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4a (3 BIG SHOTS FROM [KITCHEN GUN] - Droobix)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f0a9 (Credits - Sonoluminn, Fatalution)' isCustom=true hasDetails=true
+  Vivify score submission: disabled by setting for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=true multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=false
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f0a9 (Credits - Sonoluminn, Fatalution)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/Cus
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4f0a9__Credits_-_Sonoluminn__Fatalution_/4f0a9__Credits_-_Sonoluminn__Fatalution__a71e1be172321187.vivify'
+  Vivify material: context=bundle-load asset=assets/arrow material.mat material='Arrow Material' shader='Hidden/Locked/.poiyomi/Poiyomi Toon/0712f467dba7852459c2469c4c37ec71' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/chromatic abberation.mat material='Chromatic Abberation' shader='Custom/Chromatic Aberation' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/outline material.mat material='Outline Material' shader='Hidden/Locked/.poiyomi/Poiyomi Toon/633fa613484300848ab5ef2b3d2eed8c' supported=true internalError=false
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797537780 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x717af61d08
+thread 22470 'UnityMain'
+pc 0x71e514c714  lr 0x6f15ad50ec  sp 0x707ddf8a10  fp 0x707ddf8dd0
+backtrace:
+  #00 pc 0x71e514c714  libc.so +0xc7714
+  #01 lr 0x6f15ad50ec  libMultiplayerCore.so +0x41d0ec
+  #02 fp 0x6f159dff54  libMultiplayerCore.so +0x327f54
+  #03 fp 0x6f15ad45f4  libMultiplayerCore.so +0x41c5f4 (late_load +0xce8)
+  #04 fp 0x70d81feb9c  libsl2.so +0x543b9c
+  #05 fp 0x70802cefb4  libunity.so +0xab1fb4
+  #06 fp 0x71f11c76c3
+  #07 fp 0x707ddf9f40
+last Vivify log lines (oldest first):
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/52a01 (Flower Man - GrassBl0ck)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/52a01 (Flower Man - GrassBl0ck)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/52a01 (Flower Man - GrassBl0ck)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/52a01 (Flower Man - GrassBl0ck)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f0a9 (Credits - Sonoluminn, Fatalution)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify score submission: disabled by setting for this Vivify map
+  Vivify crash report:   Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=true multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=fals
+  Vivify crash report:   Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f0a9 (Credits - Sonoluminn, Fatalution)/ExpertStandard.dat' at condition 760
+  Vivify crash report:   Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f0a9 (Credits - Sonoluminn, Fatalution)/bundleWindows2021.vivify'
+  Vivify crash report:   Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4f0a9__Credits_-_Sonoluminn__Fatalution_/4f0a9__Credits_-_Sonoluminn__Fatalution__a71e1be172321187.vivify' ok (SHA-256 4fcc8e
+  Vivify crash report:   Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f0a9 (Credits - Sonoluminn, Fatalution)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beat
+  Vivify crash report:   Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4f0a9__Credits_-_Sonoluminn__Fatalution_/4f0a9__Credits_-_Sonoluminn__Fatalution__a71e1be172321187.vivify'
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/arrow material.mat material='Arrow Material' shader='Hidden/Locked/.poiyomi/Poiyomi Toon/0712f467dba7852459c2469c4c37ec71' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/chromatic abberation.mat material='Chromatic Abberation' shader='Custom/Chromatic Aberation' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/outline material.mat material='Outline Material' shader='Hidden/Locked/.poiyomi/Poiyomi Toon/633fa613484300848ab5ef2b3d2eed8c' supported=true internalError=false
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=6
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4a (3 BIG SHOTS FROM [KITCHEN GUN] - Droobix)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify score submission: disabled by setting for this Vivify map
+  Vivify crash report:   Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=true multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=fals
+  Vivify crash report:   Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4a (3 BIG SHOTS FROM [KITCHEN GUN] - Droobix)/bundleAndroid2021.vivify' ok (SHA-256 08b73d30c73d6cb8, 73 ms)
+  Vivify crash report:   Vivify bundle selection: using local Android bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4a (3 BIG SHOTS FROM [KITCHEN GUN] - Droobix)/bundleAndroid2021.vivify'
+  Vivify crash report:   Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4a (3 BIG SHOTS FROM [KITCHEN GUN] - Droobix)/ExpertStandard.dat' at condition 760
+  Vivify crash report:   Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4a (3 BIG SHOTS FROM [KITCHEN GUN] - Droobix)/bundleAndroid2021.vivify'
+  Vivify crash report:   Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f0a9 (Credits - Sonoluminn, Fatalution)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify score submission: disabled by setting for this Vivify map
+  Vivify crash report:   Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=true multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=fals
+  Vivify crash report:   Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f0a9 (Credits - Sonoluminn, Fatalution)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beat
+  Vivify crash report:   Vivify: play button is enabled (no mod is blocking it)
+  Vivify crash report:   Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4f0a9__Credits_-_Sonoluminn__Fatalution_/4f0a9__Credits_-_Sonoluminn__Fatalution__a71e1be172321187.vivify'
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/arrow material.mat material='Arrow Material' shader='Hidden/Locked/.poiyomi/Poiyomi Toon/0712f467dba7852459c2469c4c37ec71' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/chromatic abberation.mat material='Chromatic Abberation' shader='Custom/Chromatic Aberation' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/outline material.mat material='Outline Material' shader='Hidden/Locked/.poiyomi/Poiyomi Toon/633fa613484300848ab5ef2b3d2eed8c' supported=true internalError=false
+  Vivify crash report: === end ===
+  Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+=== end ===
+
