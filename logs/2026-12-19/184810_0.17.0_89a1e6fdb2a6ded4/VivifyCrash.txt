@@ -1,0 +1,259 @@
+=== Vivify 0.17.0 native crash at 1797701945 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x28
+thread 11163 'UnityMain'
+pc 0x6dd0a72d90  lr 0x6dd0a76794  sp 0x7011904e90  fp 0x7011904eb0
+backtrace:
+  #00 pc 0x6dd0a72d90  libnoodleextensions.so +0x13dd90
+  #01 lr 0x6dd0a76794  libnoodleextensions.so +0x141794
+  #02 fp 0x6dd0a75744  libnoodleextensions.so +0x140744 (_ZN16NoodleExtensions26NoodleMovementDataProvider10InitObjectEPN15GlobalNamespace17BeatmapObjectDataE +0x140)
+  #03 fp 0x6dd0b27f7c  libnoodleextensions.so +0x1f2f7c
+  #04 fp 0x6dd0b28584  libnoodleextensions.so +0x1f3584
+  #05 fp 0x6efea4eb10  libil2cpp.so +0x5d21b10
+  #06 fp 0x6efea3e398  libil2cpp.so +0x5d11398
+  #07 fp 0x6efc200a68  libil2cpp.so +0x34d3a68
+  #08 fp 0x6dd258111c  libcustom-json-data.so +0x17911c
+  #09 fp 0x6dd25801b4  libcustom-json-data.so +0x1781b4
+  #10 fp 0x6dd258f444  libcustom-json-data.so +0x187444
+  #11 fp 0x6dcb7ac844  libtracks.so +0x15f844
+  #12 fp 0x6dd2865b30  libchroma.so +0x227b30
+  #13 fp 0x6dd289eafc  libchroma.so +0x260afc
+  #14 fp 0x6dd0a9f6e0  libnoodleextensions.so +0x16a6e0
+  #15 fp 0x6efc200af4  libil2cpp.so +0x34d3af4
+  #16 fp 0x6efc200a68  libil2cpp.so +0x34d3a68
+  #17 fp 0x6ff69a469c  libgame.so +0x1969c (_Z8MainLoopP11android_app +0x40)
+  #18 fp 0x6ff69a4748  libgame.so +0x19748 (android_main +0x78)
+  #19 fp 0x6ff69ac920  libgame.so +0x21920
+  #20 fp 0x70bfb48470  libc.so +0x138470
+  #21 fp 0x70bfae0334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Installing hook: VRCenterAdjust_Update to offset: 0x6efea88718
+  Hook: VRCenterAdjust_Update installed with flamingo!
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x6efea885a4
+  Hook: VRCenterAdjust_ResetRoom installed with flamingo!
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x6efea88670
+  Hook: VRCenterAdjust_SetRoomTransformOffset installed with flamingo!
+  Installing hook: PauseController_Pause to offset: 0x6efeb39584
+  Hook: PauseController_Pause installed with flamingo!
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x6efeb3a07c
+  Hook: PauseMenuManager_ShowMenu installed with flamingo!
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x6efeb3ada4
+  Hook: PauseMenuManager_MenuButtonPressed installed with flamingo!
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x6efeb3a5b8
+  Hook: PauseController_HandlePauseMenuManagerDidPressMenuButton installed with flamingo!
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x6efeb3a3c0
+  Hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation installed with flamingo!
+  Installing hook: GamePause_Resume to offset: 0x6efeb34c44
+  Hook: GamePause_Resume installed with flamingo!
+  Vivify: loaded mods (36): /data/user/0/com.beatgames.beatsaber/files/libs/libpaper2_scotland2.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libflamingo.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libbeatsaber-hook
+   2.0.6, MetaCoreBS 1.0.2, smoothedcontroller 2.0.0, BetterHaptics 0.2.2, SongCore 1.3.5, BetterSongSearch 2.3.2, ModifiersCoreQuest 0.1.0, Vivify 0.17.0, PlaylistCore 1.7.3, bl 0.9.666, BetterSongList 1.1.0, Chroma 2.10.2, CustomJSONData 0
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.21,-0.02) fwd=(0.12,-0.02,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.02,1.23,-0.03) fwd=(0.04,0.15,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.01,1.21,-0.04) fwd=(0.02,-0.03,1.00)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; for Beat Saber 1.45.3 install the ports from the Vivify Quest release (custom-json-data.qmod, Tracks.qmod, NoodleExtensions.qmod)
+  Vivify: the game uses STEREO_MULTIVIEW_ON (136 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/10497 (Five Nights at Freddy_s - xScaramouche & Halcyon12)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/2ca6f (Shape of You [Fitbeat] - Scarladore)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4b15c (Passing Memories - MadChase, Cush)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4b15c (Passing Memories - MadChase, Cush)/bundleAndroid2021.vivify' recorded (SHA-256 8ff841821a383184, 54 ms)
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4b15c (Passing Memories - MadChase, Cush)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4b15c (Passing Memories - MadChase, Cush)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify depth copy: PC 2D material=true PC array-slice material=true native slice binding=false
+  Vivify main camera: name='MainCamera' cullingMask=0x381bfd37 stereoMode=3 multipassSetting=false pos=(-0.01,1.60,0.03) fwd=(0.01,-0.01,1.00)
+=== end ===
+
+=== Vivify 0.17.0 native crash at 1797701987 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x28
+thread 14436 'UnityMain'
+pc 0x6dcac0dd90  lr 0x6dcac11794  sp 0x6f5832fe90  fp 0x6f5832feb0
+backtrace:
+  #00 pc 0x6dcac0dd90  libnoodleextensions.so +0x13dd90
+  #01 lr 0x6dcac11794  libnoodleextensions.so +0x141794
+  #02 fp 0x6dcac10744  libnoodleextensions.so +0x140744 (_ZN16NoodleExtensions26NoodleMovementDataProvider10InitObjectEPN15GlobalNamespace17BeatmapObjectDataE +0x140)
+  #03 fp 0x6dcacc2f7c  libnoodleextensions.so +0x1f2f7c
+  #04 fp 0x6dcacc3584  libnoodleextensions.so +0x1f3584
+  #05 fp 0x6f03b4eb10  libil2cpp.so +0x5d21b10
+  #06 fp 0x6f03b3e398  libil2cpp.so +0x5d11398
+  #07 fp 0x6f01300a68  libil2cpp.so +0x34d3a68
+  #08 fp 0x6dccf8211c  libcustom-json-data.so +0x17911c
+  #09 fp 0x6dccf811b4  libcustom-json-data.so +0x1781b4
+  #10 fp 0x6dccf90444  libcustom-json-data.so +0x187444
+  #11 fp 0x6dc677c844  libtracks.so +0x15f844
+  #12 fp 0x6dd02f8b30  libchroma.so +0x227b30
+  #13 fp 0x6dd0331afc  libchroma.so +0x260afc
+  #14 fp 0x6dcac3a6e0  libnoodleextensions.so +0x16a6e0
+  #15 fp 0x6f01300af4  libil2cpp.so +0x34d3af4
+  #16 fp 0x6f01300a68  libil2cpp.so +0x34d3a68
+  #17 fp 0x6ff69a669c  libgame.so +0x1969c (_Z8MainLoopP11android_app +0x40)
+  #18 fp 0x6ff69a6748  libgame.so +0x19748 (android_main +0x78)
+  #19 fp 0x6ff69ae920  libgame.so +0x21920
+  #20 fp 0x70bfb48470  libc.so +0x138470
+  #21 fp 0x70bfae0334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x6f03b88878
+  Hook: VRCenterAdjust_OnDisable installed with flamingo!
+  Installing hook: VRCenterAdjust_Update to offset: 0x6f03b88718
+  Hook: VRCenterAdjust_Update installed with flamingo!
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x6f03b885a4
+  Hook: VRCenterAdjust_ResetRoom installed with flamingo!
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x6f03b88670
+  Hook: VRCenterAdjust_SetRoomTransformOffset installed with flamingo!
+  Installing hook: PauseController_Pause to offset: 0x6f03c39584
+  Hook: PauseController_Pause installed with flamingo!
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x6f03c3a07c
+  Hook: PauseMenuManager_ShowMenu installed with flamingo!
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x6f03c3ada4
+  Hook: PauseMenuManager_MenuButtonPressed installed with flamingo!
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x6f03c3a5b8
+  Hook: PauseController_HandlePauseMenuManagerDidPressMenuButton installed with flamingo!
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x6f03c3a3c0
+  Hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation installed with flamingo!
+  Installing hook: GamePause_Resume to offset: 0x6f03c34c44
+  Hook: GamePause_Resume installed with flamingo!
+  Vivify: loaded mods (36): /data/user/0/com.beatgames.beatsaber/files/libs/libpaper2_scotland2.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libflamingo.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libbeatsaber-hook
+   2.0.6, MetaCoreBS 1.0.2, smoothedcontroller 2.0.0, BetterHaptics 0.2.2, SongCore 1.3.5, BetterSongSearch 2.3.2, ModifiersCoreQuest 0.1.0, Vivify 0.17.0, PlaylistCore 1.7.3, bl 0.9.666, BetterSongList 1.1.0, Chroma 2.10.2, CustomJSONData 0
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.04,1.63,0.18) fwd=(-0.10,0.15,0.98)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.00,1.57,0.07) fwd=(-0.09,-0.19,0.98)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(-0.04,1.60,0.05) fwd=(-0.24,0.09,0.97)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; for Beat Saber 1.45.3 install the ports from the Vivify Quest release (custom-json-data.qmod, Tracks.qmod, NoodleExtensions.qmod)
+  Vivify: the game uses STEREO_MULTIVIEW_ON (136 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/5301c (ReMake - slabs37, lustgreed)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/5301c (ReMake - slabs37, lustgreed)/bundleAndroid2021.vivify' recorded (SHA-256 9e95cefa8337c405, 30 ms)
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/5301c (ReMake - slabs37, lustgreed)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/5301c (ReMake - slabs37, lustgreed)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify depth copy: PC 2D material=true PC array-slice material=true native slice binding=false
+  Vivify main camera: name='MainCamera' cullingMask=0x381bfd37 stereoMode=3 multipassSetting=false pos=(0.03,1.58,0.08) fwd=(0.04,-0.14,0.99)
+=== end ===
+
+=== Vivify 0.17.0 native crash at 1797705848 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27d000000e9a
+thread 3781 'UnityMain'
+pc 0x70bfade9d8  lr 0x70bfade9a8  sp 0x6f59739d10  fp 0x6f59739db0
+backtrace:
+  #00 pc 0x70bfade9d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x70bfade9a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x6f4db43c64  libmetacore.so +0xcdc64
+  #03 fp 0x6fa57a755c  libsl2.so +0x4fb55c
+  #04 fp 0x6fa57a6e74  libsl2.so +0x4fae74
+  #05 fp 0x6d7e0009fc  libcustommodels.so +0x1ab9fc
+  #06 fp 0x6d7e00099c  libcustommodels.so +0x1ab99c (_ZSt9terminatev +0x3c)
+  #07 fp 0x6d7e0d5cd4  libcustommodels.so +0x280cd4
+  #08 fp 0x6f2d3f6e8c  libil2cpp.so +0x3b89e8c
+  #09 fp 0x6d806f95dc  libchroma.so +0x2ef5dc (_ZN44Hook_NoteCutEffectSpawner_SpawnNoteCutEffect44hook_NoteCutEffectSpawner_SpawnNoteCutEffectEPN15GlobalNamespace25NoteCutCoreEffectsSpawnerE5ByRefINS0_11NoteCutInfoEEPNS0_14NoteControllerEii +0x1d4)
+  #10 fp 0x6d806f8fd8  libchroma.so +0x2eefd8
+  #11 fp 0x6f2d3f6b80  libil2cpp.so +0x3b89b80
+  #12 fp 0x6f2ba27840  libil2cpp.so +0x21ba840
+  #13 fp 0x6f2ba2778c  libil2cpp.so +0x21ba78c
+  #14 fp 0x6d6d05d62c  libnoodleextensions.so +0x1f462c
+  #15 fp 0x6f2d35415c  libil2cpp.so +0x3ae715c
+  #16 fp 0x6d6d0c10bc  libnoodleextensions.so +0x2580bc
+  #17 fp 0x6f2d355594  libil2cpp.so +0x3ae8594
+  #18 fp 0x6f2ba2778c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/50abf (Xaleid___scopiX - MaGneTism)' isCustom=true hasDetails=true
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(0.19,1.12,-0.47) fwd=(0.12,0.16,0.98)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.07,1.13,-0.59) fwd=(-0.19,0.08,0.98)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/423e8 (your clothes - RaccoonVR & harper)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/2ba7b (zeke didn_t _invent dariacore_, i did - WalkingKat, Luck, HypersonicSharkz)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/17514 (Windows Down - Alice.FIT)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/40c0f (we_re so backk - Bronks, Arctic, suzuki)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/38167 (white girl manifestation type beat - RetrX & WalkingKat)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/1ace0 (Wasted - Remix [Nightcore] - F4ith)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/55790 (Stuckmoth - Pixy31 X SaltyFish X Pleast)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=50% sceneDepth=true prepareShaders=false geometryEffects=false
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/55790 (Stuckmoth - Pixy31 X SaltyFish X Pleast)/bundleAndroid2021.vivify' recorded (SHA-256 d0b8741e650ee58e, 47 ms)
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/55790 (Stuckmoth - Pixy31 X SaltyFish X Pleast)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/55790 (Stuckmoth - Pixy31 X SaltyFish X Pleast)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=50% sceneDepth=true prepareShaders=false geometryEffects=false
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/55790 (Stuckmoth - Pixy31 X SaltyFish X Pleast)/bundleAndroid2021.vivify' -> not needed
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(0.07,1.11,-0.44) fwd=(-0.03,0.01,1.00)
+  Vivify texture decode: scanned 44 material(s), replaced 0 unsupported texture reference(s) in 1ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+  Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+  Vivify main camera cullingMask is now 0x3819fd37
+  Vivify main camera: no shader in this map reads the scene depth texture; not rendering it
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify foveated rendering: level 4 for this map (was 4), eye-tracked false, accepted true; device 'Oculus Quest 3S'
+  Vivify Blit check: effect(s) 'BeatSaber/VHS', 'Custom/Blur', 'Custom/Warp' -- 2 colour(s) among 16 blocks going in, 1 coming out (first rgb=(0,0,0)); screen 3360x3520 slices=2; _ScreenParams before the effects=(3360,3520)
+  Vivify text check +1s: prefab='assets/prefabs/map.prefab' text='Lyric_Line' active=false enabled=true chars=29 shown=-1 lossyScale=(1,1,1) font='IBMPlexSerif-Light SDF' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0,0)
+  Vivify text check +1s: prefab='assets/prefabs/map.prefab' text='Lyric_Line2' active=false enabled=true chars=53 shown=-1 lossyScale=(1,1,1) font='IBMPlexSerif-Light SDF' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0,0
+  Vivify text check +1s: prefab='assets/prefabs/map.prefab' text='Lyric_Line3' active=false enabled=true chars=13 shown=-1 lossyScale=(1,1,1) font='IBMPlexSerif-Light SDF' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0,0
+  Vivify text check +1s: prefab='assets/prefabs/map.prefab' text='Lyric_Line3 (1)' active=false enabled=true chars=14 shown=-1 lossyScale=(1,1,1) font='IBMPlexSerif-Light SDF' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0
+  Vivify text check +1s: prefab='assets/prefabs/map.prefab' text='love u' active=false enabled=true chars=8 shown=-1 lossyScale=(1,1,1) font='Red' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0,0) renderer=on material='I
+  Vivify text check +1s: prefab='assets/prefabs/map.prefab' text='Lyric_Line3 (2)' active=false enabled=true chars=20 shown=-1 lossyScale=(1,1,1) font='IBMPlexSerif-Light SDF' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0
+  Vivify text check +1s: prefab='assets/prefabs/map.prefab' text='Lyric_Line4' active=false enabled=true chars=49 shown=-1 lossyScale=(1,1,1) font='IBMPlexSerif-Light SDF' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0,0
+  Vivify text check +1s: prefab='assets/prefabs/map.prefab' text='Lyric_Line8' active=false enabled=true chars=11 shown=-1 lossyScale=(1,1,1) font='IBMPlexSerif-Light SDF' dynamic=false sourceFont=false mesh vertices=0 uv2[0]=- bounds=(0,0,0
+=== end ===
+
+=== Vivify 0.17.0 native crash at 1797705995 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x1400b8
+thread 13225 'Thread-3'
+pc 0x6f5082d740  lr 0x6f5082d6f8  sp 0x6e5f060480  fp 0x6e5f0607b0
+backtrace:
+  #00 pc 0x6f5082d740  libunity.so +0x13ee740
+  #01 lr 0x6f5082d6f8  libunity.so +0x13ee6f8
+  #02 fp 0x6f50a139f4  libunity.so +0x15d49f4
+  #03 fp 0x70bfae0334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify graphics: api=OpenGLES3 (11) shaderLevel=50 (SM5.0) geometryShaderStagePossible=true gpu='Adreno (TM) 740'
+  Vivify Projector interface: managedType=false nativeGetMaterial=true nativeSetMaterial=true
+  Vivify texture decode: scanned 17 material(s), replaced 0 unsupported texture reference(s) in 1ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify material 'Hole2': '_AccretionDiskDoppler' is an int in shader 'Unlit/BlackHole'; set as integer 0
+  Vivify material 'Hole2': '_HasAccretionDisk' is an int in shader 'Unlit/BlackHole'; set as integer 1
+  Vivify material 'Hole2': '_MarchingSteps' is an int in shader 'Unlit/BlackHole'; set as integer 12
+  Vivify material 'Hole2': '_RenderBlackHole' is an int in shader 'Unlit/BlackHole'; set as integer 1
+  Vivify material 'Hole': '_AccretionDiskDoppler' is an int in shader 'Unlit/BlackHole'; set as integer 0
+  Vivify material 'Hole': '_HasAccretionDisk' is an int in shader 'Unlit/BlackHole'; set as integer 1
+  Vivify material 'Hole': '_MarchingSteps' is an int in shader 'Unlit/BlackHole'; set as integer 12
+  Vivify material 'Hole': '_RenderBlackHole' is an int in shader 'Unlit/BlackHole'; set as integer 1
+  Vivify material 'Dusty Void': '_MaxSteps' is an int in shader 'Custom/DustyVoid'; set as integer 110
+  Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+  Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+  Vivify SetRenderingSettings: ignoring the map's realtime shadow settings ('shadows' and the rest); turn on 'Map Realtime Shadows' to let maps enable them
+  Vivify notes: a note dissolved to cutout 1.00 was on its plain material; gave it the dissolving one (fully dissolved notes stay hidden)
+  Vivify main camera cullingMask is now 0x3819fd37
+  Vivify main camera: no shader in this map reads the scene depth texture; not rendering it
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify foveated rendering: level 4 for this map (was 4), eye-tracked false, accepted true; device 'Oculus Quest 3S'
+  Vivify heat: GPU temperature 63 C, Android thermal status 0
+  Vivify visual check at 5s: 18 live note(s), 18 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check: a live note has 5 renderer(s) (map prefab):
+  Vivify visual check:   'NoteCube' enabled=true active=true layer=8 material='NoteHD' shader='Custom/NoteHD' supported=true queue=2004 block: _Cutout=0.00 _Color=(0.30,0.30,0.30,1.00)
+  Vivify visual check:   'NoteArrow' enabled=true active=true layer=8 material='NoteArrowHD' shader='Custom/GlowingInstancedHD' supported=true queue=2002 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'NoteArrowGlow' enabled=true active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.30,0.30,0.30,1.00)
+  Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.30,0.30,0.30,1.00)
+  Vivify visual check:   'CubeNoteSmooth_0' enabled=true active=true layer=8 material='Note base' shader='Hidden/Locked/.poiyomi/Poiyomi Toon/cedaad766c24ce847b61fa65513e8b68' supported=true queue=2450 block: _Cutout=0.00 _Color=(0.30,0.30,0
+  Vivify visual check: 1 light(s) on, 1 with shadows: 'Sun(Clone)' type=1 intensity=2.00 shadows=2; ambient mode=3 intensity=1.00 sun='Sun(Clone)'
+  Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check at 5s: 127 active renderer(s), 0 with no runnable shader; most drawn: Custom/CustomParticles x31, Oli/LitGlow_Coloured_Shadow x26, Custom/NoteHD x21, Custom/GlowingInstancedHD x18, Hidden/Locked/.poiyomi/Poiyomi Toon/ce
+  Vivify grab texture '_BackgroundTex' at 5s: nothing bound
+  Vivify grab texture '_GrabTexture1' at 5s: nothing bound
+  Vivify visual check: main camera cullingMask=0x3819fd37 depthTextureMode=0 clearFlags=2
+  Vivify visual check at 30s: 23 live note(s), 23 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check at 30s: 150 active renderer(s), 0 with no runnable shader; most drawn: Custom/CustomParticles x36, Custom/NoteHD x28, Oli/LitGlow_Coloured_Shadow x26, Custom/GlowingInstancedHD x23, Hidden/Locked/.poiyomi/Poiyomi Toon/c
+  Vivify grab texture '_BackgroundTex' at 30s: nothing bound
+  Vivify grab texture '_GrabTexture1' at 30s: nothing bound
+=== end ===
+
