@@ -1,0 +1,207 @@
+=== Vivify 0.15.45 native crash at 1796342261 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x18
+thread 15971 'UnityMain'
+pc 0x7743702f80  lr 0x77436c733c  sp 0x7764df3250  fp 0x7764df77d0
+backtrace:
+  #00 pc 0x7743702f80  libunity.so +0xe99f80
+  #01 lr 0x77436c733c  libunity.so +0xe5e33c
+  #02 fp 0x774404fedc  libunity.so +0x17e6edc
+  #03 fp 0x77440a7f98  libunity.so +0x183ef98
+  #04 fp 0x7743702100  libunity.so +0xe99100
+  #05 fp 0x7764dfb9f0
+last Vivify log lines (oldest first):
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x772dda0e78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x772dda09f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x772dda1bb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x772dda1f2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x772dda17f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x772d85037c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x772d85058c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x772d850658
+  Installing hook: VRCenterAdjust_Update to offset: 0x772d850560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x772d8503e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x772d8504a4
+  Installing hook: PauseController_Pause to offset: 0x772d8c27ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x772d8ccc54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x772d8cd734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x772d8cd094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x772d8ccd88
+  Installing hook: GamePause_Resume to offset: 0x772d8c8178
+  Installing hook: Recorder_InstallBindings to offset: 0x772d911294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x772d9058b8
+  Installing hook: Recorder_SpawnNote to offset: 0x772d7fc928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x772d7fbdec
+  Installing hook: Recorder_NoteWasCut to offset: 0x772d7fdde4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x772d90b44c
+  Installing hook: Recorder_ScoreStart to offset: 0x772d90b038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x772c3cedb4
+  Installing hook: Recorder_ProcessSwing to offset: 0x772c3cf690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x772d7feae0
+  Installing hook: Recorder_ShowPause to offset: 0x772d8ccc54
+  Installing hook: Recorder_Resume to offset: 0x772d8cd76c
+  Installing hook: Recorder_Finish to offset: 0x772d85c1dc
+  Vivify: loaded mods (58): /data/user/0/com.beatgames.beatsaber/files/libs/libavutil-bigscreen44.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavcodec-bigscreen44.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/liba
+  /0/com.beatgames.beatsaber/files/libs/libzip.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libweb-utils.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libbeatsaverplusplus.so 0.0.0, /data/user/0/com.beatgames.beatsab
+  s/libs/libtinyxml2.so 0.0.0, BSML 0.4.55, EasyOffsetQuest 0.1.7, FakeId 0.1.9, bigscreen 0.7.0-alpha.13, datakeeper 0.2.5, graphicstweaks 0.1.13, MetaCore 1.6.3, Hollywood 1.2.2, Lapiz 0.2.23, seasonalthemes 1.0.0, transparency 0.1.1, vain
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: upload attempt 1/4 failed (http 502, curl 0); retrying in 4 s
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.03,0.85,-0.01) fwd=(-0.06,0.08,1.00)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.02,0.85,-0.02) fwd=(-0.03,0.14,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.02,0.86,-0.02) fwd=(0.04,0.21,0.98)
+  Vivify Send Logs: upload attempt 2/4 failed (http 502, curl 0); retrying in 12 s
+=== end ===
+
+=== Vivify 0.15.45 native crash at 1796488466 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x765c68e884
+thread 6653 'UnityMain'
+pc 0x765c68e884  lr 0x7729b0cac8  sp 0x77a6144ff0  fp 0x77a6145050
+backtrace:
+  #00 pc 0x765c68e884
+  #01 lr 0x7729b0cac8  libil2cpp.so +0x3e61ac8
+  #02 fp 0x7727e6578c  libil2cpp.so +0x21ba78c
+  #03 fp 0x7733b0587c  libseasonalthemes.so +0xe087c
+  #04 fp 0x7733aff9bc  libseasonalthemes.so +0xda9bc
+  #05 fp 0x7733afe670  libseasonalthemes.so +0xd9670
+  #06 fp 0x7727e65840  libil2cpp.so +0x21ba840
+  #07 fp 0x7727e6578c  libil2cpp.so +0x21ba78c
+  #08 fp 0x78d0cf26c3
+  #09 fp 0x77a6147120
+last Vivify log lines (oldest first):
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x7729d2ee78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x7729d2e9f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x7729d2fbb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x7729d2ff2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x7729d2f7f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x77297de37c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x77297de58c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x77297de658
+  Installing hook: VRCenterAdjust_Update to offset: 0x77297de560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x77297de3e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x77297de4a4
+  Installing hook: PauseController_Pause to offset: 0x77298507ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x772985ac54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x772985b734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x772985b094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x772985ad88
+  Installing hook: GamePause_Resume to offset: 0x7729856178
+  Installing hook: Recorder_InstallBindings to offset: 0x772989f294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x77298938b8
+  Installing hook: Recorder_SpawnNote to offset: 0x772978a928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x7729789dec
+  Installing hook: Recorder_NoteWasCut to offset: 0x772978bde4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x772989944c
+  Installing hook: Recorder_ScoreStart to offset: 0x7729899038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x772835cdb4
+  Installing hook: Recorder_ProcessSwing to offset: 0x772835d690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x772978cae0
+  Installing hook: Recorder_ShowPause to offset: 0x772985ac54
+  Installing hook: Recorder_Resume to offset: 0x772985b76c
+  Installing hook: Recorder_Finish to offset: 0x77297ea1dc
+  Vivify: loaded mods (58): /data/user/0/com.beatgames.beatsaber/files/libs/libavutil-bigscreen44.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavcodec-bigscreen44.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/liba
+  /0/com.beatgames.beatsaber/files/libs/libzip.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libweb-utils.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libbeatsaverplusplus.so 0.0.0, /data/user/0/com.beatgames.beatsab
+  s/libs/libtinyxml2.so 0.0.0, BSML 0.4.55, EasyOffsetQuest 0.1.7, FakeId 0.1.9, bigscreen 0.7.0-alpha.13, datakeeper 0.2.5, graphicstweaks 0.1.13, MetaCore 1.6.3, Hollywood 1.2.2, Lapiz 0.2.23, seasonalthemes 1.0.0, transparency 0.1.1, vain
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: upload attempt 1/4 failed (http 502, curl 0); retrying in 4 s
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.00,0.94,-0.00) fwd=(-0.01,0.15,0.99)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.05,0.98,-0.06) fwd=(0.23,0.69,0.68)
+  Vivify Send Logs: upload attempt 2/4 failed (http 502, curl 0); retrying in 12 s
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.02,0.98,-0.04) fwd=(-0.06,0.60,0.80)
+=== end ===
+
+=== Vivify 0.15.45 native crash at 1796610185 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27e000002059
+thread 8327 'UnityMain'
+pc 0x78ba6f59d8  lr 0x78ba6f59a8  sp 0x77a05657d0  fp 0x77a0565870
+backtrace:
+  #00 pc 0x78ba6f59d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x78ba6f59a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x773db34c64  libmetacore.so +0xcdc64
+  #03 fp 0x75c3af2710  libtracks.so +0xc2710
+  #04 fp 0x75c3ad2574  libtracks.so +0xa2574
+  #05 fp 0x75c3af3148  libtracks.so +0xc3148
+  #06 fp 0x75c3acb388  libtracks.so +0x9b388
+  #07 fp 0x75c3ad25b8  libtracks.so +0xa25b8
+  #08 fp 0x75c3ad1f64  libtracks.so +0xa1f64
+  #09 fp 0x75c3af2cf8  libtracks.so +0xc2cf8
+  #10 fp 0x75c3af2c88  libtracks.so +0xc2c88
+  #11 fp 0x75c3af3168  libtracks.so +0xc3168
+  #12 fp 0x75c3abd874  libtracks.so +0x8d874
+  #13 fp 0x75c3abf3a8  libtracks.so +0x8f3a8
+  #14 fp 0x75c3abf394  libtracks.so +0x8f394
+  #15 fp 0x75c3afd0d0  libtracks.so +0xcd0d0
+  #16 fp 0x75c3b10bd0  libtracks.so +0xe0bd0 (tracks_make_base_point_definition +0x9c)
+  #17 fp 0x75c3b6199c  libtracks.so +0x13199c
+  #18 fp 0x75c3b60f30  libtracks.so +0x130f30 (_ZN9Animation14ParsePointDataERN8TracksAD21BeatmapAssociatedDataERKN9rapidjson12GenericValueINS3_4UTF8IcEENS3_19MemoryPoolAllocatorINS3_12CrtAllocatorEEEEENSt6__ndk117basic_string_viewIcNSD_11char_traitsIcEEEEN6Tracks3ffi17WrapBaseValueTypeE +0x2e4)
+  #19 fp 0x75c3b71a44  libtracks.so +0x141a44 (_ZN8TracksAD16makeAnimateEventEfRKNS_25CustomEventAssociatedDataERNS_21BeatmapAssociatedDataE6TrackWRKN9rapidjson12GenericValueINS6_4UTF8IcEENS6_19MemoryPoolAllocatorINS6_12CrtAllocatorEEEEE +0x1c4)
+  #20 fp 0x75c3b72448  libtracks.so +0x142448 (_ZN8TracksAD14LoadTrackEventEPN14CustomJSONData15CustomEventDataERNS_21BeatmapAssociatedDataEb +0x6e4)
+  #21 fp 0x75c3b75224  libtracks.so +0x145224 (_ZN8TracksAD17readBeatmapDataADEPN14CustomJSONData17CustomBeatmapDataE +0xe70)
+  #22 fp 0x757b2ad304  libchroma.so +0x2a3304 (_ZN60Hook_BeatmapDataTransformHelper_CreateTransformedBeatmapData60hook_BeatmapDataTransformHelper_CreateTransformedBeatmapDataEPN15GlobalNamespace20IReadonlyBeatmapDataEPNS0_12BeatmapLevelEPNS0_17GameplayModifiersEbNS0_30EnvironmentEffectsFilterPresetEPNS0_36EnvironmentIntensityReductionOptionsE5ByRefIN9BeatSaber8Settings8SettingsEE +0xd8)
+  #23 fp 0x757b2acdfc  libchroma.so +0x2a2dfc
+  #24 fp 0x75791db858  libnoodleextensions.so +0x1bc858 (_ZN60Hook_BeatmapDataTransformHelper_CreateTransformedBeatmapData60hook_BeatmapDataTransformHelper_CreateTransformedBeatmapDataEPN15GlobalNamespace20IReadonlyBeatmapDataEPNS0_12BeatmapLevelEPNS0_17GameplayModifiersEbNS0_30EnvironmentEffectsFilterPresetEPNS0_36EnvironmentIntensityReductionOptionsE5ByRefIN9BeatSaber8Settings8SettingsEE +0x24)
+  #25 fp 0x75791db404  libnoodleextensions.so +0x1bc404
+  #26 fp 0x7729682d54  libil2cpp.so +0x3b3ad54
+last Vivify log lines (oldest first):
+  Vivify level end: level ended (quit or finished)
+  Vivify ResetRuntime: livePrefabs=1 preloaded=1 synced=0 secondaryCameras=0 declaredTextures=0 assets=1
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify Send Logs: upload attempt 1/4 failed (http 502, curl 0); retrying in 4 s
+  Vivify Send Logs: upload attempt 2/4 failed (http 502, curl 0); retrying in 12 s
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/563cb (Im Poppy  - Rytia_Bucam)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=true geometryEffects=true 
+  Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/563cb (Im Poppy  - Rytia_Bucam)/ExpertPlusStandard.dat' at condition 691
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/563cb (Im Poppy  - Rytia_Bucam)/bundleWindows2021.vivify'
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/563cb (Im Poppy  - Rytia_Bucam)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels
+  Vivify: play button blocked by Vivify ("Converting PC assets...")
+  Vivify converting PC asset bundle on device: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/563cb (Im Poppy  - Rytia_Bucam)/bundleWindows2021.vivify' -> '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBun
+  Vivify shader conversion: 3 of 3 shader(s) linked for multiview GLES, 3 keyword variant(s) linked and 0 left on DirectX (one of their stages did not translate), 0 variant(s) given their single-pass stereo twin's per-eye code, 0 stereo vari
+  Vivify conversion marked 3 of 3 block-compressed texture(s) readable (3 keep their pixels in a companion stream). A texture that is not readable loses its pixels at load, and decoding it then produces solid black.
+  Vivify source bundle shaders: unity=2021.3.16f1 serializedFiles=1 shaders=3 runnableOnQuest=0 platforms=[Direct3D 11(4)] programs=21 glslSource=0 binary=21 shadersWithTessellation=0 programTypes=[unknown, D3D11 vertex sm4.0, D3D11 pixel sm
+  Vivify bundle conversion succeeded: translated 3 of 3 shader(s) (6 program(s)) across 1 serialized file(s); 0 already ran here, 0 left as they were; 3 of 3 block-compressed texture(s) marked readable (3 streamed)
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/563cb__Im_Poppy__-_Rytia_Bucam_/563cb__Im_Poppy__-_Rytia_Bucam__a5001e036f9d41e7.vivify'
+  Vivify material: context=bundle-load asset=poppy/skybox material='PoppySkybox' shader='Poppy/Soft Sky' supported=true internalError=false
+  Vivify material: context=bundle-load asset=poppy/tv_vhs material='TV_VHS' shader='Poppy/TV VHS' supported=true internalError=false
+  Vivify: play button blocked by Vivify ("Preparing shaders 0/18...")
+  Vivify: preparing the shaders of 18 material(s) before play ('/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/563cb__Im_Poppy__-_Rytia_Bucam_/563cb__Im_Poppy__-_Rytia_Bucam__a5001e036f9d41e7.vivify')
+  Vivify replay render: preparing the single-view conversion of '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/563cb (Im Poppy  - Rytia_Bucam)/bundleWindows2021.vivify' -> '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vi
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/563cb__Im_Poppy__-_Rytia_Bucam_/563cb__Im_Poppy__-_Rytia_Bucam__a5001e036f9d41e7.vivify' -> not needed
+  Vivify: shaders of 18 material(s) prepared in 0.3s
+  Vivify shader preparation: 36 pass bind attempt(s), 0 non-binding/exception result(s), including non-draw passes; compilation is not pixel validation
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify shader conversion: 3 of 3 shader(s) linked for multiview GLES, 3 keyword variant(s) linked and 0 left on DirectX (one of their stages did not translate), 0 variant(s) given their single-pass stereo twin's per-eye code, 0 stereo vari
+  Vivify conversion marked 3 of 3 block-compressed texture(s) readable (3 keep their pixels in a companion stream). A texture that is not readable loses its pixels at load, and decoding it then produces solid black.
+  Vivify replay render: single-view conversion ready: translated 3 of 3 shader(s) (6 program(s)) across 1 serialized file(s); 0 already ran here, 0 left as they were; 3 of 3 block-compressed texture(s) marked readable (3 streamed)
+  Vivify Send Logs: upload attempt 3/4 failed (http 502, curl 0); retrying in 30 s
+=== end ===
+
+=== Vivify 0.15.45 native crash at 1796698878 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x770887fc0c
+thread 14977 'UnityMain'
+pc 0x778c507714  lr 0x7613f8c8b4  sp 0x762b5f7a90  fp 0x762b5f7e50
+backtrace:
+  #00 pc 0x778c507714  libc.so +0xc7714
+  #01 lr 0x7613f8c8b4  libmetacore.so +0x1348b4
+  #02 fp 0x7613f11a8c  libmetacore.so +0xb9a8c
+  #03 fp 0x7613f539a8  libmetacore.so +0xfb9a8 (late_load +0xd74)
+  #04 fp 0x76859c47a8  libsl2.so +0x5437a8
+  #05 fp 0x760b4dcfb4  libunity.so +0xab1fb4
+  #06 fp 0x779c4c66c3
+last Vivify log lines (oldest first):
+  Vivify log files: session -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify log files: global -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/vivify_global-p7.txt
+  Vivify log files: report -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifyReport.txt
+  Vivify startup compatibility: custom-types legacy liveness debug checks bypassed for 1.40.8; original Unity traversal remains active
+  Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+=== end ===
+
