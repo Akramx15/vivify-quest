@@ -1,0 +1,171 @@
+=== Vivify 0.15.44 native crash at 1796584373 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x5c
+thread 17347 'Thread-3'
+pc 0x73298447b4  lr 0x7329844768  sp 0x723e42e480  fp 0x723e42e7b0
+backtrace:
+  #00 pc 0x73298447b4  libunity.so +0x13ee7b4
+  #01 lr 0x7329844768  libunity.so +0x13ee768
+  #02 fp 0x7329a2a9f4  libunity.so +0x15d49f4
+  #03 fp 0x74932ff334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify visual check: mirror 'Mirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceReflectionProbeBlurry' shader='Custom/SimpleLit' supported=true queue=2007 block: _Cutout
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3d3bfd37
+  Vivify visual check at 5s: 85 active renderer(s), 2 with no runnable shader; most drawn: BeatSaber/Unlit Glow x16, Abstract/Debris2 x16, Custom/CustomParticles x15, Saber/SaberReflective x6, Custom/NoteHD x3, Custom/SimpleLit x2, Custom/Gl
+  Vivify grab texture '_Base' at 5s: nothing bound
+  Vivify grab texture '_BlackHoleGrabTex' at 5s: nothing bound
+  Vivify grab texture '_EclipseGrabTex' at 5s: nothing bound
+  Vivify grab texture '_GrabTexture' at 5s: nothing bound
+  Vivify grab texture '_GrabTexture1' at 5s: nothing bound
+  Vivify grab texture '_GrabTextureWater' at 5s: nothing bound
+  Vivify grab texture '_MPSGrab' at 5s: nothing bound
+  Vivify grab texture '_PPNoteGrab' at 5s: nothing bound
+  Vivify grab texture '_SceneColor' at 5s: nothing bound
+  Vivify visual check: main camera cullingMask=0x3d3bfd37 depthTextureMode=1 clearFlags=2
+  Vivify custom event: type='Blit' time=11.2 songTime=11.200866
+  Vivify material: context=Blit asset=assets/shaders/blackout.mat material='BlackOut' shader='PostProcessing/BlackOut' supported=true internalError=false
+  Vivify Blit event: time=11.2 asset='assets/shaders/blackout.mat' source='_Main' targets=1 priority=0 pass=-1 order=7 durationBeats=6
+  Vivify custom event: type='CreateCamera' time=12.533333 songTime=12.547179
+  Vivify CreateCamera: id='NotesOneCam' colorTexture='_NotesOne' depthTexture='_NotesOne_Depth' size=1680x1760 mainEffect=true
+  Vivify culling pass on 'VivifyCamera_NotesOneCam': whitelist=true tracks=1 trackedGOs=6 movedGOs=21 camMask=0x00400000
+  Vivify culling pass on 'VivifyCamera_NotesOneCam': whitelist=true tracks=1 trackedGOs=8 movedGOs=28 camMask=0x00400000
+  Vivify culling pass on 'VivifyCamera_NotesOneCam': whitelist=true tracks=1 trackedGOs=8 movedGOs=28 camMask=0x00400000
+  Vivify: Reduce Debris player option = true (custom debris disabled)
+  Vivify custom event: type='Blit' time=12.773334 songTime=12.783935
+  Vivify Blit event: time=12.773334 asset='<none>' source='_Main' targets=1 priority=-11 pass=-1 order=7 durationBeats=0
+  Vivify custom event: type='SetRenderingSettings' time=12.8 songTime=12.809752
+  Vivify SetRenderingSettings: time=12.8 durationSeconds=0 immediate=true
+  Vivify custom event: type='DestroyObject' time=12.8 songTime=12.809752
+  Vivify DestroyObject: destroying live prefab id='clockscene'
+  Vivify custom event: type='SetGlobalProperty' time=12.8 songTime=12.809752
+  Vivify custom event: type='InstantiatePrefab' time=12.8 songTime=12.809752
+  Vivify InstantiatePrefab: asset='assets/monitor/monitorscene.prefab' id='monitorscene' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='monitorscene' asset='assets/monitor/monitorscene.prefab' tracks=0 animators=1 offscreenCulled=0
+  Vivify custom event: type='Blit' time=12.8 songTime=12.809752
+  Vivify material: context=Blit asset=assets/blendexperiment/blender.mat material='Blender' shader='PostProcessing/Difference' supported=true internalError=false
+  Vivify Blit event: time=12.8 asset='assets/blendexperiment/blender.mat' source='_Main' targets=1 priority=-12 pass=-1 order=7 durationBeats=16
+  Vivify custom event: type='SetCameraProperty' time=12.8 songTime=12.809752
+  Vivify SetCameraProperty: camera='_Main' depthTextureMode=1 clearFlags=-1 hasBackground=false culling=true bloomPrePass=unset mainEffect=unset
+  Vivify custom event: type='Blit' time=12.8 songTime=12.809752
+  Vivify Blit skipped at time 12.8: 'assets/shaders/distortnotes/one.mat' was starting when this map last went down (crash recovery; 'Forget Crash Recovery' in the advanced settings brings it back)
+  Vivify culling pass on 'MainCamera': whitelist=false tracks=1 trackedGOs=8 movedGOs=28 camMask=0x3d3bfd37
+=== end ===
+
+=== Vivify 0.15.44 native crash at 1796677518 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x2835000011fc
+thread 4746 'UnityMain'
+pc 0x74932fd9d8  lr 0x74932fd9a8  sp 0x733690cfe0  fp 0x733690d080
+backtrace:
+  #00 pc 0x74932fd9d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x74932fd9a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7333afec64  libmetacore.so +0xcdc64
+  #03 fp 0x738bf2c55c  libsl2.so +0x4fb55c
+  #04 fp 0x738bf2be74  libsl2.so +0x4fae74
+  #05 fp 0x738bf2bd48  libsl2.so +0x4fad48
+  #06 fp 0x738bf2bce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x716f188cd4  libhitscorevisualizer.so +0x182cd4
+  #08 fp 0x73285bdfe0  libil2cpp.so +0x26b2fe0
+  #09 fp 0x71766cbdc8  libbl.so +0x699dc8 (_ZN14ReplayRecorder24Hook_ProcessNewSwingData24hook_ProcessNewSwingDataEPN15GlobalNamespace23SaberSwingRatingCounterENS1_24BladeMovementDataElementES4_b +0x7c)
+  #10 fp 0x71766df788  libbl.so +0x6ad788
+  #11 fp 0x716bd8bfec  libnoodleextensions.so +0x295fec (_ZN43Hook_SaberSwingRatingCounter_ProcessNewData43hook_SaberSwingRatingCounter_ProcessNewDataEPN15GlobalNamespace23SaberSwingRatingCounterENS0_24BladeMovementDataElementES3_b +0x214)
+  #12 fp 0x716bd8b9a8  libnoodleextensions.so +0x2959a8
+  #13 fp 0x73285bc8dc  libil2cpp.so +0x26b18dc
+last Vivify log lines (oldest first):
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify Send Logs: upload failed (http 502, curl 0): could not commit: deduplication aborted: GitHub returned a truncated logs tree
+   [files: VivifyCrash.txt, VivifyReport.txt, RecoveryMaps.txt, PlayingLevel.txt, VivifySession.txt]
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify visual check at 30s: 9 live note(s), 9 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check at 30s: 389 active renderer(s), 0 with no runnable shader; most drawn: Swifter/SimpleTerrainFog x321, Custom/CustomParticles x9, Swifter/CustomNoteArrow x9, Custom/GlowingInstancedLW x9, Custom/NoteLW x9, Swifter/Gemsto
+  Vivify grab texture '_GrabTexture1' at 30s: render texture dimension=5 layers=2 1680x1760 msaa=1
+  Vivify grab texture '_Refraction' at 30s: nothing bound
+  Vivify grab texture '_SceneColor' at 30s: nothing bound
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify custom event: type='InstantiatePrefab' time=31.862068 songTime=31.87912
+  Vivify InstantiatePrefab: asset='assets/aether/prefabs/sections/drop.prefab' id='prefab_drop_1' alreadyLive=false
+  Vivify InstantiatePrefab: GPU instancing off on 111 particle system(s) of 'assets/aether/prefabs/sections/drop.prefab'
+  Vivify InstantiatePrefab spawned: id='prefab_drop_1' asset='assets/aether/prefabs/sections/drop.prefab' tracks=1 animators=1 offscreenCulled=0
+  Vivify custom event: type='DestroyObject' time=31.862068 songTime=31.87912
+  Vivify DestroyObject: destroying live prefab id='prefab_intro_1'
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify text check +1s: prefab='assets/aether/prefabs/sections/drop.prefab' text='Aether' active=false enabled=true chars=10 shown=10 lossyScale=(1,1,1) font='times SDF' dynamic=true sourceFont=true mesh vertices=36 uv2[0]=(0,0.04) bounds=(
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=6
+=== end ===
+
+=== Vivify 0.15.44 native crash at 1796931711 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x7ea987587c
+thread 9718 'UnityMain'
+pc 0x7f1291e6fc  lr 0x7bf3f4f1cc  sp 0x7dab1f8a50  fp 0x7dab1f8e10
+backtrace:
+  #00 pc 0x7f1291e6fc  libc.so +0xc76fc
+  #01 lr 0x7bf3f4f1cc  libplaylistcore.so +0x3481cc
+  #02 fp 0x7bf3f4f5cc  libplaylistcore.so +0x3485cc
+  #03 fp 0x7bf3eb40ec  libplaylistcore.so +0x2ad0ec (_ZN7Hooking13__InstallHookI65Hook_AnnotatedBeatmapLevelCollectionCell_RefreshAvailabilityAsyncKN5Paper18ConstLoggerContextILm13EEELb1EEEvRT0_Pv +0x104)
+  #04 fp 0x7bf3e35b34  libplaylistcore.so +0x22eb34 (late_load +0x278)
+  #05 fp 0x7e1095fb9c  libsl2.so +0x543b9c
+  #06 fp 0x7dafb33fb4  libunity.so +0xab1fb4
+  #07 fp 0x7f25f7a6c3
+  #08 fp 0x7dab1f9f40
+last Vivify log lines (oldest first):
+  Installing hook: SaberModelController_Init to offset: 0x7da9877928
+  Installing hook: GameNoteController_Init to offset: 0x7da97751d0
+  Installing hook: BombNoteController_Init to offset: 0x7da97722d4
+  Installing hook: BurstSliderGameNoteController_Init to offset: 0x7da9773668
+  Installing hook: NoteCutCoreEffectsSpawner_SpawnNoteCutEffect to offset: 0x7da9815bb8
+  Installing hook: NoteDebris_Init to offset: 0x7da97782e8
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x7da9d0c968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x7da966a018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x7da9d0fe78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x7da9d0f9f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x7da9d10bb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x7da9d10f2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x7da9d107f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x7da97bf37c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x7da97bf58c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x7da97bf658
+  Installing hook: VRCenterAdjust_Update to offset: 0x7da97bf560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x7da97bf3e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x7da97bf4a4
+  Installing hook: PauseController_Pause to offset: 0x7da98317ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x7da983bc54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x7da983c734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x7da983c094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x7da983bd88
+  Installing hook: GamePause_Resume to offset: 0x7da9837178
+  Installing hook: Recorder_InstallBindings to offset: 0x7da9880294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x7da98748b8
+  Installing hook: Recorder_SpawnNote to offset: 0x7da976b928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x7da976adec
+  Installing hook: Recorder_NoteWasCut to offset: 0x7da976cde4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x7da987a44c
+  Installing hook: Recorder_ScoreStart to offset: 0x7da987a038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x7da833ddb4
+  Installing hook: Recorder_ProcessSwing to offset: 0x7da833e690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x7da976dae0
+  Installing hook: Recorder_ShowPause to offset: 0x7da983bc54
+  Installing hook: Recorder_Resume to offset: 0x7da983c76c
+  Installing hook: Recorder_Finish to offset: 0x7da97cb1dc
+  Vivify: loaded mods (48): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  Hollywood 1.2.2, imagecoverexpander 0.2.4, Lapiz 0.2.23, BetterHaptics 0.2.2, SongCore 1.1.26, BetterSongSearch 2.2.13, ClockMod 1.15.0-Dev, ModifiersCoreQuest 0.1.0, MultiplayerCore 1.6.7, CustomJSONData 0.24.5, Tracks 2.5.4, Vivify 0.15.
+=== end ===
+
