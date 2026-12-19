@@ -1,0 +1,70 @@
+=== Vivify 0.16.12 native crash at 1797648840 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x28
+thread 13700 'UnityMain'
+pc 0x7a971aed90  lr 0x7a971b2794  sp 0x7c2891ce90  fp 0x7c2891ceb0
+backtrace:
+  #00 pc 0x7a971aed90  libnoodleextensions.so +0x13dd90
+  #01 lr 0x7a971b2794  libnoodleextensions.so +0x141794
+  #02 fp 0x7a971b1744  libnoodleextensions.so +0x140744 (_ZN16NoodleExtensions26NoodleMovementDataProvider10InitObjectEPN15GlobalNamespace17BeatmapObjectDataE +0x140)
+  #03 fp 0x7a97263f7c  libnoodleextensions.so +0x1f2f7c
+  #04 fp 0x7a97264584  libnoodleextensions.so +0x1f3584
+  #05 fp 0x7bcf428b10  libil2cpp.so +0x5d21b10
+  #06 fp 0x7bcf418398  libil2cpp.so +0x5d11398
+  #07 fp 0x7bccbdaa68  libil2cpp.so +0x34d3a68
+  #08 fp 0x7a99f8e11c  libcustom-json-data.so +0x17911c
+  #09 fp 0x7a99f8d1b4  libcustom-json-data.so +0x1781b4
+  #10 fp 0x7a99f9c444  libcustom-json-data.so +0x187444
+  #11 fp 0x7a8efb1844  libtracks.so +0x15f844
+  #12 fp 0x7a9a905b30  libchroma.so +0x227b30
+  #13 fp 0x7a9a93eafc  libchroma.so +0x260afc
+  #14 fp 0x7a971db6e0  libnoodleextensions.so +0x16a6e0
+  #15 fp 0x7bccbdaaf4  libil2cpp.so +0x34d3af4
+  #16 fp 0x7bccbdaa68  libil2cpp.so +0x34d3a68
+  #17 fp 0x7cd2d6569c  libgame.so +0x1969c (_Z8MainLoopP11android_app +0x40)
+  #18 fp 0x7cd2d65748  libgame.so +0x19748 (android_main +0x78)
+  #19 fp 0x7cd2d6d920  libgame.so +0x21920
+  #20 fp 0x7d7ad55470  libc.so +0x138470
+  #21 fp 0x7d7aced334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify: the game uses STEREO_MULTIVIEW_ON (137 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43cb4 (Pandemonium - Jevk)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43cb4 (Pandemonium - Jevk)/bundleAndroid2021.vivify' recorded (SHA-256 2ad0192a2a9086dc, 33 ms)
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43cb4 (Pandemonium - Jevk)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify depth copy: PC 2D material=true PC array-slice material=true native slice binding=false
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43cb4 (Pandemonium - Jevk)/bundleAndroid2021.vivify' -> not needed
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/32e27 (Pandemonium - CMP1111)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43cb4 (Pandemonium - Jevk)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x381bff37 stereoMode=3 multipassSetting=false pos=(0.02,1.99,0.06) fwd=(0.18,-0.23,0.95)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(-0.00,2.00,0.11) fwd=(-0.19,-0.21,0.96)
+  Vivify settings: 'offscreenCullingV2' for map '43cb4 (Pandemonium - Jevk)' is now true
+  Vivify settings: 'vivifyFoveationLevel' for map '43cb4 (Pandemonium - Jevk)' is now 0
+  Vivify settings: 'vivifyFoveationLevel' for map '43cb4 (Pandemonium - Jevk)' is now 1
+  Vivify settings: 'vivifyFoveationLevel' for map '43cb4 (Pandemonium - Jevk)' is now 0
+  Vivify settings: 'vivifyFoveationLevel' for map '43cb4 (Pandemonium - Jevk)' now follows the global setting
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x381bff37 stereoMode=3 multipassSetting=false pos=(-0.03,1.33,-0.05) fwd=(0.42,-0.27,0.87)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.06,1.41,-0.01) fwd=(-0.19,-0.01,0.98)
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x381bff37 stereoMode=3 multipassSetting=false pos=(0.07,1.36,0.01) fwd=(0.07,-0.25,0.97)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.07,1.38,-0.01) fwd=(-0.03,-0.12,0.99)
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x381bff37 stereoMode=3 multipassSetting=false pos=(0.07,1.40,-0.00) fwd=(0.01,0.01,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.05,1.36,-0.04) fwd=(-0.20,0.03,0.98)
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x381bff37 stereoMode=3 multipassSetting=false pos=(0.07,1.33,-0.03) fwd=(0.02,0.02,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(-0.05,1.35,0.24) fwd=(-0.37,0.01,0.93)
+  Vivify settings: 'offscreenCullingV2' for map '43cb4 (Pandemonium - Jevk)' is now false
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/56882 (Cogito Ergo Sum - Conviction - zZapsZz_443)' isCustom=true hasDetails=true
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x381bff37 stereoMode=3 multipassSetting=false pos=(0.08,1.36,-0.06) fwd=(0.11,0.00,0.99)
+=== end ===
+
