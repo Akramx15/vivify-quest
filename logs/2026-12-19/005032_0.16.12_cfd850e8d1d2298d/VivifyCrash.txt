@@ -1,0 +1,350 @@
+=== Vivify 0.16.12 native crash at 1797639693 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x28
+thread 13178 'UnityMain'
+pc 0x73d0e1ad90  lr 0x73d0e1e794  sp 0x7602df9e90  fp 0x7602df9eb0
+backtrace:
+  #00 pc 0x73d0e1ad90  libnoodleextensions.so +0x13dd90
+  #01 lr 0x73d0e1e794  libnoodleextensions.so +0x141794
+  #02 fp 0x73d0e1d744  libnoodleextensions.so +0x140744 (_ZN16NoodleExtensions26NoodleMovementDataProvider10InitObjectEPN15GlobalNamespace17BeatmapObjectDataE +0x140)
+  #03 fp 0x73d0ecff7c  libnoodleextensions.so +0x1f2f7c
+  #04 fp 0x73d0ed0584  libnoodleextensions.so +0x1f3584
+  #05 fp 0x750738cb10  libil2cpp.so +0x5d21b10
+  #06 fp 0x750737c398  libil2cpp.so +0x5d11398
+  #07 fp 0x7504b3ea68  libil2cpp.so +0x34d3a68
+  #08 fp 0x73d298e11c  libcustom-json-data.so +0x17911c
+  #09 fp 0x73d298d1b4  libcustom-json-data.so +0x1781b4
+  #10 fp 0x73d299c444  libcustom-json-data.so +0x187444
+  #11 fp 0x73ce3c8844  libtracks.so +0x15f844
+  #12 fp 0x73d40c7b30  libchroma.so +0x227b30
+  #13 fp 0x73d4100afc  libchroma.so +0x260afc
+  #14 fp 0x73d0e476e0  libnoodleextensions.so +0x16a6e0
+  #15 fp 0x7504b3eaf4  libil2cpp.so +0x34d3af4
+  #16 fp 0x7504b3ea68  libil2cpp.so +0x34d3a68
+  #17 fp 0x7606da469c  libgame.so +0x1969c (_Z8MainLoopP11android_app +0x40)
+  #18 fp 0x7606da4748  libgame.so +0x19748 (android_main +0x78)
+  #19 fp 0x7606dac920  libgame.so +0x21920
+  #20 fp 0x76b4b61470  libc.so +0x138470
+  #21 fp 0x76b4af9334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasafrasa_/43a25__Lifelike_-_nasafrasa__8181128c4176a2b6.vivify' -> needed by Silent/Clear Water
+  Vivify: the Android bundle contains geometry shaders, but this map has no separate PC shader donor; automatic per-eye geometry rendering is unavailable for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike
+  Vivify: '43a25 (Lifelike - nasafrasa)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify: '43a25 (Lifelike - nasafrasa)' tessellates (Bytesized/Grass); the Separate-Eye Renderer and Triangle Tessellation are on for it (Auto Tessellation Maps)
+  Vivify: choosing the bundle for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)' again (Windows bundle for this map: false)
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43
+  Vivify: play button blocked by Vivify ("Converting PC assets...")
+  Vivify converting PC asset bundle on device: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)/bundleWindows2021.vivify' -> '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundle
+  Vivify separate-eye prototype: keeping normal frame: the game's post-processing pass is not running (bloom/post-processing off)
+  Vivify shader translation left some variants on DirectX -- Bytesized/Grass: hull/domain tessellation stages remain DirectX; linked vertex/fragment/geometry programs are partial coverage
+  Vivify shader conversion: 16 of 16 shader(s) linked for multiview GLES, 78 keyword variant(s) linked and 0 left on DirectX (one of their stages did not translate), 166 variant(s) given their single-pass stereo twin's per-eye code, 0 stereo
+  Vivify shader conversion: 10 variant(s) lost a geometry stage the headset's two-eye pass cannot run; 0 of them (wireframe-style, one triangle in and three corners out) now do that work in the vertex stage on a prepared mesh; 0 keep the sta
+  Vivify conversion marked 13 of 13 block-compressed texture(s) readable (13 keep their pixels in a companion stream). A texture that is not readable loses its pixels at load, and decoding it then produces solid black.
+  Vivify source bundle shaders: unity=2019.4.28f1 serializedFiles=1 shaders=16 runnableOnQuest=0 platforms=[Direct3D 11(4)] programs=332 glslSource=0 binary=332 shadersWithTessellation=1 programTypes=[D3D11 vertex sm4.0, D3D11 vertex sm5.0, 
+  Vivify bundle conversion succeeded: translated 16 of 16 shader(s) (156 program(s)) across 1 serialized file(s); 0 already ran here, 0 left as they were; 13 of 13 block-compressed texture(s) marked readable (13 streamed); 1 shader(s) retain
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify shaders: bundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasafrasa_/43a25__Lifelike_-_nasafrasa__331c3306da4e408c.vivify' converted=true total=17 runnable=17 noAndroidProgram=0 deviceRe
+  Vivify: play button blocked by VivifyRenderer ("Preparing map effects...")
+  Vivify separate-eye prototype: keeping normal frame: the game's post-processing pass is not running (bloom/post-processing off)
+  Vivify geometry routes for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)':
+    'Bytesized/Grass': flat -> flat, 2 variant(s), patch v3; V3 lowering refused: the geometry stage does not take triangles
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasafrasa_/43a25__Lifelike_-_nasafrasa__331c3306da4e408c.vivify' grabs _GrabTextureWater
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasafrasa_/43a25__Lifelike_-_nasafrasa__331c3306da4e408c.vivify' -> needed by Silent/Clear Water
+  Vivify optional triangle tessellation: 1 source shader(s) covered in both scene eyes; map-camera and blit stages remain separate
+  Vivify mono donor: tessellation translated for map cameras and rendered replays
+  Vivify renderer coverage: 'Bytesized/Grass' has paired triangle tessellation scene-eye donors; authored-camera/blit tessellation is still untranslated
+  Vivify separate-eye classification: complete=true, 1 geometry/tessellation shader(s)
+  Vivify Projector interface: managedType=false nativeGetMaterial=false nativeSetMaterial=false
+  Vivify separate-eye donor 1 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 2 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 5 ready: 0 shader object(s), 0 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 0 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 3 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 4 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify renderer preflight complete: 1 source tessellation shader(s), 1 paired scene-eye shader(s), 0 untranslated in scene eyes; authored-camera/blit tessellation and PC parity remain separate
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x381bfd37 stereoMode=3 multipassSetting=false pos=(0.13,1.58,-0.03) fwd=(-0.35,0.06,0.94)
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797640126 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x28
+thread 15079 'UnityMain'
+pc 0x73d265ed90  lr 0x73d2662794  sp 0x7515915e90  fp 0x7515915eb0
+backtrace:
+  #00 pc 0x73d265ed90  libnoodleextensions.so +0x13dd90
+  #01 lr 0x73d2662794  libnoodleextensions.so +0x141794
+  #02 fp 0x73d2661744  libnoodleextensions.so +0x140744 (_ZN16NoodleExtensions26NoodleMovementDataProvider10InitObjectEPN15GlobalNamespace17BeatmapObjectDataE +0x140)
+  #03 fp 0x73d2713f7c  libnoodleextensions.so +0x1f2f7c
+  #04 fp 0x73d2714584  libnoodleextensions.so +0x1f3584
+  #05 fp 0x750c83ab10  libil2cpp.so +0x5d21b10
+  #06 fp 0x750c82a398  libil2cpp.so +0x5d11398
+  #07 fp 0x7509feca68  libil2cpp.so +0x34d3a68
+  #08 fp 0x73d5d8d11c  libcustom-json-data.so +0x17911c
+  #09 fp 0x73d5d8c1b4  libcustom-json-data.so +0x1781b4
+  #10 fp 0x73d5d9b444  libcustom-json-data.so +0x187444
+  #11 fp 0x73cb5cf844  libtracks.so +0x15f844
+  #12 fp 0x73d8500b30  libchroma.so +0x227b30
+  #13 fp 0x73d8539afc  libchroma.so +0x260afc
+  #14 fp 0x73d268b6e0  libnoodleextensions.so +0x16a6e0
+  #15 fp 0x7509fecaf4  libil2cpp.so +0x34d3af4
+  #16 fp 0x7509feca68  libil2cpp.so +0x34d3a68
+  #17 fp 0x7606da769c  libgame.so +0x1969c (_Z8MainLoopP11android_app +0x40)
+  #18 fp 0x7606da7748  libgame.so +0x19748 (android_main +0x78)
+  #19 fp 0x7606daf920  libgame.so +0x21920
+  #20 fp 0x76b4b61470  libc.so +0x138470
+  #21 fp 0x76b4af9334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify geometry routes for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)':
+    'Bytesized/Grass': flat -> flat, 2 variant(s), patch v3; V3 lowering refused: the geometry stage does not take triangles
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasafrasa_/43a25__Lifelike_-_nasafrasa__8181128c4176a2b6.vivify' grabs _GrabTextureWater
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasafrasa_/43a25__Lifelike_-_nasafrasa__8181128c4176a2b6.vivify' -> needed by Silent/Clear Water
+  Vivify: the Android bundle contains geometry shaders, but this map has no separate PC shader donor; automatic per-eye geometry rendering is unavailable for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike
+  Vivify: '43a25 (Lifelike - nasafrasa)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify: '43a25 (Lifelike - nasafrasa)' tessellates (Bytesized/Grass); the Separate-Eye Renderer and Triangle Tessellation are on for it (Auto Tessellation Maps)
+  Vivify: choosing the bundle for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)' again (Windows bundle for this map: false)
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasafrasa_/43a25__Lifelike_-_nasafrasa__331c3306da4e408c.vivify' ok (SHA-256 3f23b30e9ee28b1a, 76 ms)
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43
+  Vivify shaders: bundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasafrasa_/43a25__Lifelike_-_nasafrasa__331c3306da4e408c.vivify' converted=true total=17 runnable=17 noAndroidProgram=0 deviceRe
+  Vivify: play button blocked by VivifyRenderer ("Preparing map effects...")
+  Vivify separate-eye prototype: keeping normal frame: the game's post-processing pass is not running (bloom/post-processing off)
+  Vivify geometry routes for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)':
+    'Bytesized/Grass': flat -> flat, 2 variant(s), patch v3; V3 lowering refused: the geometry stage does not take triangles
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasafrasa_/43a25__Lifelike_-_nasafrasa__331c3306da4e408c.vivify' grabs _GrabTextureWater
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasafrasa_/43a25__Lifelike_-_nasafrasa__331c3306da4e408c.vivify' -> needed by Silent/Clear Water
+  Vivify optional triangle tessellation: 1 source shader(s) covered in both scene eyes (validated pair cache); map-camera and blit stages remain separate
+  Vivify mono donor: tessellation translated for map cameras and rendered replays
+  Vivify renderer coverage: 'Bytesized/Grass' has paired triangle tessellation scene-eye donors; authored-camera/blit tessellation is still untranslated
+  Vivify separate-eye classification: complete=true, 1 geometry/tessellation shader(s)
+  Vivify Projector interface: managedType=false nativeGetMaterial=false nativeSetMaterial=false
+  Vivify separate-eye donor 5 ready: 0 shader object(s), 0 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 1 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 3 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 4 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 0 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 2 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify renderer preflight complete: 1 source tessellation shader(s), 1 paired scene-eye shader(s), 0 untranslated in scene eyes; authored-camera/blit tessellation and PC parity remain separate
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x381bfd37 stereoMode=3 multipassSetting=false pos=(-0.03,1.52,0.26) fwd=(-0.01,-0.31,0.95)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.10,1.58,-0.08) fwd=(-0.55,0.11,0.83)
+  Vivify settings: 'offscreenCullingV2' for map '43a25 (Lifelike - nasafrasa)' is now true
+  Vivify settings: 'offscreenCullingV2' for map '43a25 (Lifelike - nasafrasa)' is now false
+  Vivify settings: 'offscreenCullingV2' for map '43a25 (Lifelike - nasafrasa)' now follows the global setting
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x381bfd37 stereoMode=3 multipassSetting=false pos=(-0.08,1.55,0.12) fwd=(0.69,-0.11,0.71)
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797640319 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x28
+thread 17411 'UnityMain'
+pc 0x73dc1edd90  lr 0x73dc1f1794  sp 0x75625f9e90  fp 0x75625f9eb0
+backtrace:
+  #00 pc 0x73dc1edd90  libnoodleextensions.so +0x13dd90
+  #01 lr 0x73dc1f1794  libnoodleextensions.so +0x141794
+  #02 fp 0x73dc1f0744  libnoodleextensions.so +0x140744 (_ZN16NoodleExtensions26NoodleMovementDataProvider10InitObjectEPN15GlobalNamespace17BeatmapObjectDataE +0x140)
+  #03 fp 0x73dc2a2f7c  libnoodleextensions.so +0x1f2f7c
+  #04 fp 0x73dc2a3584  libnoodleextensions.so +0x1f3584
+  #05 fp 0x7511541b10  libil2cpp.so +0x5d21b10
+  #06 fp 0x7511531398  libil2cpp.so +0x5d11398
+  #07 fp 0x750ecf3a68  libil2cpp.so +0x34d3a68
+  #08 fp 0x73e017c11c  libcustom-json-data.so +0x17911c
+  #09 fp 0x73e017b1b4  libcustom-json-data.so +0x1781b4
+  #10 fp 0x73e018a444  libcustom-json-data.so +0x187444
+  #11 fp 0x73d3f80844  libtracks.so +0x15f844
+  #12 fp 0x73e06feb30  libchroma.so +0x227b30
+  #13 fp 0x73e0737afc  libchroma.so +0x260afc
+  #14 fp 0x73dc21a6e0  libnoodleextensions.so +0x16a6e0
+  #15 fp 0x750ecf3af4  libil2cpp.so +0x34d3af4
+  #16 fp 0x750ecf3a68  libil2cpp.so +0x34d3a68
+  #17 fp 0x7606da669c  libgame.so +0x1969c (_Z8MainLoopP11android_app +0x40)
+  #18 fp 0x7606da6748  libgame.so +0x19748 (android_main +0x78)
+  #19 fp 0x7606dae920  libgame.so +0x21920
+  #20 fp 0x76b4b61470  libc.so +0x138470
+  #21 fp 0x76b4af9334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast_/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast__28d8ac73d7d930ee.vivify' -> not needed
+  Vivify: the Android bundle contains geometry shaders, but this map has no separate PC shader donor; automatic per-eye geometry rendering is unavailable for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4b (Yoi Okas
+  Vivify: '43a4b (Yoi Okashi to Warui Okashi - Elecast)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify: '43a4b (Yoi Okashi to Warui Okashi - Elecast)' tessellates (Roystan/Grass); the Separate-Eye Renderer and Triangle Tessellation are on for it (Auto Tessellation Maps)
+  Vivify: choosing the bundle for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4b (Yoi Okashi to Warui Okashi - Elecast)' again (Windows bundle for this map: false)
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4b (Yoi Okashi to Warui Okashi - Elecast)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore
+  Vivify: play button blocked by Vivify ("Converting PC assets...")
+  Vivify converting PC asset bundle on device: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4b (Yoi Okashi to Warui Okashi - Elecast)/bundleWindows2021.vivify' -> '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify
+  Vivify separate-eye prototype: keeping normal frame: the game's post-processing pass is not running (bloom/post-processing off)
+  Vivify shader translation left some variants on DirectX -- Roystan/Grass: hull/domain tessellation stages remain DirectX; linked vertex/fragment/geometry programs are partial coverage
+  Vivify shader conversion: 24 of 24 shader(s) linked for multiview GLES, 163 keyword variant(s) linked and 0 left on DirectX (one of their stages did not translate), 306 variant(s) given their single-pass stereo twin's per-eye code, 0 stere
+  Vivify shader conversion: 2 variant(s) lost a geometry stage the headset's two-eye pass cannot run; 0 of them (wireframe-style, one triangle in and three corners out) now do that work in the vertex stage on a prepared mesh; 0 keep the stag
+  Vivify conversion marked 33 of 33 block-compressed texture(s) readable (33 keep their pixels in a companion stream). A texture that is not readable loses its pixels at load, and decoding it then produces solid black.
+  Vivify source bundle shaders: unity=2019.4.28f1 serializedFiles=1 shaders=24 runnableOnQuest=0 platforms=[Direct3D 11(4)] programs=520 glslSource=0 binary=520 shadersWithTessellation=1 programTypes=[D3D11 vertex sm4.0, D3D11 vertex sm5.0, 
+  Vivify bundle conversion succeeded: translated 24 of 24 shader(s) (218 program(s)) across 1 serialized file(s); 0 already ran here, 0 left as they were; 33 of 33 block-compressed texture(s) marked readable (33 streamed); 1 shader(s) retain
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify shaders: bundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast_/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast__94c88628dc60e0b4.vivify' converted=true total=24 runnabl
+  Vivify: play button blocked by VivifyRenderer ("Preparing map effects...")
+  Vivify geometry routes for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4b (Yoi Okashi to Warui Okashi - Elecast)':
+    'Roystan/Grass': flat -> flat, 2 variant(s), patch v3; V3 lowering refused: the vertex stage reads in_NORMAL0
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast_/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast__94c88628dc60e0b4.vivify' grabs _SceneColor, _GrabTexture1
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast_/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast__94c88628dc60e0b4.vivify' -> not needed
+  Vivify separate-eye prototype: keeping normal frame: the game's post-processing pass is not running (bloom/post-processing off)
+  Vivify optional triangle tessellation: 1 source shader(s) covered in both scene eyes; map-camera and blit stages remain separate
+  Vivify mono donor: tessellation translated for map cameras and rendered replays
+  Vivify renderer coverage: 'Roystan/Grass' has paired triangle tessellation scene-eye donors; authored-camera/blit tessellation is still untranslated
+  Vivify separate-eye classification: complete=true, 1 geometry/tessellation shader(s)
+  Vivify Projector interface: managedType=false nativeGetMaterial=false nativeSetMaterial=false
+  Vivify separate-eye donor 4 ready: 24 shader object(s), 171 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 5 ready: 0 shader object(s), 0 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 1 ready: 24 shader object(s), 171 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 2 ready: 24 shader object(s), 171 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 3 ready: 24 shader object(s), 171 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 0 ready: 24 shader object(s), 171 asset bindings, 0 ambiguous display name(s)
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify renderer preflight complete: 1 source tessellation shader(s), 1 paired scene-eye shader(s), 0 untranslated in scene eyes; authored-camera/blit tessellation and PC parity remain separate
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x381bfd37 stereoMode=3 multipassSetting=false pos=(0.09,1.52,-0.08) fwd=(-0.18,-0.34,0.92)
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797640560 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x28
+thread 21570 'UnityMain'
+pc 0x73c54d4d90  lr 0x73c54d8794  sp 0x75ac11ee90  fp 0x75ac11eeb0
+backtrace:
+  #00 pc 0x73c54d4d90  libnoodleextensions.so +0x13dd90
+  #01 lr 0x73c54d8794  libnoodleextensions.so +0x141794
+  #02 fp 0x73c54d7744  libnoodleextensions.so +0x140744 (_ZN16NoodleExtensions26NoodleMovementDataProvider10InitObjectEPN15GlobalNamespace17BeatmapObjectDataE +0x140)
+  #03 fp 0x73c5589f7c  libnoodleextensions.so +0x1f2f7c
+  #04 fp 0x73c558a584  libnoodleextensions.so +0x1f3584
+  #05 fp 0x74fdfecb10  libil2cpp.so +0x5d21b10
+  #06 fp 0x74fdfdc398  libil2cpp.so +0x5d11398
+  #07 fp 0x74fb79ea68  libil2cpp.so +0x34d3a68
+  #08 fp 0x73c7d8e11c  libcustom-json-data.so +0x17911c
+  #09 fp 0x73c7d8d1b4  libcustom-json-data.so +0x1781b4
+  #10 fp 0x73c7d9c444  libcustom-json-data.so +0x187444
+  #11 fp 0x73c0fbf844  libtracks.so +0x15f844
+  #12 fp 0x73ca8a2b30  libchroma.so +0x227b30
+  #13 fp 0x73ca8dbafc  libchroma.so +0x260afc
+  #14 fp 0x73c55016e0  libnoodleextensions.so +0x16a6e0
+  #15 fp 0x74fb79eaf4  libil2cpp.so +0x34d3af4
+  #16 fp 0x74fb79ea68  libil2cpp.so +0x34d3a68
+  #17 fp 0x7606d9c69c  libgame.so +0x1969c (_Z8MainLoopP11android_app +0x40)
+  #18 fp 0x7606d9c748  libgame.so +0x19748 (android_main +0x78)
+  #19 fp 0x7606da4920  libgame.so +0x21920
+  #20 fp 0x76b4b61470  libc.so +0x138470
+  #21 fp 0x76b4af9334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Installing hook: Recorder_ShowPause to offset: 0x74fe0d807c
+  Hook: Recorder_ShowPause installed with flamingo!
+  Installing hook: Recorder_Resume to offset: 0x74fe0d8ddc
+  Hook: Recorder_Resume installed with flamingo!
+  Installing hook: Recorder_Finish to offset: 0x74fe031f1c
+  Hook: Recorder_Finish installed with flamingo!
+  Vivify: loaded mods (39): /data/user/0/com.beatgames.beatsaber/files/libs/libpaper2_scotland2.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libflamingo.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libbeatsaber-hook
+  Lapiz 0.3.7, MetaCore 2.0.6, MetaCoreBS 1.0.2, smoothedcontroller 2.0.0, SongCore 1.3.5, BetterSongSearch 2.3.2, ModifiersCoreQuest 0.1.0, RandomSongPicker 0.4.0, RecentlyPlayed 1.0.0, Vivify 0.16.12, PlaylistCore 1.7.3, bl 0.9.666, Better
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.12,1.58,-0.16) fwd=(0.06,0.06,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(-0.09,1.56,-0.24) fwd=(-0.60,-0.10,0.79)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.12,1.58,-0.09) fwd=(-0.11,0.06,0.99)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; for Beat Saber 1.45.3 install the ports from the Vivify Quest release (custom-json-data.qmod, Tracks.qmod, NoodleExtensions.qmod)
+  Vivify: the game uses STEREO_MULTIVIEW_ON (137 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/44750 (Celeste First Steps - Pixy)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/44750 (Celeste First Steps - Pixy)/bundleWindows2021.vivify'
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/44750__Celeste_First_Steps_-_Pixy_/44750__Celeste_First_Steps_-_Pixy__8917be805d9e90f3.vivify' ok (SHA-256 41d6615a6a96573f, 18 ms)
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/44750 (Celeste First Steps - Pixy)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLev
+  Vivify depth copy: PC 2D material=true PC array-slice material=true native slice binding=false
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/44750__Celeste_First_Steps_-_Pixy_/44750__Celeste_First_Steps_-_Pixy__8917be805d9e90f3.vivify' -> not needed
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x381bfd37 stereoMode=3 multipassSetting=false pos=(-0.17,1.59,-0.05) fwd=(-0.02,0.25,0.97)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.11,1.57,0.03) fwd=(-0.40,0.16,0.90)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)' androidBundle=no android2021=1563550775 pcBundle='<none>' convertedCache='<none>' cached=false
+  Vivify: play button blocked by Vivify ("Downloading assets...")
+  Vivify bundle download: checksum=1563550775 metadataUrl='https://repo.totalbs.dev/api/v1/bundles/1563550775' saving to '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)/bundleAndroid2021.vivify'
+  Vivify bundle download URL resolved: 'https://cdn.repo.totalbs.dev/1563550775.vivify'
+  Vivify bundle download complete: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)/bundleAndroid2021.vivify' bytes=1778347 written=true
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)/bundleAndroid2021.vivify'
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)/bundleAndroid2021.vivify' grabs _GrabTexture1
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)/bundleAndroid2021.vivify' -> needed by You/AmbientFlare, You/DropWisp
+  Vivify: '43a1f (you - Swifter)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x381bfd37 stereoMode=3 multipassSetting=false pos=(0.06,1.55,-0.16) fwd=(0.10,-0.18,0.98)
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797641406 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x28
+thread 25628 'UnityMain'
+pc 0x73d20dcd90  lr 0x73d20e0794  sp 0x7565efae90  fp 0x7565efaeb0
+backtrace:
+  #00 pc 0x73d20dcd90  libnoodleextensions.so +0x13dd90
+  #01 lr 0x73d20e0794  libnoodleextensions.so +0x141794
+  #02 fp 0x73d20df744  libnoodleextensions.so +0x140744 (_ZN16NoodleExtensions26NoodleMovementDataProvider10InitObjectEPN15GlobalNamespace17BeatmapObjectDataE +0x140)
+  #03 fp 0x73d2191f7c  libnoodleextensions.so +0x1f2f7c
+  #04 fp 0x73d2192584  libnoodleextensions.so +0x1f3584
+  #05 fp 0x7512bc3b10  libil2cpp.so +0x5d21b10
+  #06 fp 0x7512bb3398  libil2cpp.so +0x5d11398
+  #07 fp 0x7510375a68  libil2cpp.so +0x34d3a68
+  #08 fp 0x73d4d8111c  libcustom-json-data.so +0x17911c
+  #09 fp 0x73d4d801b4  libcustom-json-data.so +0x1781b4
+  #10 fp 0x73d4d8f444  libcustom-json-data.so +0x187444
+  #11 fp 0x73cafcd844  libtracks.so +0x15f844
+  #12 fp 0x73d80e0b30  libchroma.so +0x227b30
+  #13 fp 0x73d8119afc  libchroma.so +0x260afc
+  #14 fp 0x73d21096e0  libnoodleextensions.so +0x16a6e0
+  #15 fp 0x7510375af4  libil2cpp.so +0x34d3af4
+  #16 fp 0x7510375a68  libil2cpp.so +0x34d3a68
+  #17 fp 0x7606da669c  libgame.so +0x1969c (_Z8MainLoopP11android_app +0x40)
+  #18 fp 0x7606da6748  libgame.so +0x19748 (android_main +0x78)
+  #19 fp 0x7606dae920  libgame.so +0x21920
+  #20 fp 0x76b4b61470  libc.so +0x138470
+  #21 fp 0x76b4af9334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify geometry routes for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4b (Yoi Okashi to Warui Okashi - Elecast)':
+    'Roystan/Grass': flat -> flat, 2 variant(s), patch v3; V3 lowering refused: the vertex stage reads in_NORMAL0
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast_/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast__94c88628dc60e0b4.vivify' grabs _SceneColor, _GrabTexture1
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast_/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast__94c88628dc60e0b4.vivify' -> not needed
+  Vivify separate-eye prototype: keeping normal frame: the game's post-processing pass is not running (bloom/post-processing off)
+  Vivify optional triangle tessellation: 1 source shader(s) covered in both scene eyes (validated pair cache); map-camera and blit stages remain separate
+  Vivify mono donor: tessellation translated for map cameras and rendered replays
+  Vivify renderer coverage: 'Roystan/Grass' has paired triangle tessellation scene-eye donors; authored-camera/blit tessellation is still untranslated
+  Vivify separate-eye classification: complete=true, 1 geometry/tessellation shader(s)
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43
+  Vivify shaders: bundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasafrasa_/43a25__Lifelike_-_nasafrasa__8181128c4176a2b6.vivify' converted=true total=1 runnable=1 noAndroidProgram=0 deviceReje
+  Vivify: '43a25 (Lifelike - nasafrasa)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify: '43a25 (Lifelike - nasafrasa)' tessellates (Bytesized/Grass); the Separate-Eye Renderer and Triangle Tessellation are on for it (Auto Tessellation Maps)
+  Vivify: choosing the bundle for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)' again (Windows bundle for this map: false)
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43
+  Vivify shaders: bundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasafrasa_/43a25__Lifelike_-_nasafrasa__331c3306da4e408c.vivify' converted=true total=17 runnable=17 noAndroidProgram=0 deviceRe
+  Vivify: the Android bundle contains geometry shaders, but this map has no separate PC shader donor; automatic per-eye geometry rendering is unavailable for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike
+  Vivify: play button blocked by VivifyRenderer ("Preparing map effects...")
+  Vivify separate-eye prototype: keeping normal frame: the game's post-processing pass is not running (bloom/post-processing off)
+  Vivify optional triangle tessellation: 1 source shader(s) covered in both scene eyes (validated pair cache); map-camera and blit stages remain separate
+  Vivify mono donor: tessellation translated for map cameras and rendered replays
+  Vivify renderer coverage: 'Bytesized/Grass' has paired triangle tessellation scene-eye donors; authored-camera/blit tessellation is still untranslated
+  Vivify separate-eye classification: complete=true, 1 geometry/tessellation shader(s)
+  Vivify Projector interface: managedType=false nativeGetMaterial=false nativeSetMaterial=false
+  Vivify separate-eye donor 0 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 1 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 3 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 4 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 2 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 5 ready: 0 shader object(s), 0 asset bindings, 0 ambiguous display name(s)
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify renderer preflight complete: 1 source tessellation shader(s), 1 paired scene-eye shader(s), 0 untranslated in scene eyes; authored-camera/blit tessellation and PC parity remain separate
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x381bfd37 stereoMode=3 multipassSetting=false pos=(-0.06,1.21,0.01) fwd=(0.01,0.08,1.00)
+=== end ===
+
