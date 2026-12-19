@@ -1,0 +1,66 @@
+=== Vivify 0.16.12 native crash at 1797652596 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x28ba0000309c
+thread 12559 'UnityMain'
+pc 0x7d811349d8  lr 0x7d811349a8  sp 0x7c208280e0  fp 0x7c20828180
+backtrace:
+  #00 pc 0x7d811349d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x7d811349a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7c2694dc64  libmetacore.so +0xcdc64
+  #03 fp 0x7c7833a55c  libsl2.so +0x4fb55c
+  #04 fp 0x7c78339e74  libsl2.so +0x4fae74
+  #05 fp 0x7c78339d48  libsl2.so +0x4fad48
+  #06 fp 0x7c78339ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x7a624e9774  libchroma.so +0x2a4774
+  #08 fp 0x7c2eadb9c4  libcustom-types.so +0x2d49c4
+  #09 fp 0x7c0ea294a8  libil2cpp.so +0x48aa4a8
+  #10 fp 0x7c0c33978c  libil2cpp.so +0x21ba78c
+  #11 fp 0x7c0c33978c  libil2cpp.so +0x21ba78c
+  #12 fp 0x7a624e923c  libchroma.so +0x2a423c (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x1dc)
+  #13 fp 0x7a624e8c30  libchroma.so +0x2a3c30
+  #14 fp 0x7a6252df9c  libchroma.so +0x2e8f9c (_ZN44Hook_BeatmapCallbacksController_ManualUpdate44hook_BeatmapCallbacksController_ManualUpdateEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x2bc)
+  #15 fp 0x7a6252d8b0  libchroma.so +0x2e88b0
+  #16 fp 0x7c0dd24dd4  libil2cpp.so +0x3ba5dd4
+  #17 fp 0x7c0c33978c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify preload prefab: asset='assets/prefabs/hexagon.prefab' id='prefab_hexagon_30' instance=true
+  Vivify preload prefab: asset='assets/prefabs/hexagon.prefab' id='prefab_hexagon_31' instance=true
+  Vivify preload prefab: asset='assets/prefabs/hexagon.prefab' id='prefab_hexagon_32' instance=true
+  Vivify preload prefab: asset='assets/prefabs/launch.prefab' id='prefab_launch_4' instance=true
+  Vivify preload prefab: asset='assets/prefabs/bomby bomb.prefab' id='prefab_bomby bomb_4' instance=true
+  Vivify preload prefab: asset='assets/prefabs/night sky.prefab' id='prefab_night sky_4' instance=true
+  Vivify preload prefab: asset='assets/prefabs/blue light.prefab' id='prefab_blue light_4' instance=true
+  Vivify preload prefab: asset='assets/prefabs/blackhole2.prefab' id='prefab_blackhole2_4' instance=true
+  Vivify preload prefab: asset='assets/prefabs/dustyvoid.prefab' id='prefab_dustyvoid_4' instance=true
+  Vivify preload prefab: asset='assets/prefabs/desert 2.prefab' id='prefab_desert 2_4' instance=true
+  Vivify preload prefab: asset='assets/prefabs/sky2.prefab' id='prefab_sky2_4' instance=true
+  Vivify preload prefab: asset='assets/prefabs/sun2.prefab' id='prefab_sun2_4' instance=true
+  Vivify preload prefab: asset='assets/prefabs/ex desert sand.prefab' id='prefab_ex desert sand_4' instance=true
+  Vivify preload prefab: asset='assets/prefabs/bombpivot.prefab' id='prefab_bombpivot_7' instance=true
+  Vivify preload prefab: asset='assets/prefabs/bombpivot.prefab' id='prefab_bombpivot_8' instance=true
+  Vivify preload prefab: asset='assets/prefabs/explosion.prefab' id='prefab_explosion_4' instance=true
+  Vivify preload prefab: asset='assets/prefabs/explosion light.prefab' id='prefab_explosion light_4' instance=true
+  Vivify PreloadInstantiatePrefabs: 33 prefab event(s) preloaded
+  Vivify catch-up event: type='InstantiatePrefab' time=0
+  Vivify InstantiatePrefab: asset='assets/prefabs/desert.prefab' id='prefab_desert_4' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='prefab_desert_4' asset='assets/prefabs/desert.prefab' tracks=1 animators=0 offscreenCulled=0
+  Vivify catch-up event: type='InstantiatePrefab' time=0
+  Vivify InstantiatePrefab: asset='assets/prefabs/sun.prefab' id='suun' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='suun' asset='assets/prefabs/sun.prefab' tracks=1 animators=0 offscreenCulled=0
+  Vivify catch-up event: type='InstantiatePrefab' time=0
+  Vivify InstantiatePrefab: asset='assets/prefabs/sky.prefab' id='prefab_sky_4' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='prefab_sky_4' asset='assets/prefabs/sky.prefab' tracks=1 animators=0 offscreenCulled=0
+  Vivify catch-up event: type='AssignObjectPrefab' time=0
+  Vivify AssignObjectPrefab: objectType='colorNotes' kind=0 asset='assets/note/note base.prefab' tracks=1 additive=true saberType=-
+  Vivify catch-up event: type='SetRenderingSettings' time=0
+  Vivify SetRenderingSettings: time=0 durationSeconds=11.764706 immediate=false
+  Vivify catch-up: replayed 5 event(s) up to time=0
+  Vivify PrepareBeatmap done: assets=30 livePrefabs=3 preloadedPrefabs=33
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=false hiddenOriginals=0
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=false hiddenOriginals=0
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=false hiddenOriginals=0
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=false hiddenOriginals=0
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=false hiddenOriginals=0
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=false hiddenOriginals=0
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=false hiddenOriginals=0
+=== end ===
+
