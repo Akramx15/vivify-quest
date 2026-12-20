@@ -1,0 +1,56 @@
+=== Vivify 0.16.12 native crash at 1797785743 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x10
+thread 8709 'UnityMain'
+pc 0x74746e37dc  lr 0x74746e37c8  sp 0x747400dea0  fp 0x747400df00
+backtrace:
+  #00 pc 0x74746e37dc  libunity.so +0x6cd7dc
+  #01 lr 0x74746e37c8  libunity.so +0x6cd7c8
+  #02 fp 0x745bdd978c  libil2cpp.so +0x21ba78c
+  #03 fp 0x7484da7f08  libgraphicstweaks.so +0x14af08
+  #04 fp 0x7484e0b028  libgraphicstweaks.so +0x1ae028
+  #05 fp 0x748ed169c4  libcustom-types.so +0x2d49c4
+  #06 fp 0x745e4c94a8  libil2cpp.so +0x48aa4a8
+  #07 fp 0x745bdd978c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Installing hook: CutoutEffect_SetCutout to offset: 0x745d79f144
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x745dc9f968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x745d5fd018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x745dca2e78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x745dca29f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x745dca3bb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x745dca3f2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x745dca37f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x745d75237c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x745d75258c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x745d752658
+  Installing hook: VRCenterAdjust_Update to offset: 0x745d752560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x745d7523e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x745d7524a4
+  Installing hook: PauseController_Pause to offset: 0x745d7c47ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x745d7cec54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x745d7cf734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x745d7cf094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x745d7ced88
+  Installing hook: GamePause_Resume to offset: 0x745d7ca178
+  Installing hook: Recorder_InstallBindings to offset: 0x745d813294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x745d8078b8
+  Installing hook: Recorder_SpawnNote to offset: 0x745d6fe928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x745d6fddec
+  Installing hook: Recorder_NoteWasCut to offset: 0x745d6ffde4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x745d80d44c
+  Installing hook: Recorder_ScoreStart to offset: 0x745d80d038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x745c2d0db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x745c2d1690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x745d700ae0
+  Installing hook: Recorder_ShowPause to offset: 0x745d7cec54
+  Installing hook: Recorder_Resume to offset: 0x745d7cf76c
+  Installing hook: Recorder_Finish to offset: 0x745d75e1dc
+  Vivify: loaded mods (58): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  .1.13, MetaCore 1.6.3, Hollywood 1.2.2, imagecoverexpander 0.2.4, Lapiz 0.2.23, transparency 0.1.1, tricksaberlite 0.1.1, SongCore 1.1.26, BetterSongSearch 2.2.13, IntroSkip 1.2.2, ModifiersCoreQuest 0.1.0, MultiplayerCore 1.6.7, Play3rdPe
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 4 file part(s), 41 KB (logs/2026-12-20/165535_0.16.12_f39b55df5a83a0bc 3b37364; stored 4, deduplicated 0; 115034013 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.03,2.27,-0.07) fwd=(0.06,0.04,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.01,2.28,-0.07) fwd=(-0.11,0.13,0.99)
+=== end ===
+
