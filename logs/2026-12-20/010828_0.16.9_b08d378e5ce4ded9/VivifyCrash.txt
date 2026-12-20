@@ -1,0 +1,68 @@
+=== Vivify 0.16.9 native crash at 1797728899 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27c9000079c7
+thread 31226 'UnityMain'
+pc 0x7b0595b9d8  lr 0x7b0595b9a8  sp 0x799d9f54c0  fp 0x799d9f5560
+backtrace:
+  #00 pc 0x7b0595b9d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x7b0595b9a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x79aa34ec64  libmetacore.so +0xcdc64
+  #03 fp 0x799a6fe114  libil2cpp.so +0x2226114 (_ZSt14get_unexpectedv +0x0)
+  #04 fp 0x799a6fe264  libil2cpp.so +0x2226264
+  #05 fp 0x7a0bda0d48  libsl2.so +0x4fad48
+  #06 fp 0x7a0bda0ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x77dfa0421c  libbsl.so +0x13a21c
+  #08 fp 0x799a75d0c8  libil2cpp.so +0x22850c8
+  #09 fp 0x799a75d0c8  libil2cpp.so +0x22850c8
+  #10 fp 0x799a69278c  libil2cpp.so +0x21ba78c
+  #11 fp 0x799c0432a0  libil2cpp.so +0x3b6b2a0
+  #12 fp 0x799a69278c  libil2cpp.so +0x21ba78c
+  #13 fp 0x78349668ec  libBetterSongSearch.so +0x35b8ec
+  #14 fp 0x7834966008  libBetterSongSearch.so +0x35b008 (_ZN16BetterSongSearch2UI15ViewControllers18SongListController8PlaySongEPKN16SongDetailsCache4SongE +0x1fc)
+  #15 fp 0x783481b9a0  libBetterSongSearch.so +0x2109a0
+  #16 fp 0x799a692840  libil2cpp.so +0x21ba840
+  #17 fp 0x799a69278c  libil2cpp.so +0x21ba78c
+  #18 fp 0x79b2083100  libbsml.so +0x25a100
+  #19 fp 0x799cd98000  libil2cpp.so +0x48c0000
+last Vivify log lines (oldest first):
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x799c558968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x799beb6018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x799c55be78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x799c55b9f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x799c55cbb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x799c55cf2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x799c55c7f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x799c00b37c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x799c00b58c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x799c00b658
+  Installing hook: VRCenterAdjust_Update to offset: 0x799c00b560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x799c00b3e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x799c00b4a4
+  Installing hook: PauseController_Pause to offset: 0x799c07d7ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x799c087c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x799c088734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x799c088094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x799c087d88
+  Installing hook: GamePause_Resume to offset: 0x799c083178
+  Installing hook: Recorder_InstallBindings to offset: 0x799c0cc294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x799c0c08b8
+  Installing hook: Recorder_SpawnNote to offset: 0x799bfb7928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x799bfb6dec
+  Installing hook: Recorder_NoteWasCut to offset: 0x799bfb8de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x799c0c644c
+  Installing hook: Recorder_ScoreStart to offset: 0x799c0c6038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x799ab89db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x799ab8a690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x799bfb9ae0
+  Installing hook: Recorder_ShowPause to offset: 0x799c087c54
+  Installing hook: Recorder_Resume to offset: 0x799c08876c
+  Installing hook: Recorder_Finish to offset: 0x799c0171dc
+  Vivify: loaded mods (63): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  o 0.0.0, DlcSorter 0.1.13, FakeId 0.1.9, BSML 0.4.55, FasterScroll 1.17.0, sslocalization 0.7.0, Loqolizer 0.7.2, anytext 1.0.1, bts-yeeter 0.3.8, christmas 1.0.1, CrashReporter 0.2.0, datakeeper 0.2.5, graphicstweaks 0.1.13, MetaCore 1.6.
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 3 file part(s), 29 KB (logs/2026-12-20/010754_0.16.9_4182c27ee322d7c9 618c075; stored 3, deduplicated 0; 115008928 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.83,-0.02) fwd=(0.09,-0.22,0.97)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.04,1.42,-0.04) fwd=(-0.06,-0.07,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.08,1.82,-0.06) fwd=(-0.44,0.02,0.90)
+=== end ===
+
