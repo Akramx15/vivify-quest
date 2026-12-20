@@ -1,0 +1,56 @@
+=== Vivify 0.16.11 native crash at 1797803346 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x7d2c98c69c
+thread 10545 'UnityMain'
+pc 0x7dc1f616fc  lr 0x7ad36dc30c  sp 0x7caea39b50  fp 0x7caea39f10
+backtrace:
+  #00 pc 0x7dc1f616fc  libc.so +0xc76fc
+  #01 lr 0x7ad36dc30c  libmappingextensions.so +0x8a30c
+  #02 fp 0x7ad36dc8e8  libmappingextensions.so +0x8a8e8
+  #03 fp 0x7ad36d4740  libmappingextensions.so +0x82740
+  #04 fp 0x7ad3695218  libmappingextensions.so +0x43218 (late_load +0x134)
+  #05 fp 0x7cb774fb9c  libsl2.so +0x543b9c
+  #06 fp 0x7c43d18fb4  libunity.so +0xab1fb4
+  #07 fp 0x7dc717f6c3
+last Vivify log lines (oldest first):
+  Vivify crash report:   #03 fp 0x7cb67f8b9c  libsl2.so +0x543b9c
+  Vivify crash report:   #04 fp 0x7c4d6f4fb4  libunity.so +0xab1fb4
+  Vivify crash report:   #05 fp 0x7dc71516c3
+  Vivify crash report: last Vivify log lines (oldest first):
+  Vivify crash report:   Vivify log files: session -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify crash report:   Vivify log files: global -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/vivify_global-p5.txt
+  Vivify crash report:   Vivify log files: report -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifyReport.txt
+  Vivify crash report:   Vivify startup compatibility: custom-types legacy liveness debug checks bypassed for 1.40.8; original Unity traversal remains active
+  Vivify crash report:   Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify crash report: === end ===
+  Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Installing hook: SaberModelController_Init to offset: 0x7c2e331928
+  Installing hook: Thermal_ResultsDidActivate to offset: 0x7c2e2b48b8
+  Installing hook: GameNoteController_Init to offset: 0x7c2e22f1d0
+  Installing hook: BombNoteController_Init to offset: 0x7c2e22c2d4
+  Installing hook: BurstSliderGameNoteController_Init to offset: 0x7c2e22d668
+  Installing hook: NoteCutCoreEffectsSpawner_SpawnNoteCutEffect to offset: 0x7c2e2cfbb8
+  Installing hook: NoteDebris_Init to offset: 0x7c2e2322e8
+  Installing hook: CutoutEffect_SetCutout to offset: 0x7c2e2c6144
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x7c2e7c6968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x7c2e124018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x7c2e7c9e78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x7c2e7c99f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x7c2e7cabb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x7c2e7caf2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x7c2e7ca7f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x7c2e27937c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x7c2e27958c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x7c2e279658
+  Installing hook: VRCenterAdjust_Update to offset: 0x7c2e279560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x7c2e2793e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x7c2e2794a4
+  Installing hook: PauseController_Pause to offset: 0x7c2e2eb7ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x7c2e2f5c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x7c2e2f6734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x7c2e2f6094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x7c2e2f5d88
+  Installing hook: GamePause_Resume to offset: 0x7c2e2f1178
+  Vivify: loaded mods (61): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  pLoader.so 0.0.0, BSML 0.4.55, BetterHaptics 0.1.1, CongXinJian 0.1.0, FakeId 0.1.9, FasterScroll 1.17.0,  , CrashReporter 0.1.20, datakeeper 0.2.5, graphicstweaks 0.1.13, MetaCore 1.6.3, Hollywood 1.2.2, imagecoverexpander 0.2.4, imager 0
+=== end ===
+
