@@ -1,0 +1,70 @@
+=== Vivify 0.16.12 native crash at 1797691061 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x28
+thread 8254 'UnityMain'
+pc 0x6d99149d90  lr 0x6d9914d794  sp 0x6f1c3a4e90  fp 0x6f1c3a4eb0
+backtrace:
+  #00 pc 0x6d99149d90  libnoodleextensions.so +0x13dd90
+  #01 lr 0x6d9914d794  libnoodleextensions.so +0x141794
+  #02 fp 0x6d9914c744  libnoodleextensions.so +0x140744 (_ZN16NoodleExtensions26NoodleMovementDataProvider10InitObjectEPN15GlobalNamespace17BeatmapObjectDataE +0x140)
+  #03 fp 0x6d991fef7c  libnoodleextensions.so +0x1f2f7c
+  #04 fp 0x6d991ff584  libnoodleextensions.so +0x1f3584
+  #05 fp 0x6ecb5d8b10  libil2cpp.so +0x5d21b10
+  #06 fp 0x6ecb5c8398  libil2cpp.so +0x5d11398
+  #07 fp 0x6ec8d8aa68  libil2cpp.so +0x34d3a68
+  #08 fp 0x6dba98611c  libcustom-json-data.so +0x17911c
+  #09 fp 0x6dba9851b4  libcustom-json-data.so +0x1781b4
+  #10 fp 0x6dba994444  libcustom-json-data.so +0x187444
+  #11 fp 0x6dba7b0844  libtracks.so +0x15f844
+  #12 fp 0x6d9a314b30  libchroma.so +0x227b30
+  #13 fp 0x6d9a34dafc  libchroma.so +0x260afc
+  #14 fp 0x6d991766e0  libnoodleextensions.so +0x16a6e0
+  #15 fp 0x6ec8d8aaf4  libil2cpp.so +0x34d3af4
+  #16 fp 0x6ec8d8aa68  libil2cpp.so +0x34d3a68
+  #17 fp 0x6f730de69c  libgame.so +0x1969c (_Z8MainLoopP11android_app +0x40)
+  #18 fp 0x6f730de748  libgame.so +0x19748 (android_main +0x78)
+  #19 fp 0x6f730e6920  libgame.so +0x21920
+  #20 fp 0x708c990470  libc.so +0x138470
+  #21 fp 0x708c928334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x6ecb6c407c
+  Hook: PauseMenuManager_ShowMenu installed with flamingo!
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x6ecb6c4da4
+  Hook: PauseMenuManager_MenuButtonPressed installed with flamingo!
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x6ecb6c45b8
+  Hook: PauseController_HandlePauseMenuManagerDidPressMenuButton installed with flamingo!
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x6ecb6c43c0
+  Hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation installed with flamingo!
+  Installing hook: GamePause_Resume to offset: 0x6ecb6bec44
+  Hook: GamePause_Resume installed with flamingo!
+  Vivify: loaded mods (36): /data/user/0/com.beatgames.beatsaber/files/libs/libpaper2_scotland2.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libflamingo.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libbeatsaber-hook
+  piz 0.3.7, MetaCore 2.0.6, MetaCoreBS 1.0.2, ClockMod 1.15.1-Dev, ModifiersCoreQuest 0.1.0, SongCore 1.3.5, Vivify 0.16.12, PlaylistCore 1.7.3, bl 0.9.666, CameraUtils 1.2.0, Chroma 2.10.2, CustomJSONData 0.24.6, NoodleExtensions 1.6.2, Re
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 3 file part(s), 35 KB (logs/2026-12-19/143354_0.16.12-lite_3c6be4814869ec7b 81feeb4; stored 3, deduplicated 0; 114809947 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.03,1.87,0.06) fwd=(0.01,0.19,0.98)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.05,1.91,0.10) fwd=(0.01,0.19,0.98)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.03,1.90,0.10) fwd=(-0.02,0.16,0.99)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; for Beat Saber 1.45.3 install the ports from the Vivify Quest release (custom-json-data.qmod, Tracks.qmod, NoodleExtensions.qmod)
+  Vivify: the game uses STEREO_MULTIVIEW_ON (136 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfdb7 stereoMode=3 multipassSetting=false pos=(-0.00,1.89,0.12) fwd=(0.01,-0.03,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3affb7 stereoMode=3 multipassSetting=false pos=(0.03,1.89,0.09) fwd=(-0.24,0.01,0.97)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/31492 (The Difference - Sync)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/31492 (The Difference - Sync)' isCustom=true hasDetails=true
+  Vivify: play button blocked by Noodle Extensions ("Map uses both NE and ME. This is not supported!")
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/31492 (The Difference - Sync)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/31492 (The Difference - Sync)' isCustom=true hasDetails=true
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/31492 (The Difference - Sync)' isCustom=true hasDetails=true
+  Vivify: play button blocked by Noodle Extensions ("Map uses both NE and ME. This is not supported!")
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/31492 (The Difference - Sync)' isCustom=true hasDetails=true
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfdb7 stereoMode=3 multipassSetting=false pos=(0.04,1.89,0.13) fwd=(0.00,0.01,1.00)
+=== end ===
+
