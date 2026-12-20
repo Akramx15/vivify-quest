@@ -1,0 +1,52 @@
+=== Vivify 0.16.9 native crash at 1797735026 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x30e48
+thread 14638 'Thread-3'
+pc 0x7c55861740  lr 0x7c558616f8  sp 0x7b6652e480  fp 0x7b6652e7b0
+backtrace:
+  #00 pc 0x7c55861740  libunity.so +0x13ee740
+  #01 lr 0x7c558616f8  libunity.so +0x13ee6f8
+  #02 fp 0x7c55a479f4  libunity.so +0x15d49f4
+  #03 fp 0x7db3b12334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify visual check at 11s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check: mirror 'Mirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceReflectionProbeBlurry' shader='Custom/SimpleLit' supported=true queue=2007 block: _Cutout
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3819ff37
+  Vivify visual check at 11s: 84 active renderer(s), 2 with no runnable shader; most drawn: Custom/CustomParticles x18, BeatSaber/Unlit Glow x16, Abstract/Debris2 x16, Saber/SaberReflective x6, Custom/NoteHD x3, Custom/SimpleLit x2, Custom/G
+  Vivify grab texture '_Base' at 11s: nothing bound
+  Vivify grab texture '_BlackHoleGrabTex' at 11s: nothing bound
+  Vivify grab texture '_BloodGrab' at 11s: nothing bound
+  Vivify grab texture '_EclipseGrabTex' at 11s: nothing bound
+  Vivify grab texture '_GrabTexture' at 11s: nothing bound
+  Vivify grab texture '_GrabTexture1' at 11s: nothing bound
+  Vivify grab texture '_GrabTextureWater' at 11s: nothing bound
+  Vivify visual check: main camera cullingMask=0x3819ff37 depthTextureMode=1 clearFlags=2
+  Vivify custom event: type='Blit' time=11.2 songTime=11.228087
+  Vivify material: context=Blit asset=assets/shaders/blackout.mat material='BlackOut' shader='PostProcessing/BlackOut' supported=true internalError=false
+  Vivify Blit event: time=11.2 asset='assets/shaders/blackout.mat' source='_Main' targets=1 priority=0 pass=-1 order=7 durationBeats=6
+  Vivify CreateScreenTexture: id='_ScreenTex' size=840x880 layers=2 dimension=5 graphicsFormat=4 filter=-1
+  Vivify Blit check: effect(s) 'PostProcessing/BlackOut' -- 3+ colour(s) among 16 blocks going in, 3+ coming out (first rgb=(4,5,4)); screen 1680x1760 slices=2; _ScreenParams before the effects=(1680,1760)
+  Vivify custom event: type='CreateCamera' time=12.533333 songTime=12.540038
+  Vivify CreateCamera: id='NotesOneCam' colorTexture='_NotesOne' depthTexture='_NotesOne_Depth' size=1680x1760 mainEffect=true
+  Vivify culling pass on 'VivifyCamera_NotesOneCam': whitelist=true tracks=1 trackedGOs=3 movedGOs=12 camMask=0x00400000
+  Vivify culling pass on 'VivifyCamera_NotesOneCam': whitelist=true tracks=1 trackedGOs=4 movedGOs=16 camMask=0x00400000
+  Vivify culling pass on 'VivifyCamera_NotesOneCam': whitelist=true tracks=1 trackedGOs=4 movedGOs=16 camMask=0x00400000
+  Vivify: Reduce Debris player option = false (custom debris enabled)
+  Vivify custom event: type='Blit' time=12.773334 songTime=12.778686
+  Vivify Blit event: time=12.773334 asset='<none>' source='_Main' targets=1 priority=-11 pass=-1 order=7 durationBeats=0
+  Vivify custom event: type='SetRenderingSettings' time=12.8 songTime=12.807494
+  Vivify SetRenderingSettings: time=12.8 durationSeconds=0 immediate=true
+  Vivify custom event: type='DestroyObject' time=12.8 songTime=12.807494
+  Vivify DestroyObject: destroying live prefab id='clockscene'
+  Vivify custom event: type='SetGlobalProperty' time=12.8 songTime=12.807494
+  Vivify custom event: type='InstantiatePrefab' time=12.8 songTime=12.807494
+  Vivify InstantiatePrefab: asset='assets/monitor/monitorscene.prefab' id='monitorscene' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='monitorscene' asset='assets/monitor/monitorscene.prefab' tracks=0 animators=1 offscreenCulled=0
+  Vivify custom event: type='Blit' time=12.8 songTime=12.807494
+  Vivify Blit skipped at time 12.8: 'assets/blendexperiment/blender.mat' was starting when this map last went down (crash recovery; 'Forget Crash Recovery' in the advanced settings brings it back; logged once)
+  Vivify custom event: type='SetCameraProperty' time=12.8 songTime=12.807494
+  Vivify SetCameraProperty: camera='_Main' depthTextureMode=1 clearFlags=-1 hasBackground=false culling=true bloomPrePass=unset mainEffect=unset
+  Vivify custom event: type='Blit' time=12.8 songTime=12.807494
+  Vivify Blit skipped at time 12.8: 'assets/shaders/distortnotes/one.mat' was starting when this map last went down (crash recovery; 'Forget Crash Recovery' in the advanced settings brings it back; logged once)
+  Vivify culling pass on 'MainCamera': whitelist=false tracks=1 trackedGOs=4 movedGOs=16 camMask=0x3819ff37
+=== end ===
+
