@@ -1,0 +1,69 @@
+=== Vivify 0.16.12 native crash at 1797722987 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x75cc863bf8
+thread 31414 'UnityMain'
+pc 0x6f3322f760  lr 0x6f3322f6d8  sp 0x70f6ff4180  fp 0x70f6ff53a0
+backtrace:
+  #00 pc 0x6f3322f760  libnoodleextensions.so +0x1a2760 (_ZN14TrackParenting12ParentObject11AssignTrackERK20ParentTrackEventData +0x9a8)
+  #01 lr 0x6f3322f6d8  libnoodleextensions.so +0x1a26d8 (_ZN14TrackParenting12ParentObject11AssignTrackERK20ParentTrackEventData +0x920)
+  #02 fp 0x6f33225828  libnoodleextensions.so +0x198828 (_Z19CustomEventCallbackPN15GlobalNamespace26BeatmapCallbacksControllerEPN14CustomJSONData15CustomEventDataE +0x124)
+  #03 fp 0x6f88093b54  libcustom-json-data.so +0x191b54 (_ZN14CustomJSONData32CustomBeatmapDataCallbackWrapper12CallCallbackEPN15GlobalNamespace15BeatmapDataItemE +0x194)
+  #04 fp 0x70f55a4bbc  libil2cpp.so +0x3adcbbc
+  #05 fp 0x70f3c8278c  libil2cpp.so +0x21ba78c
+  #06 fp 0x6f880a82f0  libcustom-json-data.so +0x1a62f0
+  #07 fp 0x6f880a6ff0  libcustom-json-data.so +0x1a4ff0 (_ZN53Hook_BeatmapCallbacksController_ManualUpdateTranspile53hook_BeatmapCallbacksController_ManualUpdateTranspileEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x238)
+  #08 fp 0x6f880b0f38  libcustom-json-data.so +0x1aef38
+  #09 fp 0x6f8719fbc8  libtracks.so +0x14cbc8 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x40)
+  #10 fp 0x6f8719f758  libtracks.so +0x14c758
+  #11 fp 0x6f3c8a4098  libchroma.so +0x2a4098 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x38)
+  #12 fp 0x6f3c8a3c30  libchroma.so +0x2a3c30
+  #13 fp 0x6f3c8e8f9c  libchroma.so +0x2e8f9c (_ZN44Hook_BeatmapCallbacksController_ManualUpdate44hook_BeatmapCallbacksController_ManualUpdateEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x2bc)
+  #14 fp 0x6f3c8e88b0  libchroma.so +0x2e88b0
+  #15 fp 0x6f33255c28  libnoodleextensions.so +0x1c8c28 (_ZN39Hook_BeatmapCallbacksUpdater_LateUpdate39hook_BeatmapCallbacksUpdater_LateUpdateEPN15GlobalNamespace23BeatmapCallbacksUpdaterE +0x21c)
+  #16 fp 0x6f332555dc  libnoodleextensions.so +0x1c85dc
+  #17 fp 0x70f3c82840  libil2cpp.so +0x21ba840
+  #18 fp 0x70f3c8278c  libil2cpp.so +0x21ba78c
+  #19 fp 0x726ea0f6c3
+  #20 fp 0x70f6ffa120
+last Vivify log lines (oldest first):
+  Vivify visual check:   'NoteCube' enabled=true active=true layer=8 material='NoteHD' shader='Custom/NoteHD' supported=true queue=2004 block: _Cutout=1.00 _Color=(0.95,0.88,0.00,1.00)
+  Vivify visual check:   'NoteArrow' enabled=true active=false layer=8 material='NoteArrowHD' shader='Custom/GlowingInstancedHD' supported=true queue=2002 block: _Cutout=1.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'NoteArrowGlow' enabled=true active=false layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.95,0.88,0.00,0.00)
+  Vivify visual check:   'NoteCircleGlow' enabled=false active=false layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.95,0.88,0.00,0.00)
+  Vivify visual check:   'Cone (1)' enabled=true active=false layer=8 material='CustomColorUnlit (Instance) (Instance)' shader='BeatSaber/Unlit Glow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cube (1)' enabled=true active=false layer=8 material='SpiralCyoob (Instance) (Instance)' shader='4LYN6/Inverted Fresnel' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cube.001 (1)' enabled=true active=false layer=8 material='CustomColorUnlit (Instance) (Instance)' shader='BeatSaber/Unlit Glow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cone (2)' enabled=true active=true layer=8 material='CustomColorUnlitRight (Instance) (Instance)' shader='BeatSaber/Unlit Glow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cube (2)' enabled=true active=true layer=8 material='SpiralCyoob (Instance) (Instance)' shader='4LYN6/Inverted Fresnel' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cube.001 (2)' enabled=true active=true layer=8 material='CustomColorUnlitRight (Instance) (Instance)' shader='BeatSaber/Unlit Glow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cylinder' enabled=true active=false layer=8 material='CustomColorUnlit (Instance) (Instance)' shader='BeatSaber/Unlit Glow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cube' enabled=true active=false layer=8 material='SpiralCyoob (Instance) (Instance)' shader='4LYN6/Inverted Fresnel' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cube.001' enabled=true active=false layer=8 material='CustomColorUnlit (Instance) (Instance)' shader='BeatSaber/Unlit Glow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cylinder (1)' enabled=true active=false layer=8 material='CustomColorUnlitRight (Instance) (Instance)' shader='BeatSaber/Unlit Glow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cube (1)' enabled=true active=false layer=8 material='SpiralCyoob (Instance) (Instance)' shader='4LYN6/Inverted Fresnel' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cube.001 (1)' enabled=true active=false layer=8 material='CustomColorUnlitRight (Instance) (Instance)' shader='BeatSaber/Unlit Glow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check: 0 light(s) on, 0 with shadows; ambient mode=3 intensity=1.00 sun='<none>'
+  Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check: mirror 'Mirror' isEnabled=true scale=(1.00,1.00,1.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceMirror' shader='Custom/Mirror' supported=true queue=2005 block: _Cutout=0.00 _Color=(0.00,
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3819fd37
+  Vivify visual check at 5s: 151 active renderer(s), 0 with no runnable shader; most drawn: BeatSaber/Unlit Glow x52, Custom/Parametric3SliceSprite x34, Custom/CustomParticles x22, Custom/NoteHD x14, 4LYN6/Inverted Fresnel x13, Mdot/Particul
+  Vivify visual check: main camera cullingMask=0x3819fd37 depthTextureMode=0 clearFlags=2
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-fail-3 BIG SHOTS FROM [KITCHEN GUN]-ExpertPlus-Standard-82D8B81F0477D2C51952854F24AA3B34587324E5-1797722963.bsor (1551 frames, 59 notes, 0 wa
+  Vivify level end: level ended (quit or finished)
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(-0.20,1.62,-0.06) fwd=(-0.40,0.15,0.91)
+  Vivify texture decode: scanned 130 material(s), replaced 0 unsupported texture reference(s) in 1ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+  Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+  Vivify mirror: eye pose used for the reflection (right eye): the game's was 0.000 m and 0.00 degrees from the eye's own; rect=(0.50,0.50)
+  Vivify main camera: no shader in this map reads the scene depth texture; not rendering it
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+=== end ===
+
