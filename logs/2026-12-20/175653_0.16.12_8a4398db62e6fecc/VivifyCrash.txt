@@ -1,0 +1,60 @@
+=== Vivify 0.16.12 native crash at 1797786364 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x28ab00007ade
+thread 32403 'IL2CPP Threadpo'
+pc 0x75ed768818  lr 0x75ed7687e8  sp 0x71a76bacf0  fp 0x71a76bad90
+backtrace:
+  #00 pc 0x75ed768818  libc.so +0xcd818 (abort +0xa8)
+  #01 lr 0x75ed7687e8  libc.so +0xcd7e8 (abort +0x78)
+  #02 fp 0x748b54fc64  libmetacore.so +0xcdc64
+  #03 fp 0x74795f8114  libil2cpp.so +0x2226114 (_ZSt14get_unexpectedv +0x0)
+  #04 fp 0x74795f8264  libil2cpp.so +0x2226264
+  #05 fp 0x74e2557d48  libsl2.so +0x4fad48
+  #06 fp 0x74e2557ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x729c5f5c78  libscorepercentage.so +0x1d4c78
+  #08 fp 0x729c6037d4  libscorepercentage.so +0x1e27d4
+  #09 fp 0x729c5fec7c  libscorepercentage.so +0x1ddc7c
+  #10 fp 0x747b236120  libil2cpp.so +0x3e64120
+  #11 fp 0x747953fd08  libil2cpp.so +0x216dd08
+last Vivify log lines (oldest first):
+  Installing hook: Recorder_Finish to offset: 0x747af111dc
+  Vivify: loaded mods (60): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  2.5, graphicstweaks 0.1.13, MetaCore 1.6.3, Hollywood 1.2.2, imagecoverexpander 0.2.4, Lapiz 0.2.23, transparency 0.1.1, tricksaberlite 0.1.1, SongCore 1.1.26, BetterSongSearch 2.2.13, IntroSkip 1.2.2, ModifiersCoreQuest 0.1.0, Multiplayer
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 4 file part(s), 19 KB (logs/2026-12-20/170512_0.16.12_9682c8d866b97fc6 706352c; stored 4, deduplicated 0; 115034013 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-1.41,2.10,0.57) fwd=(0.86,0.49,-0.10)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-1.29,1.84,0.54) fwd=(0.16,-0.99,0.03)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; install them from your mod manager
+  Vivify: the game uses STEREO_MULTIVIEW_ON (61 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=true multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=false
+  Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)/ExpertPlusLawless.dat' at condition 760
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)/bundleWindows2021.vivify'
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__e77762ade77aedba.vivify' ok (SHA-256 7af47c58b68cd49b, 77 ms)
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/Cus
+  Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__e77762ade77aedba.vivify'
+  Vivify depth copy: PC 2D material=true PC array-slice material=true native slice binding=true
+  Vivify material: context=bundle-load asset=assets/aether/materials/ambient/261 - bokeh.mat material='261 - Bokeh' shader='Swifter/Blit/Bokeh' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/bridge/propagating grid.mat material='Propagating Grid' shader='Swifter/PropagatingGrid' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/buildup/541 - terrain.mat material='541 - Terrain' shader='Swifter/SimpleTerrainFog' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/black outline note debris.mat material='Black Outline Note Debris' shader='Swifter/OutlineNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/black outline note.mat material='Black Outline Note' shader='Swifter/OutlineNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/saber/saber trail.mat material='Saber Trail' shader='Swifter/SaberTrail' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/terrain note debris.mat material='Terrain Note Debris' shader='Swifter/SimpleTerrainFog' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/terrain note.mat material='Terrain Note' shader='Swifter/SimpleTerrainFog' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/white outline note debris.mat material='White Outline Note Debris' shader='Swifter/OutlineNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/custom objects/white outline note.mat material='White Outline Note' shader='Swifter/OutlineNote' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/fadewhite.mat material='FadeWhite' shader='Swifter/Blit/SimpleColor' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/intro/introbokeh.mat material='IntroBokeh' shader='Swifter/Blit/Bokeh' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/intro/introdarkness.mat material='IntroDarkness' shader='Swifter/SimpleColor' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/aether/materials/intro/introskybox.mat material='IntroSkybox' shader='Swifter/RainbowSkybox' supported=true internalError=false
+  Vivify geometry routes for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)':
+    'Mawntee/Beat Saber Wireframe 3D-Noise': native -> native geometry (left eye only: no multiview geometry on this GPU), 3 variant(s), patch v3
+    'Swifter/TriangleExplosion': native -> native geometry (left eye only: no multiview geometry on this GPU), 4 variant(s), patch v3
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__e77762ade77aedba.vivify' grabs _GrabTexture1
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__e77762ade77aedba.vivify' -> needed by Swifter/VFX/StarFlare, S
+  Vivify replay render: preparing the single-view conversion of '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)/bundleWindows2021.vivify' -> '/sdcard/ModData/com.beatgames.beatsabe
+=== end ===
+
