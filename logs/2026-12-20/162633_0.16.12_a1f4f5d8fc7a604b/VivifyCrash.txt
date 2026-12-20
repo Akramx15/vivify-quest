@@ -1,0 +1,116 @@
+=== Vivify 0.16.12 native crash at 1797783939 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x28a700006e3e
+thread 785 'IL2CPP Threadpo'
+pc 0x75ed768818  lr 0x75ed7687e8  sp 0x71dd0e0cf0  fp 0x71dd0e0d90
+backtrace:
+  #00 pc 0x75ed768818  libc.so +0xcd818 (abort +0xa8)
+  #01 lr 0x75ed7687e8  libc.so +0xcd7e8 (abort +0x78)
+  #02 fp 0x7493511c64  libmetacore.so +0xcdc64
+  #03 fp 0x7465c73114  libil2cpp.so +0x2226114 (_ZSt14get_unexpectedv +0x0)
+  #04 fp 0x7465c73264  libil2cpp.so +0x2226264
+  #05 fp 0x74e2d8fd48  libsl2.so +0x4fad48
+  #06 fp 0x74e2d8fce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x72790d7c78  libscorepercentage.so +0x1d4c78
+  #08 fp 0x72790e57d4  libscorepercentage.so +0x1e27d4
+  #09 fp 0x72790e0c7c  libscorepercentage.so +0x1ddc7c
+  #10 fp 0x74678b1120  libil2cpp.so +0x3e64120
+  #11 fp 0x7465bbad08  libil2cpp.so +0x216dd08
+last Vivify log lines (oldest first):
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x7467ad09f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x7467ad1bb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x7467ad1f2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x7467ad17f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x746758037c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x746758058c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x7467580658
+  Installing hook: VRCenterAdjust_Update to offset: 0x7467580560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x74675803e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x74675804a4
+  Installing hook: PauseController_Pause to offset: 0x74675f27ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x74675fcc54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x74675fd734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x74675fd094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x74675fcd88
+  Installing hook: GamePause_Resume to offset: 0x74675f8178
+  Installing hook: Recorder_InstallBindings to offset: 0x7467641294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x74676358b8
+  Installing hook: Recorder_SpawnNote to offset: 0x746752c928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x746752bdec
+  Installing hook: Recorder_NoteWasCut to offset: 0x746752dde4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x746763b44c
+  Installing hook: Recorder_ScoreStart to offset: 0x746763b038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x74660fedb4
+  Installing hook: Recorder_ProcessSwing to offset: 0x74660ff690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x746752eae0
+  Installing hook: Recorder_ShowPause to offset: 0x74675fcc54
+  Installing hook: Recorder_Resume to offset: 0x74675fd76c
+  Installing hook: Recorder_Finish to offset: 0x746758c1dc
+  Vivify: loaded mods (63): /data/user/0/com.beatgames.beatsaber/files/libs/libpaper2_scotland2.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libbeatsaber-hook.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libzip.so 0
+  2, ModifiersCoreQuest 0.1.0, MultiplayerCore 1.6.7, Play3rdPer 0.14.8, QuestSounds 1.5.4, RandomSongPicker 0.4.0, RecentlyPlayed 1.0.0, CustomJSONData 0.24.5, Tracks 2.5.4, Vivify 0.16.12, PlaylistCore 1.5.5, bl 0.9.666, bomb-qolorer 0.2.1
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 4 file part(s), 19 KB (logs/2026-12-20/162519_0.16.12_7e18398cb37032be c65e09e; stored 4, deduplicated 0; 115034013 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.08,2.28,-0.06) fwd=(-0.07,0.25,0.96)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.18,2.26,-0.10) fwd=(-0.36,0.07,0.93)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; install them from your mod manager
+  Vivify: the game uses STEREO_MULTIVIEW_ON (61 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/46472 (FINAL_ROAD_MEGAMIX - Hanari)' isCustom=true hasDetails=true
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797783981 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x756bce6a78
+thread 2756 'UnityMain'
+pc 0x75ed76153c  lr 0x7316d10ac0  sp 0x7490943850  fp 0x7490943c10
+backtrace:
+  #00 pc 0x75ed76153c  libc.so +0xc653c
+  #01 lr 0x7316d10ac0  libsongcore.so +0x4d6ac0
+  #02 fp 0x7316bdd8b8  libsongcore.so +0x3a38b8
+  #03 fp 0x7316d0a9c4  libsongcore.so +0x4d09c4 (late_load +0xd30)
+  #04 fp 0x74e1b47b9c  libsl2.so +0x543b9c
+  #05 fp 0x7481ccafb4  libunity.so +0xab1fb4
+  #06 fp 0x75e9c136c3
+  #07 fp 0x7490944f40
+last Vivify log lines (oldest first):
+  Vivify crash report:   Installing hook: MirrorRendererSO_OnDisable to offset: 0x7467ad1f2c
+  Vivify crash report:   Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x7467ad17f4
+  Vivify crash report:   Installing hook: VRCenterAdjust_Start to offset: 0x746758037c
+  Vivify crash report:   Installing hook: VRCenterAdjust_OnEnable to offset: 0x746758058c
+  Vivify crash report:   Installing hook: VRCenterAdjust_OnDisable to offset: 0x7467580658
+  Vivify crash report:   Installing hook: VRCenterAdjust_Update to offset: 0x7467580560
+  Vivify crash report:   Installing hook: VRCenterAdjust_ResetRoom to offset: 0x74675803e0
+  Vivify crash report:   Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x74675804a4
+  Vivify crash report:   Installing hook: PauseController_Pause to offset: 0x74675f27ec
+  Vivify crash report:   Installing hook: PauseMenuManager_ShowMenu to offset: 0x74675fcc54
+  Vivify crash report:   Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x74675fd734
+  Vivify crash report:   Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x74675fd094
+  Vivify crash report:   Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x74675fcd88
+  Vivify crash report:   Installing hook: GamePause_Resume to offset: 0x74675f8178
+  Vivify crash report:   Installing hook: Recorder_InstallBindings to offset: 0x7467641294
+  Vivify crash report:   Installing hook: Recorder_HeightLateUpdate to offset: 0x74676358b8
+  Vivify crash report:   Installing hook: Recorder_SpawnNote to offset: 0x746752c928
+  Vivify crash report:   Installing hook: Recorder_SpawnObstacle to offset: 0x746752bdec
+  Vivify crash report:   Installing hook: Recorder_NoteWasCut to offset: 0x746752dde4
+  Vivify crash report:   Installing hook: Recorder_ScoreLateUpdate to offset: 0x746763b44c
+  Vivify crash report:   Installing hook: Recorder_ScoreStart to offset: 0x746763b038
+  Vivify crash report:   Installing hook: Recorder_ComputeSwingRating to offset: 0x74660fedb4
+  Vivify crash report:   Installing hook: Recorder_ProcessSwing to offset: 0x74660ff690
+  Vivify crash report:   Installing hook: Recorder_SpawnControllerStart to offset: 0x746752eae0
+  Vivify crash report:   Installing hook: Recorder_ShowPause to offset: 0x74675fcc54
+  Vivify crash report:   Installing hook: Recorder_Resume to offset: 0x74675fd76c
+  Vivify crash report:   Installing hook: Recorder_Finish to offset: 0x746758c1dc
+  Vivify crash report:   Vivify: loaded mods (63): /data/user/0/com.beatgames.beatsaber/files/libs/libpaper2_scotland2.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libbeatsaber-hook.so 0.0.0, /data/user/0/com.beatgames.beatsaber
+  Vivify crash report:   2, ModifiersCoreQuest 0.1.0, MultiplayerCore 1.6.7, Play3rdPer 0.14.8, QuestSounds 1.5.4, RandomSongPicker 0.4.0, RecentlyPlayed 1.0.0, CustomJSONData 0.24.5, Tracks 2.5.4, Vivify 0.16.12, PlaylistCore 1.5.5, bl 0.9.
+  Vivify crash report:   Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify crash report:   Vivify Send Logs: uploaded 4 file part(s), 19 KB (logs/2026-12-20/162519_0.16.12_7e18398cb37032be c65e09e; stored 4, deduplicated 0; 115034013 bytes saved cumulatively
+  Vivify crash report:   )
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.08,2.28,-0.06) fwd=(-0.07,0.25,0.96)
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.18,2.26,-0.10) fwd=(-0.36,0.07,0.93)
+  Vivify crash report:   Vivify: not loaded: custom-json-data. Vivify maps need them; install them from your mod manager
+  Vivify crash report:   Vivify: the game uses STEREO_MULTIVIEW_ON (61 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/46472 (FINAL_ROAD_MEGAMIX - Hanari)' isCustom=true hasDetails=true
+  Vivify crash report: === end ===
+  Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+=== end ===
+
