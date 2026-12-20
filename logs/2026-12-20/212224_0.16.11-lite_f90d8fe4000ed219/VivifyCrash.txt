@@ -1,0 +1,56 @@
+=== Vivify 0.16.11 native crash at 1797801732 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x796a24e744
+thread 21733 'UnityMain'
+pc 0x79ef9646e4  lr 0x7696d77614  sp 0x78d84809e0  fp 0x78d8480da0
+backtrace:
+  #00 pc 0x79ef9646e4  libc.so +0xc76e4
+  #01 lr 0x7696d77614  libnoodleextensions.so +0x2a5614
+  #02 fp 0x7696ca353c  libnoodleextensions.so +0x1d153c (_Z42InstallBeatmapObjectSpawnMovementDataHooksv +0xfc)
+  #03 fp 0x7696d711ec  libnoodleextensions.so +0x29f1ec (_Z21InstallAndRegisterAllv +0x1b8)
+  #04 fp 0x7696d76e34  libnoodleextensions.so +0x2a4e34 (late_load +0x98)
+  #05 fp 0x78e3bd8b9c  libsl2.so +0x543b9c
+  #06 fp 0x7870125fb4  libunity.so +0xab1fb4
+  #07 fp 0x79f09fa6c3
+last Vivify log lines (oldest first):
+  Vivify crash report:   #04 fp 0x78e3dc1b9c  libsl2.so +0x543b9c
+  Vivify crash report:   #05 fp 0x787d6cffb4  libunity.so +0xab1fb4
+  Vivify crash report:   #06 fp 0x79f09926c3
+  Vivify crash report: last Vivify log lines (oldest first):
+  Vivify crash report:   Vivify log files: session -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify crash report:   Vivify log files: global -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/vivify_global-p5.txt
+  Vivify crash report:   Vivify log files: report -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifyReport.txt
+  Vivify crash report:   Vivify startup compatibility: custom-types legacy liveness debug checks bypassed for 1.40.8; original Unity traversal remains active
+  Vivify crash report:   Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify crash report: === end ===
+  Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Installing hook: SaberModelController_Init to offset: 0x786a3a0928
+  Installing hook: Thermal_ResultsDidActivate to offset: 0x786a3238b8
+  Installing hook: GameNoteController_Init to offset: 0x786a29e1d0
+  Installing hook: BombNoteController_Init to offset: 0x786a29b2d4
+  Installing hook: BurstSliderGameNoteController_Init to offset: 0x786a29c668
+  Installing hook: NoteCutCoreEffectsSpawner_SpawnNoteCutEffect to offset: 0x786a33ebb8
+  Installing hook: NoteDebris_Init to offset: 0x786a2a12e8
+  Installing hook: CutoutEffect_SetCutout to offset: 0x786a335144
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x786a835968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x786a193018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x786a838e78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x786a8389f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x786a839bb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x786a839f2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x786a8397f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x786a2e837c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x786a2e858c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x786a2e8658
+  Installing hook: VRCenterAdjust_Update to offset: 0x786a2e8560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x786a2e83e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x786a2e84a4
+  Installing hook: PauseController_Pause to offset: 0x786a35a7ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x786a364c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x786a365734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x786a365094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x786a364d88
+  Installing hook: GamePause_Resume to offset: 0x786a360178
+  Vivify: loaded mods (62): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  pLoader.so 0.0.0, BSML 0.4.55, BetterHaptics 0.1.1, CongXinJian 0.1.0, FakeId 0.1.9, FasterScroll 1.17.0,  , CrashReporter 0.1.20, datakeeper 0.2.5, graphicstweaks 0.1.13, halloween 1.0.0, MetaCore 1.6.3, Hollywood 1.2.2, imagecoverexpande
+=== end ===
+
