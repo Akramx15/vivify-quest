@@ -1,0 +1,57 @@
+=== Vivify 0.16.12 native crash at 1797801536 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x10000000010
+thread 18252 'UnityMain'
+pc 0x71822f33dc  lr 0x71823760f8  sp 0x7362ff6470  fp 0x7362ff7550
+backtrace:
+  #00 pc 0x71822f33dc  libhitscorevisualizer.so +0xef3dc (_Z5JudgePN15GlobalNamespace14CutScoreBufferEPNS_17FlyingScoreEffectERKNS_11NoteCutInfoE +0x50)
+  #01 lr 0x71823760f8  libhitscorevisualizer.so +0x1720f8 (_ZN58Hook_CutScoreBuffer_HandleSaberSwingRatingCounterDidChange58hook_CutScoreBuffer_HandleSaberSwingRatingCounterDidChangeEPN15GlobalNamespace14CutScoreBufferEPNS0_24ISaberSwingRatingCounterEf +0xb8)
+  #02 fp 0x7182386ac8  libhitscorevisualizer.so +0x182ac8
+  #03 fp 0x735667bfe0  libil2cpp.so +0x26b2fe0
+  #04 fp 0x718feb2dc8  libbl.so +0x699dc8 (_ZN14ReplayRecorder24Hook_ProcessNewSwingData24hook_ProcessNewSwingDataEPN15GlobalNamespace23SaberSwingRatingCounterENS1_24BladeMovementDataElementES4_b +0x7c)
+  #05 fp 0x718fec6788  libbl.so +0x6ad788
+  #06 fp 0x717f55cfec  libnoodleextensions.so +0x295fec (_ZN43Hook_SaberSwingRatingCounter_ProcessNewData43hook_SaberSwingRatingCounter_ProcessNewDataEPN15GlobalNamespace23SaberSwingRatingCounterENS0_24BladeMovementDataElementES3_b +0x214)
+  #07 fp 0x717f55c9a8  libnoodleextensions.so +0x2959a8
+  #08 fp 0x735667a8dc  libil2cpp.so +0x26b18dc
+last Vivify log lines (oldest first):
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.12,1.73,-0.14) fwd=(-0.04,0.04,1.00)
+  Vivify replay recorder: BeatLeader saved this play (325237-practice-hide n seek-ExpertPlus-Lawless-BD2EF2F98ECD8FF658EE2B2ACEE74D62F32EAD37 WIP-1797801125.bsor); Vivify's copy is not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.73,0.01) fwd=(0.03,-0.20,0.98)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.17,1.75,-0.07) fwd=(-0.02,0.12,0.99)
+  Vivify replay recorder: BeatLeader saved this play (325237-practice-hide n seek-ExpertPlus-Lawless-BD2EF2F98ECD8FF658EE2B2ACEE74D62F32EAD37 WIP-1797801164.bsor); Vivify's copy is not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.01,1.73,-0.19) fwd=(0.10,-0.17,0.98)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.10,1.73,-0.29) fwd=(0.02,0.10,0.99)
+  Vivify replay recorder: BeatLeader saved this play (325237-practice-hide n seek-ExpertPlus-Lawless-BD2EF2F98ECD8FF658EE2B2ACEE74D62F32EAD37 WIP-1797801281.bsor); Vivify's copy is not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.03,1.75,-0.04) fwd=(-0.05,-0.10,0.99)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.08,1.74,-0.12) fwd=(0.08,0.07,0.99)
+  Vivify replay recorder: BeatLeader saved this play (325237-practice-hide n seek-ExpertPlus-Lawless-BD2EF2F98ECD8FF658EE2B2ACEE74D62F32EAD37 WIP-1797801334.bsor); Vivify's copy is not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.06,1.76,-0.04) fwd=(-0.10,-0.03,0.99)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.13,1.73,-0.11) fwd=(0.04,0.01,1.00)
+  Vivify replay recorder: BeatLeader saved this play (325237-practice-hide n seek-ExpertPlus-Lawless-BD2EF2F98ECD8FF658EE2B2ACEE74D62F32EAD37 WIP-1797801372.bsor); Vivify's copy is not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.08,1.77,-0.04) fwd=(-0.12,0.02,0.99)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.06,1.71,-0.13) fwd=(-0.52,-0.04,0.85)
+  Vivify replay recorder: BeatLeader saved this play (325237-practice-hide n seek-ExpertPlus-Lawless-BD2EF2F98ECD8FF658EE2B2ACEE74D62F32EAD37 WIP-1797801412.bsor); Vivify's copy is not kept
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.13,1.72,0.01) fwd=(-0.02,-0.03,1.00)
+  Vivify replay recorder: BeatLeader saved this play (325237-practice-hide n seek-ExpertPlus-Lawless-BD2EF2F98ECD8FF658EE2B2ACEE74D62F32EAD37 WIP-1797801442.bsor); Vivify's copy is not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.76,0.02) fwd=(-0.04,-0.01,1.00)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.16,1.74,-0.07) fwd=(0.05,0.06,1.00)
+  Vivify replay recorder: BeatLeader saved this play (325237-practice-hide n seek-ExpertPlus-Lawless-BD2EF2F98ECD8FF658EE2B2ACEE74D62F32EAD37 WIP-1797801471.bsor); Vivify's copy is not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.00,1.74,0.02) fwd=(0.05,-0.09,0.99)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.03,1.75,0.00) fwd=(0.04,-0.02,1.00)
+  Vivify replay recorder: BeatLeader saved this play (325237-practice-hide n seek-ExpertPlus-Lawless-BD2EF2F98ECD8FF658EE2B2ACEE74D62F32EAD37 WIP-1797801483.bsor); Vivify's copy is not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.07,1.75,0.01) fwd=(-0.21,-0.05,0.98)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.03,1.75,-0.02) fwd=(0.04,0.05,1.00)
+  Vivify replay recorder: quit at 0.2 s; not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.16,1.74,-0.03) fwd=(-0.10,0.04,0.99)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.12,1.73,-0.07) fwd=(-0.06,0.00,1.00)
+=== end ===
+
