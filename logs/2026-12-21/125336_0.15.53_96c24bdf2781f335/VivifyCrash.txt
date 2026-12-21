@@ -1,0 +1,56 @@
+=== Vivify 0.15.53 native crash at 1797857608 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x8000003f800010
+thread 28721 'UnityMain'
+pc 0x78bcee07dc  lr 0x78bcee07c8  sp 0x78b7166ea0  fp 0x78b7166f00
+backtrace:
+  #00 pc 0x78bcee07dc  libunity.so +0x6cd7dc
+  #01 lr 0x78bcee07c8  libunity.so +0x6cd7c8
+  #02 fp 0x78b932978c  libil2cpp.so +0x21ba78c
+  #03 fp 0x78ca186f08  libgraphicstweaks.so +0x14af08
+  #04 fp 0x78ca1ea028  libgraphicstweaks.so +0x1ae028
+  #05 fp 0x78d41c79c4  libcustom-types.so +0x2d49c4
+  #06 fp 0x78bba194a8  libil2cpp.so +0x48aa4a8
+  #07 fp 0x78b932978c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Installing hook: VRCenterAdjust_Start to offset: 0x78baca237c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x78baca258c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x78baca2658
+  Installing hook: VRCenterAdjust_Update to offset: 0x78baca2560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x78baca23e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x78baca24a4
+  Installing hook: PauseController_Pause to offset: 0x78bad147ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x78bad1ec54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x78bad1f734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x78bad1f094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x78bad1ed88
+  Installing hook: GamePause_Resume to offset: 0x78bad1a178
+  Installing hook: Recorder_InstallBindings to offset: 0x78bad63294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x78bad578b8
+  Installing hook: Recorder_SpawnNote to offset: 0x78bac4e928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x78bac4ddec
+  Installing hook: Recorder_NoteWasCut to offset: 0x78bac4fde4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x78bad5d44c
+  Installing hook: Recorder_ScoreStart to offset: 0x78bad5d038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x78b9820db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x78b9821690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x78bac50ae0
+  Installing hook: Recorder_ShowPause to offset: 0x78bad1ec54
+  Installing hook: Recorder_Resume to offset: 0x78bad1f76c
+  Installing hook: Recorder_Finish to offset: 0x78bacae1dc
+  Vivify: loaded mods (68): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  pLoader.so 0.0.0, FakeId 0.1.9, BSML 0.4.55, FasterScroll 1.17.0, anytext 1.0.1,  , datakeeper 0.2.5, graphicstweaks 0.1.13, MetaCore 1.6.3, Hollywood 1.2.2, imagecoverexpander 0.2.4, imager 0.1.0, Lapiz 0.2.23,  , SongCore 1.1.26, Multipl
+   0.3.18, Replay 0.5.2, scorepercentage 3.3.4, SnipeFeed 3.4.0, songchartvisualizer 1.1.3, SongDownloader 0.8.8, unicode 0.1.7
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 4 file part(s), 29 KB (logs/2026-12-21/125318_0.15.53_d2f4fb9c1fb1bf55 b215008; stored 4, deduplicated 0; 115195425 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.01,1.57,0.05) fwd=(-0.01,0.02,1.00)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera cullingMask is now 0x3d3aff37
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.02,1.57,0.05) fwd=(0.04,-0.03,1.00)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera cullingMask is now 0x3d3aff37
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.00,1.56,0.05) fwd=(-0.21,-0.13,0.97)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera cullingMask is now 0x3d3aff37
+=== end ===
+
