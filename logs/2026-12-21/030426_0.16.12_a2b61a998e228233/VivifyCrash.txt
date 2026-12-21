@@ -1,0 +1,62 @@
+=== Vivify 0.16.12 native crash at 1797822257 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27eb00004e31
+thread 20048 'UnityMain'
+pc 0x74cbd1e9d8  lr 0x74cbd1e9a8  sp 0x736610e8f0  fp 0x736610e990
+backtrace:
+  #00 pc 0x74cbd1e9d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x74cbd1e9a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7367f59c64  libmetacore.so +0xcdc64
+  #03 fp 0x73c9f5955c  libsl2.so +0x4fb55c
+  #04 fp 0x73c9f58e74  libsl2.so +0x4fae74
+  #05 fp 0x73c9f58d48  libsl2.so +0x4fad48
+  #06 fp 0x73c9f58ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x717e19dcd4  libhitscorevisualizer.so +0x182cd4
+  #08 fp 0x733a2d5fe0  libil2cpp.so +0x26b2fe0
+  #09 fp 0x718f6a8dc8  libbl.so +0x699dc8 (_ZN14ReplayRecorder24Hook_ProcessNewSwingData24hook_ProcessNewSwingDataEPN15GlobalNamespace23SaberSwingRatingCounterENS1_24BladeMovementDataElementES4_b +0x7c)
+  #10 fp 0x718f6bc788  libbl.so +0x6ad788
+  #11 fp 0x71772ecfec  libnoodleextensions.so +0x295fec (_ZN43Hook_SaberSwingRatingCounter_ProcessNewData43hook_SaberSwingRatingCounter_ProcessNewDataEPN15GlobalNamespace23SaberSwingRatingCounterENS0_24BladeMovementDataElementES3_b +0x214)
+  #12 fp 0x71772ec9a8  libnoodleextensions.so +0x2959a8
+  #13 fp 0x733a2d48dc  libil2cpp.so +0x26b18dc
+last Vivify log lines (oldest first):
+  Installing hook: Recorder_SpawnNote to offset: 0x733b702928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x733b701dec
+  Installing hook: Recorder_NoteWasCut to offset: 0x733b703de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x733b81144c
+  Installing hook: Recorder_ScoreStart to offset: 0x733b811038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x733a2d4db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x733a2d5690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x733b704ae0
+  Installing hook: Recorder_ShowPause to offset: 0x733b7d2c54
+  Installing hook: Recorder_Resume to offset: 0x733b7d376c
+  Installing hook: Recorder_Finish to offset: 0x733b7621dc
+  Vivify: loaded mods (62): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  pLoader.so 0.0.0, BSML 0.4.55, EasyOffsetQuest 0.1.7, FakeId 0.1.9, FasterScroll 1.17.0, NoPromo 0.1.13, bsdc 0.6.4, CrashReporter 0.2.0, datakeeper 0.2.5, graphicstweaks 0.1.13, MetaCore 1.6.3, Hollywood 1.2.2, imagecoverexpander 0.2.4, J
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 3 file part(s), 16 KB (logs/2026-12-21/030144_0.16.12_dc3097a71b513474 a185541; stored 3, deduplicated 0; 115157035 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.07,1.65,0.02) fwd=(-0.06,-0.01,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.18,1.65,0.02) fwd=(0.01,-0.05,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.29,1.64,0.02) fwd=(0.07,-0.05,1.00)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; install them from your mod manager
+  Vivify: the game uses STEREO_MULTIVIEW_ON (61 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongLoader/CustomWIPLevels/hide n seek' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.30,1.66,0.03) fwd=(-0.16,0.00,0.99)
+  Vivify replay recorder: BeatLeader saved this play (325237-practice-hide n seek-ExpertPlus-Lawless-0065B01074AA5D272D3CF31798481514AEF33DAC WIP-1797822135.bsor); Vivify's copy is not kept
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.06,1.66,0.03) fwd=(0.02,-0.04,1.00)
+  Vivify replay recorder: BeatLeader saved this play (325237-practice-hide n seek-ExpertPlus-Lawless-0065B01074AA5D272D3CF31798481514AEF33DAC WIP-1797822140.bsor); Vivify's copy is not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.15,1.70,0.00) fwd=(-0.17,0.18,0.97)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.24,1.64,-0.03) fwd=(0.15,-0.20,0.97)
+  Vivify replay recorder: BeatLeader saved this play (325237-practice-hide n seek-ExpertPlus-Lawless-0065B01074AA5D272D3CF31798481514AEF33DAC WIP-1797822199.bsor); Vivify's copy is not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.23,1.66,0.03) fwd=(-0.10,0.01,0.99)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.04,1.65,0.07) fwd=(0.01,0.02,1.00)
+  Vivify replay recorder: BeatLeader saved this play (325237-practice-hide n seek-ExpertPlus-Lawless-0065B01074AA5D272D3CF31798481514AEF33DAC WIP-1797822243.bsor); Vivify's copy is not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.67,0.04) fwd=(0.01,-0.02,1.00)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.11,1.67,0.04) fwd=(0.10,0.02,1.00)
+=== end ===
+
