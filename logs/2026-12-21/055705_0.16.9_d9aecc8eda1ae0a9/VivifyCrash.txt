@@ -1,0 +1,65 @@
+=== Vivify 0.16.9 native crash at 1797832614 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27f500006c12
+thread 27752 'UnityMain'
+pc 0x7f547519d8  lr 0x7f547519a8  sp 0x7dc9b40170  fp 0x7dc9b40210
+backtrace:
+  #00 pc 0x7f547519d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x7f547519a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7dd832ec64  libmetacore.so +0xcdc64
+  #03 fp 0x7e3a30b55c  libsl2.so +0x4fb55c
+  #04 fp 0x7e3a30ae74  libsl2.so +0x4fae74
+  #05 fp 0x7e3a30ad48  libsl2.so +0x4fad48
+  #06 fp 0x7e3a30ace8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x7c0b6cb774  libchroma.so +0x2a4774
+  #08 fp 0x7de56d89c4  libcustom-types.so +0x2d49c4
+  #09 fp 0x7dce3f34a8  libil2cpp.so +0x48aa4a8
+  #10 fp 0x7dcbd0378c  libil2cpp.so +0x21ba78c
+  #11 fp 0x7dcbd0378c  libil2cpp.so +0x21ba78c
+  #12 fp 0x7c0b6cb23c  libchroma.so +0x2a423c (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x1dc)
+  #13 fp 0x7c0b6cac30  libchroma.so +0x2a3c30
+  #14 fp 0x7c0b70f8b0  libchroma.so +0x2e88b0
+  #15 fp 0x7dcd6eedd4  libil2cpp.so +0x3ba5dd4
+  #16 fp 0x7dcbd0378c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify material: context=bundle-load asset=assets/customshaders/test/scripts/blittest.mat material='BlitTest' shader='Custom/BlitTest1' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/dbg/fight/sprites 1.mat material='Sprites 1' shader='BeatSaber/Uber' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/dbg/notes/bomb.mat material='Bomb' shader='BeatSaber/Uber' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/dbg/notes/note.mat material='Note' shader='DBG/Notes' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/dbg/notes/notedebris.mat material='NoteDebris' shader='DBG/Notes' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/dbg/sprites.mat material='Sprites' shader='BeatSaber/Uber' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/dbg/trans/purp-red.mat material='Purp-Red' shader='BeatSaber/Uber' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/test/invertcolor.mat material='InvertColor' shader='Vivify/Post Processing/InverseColors' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/test/new material 3.mat material='New Material 3' shader='Custom/Blit' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/test/new material 4.mat material='New Material 4' shader='Custom/blits' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/test/shadertoy.mat material='ShaderToy' shader='Custom/ShaderToyTranslateTest' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/test/texturetest 1.mat material='TextureTest 1' shader='Converted/Template' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/materials/test/texturetest.mat material='TextureTest' shader='Custom/BlitTest1' supported=true internalError=false
+  Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/52e44 (Death By Glamour - CyanIsGooder)/bundleAndroid2021.vivify' grabs _BackgroundTexture, _SceneColor
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/52e44 (Death By Glamour - CyanIsGooder)/bundleAndroid2021.vivify' -> not needed
+  Vivify: '52e44 (Death By Glamour - CyanIsGooder)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify Send Logs: uploaded 3 file part(s), 55 KB (logs/2026-12-21/055554_0.16.9_609b199a13f76467 66b9b8b; stored 3, deduplicated 0; 115157036 bytes saved cumulatively
+  )
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=60
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4bb7d (Dracula - BsNico)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/1d24fb4634f4f167ba3e06100b686832a15951a3' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4a26f (Freddy Music - eastinanddopey)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=true multipassRendering=false effectResolution=75% sceneDepth=true prepareShaders=false geometryEffects=false 
+  Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4a26f (Freddy Music - eastinanddopey)/HardStandard.dat' at condition 705
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4a26f (Freddy Music - eastinanddopey)/bundleWindows2021.vivify'
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4a26f (Freddy Music - eastinanddopey)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/Custom
+  Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4a26f__Freddy_Music_-_eastinanddopey_/4a26f__Freddy_Music_-_eastinanddopey__2361a6bc0ece4f7b.vivify'
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4a26f__Freddy_Music_-_eastinanddopey_/4a26f__Freddy_Music_-_eastinanddopey__2361a6bc0ece4f7b.vivify' -> not needed
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=1
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/1d24fb4634f4f167ba3e06100b686832a15951a3' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/5692b (smooth criminal - niwan._.)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/5692b (smooth criminal - niwan._.)' isCustom=true hasDetails=true
+  Vivify replay recorder: not recording this level (BeatLeader is installed and records its own (Record With BeatLeader is off))
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(-0.02,1.43,-0.29) fwd=(0.27,-0.04,0.96)
+=== end ===
+
