@@ -1,0 +1,58 @@
+=== Vivify 0.16.12 native crash at 1797885259 (seconds since 1970) ===
+SIGTRAP (trap), code 1, fault address 0x7ce814b560
+thread 15910 'UnityMain'
+pc 0x7ce814b560  lr 0x7ce900191c  sp 0x7ce7431e30  fp 0x7ce7431f80
+backtrace:
+  #00 pc 0x7ce814b560  libunity.so +0xd11560
+  #01 lr 0x7ce900191c  libunity.so +0x1bc791c
+  #02 fp 0x7ce9002828  libunity.so +0x1bc8828
+  #03 fp 0x7ce7b077e4  libunity.so +0x6cd7e4
+  #04 fp 0x7cc999878c  libil2cpp.so +0x21ba78c
+  #05 fp 0x7cf157ff08  libgraphicstweaks.so +0x14af08
+  #06 fp 0x7cf15e316c  libgraphicstweaks.so +0x1ae16c
+  #07 fp 0x7cf8145934  libcustom-types.so +0x2d4934
+  #08 fp 0x7ccc0884a8  libil2cpp.so +0x48aa4a8
+  #09 fp 0x7cc999878c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x7ccb85e968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x7ccb1bc018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x7ccb861e78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x7ccb8619f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x7ccb862bb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x7ccb862f2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x7ccb8627f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x7ccb31137c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x7ccb31158c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x7ccb311658
+  Installing hook: VRCenterAdjust_Update to offset: 0x7ccb311560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x7ccb3113e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x7ccb3114a4
+  Installing hook: PauseController_Pause to offset: 0x7ccb3837ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x7ccb38dc54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x7ccb38e734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x7ccb38e094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x7ccb38dd88
+  Installing hook: GamePause_Resume to offset: 0x7ccb389178
+  Installing hook: Recorder_InstallBindings to offset: 0x7ccb3d2294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x7ccb3c68b8
+  Installing hook: Recorder_SpawnNote to offset: 0x7ccb2bd928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x7ccb2bcdec
+  Installing hook: Recorder_NoteWasCut to offset: 0x7ccb2bede4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x7ccb3cc44c
+  Installing hook: Recorder_ScoreStart to offset: 0x7ccb3cc038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x7cc9e8fdb4
+  Installing hook: Recorder_ProcessSwing to offset: 0x7cc9e90690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x7ccb2bfae0
+  Installing hook: Recorder_ShowPause to offset: 0x7ccb38dc54
+  Installing hook: Recorder_Resume to offset: 0x7ccb38e76c
+  Installing hook: Recorder_Finish to offset: 0x7ccb31d1dc
+  Vivify: loaded mods (52): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  2.5, graphicstweaks 0.1.13, MetaCore 1.6.3, Hollywood 1.2.2, imagecoverexpander 0.2.4, imager 0.1.0, Lapiz 0.2.23, transparency 0.1.1, tricksaberlite 0.1.1, SongCore 1.1.26, BetterSongSearch 2.2.13, IntroSkip 1.2.2, ModifiersCoreQuest 0.1.
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 4 file part(s), 25 KB (logs/2026-12-21/203406_0.16.12_0d4bb89eeed4b6fb 028a7bf; stored 4, deduplicated 0; 115362838 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.41,1.42,-0.22) fwd=(-0.89,-0.39,-0.26)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.10,1.48,0.10) fwd=(-0.30,-0.08,0.95)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.46,0.02) fwd=(-0.03,-0.19,0.98)
+=== end ===
+
