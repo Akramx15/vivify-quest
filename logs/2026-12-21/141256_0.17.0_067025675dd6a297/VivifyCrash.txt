@@ -1,0 +1,57 @@
+=== Vivify 0.17.0 native crash at 1797862364 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27d200002da4
+thread 11720 'UnityMain'
+pc 0x73995509d8  lr 0x73995509a8  sp 0x723b9f9470  fp 0x723b9f9510
+backtrace:
+  #00 pc 0x73995509d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x73995509a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7235551c64  libmetacore.so +0xcdc64
+  #03 fp 0x7293f8255c  libsl2.so +0x4fb55c
+  #04 fp 0x7293f81e74  libsl2.so +0x4fae74
+  #05 fp 0x7293f81d48  libsl2.so +0x4fad48
+  #06 fp 0x7293f81ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x72317f9948  libseasonalthemes.so +0x171948
+  #08 fp 0x722a71f4f4  libil2cpp.so +0x3b5f4f4
+last Vivify log lines (oldest first):
+  Vivify Blit event: time=161.64705 asset='assets/materials/pp_glitch.mat' source='_Main' targets=1 priority=0 pass=-1 order=7 durationBeats=0.5
+  Vivify custom event: type='SetMaterialProperty' time=164.82353 songTime=164.8244
+  Vivify custom event: type='SetMaterialProperty' time=164.82353 songTime=164.8244
+  Vivify custom event: type='SetMaterialProperty' time=164.82353 songTime=164.8244
+  Vivify custom event: type='SetMaterialProperty' time=164.82353 songTime=164.8244
+  Vivify custom event: type='Blit' time=164.82353 songTime=164.8244
+  Vivify material: context=Blit asset=assets/materials/pp_glitch.mat material='PP_Glitch' shader='nasafrasa/PostProcessing/FMS_Cat/Glitch' supported=true internalError=false
+  Vivify Blit event: time=164.82353 asset='assets/materials/pp_glitch.mat' source='_Main' targets=1 priority=0 pass=-1 order=7 durationBeats=5
+  Vivify custom event: type='Blit' time=166.45589 songTime=166.45624
+  Vivify material: context=Blit asset=assets/materials/pp_pixelate.mat material='PP_Pixelate' shader='nasafrasa/PostProcessing/Pixelate' supported=true internalError=false
+  Vivify Blit event: time=166.45589 asset='assets/materials/pp_pixelate.mat' source='_Main' targets=1 priority=0 pass=-1 order=7 durationBeats=0.5
+  Vivify replay recorder: BeatLeader saved this play (UnknownPlayer-luminescent-ExpertPlus-Standard-334ADFDC5BDF2436E601760EBF53E04560ED71A6-1797862131.bsor); Vivify's copy is not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.01,1.70,0.07) fwd=(-0.08,-0.14,0.99)
+  Vivify main camera cullingMask is now 0x3d3aff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify level end: level ended (quit or finished)
+  Vivify ResetRuntime: livePrefabs=1 preloaded=17 synced=0 secondaryCameras=0 declaredTextures=0 assets=31
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify Send Logs: uploaded 2 file part(s), 423 KB (logs/2026-12-21/141141_0.17.0_bf24cd9bb5072abb dc50d59; stored 2, deduplicated 0; 115202845 bytes saved cumulatively
+  )
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/298b5 (Last Wish - BSWC Team)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43999 (42-flux - Aeroluna)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43999 (42-flux - Aeroluna)/bundleAndroid2021.vivify' recorded (SHA-256 61c4d2ba70e7851c, 165 ms)
+  Vivify bundle selection: using local Android bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43999 (42-flux - Aeroluna)/bundleAndroid2021.vivify'
+  Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43999 (42-flux - Aeroluna)/Expert.dat' at condition 794
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43999 (42-flux - Aeroluna)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify epilepsy warning: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43999 (42-flux - Aeroluna)' has 67 Blit events, up to 11 within 2 s; asking
+  Vivify: play button blocked by Vivify ("Checking shaders..."), Vivify Accessibility ("Photosensitivity warning: choose in the window")
+=== end ===
+
