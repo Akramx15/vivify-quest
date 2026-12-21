@@ -1,0 +1,53 @@
+=== Vivify 0.17.0 native crash at 1797896452 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x135
+thread 15780 'AssetGarbageCol'
+pc 0x6e59dd7534  lr 0x6e59dd72a0  sp 0x6e51f825b0  fp 0x6e51f82660
+backtrace:
+  #00 pc 0x6e59dd7534  libil2cpp.so +0x2154534
+  #01 lr 0x6e59dd72a0  libil2cpp.so +0x21542a0
+  #02 fp 0x6e723e018c  libcustom-types.so +0x2ff18c
+  #03 fp 0x6e59dd7148  libil2cpp.so +0x2154148
+  #04 fp 0x6fcf720334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x6e5b7b63e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x6e5b7b64a4
+  Installing hook: PauseController_Pause to offset: 0x6e5b8287ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x6e5b832c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x6e5b833734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x6e5b833094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x6e5b832d88
+  Installing hook: GamePause_Resume to offset: 0x6e5b82e178
+  Installing hook: Recorder_InstallBindings to offset: 0x6e5b877294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x6e5b86b8b8
+  Installing hook: Recorder_SpawnNote to offset: 0x6e5b762928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x6e5b761dec
+  Installing hook: Recorder_NoteWasCut to offset: 0x6e5b763de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x6e5b87144c
+  Installing hook: Recorder_ScoreStart to offset: 0x6e5b871038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x6e5a334db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x6e5a335690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x6e5b764ae0
+  Installing hook: Recorder_ShowPause to offset: 0x6e5b832c54
+  Installing hook: Recorder_Resume to offset: 0x6e5b83376c
+  Installing hook: Recorder_Finish to offset: 0x6e5b7c21dc
+  Vivify: loaded mods (36): /data/user/0/com.beatgames.beatsaber/files/libs/libpaper2_scotland2.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libbeatsaber-hook.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libzip.so 0
+  reQuest 0.1.0, CustomJSONData 0.24.5, Tracks 2.5.4, Vivify 0.17.0, PlaylistCore 1.5.5, BeatSync 0.1.2, bl 0.9.666, Chroma 2.10.3, CustomModels 1.2.1, MappingExtensions 0.25.4, MultiplayerExtensions 1.1.0, NoodleExtensions 1.6.3, PlaylistMa
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.06,1.62,0.08) fwd=(0.27,-0.17,0.95)
+  Vivify Send Logs: uploaded 4 file part(s), 254 KB (logs/2026-12-21/233857_0.17.0_0188624c6a37f6de cc24b9f; stored 4, deduplicated 0; 115752880 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.05,1.65,-0.01) fwd=(-0.52,-0.05,0.85)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.06,1.63,0.00) fwd=(-0.86,-0.05,0.50)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; install them from your mod manager
+  Vivify: the game uses STEREO_MULTIVIEW_ON (60 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/568af (Krabby Step - Cranky Crab)' isCustom=true hasDetails=true
+  Vivify: play button blocked by Noodle Extensions ("Map uses both NE and ME. This is not supported!")
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/558d1 (DOWNEY - HexaMaster)' isCustom=true hasDetails=true
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(0.00,1.60,-0.03) fwd=(0.03,-0.43,0.90)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.02,1.62,0.01) fwd=(-0.05,-0.34,0.94)
+=== end ===
+
