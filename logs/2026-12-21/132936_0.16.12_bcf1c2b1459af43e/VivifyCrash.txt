@@ -1,0 +1,56 @@
+=== Vivify 0.16.12 native crash at 1797859584 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x80
+thread 15036 'UnityMain'
+pc 0x724fd56270  lr 0x724fd56270  sp 0x73c485aed0  fp 0x73c485aee0
+backtrace:
+  #00 pc 0x724fd56270  libBetterSongSearch.so +0x356270
+  #01 lr 0x724fd56270  libBetterSongSearch.so +0x356270
+  #02 fp 0x724fd560ec  libBetterSongSearch.so +0x3560ec (_ZN16BetterSongSearch2UI15ViewControllers18SongListController9OnDestroyEv +0x46c)
+  #03 fp 0x724fc109a0  libBetterSongSearch.so +0x2109a0
+  #04 fp 0x73ab8bf840  libil2cpp.so +0x21ba840
+  #05 fp 0x73ab8bf78c  libil2cpp.so +0x21ba78c
+  #06 fp 0x752a88e6c3
+  #07 fp 0x73c485bf70
+last Vivify log lines (oldest first):
+  Vivify visual check:   'NoteCube' enabled=true active=true layer=8 material='NoteLW' shader='Custom/NoteLW' supported=true queue=2004 block: _Cutout=0.00 _Color=(0.78,0.08,0.08,1.00)
+  Vivify visual check:   'NoteArrow' enabled=true active=false layer=8 material='NoteArrowHD' shader='Custom/GlowingInstancedHD' supported=true queue=2002 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'NoteArrowGlow' enabled=true active=false layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.78,0.08,0.08,1.00)
+  Vivify visual check:   'NoteCircleGlow' enabled=false active=false layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.78,0.08,0.08,1.00)
+  Vivify visual check:   'Cone (1)' enabled=true active=true layer=8 material='CustomColorUnlit (Instance) (Instance)' shader='BeatSaber/Unlit Glow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cube (1)' enabled=true active=true layer=8 material='SpiralCyoob (Instance) (Instance)' shader='4LYN6/Inverted Fresnel' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cube.001 (1)' enabled=true active=true layer=8 material='CustomColorUnlit (Instance) (Instance)' shader='BeatSaber/Unlit Glow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cube (2)' enabled=true active=true layer=8 material='CustomColorUnlit (Instance) (Instance)' shader='BeatSaber/Unlit Glow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cone (2)' enabled=true active=false layer=8 material='CustomColorUnlitRight (Instance) (Instance)' shader='BeatSaber/Unlit Glow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cube (2)' enabled=true active=false layer=8 material='SpiralCyoob (Instance) (Instance)' shader='4LYN6/Inverted Fresnel' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cube.001 (2)' enabled=true active=false layer=8 material='CustomColorUnlitRight (Instance) (Instance)' shader='BeatSaber/Unlit Glow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cube (3)' enabled=true active=false layer=8 material='CustomColorUnlitRight (Instance) (Instance)' shader='BeatSaber/Unlit Glow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cylinder' enabled=true active=false layer=8 material='CustomColorUnlit (Instance) (Instance)' shader='BeatSaber/Unlit Glow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cube' enabled=true active=false layer=8 material='SpiralCyoob (Instance) (Instance)' shader='4LYN6/Inverted Fresnel' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cube.001' enabled=true active=false layer=8 material='CustomColorUnlit (Instance) (Instance)' shader='BeatSaber/Unlit Glow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'Cylinder (1)' enabled=true active=false layer=8 material='CustomColorUnlitRight (Instance) (Instance)' shader='BeatSaber/Unlit Glow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check: 12 light(s) on, 0 with shadows: 'Point Light (11)' type=2 intensity=0.00 shadows=0; 'Point Light (10)' type=2 intensity=0.00 shadows=0; 'Point Light (9)' type=2 intensity=0.00 shadows=0; 'Point Light (8)' type=2 intens
+  Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check at 5s: 1436 active renderer(s), 0 with no runnable shader; most drawn: Standard x595, Hidden/Locked/.poiyomi/Poiyomi Pro/76c65e76b0be2524498643e5c8dec5fe x442, Hidden/Locked/.poiyomi/Poiyomi Pro/82cd950be7241d846829b326
+  Vivify visual check: main camera cullingMask=0x3819fd37 depthTextureMode=1 clearFlags=2
+  Vivify visual check at 30s: 9 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check at 30s: 1465 active renderer(s), 0 with no runnable shader; most drawn: Standard x595, Hidden/Locked/.poiyomi/Poiyomi Pro/76c65e76b0be2524498643e5c8dec5fe x442, Hidden/Locked/.poiyomi/Poiyomi Pro/82cd950be7241d846829b32
+  Vivify visual check at 90s: 13 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify replay recorder: BeatLeader saved this play (UnknownPlayer-exit-115-Expert-Standard-BAD44AC1950F6CBD81922B0CD6DAD93B2B61B4E6-1797819010.bsor); Vivify's copy is not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.21,1.34,-0.07) fwd=(-0.21,0.08,0.98)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify level end: level ended (quit or finished)
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51c53 (1-800 - Captain Arctic)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/23661 (_Poodles_ Magic  - LittleMaiden)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/23661 (_Poodles_ Magic  - LittleMaiden)' isCustom=true hasDetails=true
+=== end ===
+
