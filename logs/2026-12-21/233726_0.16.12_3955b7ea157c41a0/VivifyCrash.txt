@@ -1,0 +1,58 @@
+=== Vivify 0.16.12 native crash at 1797896234 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0xc8
+thread 28133 'UnityMain'
+pc 0x7b2eef2e38  lr 0x7b11b55828  sp 0x7cee7f6ee0  fp 0x7cee7f70b0
+backtrace:
+  #00 pc 0x7b2eef2e38  libplaylistcore.so +0x2c0e38 (_ZN12PlaylistCore32DownloadMissingSongsFromPlaylistEPNS_8PlaylistENSt6__ndk18functionIFvvEEENS3_IFviiEEE +0x34)
+  #01 lr 0x7b11b55828  libplaylistdownloader.so +0x350828
+  #02 fp 0x7b11b5e1e8  libplaylistdownloader.so +0x3591e8 (_ZN7Manager15GetPlaylistFileEP8PlaylistNSt6__ndk18functionIFvNS2_8optionalIN12PlaylistCore6BPListEEEEEE +0x130)
+  #03 fp 0x7b11b4c088  libplaylistdownloader.so +0x347088 (_ZN18PlaylistDownloader14PlaylistDetail11PopDownloadEv +0x498)
+  #04 fp 0x7b11b4a564  libplaylistdownloader.so +0x345564 (_ZN18PlaylistDownloader14PlaylistDetail11AddDownloadEbb +0x4d8)
+  #05 fp 0x7b11b3db5c  libplaylistdownloader.so +0x338b5c
+  #06 fp 0x7ccb26a840  libil2cpp.so +0x21ba840
+  #07 fp 0x7ccb26a78c  libil2cpp.so +0x21ba78c
+  #08 fp 0x7cf6504100  libbsml.so +0x25a100
+  #09 fp 0x7ccd970000  libil2cpp.so +0x48c0000
+last Vivify log lines (oldest first):
+  Vivify: loaded mods (52): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  2.5, graphicstweaks 0.1.13, MetaCore 1.6.3, Hollywood 1.2.2, imagecoverexpander 0.2.4, imager 0.1.0, Lapiz 0.2.23, transparency 0.1.1, tricksaberlite 0.1.1, SongCore 1.1.26, BetterSongSearch 2.2.13, IntroSkip 1.2.2, ModifiersCoreQuest 0.1.
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 4 file part(s), 38 KB (logs/2026-12-21/232828_0.16.12_4653be558b8f91e8 d9450df; stored 4, deduplicated 0; 115752880 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.26,2.17,-0.06) fwd=(0.47,-0.68,0.57)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.04,2.18,-0.02) fwd=(-0.28,-0.76,0.58)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.05,2.16,-0.06) fwd=(-0.33,-0.83,0.46)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; install them from your mod manager
+  Vivify: the game uses STEREO_MULTIVIEW_ON (61 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/40d3a (Bookmaker - Slayx & azu)' isCustom=true hasDetails=true
+  Vivify replay recorder: not recording this level (a replay is being watched or rendered)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bff37 stereoMode=3 multipassSetting=false pos=(0.04,1.48,0.19) fwd=(-0.12,0.06,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.07,2.27,-0.29) fwd=(-0.05,-0.12,0.99)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bff37 stereoMode=3 multipassSetting=false pos=(0.13,2.25,-0.21) fwd=(0.04,-0.39,0.92)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bff37 stereoMode=3 multipassSetting=false pos=(0.14,2.23,0.07) fwd=(-0.17,-0.23,0.96)
+  Vivify replay recorder: quit at 0.6 s; not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.13,2.30,-0.06) fwd=(-0.36,-0.03,0.93)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bff37 stereoMode=3 multipassSetting=false pos=(0.04,2.28,-0.08) fwd=(-0.06,-0.08,0.99)
+  Vivify replay recorder: BeatLeader saved this play (361921-practice-Bookmaker-Expert-Standard-287216EA522FD427A23F74350A7CCFBF01BCE7AD-1797896002.bsor); Vivify's copy is not kept
+  Vivify replay recorder: BeatLeader saved this play (361921-practice-Bookmaker-Expert-Standard-287216EA522FD427A23F74350A7CCFBF01BCE7AD-1797896002.bsor); Vivify's copy is not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.00,2.29,0.01) fwd=(-0.28,-0.10,0.96)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bff37 stereoMode=3 multipassSetting=false pos=(-0.01,2.28,0.02) fwd=(-0.07,-0.20,0.98)
+  Vivify replay recorder: BeatLeader saved this play (361921-practice-Bookmaker-Expert-Standard-287216EA522FD427A23F74350A7CCFBF01BCE7AD-1797896013.bsor); Vivify's copy is not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.01,2.31,-0.01) fwd=(-0.35,0.17,0.92)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bff37 stereoMode=3 multipassSetting=false pos=(-0.06,2.26,0.07) fwd=(0.18,-0.39,0.90)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.08,2.30,-0.03) fwd=(-0.29,0.01,0.96)
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-Spin Eternally-ExpertPlus-Standard-SpinEternally-1797896118.bsor (3291 frames, 158 notes, 0 walls, 0 pauses)
+=== end ===
+
