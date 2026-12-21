@@ -1,0 +1,53 @@
+=== Vivify 0.17.0 native crash at 1797815833 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x6e2de67f8c
+thread 26030 'UnityMain'
+pc 0x6e2de67f8c  lr 0x6d391fe3e8  sp 0x6efcff9680  fp 0x6efcff9730
+backtrace:
+  #00 pc 0x6e2de67f8c
+  #01 lr 0x6d391fe3e8  libchatplex-sdk-bs.so +0x7053e8
+  #02 fp 0x6ef9941ec4  libil2cpp.so +0x1eafec4
+  #03 fp 0x6ef9d2cdf0  libil2cpp.so +0x229adf0
+  #04 fp 0x6ef9c4c78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify custom event: type='SetMaterialProperty' time=26.71875 songTime=26.724579
+  Vivify custom event: type='SetMaterialProperty' time=27.1875 songTime=27.196472
+  Vivify custom event: type='SetMaterialProperty' time=27.1875 songTime=27.196472
+  Vivify custom event: type='SetMaterialProperty' time=27.1875 songTime=27.196472
+  Vivify custom event: type='SetMaterialProperty' time=27.65625 songTime=27.656708
+  Vivify custom event: type='SetMaterialProperty' time=27.65625 songTime=27.656708
+  Vivify custom event: type='SetMaterialProperty' time=27.65625 songTime=27.656708
+  Vivify custom event: type='SetMaterialProperty' time=28.125 songTime=28.13002
+  Vivify custom event: type='SetMaterialProperty' time=28.125 songTime=28.13002
+  Vivify custom event: type='SetMaterialProperty' time=28.125 songTime=28.13002
+  Vivify custom event: type='SetMaterialProperty' time=28.59375 songTime=28.601425
+  Vivify custom event: type='SetMaterialProperty' time=28.59375 songTime=28.601425
+  Vivify visual check at 30s: 8 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check at 30s: 156 active renderer(s), 0 with no runnable shader; most drawn: BeatSaber/Standard x58, Qosmetics/SimpleTrail x36, Custom/CustomParticles x24, Custom/NoteLW x8, Custom/GlowingInstancedLW x7, Unlit/vs_flatglow x7,
+  Vivify grab texture '_GrabTexture1' at 30s: render texture dimension=5 layers=2 1440x1584 msaa=1
+  Vivify frame stall: the game did not draw for 0.5s (songTime 33.81, bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4bd60__The_Snail_-_Vainstains_/4bd60__The_Snail_-_Vainstains__1751948cd24851b6.vivify')
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.04,1.43,-0.29) fwd=(-0.18,0.00,0.98)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify level end: level ended (quit or finished)
+  Vivify ResetRuntime: livePrefabs=2 preloaded=3 synced=0 secondaryCameras=0 declaredTextures=0 assets=17
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify Send Logs: uploaded 3 file part(s), 59 KB (logs/2026-12-21/011655_0.17.0_1192dcc2896ea6bb d5912cb; stored 3, deduplicated 0; 115156606 bytes saved cumulatively
+  )
+  Vivify saber chain modelNode(smc): BasicSaberModelHologram(Clone)[w=(0.11,13.46,178.00) l=(0.00,0.00,0.00)] <- RightSaberBase[w=(0.11,13.46,178.00) l=(1.20,3.36,34.00)] <- AvatarAndSabers[w=(-4.69,0.00,42.00) l=(0.00,0.00,34.00)] <- Multip
+  Vivify saber chain saberNode: RightSaberBase[w=(0.11,13.46,178.00) l=(1.20,3.36,34.00)] <- AvatarAndSabers[w=(-4.69,0.00,42.00) l=(0.00,0.00,34.00)] <- MultiplayerGameBigAvatar[w=(-4.69,0.00,8.00) l=(-4.69,0.00,0.00)] <- ShaderWarmup[w=(0.
+  Vivify saber chain initParent: RightSaberBase[w=(0.11,13.46,178.00) l=(1.20,3.36,34.00)] <- AvatarAndSabers[w=(-4.69,0.00,42.00) l=(0.00,0.00,34.00)] <- MultiplayerGameBigAvatar[w=(-4.69,0.00,8.00) l=(-4.69,0.00,0.00)] <- ShaderWarmup[w=(0
+  Vivify saber chain modelNode(smc): BasicSaberModelHologram(Clone)[w=(-9.49,13.46,178.00) l=(0.00,0.00,0.00)] <- LeftSaberBase[w=(-9.49,13.46,178.00) l=(-1.20,3.36,34.00)] <- AvatarAndSabers[w=(-4.69,0.00,42.00) l=(0.00,0.00,34.00)] <- Mult
+  Vivify saber chain saberNode: LeftSaberBase[w=(-9.49,13.46,178.00) l=(-1.20,3.36,34.00)] <- AvatarAndSabers[w=(-4.69,0.00,42.00) l=(0.00,0.00,34.00)] <- MultiplayerGameBigAvatar[w=(-4.69,0.00,8.00) l=(-4.69,0.00,0.00)] <- ShaderWarmup[w=(0
+  Vivify saber chain initParent: LeftSaberBase[w=(-9.49,13.46,178.00) l=(-1.20,3.36,34.00)] <- AvatarAndSabers[w=(-4.69,0.00,42.00) l=(0.00,0.00,34.00)] <- MultiplayerGameBigAvatar[w=(-4.69,0.00,8.00) l=(-4.69,0.00,0.00)] <- ShaderWarmup[w=(
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.33,0.05) fwd=(-0.10,0.10,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.89,-0.01) fwd=(-0.18,0.13,0.98)
+=== end ===
+
