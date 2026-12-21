@@ -1,0 +1,58 @@
+=== Vivify 0.16.12 native crash at 1797837099 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27c300007fcf
+thread 32756 'UnityMain'
+pc 0x7282ce89d8  lr 0x7282ce89a8  sp 0x70f3664a30  fp 0x70f3664ad0
+backtrace:
+  #00 pc 0x7282ce89d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x7282ce89a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7108359c64  libmetacore.so +0xcdc64
+  #03 fp 0x7164d1055c  libsl2.so +0x4fb55c
+  #04 fp 0x7164d0fe74  libsl2.so +0x4fae74
+  #05 fp 0x7164d0fd48  libsl2.so +0x4fad48
+  #06 fp 0x7164d0fce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x70f73885a8  libseasonalthemes.so +0x16a5a8
+  #08 fp 0x70daa06218  libil2cpp.so +0x3ad5218
+  #09 fp 0x70d90eb78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify: Reduce Debris player option = true (custom debris disabled)
+  Vivify heat: GPU temperature 62 C, Android thermal status 0
+  Vivify visual check at 5s: 6 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check: a live note has 4 renderer(s):
+  Vivify visual check:   'NoteCube' enabled=true active=true layer=8 material='NoteLW' shader='Custom/NoteLW' supported=true queue=2004 block: _Cutout=0.00 _Color=(1.00,0.06,0.00,1.00)
+  Vivify visual check:   'NoteArrow' enabled=true active=true layer=8 material='NoteArrowLW' shader='Custom/GlowingInstancedLW' supported=true queue=2002 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'NoteArrowGlow' enabled=true active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(1.00,0.06,0.00,1.00)
+  Vivify visual check:   'NoteCircleGlow' enabled=true active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(1.00,0.06,0.00,1.00)
+  Vivify visual check: 12 light(s) on, 0 with shadows: 'Point Light (11)' type=2 intensity=0.00 shadows=0; 'Point Light (10)' type=2 intensity=0.00 shadows=0; 'Point Light (9)' type=2 intensity=0.00 shadows=0; 'Point Light (8)' type=2 intens
+  Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check at 5s: 1393 active renderer(s), 0 with no runnable shader; most drawn: Standard x593, Hidden/Locked/.poiyomi/Poiyomi Pro/76c65e76b0be2524498643e5c8dec5fe x442, Hidden/Locked/.poiyomi/Poiyomi Pro/82cd950be7241d846829b326
+  Vivify visual check: main camera cullingMask=0x3d3bfd37 depthTextureMode=1 clearFlags=2
+  Vivify visual check at 30s: 9 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check at 30s: 1409 active renderer(s), 0 with no runnable shader; most drawn: Standard x593, Hidden/Locked/.poiyomi/Poiyomi Pro/76c65e76b0be2524498643e5c8dec5fe x442, Hidden/Locked/.poiyomi/Poiyomi Pro/82cd950be7241d846829b32
+  Vivify pause menu opened: syncedObjects=0 secondaryCameras=0
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.11,1.55,-0.01) fwd=(-0.17,-0.39,0.90)
+  Vivify main camera cullingMask is now 0x3d3aff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify level end: level ended (quit or finished)
+  Vivify ResetRuntime: livePrefabs=2 preloaded=2 synced=0 secondaryCameras=0 declaredTextures=0 assets=2
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify Send Logs: uploaded 3 file part(s), 43 KB (logs/2026-12-21/070918_0.16.12-lite_5e525af381b0b5af 0e30652; stored 3, deduplicated 0; 115157036 bytes saved cumulatively
+  )
+  Vivify saber chain modelNode(smc): BasicSaberModel(Clone)[w=(0.20,0.23,0.05) l=(0.00,0.00,0.00)] <- RightSaber[w=(0.20,0.23,0.05) l=(0.00,0.03,0.05)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0
+  Vivify saber chain saberNode: RightSaber[w=(0.20,0.23,0.05) l=(0.00,0.03,0.05)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Origin[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Lo
+  Vivify saber chain initParent: RightSaber[w=(0.20,0.23,0.05) l=(0.00,0.03,0.05)] <- RightHand[w=(0.20,0.20,0.00) l=(0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Origin[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- L
+  Vivify saber chain modelNode(smc): BasicSaberModel(Clone)[w=(-0.20,0.23,0.05) l=(0.00,0.00,0.00)] <- LeftSaber[w=(-0.20,0.23,0.05) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l
+  Vivify saber chain saberNode: LeftSaber[w=(-0.20,0.23,0.05) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Origin[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- 
+  Vivify saber chain initParent: LeftSaber[w=(-0.20,0.23,0.05) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-0.20,0.20,0.00) l=(-0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <- Origin[w=(0.00,0.00,0.00) l=(0.00,0.00,0.00)] <-
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.02,1.51,0.02) fwd=(-0.04,-0.65,0.76)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.14,1.58,-0.03) fwd=(-0.38,-0.24,0.89)
+=== end ===
+
