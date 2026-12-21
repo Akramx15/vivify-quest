@@ -1,0 +1,56 @@
+=== Vivify 0.15.53 native crash at 1797857591 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x10
+thread 22687 'UnityMain'
+pc 0x78bd32a7dc  lr 0x78bd32a7c8  sp 0x78b97f7fe0  fp 0x78b97f8040
+backtrace:
+  #00 pc 0x78bd32a7dc  libunity.so +0x6cd7dc
+  #01 lr 0x78bd32a7c8  libunity.so +0x6cd7c8
+  #02 fp 0x78b63fa78c  libil2cpp.so +0x21ba78c
+  #03 fp 0x78c9f59f08  libgraphicstweaks.so +0x14af08
+  #04 fp 0x78c9fbd028  libgraphicstweaks.so +0x1ae028
+  #05 fp 0x78d4fa29c4  libcustom-types.so +0x2d49c4
+  #06 fp 0x78b8aea4a8  libil2cpp.so +0x48aa4a8
+  #07 fp 0x78b63fa78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Installing hook: VRCenterAdjust_Start to offset: 0x78b7d7337c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x78b7d7358c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x78b7d73658
+  Installing hook: VRCenterAdjust_Update to offset: 0x78b7d73560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x78b7d733e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x78b7d734a4
+  Installing hook: PauseController_Pause to offset: 0x78b7de57ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x78b7defc54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x78b7df0734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x78b7df0094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x78b7defd88
+  Installing hook: GamePause_Resume to offset: 0x78b7deb178
+  Installing hook: Recorder_InstallBindings to offset: 0x78b7e34294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x78b7e288b8
+  Installing hook: Recorder_SpawnNote to offset: 0x78b7d1f928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x78b7d1edec
+  Installing hook: Recorder_NoteWasCut to offset: 0x78b7d20de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x78b7e2e44c
+  Installing hook: Recorder_ScoreStart to offset: 0x78b7e2e038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x78b68f1db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x78b68f2690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x78b7d21ae0
+  Installing hook: Recorder_ShowPause to offset: 0x78b7defc54
+  Installing hook: Recorder_Resume to offset: 0x78b7df076c
+  Installing hook: Recorder_Finish to offset: 0x78b7d7f1dc
+  Vivify: loaded mods (68): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  pLoader.so 0.0.0, FakeId 0.1.9, BSML 0.4.55, FasterScroll 1.17.0, anytext 1.0.1,  , datakeeper 0.2.5, graphicstweaks 0.1.13, MetaCore 1.6.3, Hollywood 1.2.2, imagecoverexpander 0.2.4, imager 0.1.0, Lapiz 0.2.23,  , SongCore 1.1.26, Multipl
+   0.3.18, Replay 0.5.2, scorepercentage 3.3.4, SnipeFeed 3.4.0, songchartvisualizer 1.1.3, SongDownloader 0.8.8, unicode 0.1.7
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 4 file part(s), 40 KB (logs/2026-12-21/125259_0.15.53_b998058039b3b50e 3c962c5; stored 4, deduplicated 0; 115195425 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.00,1.59,0.04) fwd=(-0.00,0.04,1.00)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera cullingMask is now 0x3d3aff37
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.58,0.04) fwd=(-0.02,0.02,1.00)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera cullingMask is now 0x3d3aff37
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.10,1.55,0.03) fwd=(-0.81,-0.23,0.53)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera cullingMask is now 0x3d3aff37
+=== end ===
+
