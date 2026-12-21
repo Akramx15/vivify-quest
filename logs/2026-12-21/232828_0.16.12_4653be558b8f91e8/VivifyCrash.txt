@@ -1,0 +1,58 @@
+=== Vivify 0.16.12 native crash at 1797895699 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x28b300005760
+thread 22407 'UnityMain'
+pc 0x7e5cd52818  lr 0x7e5cd527e8  sp 0x7ce77f9700  fp 0x7ce77f97a0
+backtrace:
+  #00 pc 0x7e5cd52818  libc.so +0xcd818 (abort +0xa8)
+  #01 lr 0x7e5cd527e8  libc.so +0xcd7e8 (abort +0x78)
+  #02 fp 0x7cf3d57c64  libmetacore.so +0xcdc64
+  #03 fp 0x7ce44cd114  libil2cpp.so +0x2226114 (_ZSt14get_unexpectedv +0x0)
+  #04 fp 0x7ce44cd264  libil2cpp.so +0x2226264
+  #05 fp 0x7d4af21d48  libsl2.so +0x4fad48
+  #06 fp 0x7d4af21ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x7b1dc54b08  libreplay.so +0x338b08
+  #08 fp 0x7ce4461840  libil2cpp.so +0x21ba840
+  #09 fp 0x7ce446178c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify: '4f0a9 (Credits - Sonoluminn, Fatalution)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify shader conversion: 7 of 7 shader(s) linked for multiview GLES, 79 keyword variant(s) linked and 0 left on DirectX (one of their stages did not translate), 0 variant(s) given their single-pass stereo twin's per-eye code, 0 stereo var
+  Vivify replay render: single-view conversion ready: translated 7 of 7 shader(s) (152 program(s)) across 1 serialized file(s); 0 already ran here, 0 left as they were; 0 of 0 block-compressed texture(s) marked readable (0 streamed)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=6
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f0a9 (Credits - Sonoluminn, Fatalution)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=true multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=false
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4f0a9 (Credits - Sonoluminn, Fatalution)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/Cus
+  Vivify bundle already preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4f0a9__Credits_-_Sonoluminn__Fatalution_/4f0a9__Credits_-_Sonoluminn__Fatalution__60b78d4c2f9c8674.vivify'
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4b8f4 (Odo - Loloppe)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bff37 stereoMode=3 multipassSetting=false pos=(0.09,2.27,0.05) fwd=(-0.01,-0.26,0.96)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.04,2.24,-0.02) fwd=(-0.37,-0.54,0.76)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/40d3a (Bookmaker - Slayx & azu)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bff37 stereoMode=3 multipassSetting=false pos=(-0.02,2.25,-0.04) fwd=(0.15,-0.08,0.99)
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-Odo-ExpertPlus-Standard-E30DDF112A71397AD1FDBE5174E0A67DF7C5BBE2-1797895145.bsor (10182 frames, 789 notes, 0 walls, 2 pauses)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.12,2.29,0.00) fwd=(-0.10,-0.06,0.99)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/40d3a (Bookmaker - Slayx & azu)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bff37 stereoMode=3 multipassSetting=false pos=(0.02,2.28,0.01) fwd=(0.23,-0.15,0.96)
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-Bookmaker-ExpertPlus-Standard-287216EA522FD427A23F74350A7CCFBF01BCE7AD-1797895321.bsor (3235 frames, 213 notes, 0 walls, 0 pauses)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.00,2.28,-0.02) fwd=(-0.18,-0.17,0.97)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bff37 stereoMode=3 multipassSetting=false pos=(0.04,2.25,-0.00) fwd=(0.14,-0.45,0.88)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bff37 stereoMode=3 multipassSetting=false pos=(0.01,2.28,-0.01) fwd=(-0.09,-0.26,0.96)
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-Bookmaker-Expert-Standard-287216EA522FD427A23F74350A7CCFBF01BCE7AD-1797895362.bsor (8723 frames, 445 notes, 0 walls, 0 pauses)
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-Bookmaker-Expert-Standard-287216EA522FD427A23F74350A7CCFBF01BCE7AD-1797895457.bsor (1205 frames, 14 notes, 0 walls, 0 pauses)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.03,2.28,-0.05) fwd=(-0.04,-0.06,1.00)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/40d3a (Bookmaker - Slayx & azu)' isCustom=true hasDetails=true
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-Bookmaker-Expert-Standard-287216EA522FD427A23F74350A7CCFBF01BCE7AD-1797895470.bsor (14603 frames, 952 notes, 0 walls, 2 pauses)
+  Vivify replay recorder: not recording this level (a replay is being watched or rendered)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bff37 stereoMode=3 multipassSetting=false pos=(-0.04,2.23,0.02) fwd=(-0.08,-0.61,0.78)
+  Vivify replay recorder: not recording this level (a replay is being watched or rendered)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bff37 stereoMode=3 multipassSetting=false pos=(0.06,2.29,0.06) fwd=(-0.06,-0.20,0.98)
+=== end ===
+
