@@ -1,0 +1,58 @@
+=== Vivify 0.16.12 native crash at 1797837414 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27c300003826
+thread 14411 'UnityMain'
+pc 0x7282ce89d8  lr 0x7282ce89a8  sp 0x70e5478340  fp 0x70e54783e0
+backtrace:
+  #00 pc 0x7282ce89d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x7282ce89a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x70fe951c64  libmetacore.so +0xcdc64
+  #03 fp 0x715fb2155c  libsl2.so +0x4fb55c
+  #04 fp 0x715fb20e74  libsl2.so +0x4fae74
+  #05 fp 0x715fb20d48  libsl2.so +0x4fad48
+  #06 fp 0x715fb20ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x70e9faa5a8  libseasonalthemes.so +0x16a5a8
+  #08 fp 0x70cd90e218  libil2cpp.so +0x3ad5218
+  #09 fp 0x70cbff378c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Installing hook: BombNoteController_Init to offset: 0x70cd91f2d4
+  Installing hook: BurstSliderGameNoteController_Init to offset: 0x70cd920668
+  Installing hook: NoteCutCoreEffectsSpawner_SpawnNoteCutEffect to offset: 0x70cd9c2bb8
+  Installing hook: NoteDebris_Init to offset: 0x70cd9252e8
+  Installing hook: CutoutEffect_SetCutout to offset: 0x70cd9b9144
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x70cdeb9968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x70cd817018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x70cdebce78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x70cdebc9f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x70cdebdbb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x70cdebdf2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x70cdebd7f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x70cd96c37c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x70cd96c58c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x70cd96c658
+  Installing hook: VRCenterAdjust_Update to offset: 0x70cd96c560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x70cd96c3e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x70cd96c4a4
+  Installing hook: PauseController_Pause to offset: 0x70cd9de7ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x70cd9e8c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x70cd9e9734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x70cd9e9094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x70cd9e8d88
+  Installing hook: GamePause_Resume to offset: 0x70cd9e4178
+  Vivify: loaded mods (99): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  .so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libtinyxml2.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/early_mods/libBSMapLoader.so 0.0.0, BSML 0.4.55, CongXinJian 0.1.0, DlcSorter 0.1.13, EasyOffsetQuest 0.1.7, FakeId
+  5, BeatSync 0.1.2, bl 0.9.666, bomb-qolorer 0.2.1, CameraUtils 1.1.11, ChatPlexSDK-BS 6.4.5, Chroma 2.10.3, CustomModels 1.2.1, cyrillic-fix 1.0.0, DiscordRichPresence 0.3.5, Qounters++ 1.1.5, expcounter 0.2.0, sq 1.0.3, MappingExtensions 
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 4 file part(s), 19 KB (logs/2026-12-21/071500_0.16.12-lite_0e70b1c6254d9bf9 917826e; stored 4, deduplicated 0; 115157036 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.03,1.58,0.05) fwd=(-0.06,-0.12,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.07,1.59,0.02) fwd=(-0.06,-0.12,0.99)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; install them from your mod manager
+  Vivify: the game uses STEREO_MULTIVIEW_ON (60 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.05,1.51,0.04) fwd=(-0.07,-0.67,0.74)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.19,1.60,-0.01) fwd=(-0.19,0.01,0.98)
+=== end ===
+
