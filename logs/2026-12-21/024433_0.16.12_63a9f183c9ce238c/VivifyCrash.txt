@@ -1,0 +1,57 @@
+=== Vivify 0.16.12 native crash at 1797821066 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x7dcb6559ac
+thread 13382 'UnityMain'
+pc 0x7e5cd4b554  lr 0x7b1a51d614  sp 0x7cefff8a00  fp 0x7cefff8dc0
+backtrace:
+  #00 pc 0x7e5cd4b554  libc.so +0xc6554
+  #01 lr 0x7b1a51d614  libnoodleextensions.so +0x2a5614
+  #02 fp 0x7b1a4f73ec  libnoodleextensions.so +0x27f3ec (_Z21SceneManager_Internalv +0x10c)
+  #03 fp 0x7b1a5171ec  libnoodleextensions.so +0x29f1ec (_Z21InstallAndRegisterAllv +0x1b8)
+  #04 fp 0x7b1a51ce34  libnoodleextensions.so +0x2a4e34 (late_load +0x98)
+  #05 fp 0x7d49f48b9c  libsl2.so +0x543b9c
+  #06 fp 0x7ce94bcfb4  libunity.so +0xab1fb4
+  #07 fp 0x7e5f6f46c3
+  #08 fp 0x7cefff9f40
+last Vivify log lines (oldest first):
+  Installing hook: GameNoteController_Init to offset: 0x7cca8ad1d0
+  Installing hook: BombNoteController_Init to offset: 0x7cca8aa2d4
+  Installing hook: BurstSliderGameNoteController_Init to offset: 0x7cca8ab668
+  Installing hook: NoteCutCoreEffectsSpawner_SpawnNoteCutEffect to offset: 0x7cca94dbb8
+  Installing hook: NoteDebris_Init to offset: 0x7cca8b02e8
+  Installing hook: CutoutEffect_SetCutout to offset: 0x7cca944144
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x7ccae44968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x7cca7a2018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x7ccae47e78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x7ccae479f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x7ccae48bb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x7ccae48f2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x7ccae487f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x7cca8f737c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x7cca8f758c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x7cca8f7658
+  Installing hook: VRCenterAdjust_Update to offset: 0x7cca8f7560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x7cca8f73e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x7cca8f74a4
+  Installing hook: PauseController_Pause to offset: 0x7cca9697ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x7cca973c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x7cca974734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x7cca974094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x7cca973d88
+  Installing hook: GamePause_Resume to offset: 0x7cca96f178
+  Installing hook: Recorder_InstallBindings to offset: 0x7cca9b8294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x7cca9ac8b8
+  Installing hook: Recorder_SpawnNote to offset: 0x7cca8a3928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x7cca8a2dec
+  Installing hook: Recorder_NoteWasCut to offset: 0x7cca8a4de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x7cca9b244c
+  Installing hook: Recorder_ScoreStart to offset: 0x7cca9b2038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x7cc9475db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x7cc9476690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x7cca8a5ae0
+  Installing hook: Recorder_ShowPause to offset: 0x7cca973c54
+  Installing hook: Recorder_Resume to offset: 0x7cca97476c
+  Installing hook: Recorder_Finish to offset: 0x7cca9031dc
+  Vivify: loaded mods (52): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  2.5, graphicstweaks 0.1.13, MetaCore 1.6.3, Hollywood 1.2.2, imagecoverexpander 0.2.4, imager 0.1.0, Lapiz 0.2.23, transparency 0.1.1, tricksaberlite 0.1.1, SongCore 1.1.26, BetterSongSearch 2.2.13, IntroSkip 1.2.2, ModifiersCoreQuest 0.1.
+=== end ===
+
