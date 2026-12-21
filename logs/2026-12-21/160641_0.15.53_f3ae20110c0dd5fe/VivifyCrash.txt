@@ -1,0 +1,391 @@
+=== Vivify 0.15.53 native crash at 1795911175 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27d5000024d9
+thread 9609 'UnityMain'
+pc 0x72f572f9d8  lr 0x72f572f9a8  sp 0x71d243d240  fp 0x71d243d2e0
+backtrace:
+  #00 pc 0x72f572f9d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x72f572f9a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x73067c950c
+  #03 fp 0x700ed0b710  libtracks.so +0xc2710
+  #04 fp 0x700eceb574  libtracks.so +0xa2574
+  #05 fp 0x700ed0c148  libtracks.so +0xc3148
+  #06 fp 0x700ece4388  libtracks.so +0x9b388
+  #07 fp 0x700eceb5b8  libtracks.so +0xa25b8
+  #08 fp 0x700eceaf64  libtracks.so +0xa1f64
+  #09 fp 0x700ed0bcf8  libtracks.so +0xc2cf8
+  #10 fp 0x700ed0bc88  libtracks.so +0xc2c88
+  #11 fp 0x700ed0c168  libtracks.so +0xc3168
+  #12 fp 0x700ecd6874  libtracks.so +0x8d874
+  #13 fp 0x700ecd83a8  libtracks.so +0x8f3a8
+  #14 fp 0x700ecd8394  libtracks.so +0x8f394
+  #15 fp 0x700ed160d0  libtracks.so +0xcd0d0
+  #16 fp 0x700ed29bd0  libtracks.so +0xe0bd0 (tracks_make_base_point_definition +0x9c)
+  #17 fp 0x700ed7a99c  libtracks.so +0x13199c
+  #18 fp 0x700ed79f30  libtracks.so +0x130f30 (_ZN9Animation14ParsePointDataERN8TracksAD21BeatmapAssociatedDataERKN9rapidjson12GenericValueINS3_4UTF8IcEENS3_19MemoryPoolAllocatorINS3_12CrtAllocatorEEEEENSt6__ndk117basic_string_viewIcNSD_11char_traitsIcEEEEN6Tracks3ffi17WrapBaseValueTypeE +0x2e4)
+  #19 fp 0x6fbc096058  libnoodleextensions.so +0x1b4058 (_ZN19AnimationObjectDataC2ERN8TracksAD21BeatmapAssociatedDataERKN9rapidjson12GenericValueINS3_4UTF8IcEENS3_19MemoryPoolAllocatorINS3_12CrtAllocatorEEEEEb +0x584)
+  #20 fp 0x6fbc09f130  libnoodleextensions.so +0x1bd130 (_Z17LoadNoodleObjectsPN14CustomJSONData17CustomBeatmapDataE +0x6f8)
+  #21 fp 0x6fbc09e8a0  libnoodleextensions.so +0x1bc8a0 (_ZN60Hook_BeatmapDataTransformHelper_CreateTransformedBeatmapData60hook_BeatmapDataTransformHelper_CreateTransformedBeatmapDataEPN15GlobalNamespace20IReadonlyBeatmapDataEPNS0_12BeatmapLevelEPNS0_17GameplayModifiersEbNS0_30EnvironmentEffectsFilterPresetEPNS0_36EnvironmentIntensityReductionOptionsE5ByRefIN9BeatSaber8Settings8SettingsEE +0x6c)
+  #22 fp 0x6fbc09e404  libnoodleextensions.so +0x1bc404
+  #23 fp 0x715ae45d54  libil2cpp.so +0x3b3ad54
+last Vivify log lines (oldest first):
+  Vivify depth copy: PC 2D material=true PC array-slice material=true native slice binding=true
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a26__luminescent_-_nasafrasa_/43a26__luminescent_-_nasafrasa__72e72818f69de818.vivify' grabs _GrabTextureWater
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a26__luminescent_-_nasafrasa_/43a26__luminescent_-_nasafrasa__72e72818f69de818.vivify' -> needed by Legacy Shaders/Particles/Alpha Blended Pre
+  Vivify: '43a26 (luminescent - nasafrasa)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)' androidBundle=no android2021=1563550775 pcBundle='<none>' convertedCache='<none>' cached=false
+  Vivify: play button blocked by Vivify ("Downloading assets...")
+  Vivify bundle download: checksum=1563550775 metadataUrl='https://repo.totalbs.dev/api/v1/bundles/1563550775' saving to '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)/bundleAndroid2021.vivify'
+  Vivify bundle download URL resolved: 'https://cdn.repo.totalbs.dev/1563550775.vivify'
+  Vivify bundle download complete: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)/bundleAndroid2021.vivify' bytes=1778347 written=true
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)/bundleAndroid2021.vivify'
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)/bundleAndroid2021.vivify' grabs _GrabTexture1
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)/bundleAndroid2021.vivify' -> needed by You/AmbientFlare, You/DropWisp
+  Vivify: '43a1f (you - Swifter)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify replay recorder: not recording this level (the Replay mod is not installed)
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.03,1.75,-0.05) fwd=(0.01,0.14,0.99)
+  Vivify main camera cullingMask is now 0x3819ff37
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.10,1.74,-0.09) fwd=(0.10,0.11,0.99)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/1ff8 (Illenium Mashup  - Ruckus)' isCustom=true hasDetails=true
+  Vivify replay recorder: not recording this level (the Replay mod is not installed)
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(0.05,1.71,0.20) fwd=(0.25,-0.05,0.97)
+  Vivify main camera cullingMask is now 0x3819ff37
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.07,1.73,0.08) fwd=(-0.02,0.02,1.00)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify replay recorder: not recording this level (the Replay mod is not installed)
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(0.03,1.72,0.20) fwd=(0.18,0.02,0.98)
+  Vivify main camera cullingMask is now 0x3819ff37
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.04,1.72,0.14) fwd=(0.15,0.03,0.99)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/5617b (oo oo wish i wish i knew knew knew knew - kjxz Chesebuger25)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/5617b (oo oo wish i wish i knew knew knew knew - kjxz Chesebuger25)' isCustom=true hasDetails=true
+=== end ===
+
+=== Vivify 0.15.53 native crash at 1795912175 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27d500005e71
+thread 24244 'UnityMain'
+pc 0x72f572f9d8  lr 0x72f572f9a8  sp 0x71d246b240  fp 0x71d246b2e0
+backtrace:
+  #00 pc 0x72f572f9d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x72f572f9a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x73067c950c
+  #03 fp 0x70002fe710  libtracks.so +0xc2710
+  #04 fp 0x70002de574  libtracks.so +0xa2574
+  #05 fp 0x70002ff148  libtracks.so +0xc3148
+  #06 fp 0x70002d7388  libtracks.so +0x9b388
+  #07 fp 0x70002de5b8  libtracks.so +0xa25b8
+  #08 fp 0x70002ddf64  libtracks.so +0xa1f64
+  #09 fp 0x70002fecf8  libtracks.so +0xc2cf8
+  #10 fp 0x70002fec88  libtracks.so +0xc2c88
+  #11 fp 0x70002ff168  libtracks.so +0xc3168
+  #12 fp 0x70002c9874  libtracks.so +0x8d874
+  #13 fp 0x70002cb3a8  libtracks.so +0x8f3a8
+  #14 fp 0x70002cb394  libtracks.so +0x8f394
+  #15 fp 0x70003090d0  libtracks.so +0xcd0d0
+  #16 fp 0x700031cbd0  libtracks.so +0xe0bd0 (tracks_make_base_point_definition +0x9c)
+  #17 fp 0x700036d99c  libtracks.so +0x13199c
+  #18 fp 0x700036cf30  libtracks.so +0x130f30 (_ZN9Animation14ParsePointDataERN8TracksAD21BeatmapAssociatedDataERKN9rapidjson12GenericValueINS3_4UTF8IcEENS3_19MemoryPoolAllocatorINS3_12CrtAllocatorEEEEENSt6__ndk117basic_string_viewIcNSD_11char_traitsIcEEEEN6Tracks3ffi17WrapBaseValueTypeE +0x2e4)
+  #19 fp 0x6fae837058  libnoodleextensions.so +0x1b4058 (_ZN19AnimationObjectDataC2ERN8TracksAD21BeatmapAssociatedDataERKN9rapidjson12GenericValueINS3_4UTF8IcEENS3_19MemoryPoolAllocatorINS3_12CrtAllocatorEEEEEb +0x584)
+  #20 fp 0x6fae840130  libnoodleextensions.so +0x1bd130 (_Z17LoadNoodleObjectsPN14CustomJSONData17CustomBeatmapDataE +0x6f8)
+  #21 fp 0x6fae83f8a0  libnoodleextensions.so +0x1bc8a0 (_ZN60Hook_BeatmapDataTransformHelper_CreateTransformedBeatmapData60hook_BeatmapDataTransformHelper_CreateTransformedBeatmapDataEPN15GlobalNamespace20IReadonlyBeatmapDataEPNS0_12BeatmapLevelEPNS0_17GameplayModifiersEbNS0_30EnvironmentEffectsFilterPresetEPNS0_36EnvironmentIntensityReductionOptionsE5ByRefIN9BeatSaber8Settings8SettingsEE +0x6c)
+  #22 fp 0x6fae83f404  libnoodleextensions.so +0x1bc404
+  #23 fp 0x715d7c9d54  libil2cpp.so +0x3b3ad54
+last Vivify log lines (oldest first):
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(0.01,1.70,-0.03) fwd=(0.30,-0.11,0.95)
+  Vivify main camera cullingMask is now 0x3819ff37
+  Vivify texture decode: scanned 23 material(s), replaced 0 unsupported texture reference(s) in 0ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+  Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+  Vivify main camera: scene depth texture enabled for this map
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify visual check at 5s: 0 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check: 0 light(s) on, 0 with shadows; ambient mode=3 intensity=1.00 sun='<none>'
+  Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check: mirror 'TrackMirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'TrackMirror' enabled=true active=true layer=4 material='GridFakeMirror' shader='Custom/SimpleLit' supported=true queue=1970 block: _Cutout=0.00 _Co
+  Vivify visual check: mirror 'Mirror' isEnabled=false scale=(0.00,0.00,0.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceReflectionProbeBlurry' shader='Custom/SimpleLit' supported=true queue=2007 block: _Cutout
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3819ff37
+  Vivify visual check at 5s: 155 active renderer(s), 0 with no runnable shader; most drawn: Custom/Parametric3SliceSprite x50, Custom/TransparentNeonLight x30, Custom/CustomParticles x23, Custom/OpaqueNeonLight x18, Custom/SimpleLit x11, nas
+  Vivify grab texture '_GrabTextureWater' at 5s: nothing bound
+  Vivify visual check: main camera cullingMask=0x3819ff37 depthTextureMode=1 clearFlags=2
+  Vivify visual check at 30s: 3 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check: mirror 'TrackMirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'TrackMirror' enabled=true active=true layer=4 material='GridFakeMirror' shader='Custom/SimpleLit' supported=true queue=1970 block: _Cutout=0.00 _Co
+  Vivify visual check: mirror 'Mirror' isEnabled=false scale=(0.00,0.00,0.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceReflectionProbeBlurry' shader='Custom/SimpleLit' supported=true queue=2007 block: _Cutout
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3819ff37
+  Vivify visual check at 30s: 170 active renderer(s), 0 with no runnable shader; most drawn: Custom/Parametric3SliceSprite x50, Custom/TransparentNeonLight x30, Custom/CustomParticles x29, Custom/OpaqueNeonLight x18, Custom/SimpleLit x11, Cu
+  Vivify grab texture '_GrabTextureWater' at 30s: nothing bound
+  Vivify Blit check: effect(s) 'nasafrasa/PostProcessing/FMS_Cat/Glitch' -- 3+ colour(s) among 16 blocks going in, 3+ coming out (first rgb=(0,0,0)); screen 1680x1760 slices=2; _ScreenParams before the effects=(1680,1760)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.72,-0.01) fwd=(-0.15,-0.00,0.99)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera: scene depth texture enabled for this map
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify level end: level ended (quit or finished)
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/1ff8 (Illenium Mashup  - Ruckus)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/5617b (oo oo wish i wish i knew knew knew knew - kjxz Chesebuger25)' isCustom=true hasDetails=true
+=== end ===
+
+=== Vivify 0.15.53 native crash at 1797735545 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x7ed3672dd8
+thread 7545 'UnityMain'
+pc 0x7dd373d6fc  lr 0x7c659618b4  sp 0x7cb22bfaa0  fp 0x7cb22bfe60
+backtrace:
+  #00 pc 0x7dd373d6fc  libc.so +0xc76fc
+  #01 lr 0x7c659618b4  libmetacore.so +0x1348b4
+  #02 fp 0x7c658faa58  libmetacore.so +0xcda58
+  #03 fp 0x7c659289a8  libmetacore.so +0xfb9a8 (late_load +0xd74)
+  #04 fp 0x7cb69b77a8  libsl2.so +0x5437a8
+  #05 fp 0x7c5dad9fb4  libunity.so +0xab1fb4
+  #06 fp 0x7dc0b20487
+  #07 fp 0x7dc0b2a63c
+last Vivify log lines (oldest first):
+  Vivify log files: session -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify log files: global -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/vivify_global.txt
+  Vivify log files: report -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifyReport.txt
+  Vivify startup compatibility: custom-types legacy liveness debug checks bypassed for 1.40.8; original Unity traversal remains active
+  Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+=== end ===
+
+=== Vivify 0.15.53 native crash at 1797735554 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x7ed3672dd8
+thread 7878 'UnityMain'
+pc 0x7dd373d6fc  lr 0x7c5b7638b4  sp 0x7cb0450aa0  fp 0x7cb0450e60
+backtrace:
+  #00 pc 0x7dd373d6fc  libc.so +0xc76fc
+  #01 lr 0x7c5b7638b4  libmetacore.so +0x1348b4
+  #02 fp 0x7c5b6fca58  libmetacore.so +0xcda58
+  #03 fp 0x7c5b72a9a8  libmetacore.so +0xfb9a8 (late_load +0xd74)
+  #04 fp 0x7cb1b857a8  libsl2.so +0x5437a8
+  #05 fp 0x7c546dcfb4  libunity.so +0xab1fb4
+  #06 fp 0x7dc0b20487
+  #07 fp 0x7dc0b2a63c
+last Vivify log lines (oldest first):
+  Vivify log files: session -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify log files: global -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/vivify_global.txt
+  Vivify log files: report -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifyReport.txt
+  Vivify startup compatibility: custom-types legacy liveness debug checks bypassed for 1.40.8; original Unity traversal remains active
+  Vivify: the game crashed last time; the report (also in VivifyCrash.txt) follows
+  Vivify crash report: === Vivify 0.15.53 native crash at 1797735545 (seconds since 1970) ===
+  Vivify crash report: SIGSEGV (bad memory access), code 1, fault address 0x7ed3672dd8
+  Vivify crash report: thread 7545 'UnityMain'
+  Vivify crash report: pc 0x7dd373d6fc  lr 0x7c659618b4  sp 0x7cb22bfaa0  fp 0x7cb22bfe60
+  Vivify crash report: backtrace:
+  Vivify crash report:   #00 pc 0x7dd373d6fc  libc.so +0xc76fc
+  Vivify crash report:   #01 lr 0x7c659618b4  libmetacore.so +0x1348b4
+  Vivify crash report:   #02 fp 0x7c658faa58  libmetacore.so +0xcda58
+  Vivify crash report:   #03 fp 0x7c659289a8  libmetacore.so +0xfb9a8 (late_load +0xd74)
+  Vivify crash report:   #04 fp 0x7cb69b77a8  libsl2.so +0x5437a8
+  Vivify crash report:   #05 fp 0x7c5dad9fb4  libunity.so +0xab1fb4
+  Vivify crash report:   #06 fp 0x7dc0b20487
+  Vivify crash report:   #07 fp 0x7dc0b2a63c
+  Vivify crash report: last Vivify log lines (oldest first):
+  Vivify crash report:   Vivify log files: session -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify crash report:   Vivify log files: global -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/vivify_global.txt
+  Vivify crash report:   Vivify log files: report -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifyReport.txt
+  Vivify crash report:   Vivify startup compatibility: custom-types legacy liveness debug checks bypassed for 1.40.8; original Unity traversal remains active
+  Vivify crash report:   Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify crash report: === end ===
+  Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+=== end ===
+
+=== Vivify 0.15.53 native crash at 1797735580 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x7ed3672dd8
+thread 8976 'UnityMain'
+pc 0x7dd373d6fc  lr 0x7c621648b4  sp 0x7c5fb63aa0  fp 0x7c5fb63e60
+backtrace:
+  #00 pc 0x7dd373d6fc  libc.so +0xc76fc
+  #01 lr 0x7c621648b4  libmetacore.so +0x1348b4
+  #02 fp 0x7c620fda58  libmetacore.so +0xcda58
+  #03 fp 0x7c6212b9a8  libmetacore.so +0xfb9a8 (late_load +0xd74)
+  #04 fp 0x7cb2a0b7a8  libsl2.so +0x5437a8
+  #05 fp 0x7c5aaddfb4  libunity.so +0xab1fb4
+  #06 fp 0x7dc0b20487
+  #07 fp 0x7dc0b2a63c
+last Vivify log lines (oldest first):
+  Vivify crash report: thread 7878 'UnityMain'
+  Vivify crash report: pc 0x7dd373d6fc  lr 0x7c5b7638b4  sp 0x7cb0450aa0  fp 0x7cb0450e60
+  Vivify crash report: backtrace:
+  Vivify crash report:   #00 pc 0x7dd373d6fc  libc.so +0xc76fc
+  Vivify crash report:   #01 lr 0x7c5b7638b4  libmetacore.so +0x1348b4
+  Vivify crash report:   #02 fp 0x7c5b6fca58  libmetacore.so +0xcda58
+  Vivify crash report:   #03 fp 0x7c5b72a9a8  libmetacore.so +0xfb9a8 (late_load +0xd74)
+  Vivify crash report:   #04 fp 0x7cb1b857a8  libsl2.so +0x5437a8
+  Vivify crash report:   #05 fp 0x7c546dcfb4  libunity.so +0xab1fb4
+  Vivify crash report:   #06 fp 0x7dc0b20487
+  Vivify crash report:   #07 fp 0x7dc0b2a63c
+  Vivify crash report: last Vivify log lines (oldest first):
+  Vivify crash report:   Vivify log files: session -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify crash report:   Vivify log files: global -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/vivify_global.txt
+  Vivify crash report:   Vivify log files: report -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifyReport.txt
+  Vivify crash report:   Vivify startup compatibility: custom-types legacy liveness debug checks bypassed for 1.40.8; original Unity traversal remains active
+  Vivify crash report:   Vivify: the game crashed last time; the report (also in VivifyCrash.txt) follows
+  Vivify crash report:   Vivify crash report: === Vivify 0.15.53 native crash at 1797735545 (seconds since 1970) ===
+  Vivify crash report:   Vivify crash report: SIGSEGV (bad memory access), code 1, fault address 0x7ed3672dd8
+  Vivify crash report:   Vivify crash report: thread 7545 'UnityMain'
+  Vivify crash report:   Vivify crash report: pc 0x7dd373d6fc  lr 0x7c659618b4  sp 0x7cb22bfaa0  fp 0x7cb22bfe60
+  Vivify crash report:   Vivify crash report: backtrace:
+  Vivify crash report:   Vivify crash report:   #00 pc 0x7dd373d6fc  libc.so +0xc76fc
+  Vivify crash report:   Vivify crash report:   #01 lr 0x7c659618b4  libmetacore.so +0x1348b4
+  Vivify crash report:   Vivify crash report:   #02 fp 0x7c658faa58  libmetacore.so +0xcda58
+  Vivify crash report:   Vivify crash report:   #03 fp 0x7c659289a8  libmetacore.so +0xfb9a8 (late_load +0xd74)
+  Vivify crash report:   Vivify crash report:   #04 fp 0x7cb69b77a8  libsl2.so +0x5437a8
+  Vivify crash report:   Vivify crash report:   #05 fp 0x7c5dad9fb4  libunity.so +0xab1fb4
+  Vivify crash report:   Vivify crash report:   #06 fp 0x7dc0b20487
+  Vivify crash report:   Vivify crash report:   #07 fp 0x7dc0b2a63c
+  Vivify crash report:   Vivify crash report: last Vivify log lines (oldest first):
+  Vivify crash report:   Vivify crash report:   Vivify log files: session -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify crash report:   Vivify crash report:   Vivify log files: global -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/vivify_global.txt
+  Vivify crash report:   Vivify crash report:   Vivify log files: report -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifyReport.txt
+  Vivify crash report:   Vivify crash report:   Vivify startup compatibility: custom-types legacy liveness debug checks bypassed for 1.40.8; original Unity traversal remains active
+  Vivify crash report:   Vivify crash report:   Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify crash report:   Vivify crash report: === end ===
+  Vivify crash report:   Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify crash report: === end ===
+  Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+=== end ===
+
+=== Vivify 0.15.53 native crash at 1797808283 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x7386e9e678
+thread 7529 'UnityMain'
+pc 0x73fef11714  lr 0x711496299c  sp 0x72832e2b20  fp 0x72832e2ee0
+backtrace:
+  #00 pc 0x73fef11714  libc.so +0xc7714
+  #01 lr 0x711496299c  libtracks.so +0x15799c
+  #02 fp 0x7114950d00  libtracks.so +0x145d00 (_Z24InstallBaseProviderHooksv +0x13c)
+  #03 fp 0x7114960514  libtracks.so +0x155514 (late_load +0x134)
+  #04 fp 0x72dd7e2b9c  libsl2.so +0x543b9c
+  #05 fp 0x728b0dffb4  libunity.so +0xab1fb4
+  #06 fp 0x7403277487
+  #07 fp 0x740328163c
+last Vivify log lines (oldest first):
+  Vivify crash report:   Vivify crash report: backtrace:
+  Vivify crash report:   Vivify crash report:   #00 pc 0x7dd373d6fc  libc.so +0xc76fc
+  Vivify crash report:   Vivify crash report:   #01 lr 0x7c5b7638b4  libmetacore.so +0x1348b4
+  Vivify crash report:   Vivify crash report:   #02 fp 0x7c5b6fca58  libmetacore.so +0xcda58
+  Vivify crash report:   Vivify crash report:   #03 fp 0x7c5b72a9a8  libmetacore.so +0xfb9a8 (late_load +0xd74)
+  Vivify crash report:   Vivify crash report:   #04 fp 0x7cb1b857a8  libsl2.so +0x5437a8
+  Vivify crash report:   Vivify crash report:   #05 fp 0x7c546dcfb4  libunity.so +0xab1fb4
+  Vivify crash report:   Vivify crash report:   #06 fp 0x7dc0b20487
+  Vivify crash report:   Vivify crash report:   #07 fp 0x7dc0b2a63c
+  Vivify crash report:   Vivify crash report: last Vivify log lines (oldest first):
+  Vivify crash report:   Vivify crash report:   Vivify log files: session -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify crash report:   Vivify crash report:   Vivify log files: global -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/vivify_global.txt
+  Vivify crash report:   Vivify crash report:   Vivify log files: report -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifyReport.txt
+  Vivify crash report:   Vivify crash report:   Vivify startup compatibility: custom-types legacy liveness debug checks bypassed for 1.40.8; original Unity traversal remains active
+  Vivify crash report:   Vivify crash report:   Vivify: the game crashed last time; the report (also in VivifyCrash.txt) follows
+  Vivify crash report:   Vivify crash report:   Vivify crash report: === Vivify 0.15.53 native crash at 1797735545 (seconds since 1970) ===
+  Vivify crash report:   Vivify crash report:   Vivify crash report: SIGSEGV (bad memory access), code 1, fault address 0x7ed3672dd8
+  Vivify crash report:   Vivify crash report:   Vivify crash report: thread 7545 'UnityMain'
+  Vivify crash report:   Vivify crash report:   Vivify crash report: pc 0x7dd373d6fc  lr 0x7c659618b4  sp 0x7cb22bfaa0  fp 0x7cb22bfe60
+  Vivify crash report:   Vivify crash report:   Vivify crash report: backtrace:
+  Vivify crash report:   Vivify crash report:   Vivify crash report:   #00 pc 0x7dd373d6fc  libc.so +0xc76fc
+  Vivify crash report:   Vivify crash report:   Vivify crash report:   #01 lr 0x7c659618b4  libmetacore.so +0x1348b4
+  Vivify crash report:   Vivify crash report:   Vivify crash report:   #02 fp 0x7c658faa58  libmetacore.so +0xcda58
+  Vivify crash report:   Vivify crash report:   Vivify crash report:   #03 fp 0x7c659289a8  libmetacore.so +0xfb9a8 (late_load +0xd74)
+  Vivify crash report:   Vivify crash report:   Vivify crash report:   #04 fp 0x7cb69b77a8  libsl2.so +0x5437a8
+  Vivify crash report:   Vivify crash report:   Vivify crash report:   #05 fp 0x7c5dad9fb4  libunity.so +0xab1fb4
+  Vivify crash report:   Vivify crash report:   Vivify crash report:   #06 fp 0x7dc0b20487
+  Vivify crash report:   Vivify crash report:   Vivify crash report:   #07 fp 0x7dc0b2a63c
+  Vivify crash report:   Vivify crash report:   Vivify crash report: last Vivify log lines (oldest first):
+  Vivify crash report:   Vivify crash report:   Vivify crash report:   Vivify log files: session -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify crash report:   Vivify crash report:   Vivify crash report:   Vivify log files: global -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/vivify_global.txt
+  Vivify crash report:   Vivify crash report:   Vivify crash report:   Vivify log files: report -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifyReport.txt
+  Vivify crash report:   Vivify crash report:   Vivify crash report:   Vivify startup compatibility: custom-types legacy liveness debug checks bypassed for 1.40.8; original Unity traversal remains active
+  Vivify crash report:   Vivify crash report:   Vivify crash report:   Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify crash report:   Vivify crash report:   Vivify crash report: === end ===
+  Vivify crash report:   Vivify crash report:   Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify crash report:   Vivify crash report: === end ===
+  Vivify crash report:   Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify crash report: === end ===
+  Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+=== end ===
+
+=== Vivify 0.15.53 native crash at 1797868590 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27d500006771
+thread 26532 'UnityMain'
+pc 0x7c5e2e79d8  lr 0x7c5e2e79a8  sp 0x7b36441240  fp 0x7b364412e0
+backtrace:
+  #00 pc 0x7c5e2e79d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x7c5e2e79a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7c68e2450c
+  #03 fp 0x7977ef8710  libtracks.so +0xc2710
+  #04 fp 0x7977ed8574  libtracks.so +0xa2574
+  #05 fp 0x7977ef9148  libtracks.so +0xc3148
+  #06 fp 0x7977ed1388  libtracks.so +0x9b388
+  #07 fp 0x7977ed85b8  libtracks.so +0xa25b8
+  #08 fp 0x7977ed7f64  libtracks.so +0xa1f64
+  #09 fp 0x7977ef8cf8  libtracks.so +0xc2cf8
+  #10 fp 0x7977ef8c88  libtracks.so +0xc2c88
+  #11 fp 0x7977ef9168  libtracks.so +0xc3168
+  #12 fp 0x7977ec3874  libtracks.so +0x8d874
+  #13 fp 0x7977ec53a8  libtracks.so +0x8f3a8
+  #14 fp 0x7977ec5394  libtracks.so +0x8f394
+  #15 fp 0x7977f030d0  libtracks.so +0xcd0d0
+  #16 fp 0x7977f16bd0  libtracks.so +0xe0bd0 (tracks_make_base_point_definition +0x9c)
+  #17 fp 0x7977f6799c  libtracks.so +0x13199c
+  #18 fp 0x7977f66f30  libtracks.so +0x130f30 (_ZN9Animation14ParsePointDataERN8TracksAD21BeatmapAssociatedDataERKN9rapidjson12GenericValueINS3_4UTF8IcEENS3_19MemoryPoolAllocatorINS3_12CrtAllocatorEEEEENSt6__ndk117basic_string_viewIcNSD_11char_traitsIcEEEEN6Tracks3ffi17WrapBaseValueTypeE +0x2e4)
+  #19 fp 0x7923ca9058  libnoodleextensions.so +0x1b4058 (_ZN19AnimationObjectDataC2ERN8TracksAD21BeatmapAssociatedDataERKN9rapidjson12GenericValueINS3_4UTF8IcEENS3_19MemoryPoolAllocatorINS3_12CrtAllocatorEEEEEb +0x584)
+  #20 fp 0x7923cb2130  libnoodleextensions.so +0x1bd130 (_Z17LoadNoodleObjectsPN14CustomJSONData17CustomBeatmapDataE +0x6f8)
+  #21 fp 0x7923cb18a0  libnoodleextensions.so +0x1bc8a0 (_ZN60Hook_BeatmapDataTransformHelper_CreateTransformedBeatmapData60hook_BeatmapDataTransformHelper_CreateTransformedBeatmapDataEPN15GlobalNamespace20IReadonlyBeatmapDataEPNS0_12BeatmapLevelEPNS0_17GameplayModifiersEbNS0_30EnvironmentEffectsFilterPresetEPNS0_36EnvironmentIntensityReductionOptionsE5ByRefIN9BeatSaber8Settings8SettingsEE +0x6c)
+  #22 fp 0x7923cb1404  libnoodleextensions.so +0x1bc404
+  #23 fp 0x7accb76d54  libil2cpp.so +0x3b3ad54
+last Vivify log lines (oldest first):
+  Vivify visual check:   'NoteArrow' enabled=false active=true layer=8 material='NoteArrowHD' shader='Custom/GlowingInstancedHD' supported=true queue=2002 block: _Cutout=0.20 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'NoteArrowGlow' enabled=false active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.78,0.08,0.08,0.80)
+  Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.78,0.08,0.08,0.80)
+  Vivify visual check: 0 light(s) on, 0 with shadows; ambient mode=3 intensity=1.00 sun='<none>'
+  Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check: mirror 'TrackMirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'TrackMirror' enabled=true active=true layer=4 material='GridFakeMirror' shader='Custom/SimpleLit' supported=true queue=1970 block: _Cutout=0.00 _Co
+  Vivify visual check: mirror 'Mirror' isEnabled=false scale=(0.00,0.00,0.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceReflectionProbeBlurry' shader='Custom/SimpleLit' supported=true queue=2007 block: _Cutout
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3819ff37
+  Vivify visual check at 5s: 158 active renderer(s), 0 with no runnable shader; most drawn: Custom/Parametric3SliceSprite x50, Custom/TransparentNeonLight x30, Custom/CustomParticles x24, Custom/OpaqueNeonLight x18, Custom/SimpleLit x11, nas
+  Vivify grab texture '_GrabTextureWater' at 5s: nothing bound
+  Vivify visual check: main camera cullingMask=0x3819ff37 depthTextureMode=1 clearFlags=2
+  Vivify visual check at 30s: 4 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check: mirror 'TrackMirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'TrackMirror' enabled=true active=true layer=4 material='GridFakeMirror' shader='Custom/SimpleLit' supported=true queue=1970 block: _Cutout=0.00 _Co
+  Vivify visual check: mirror 'Mirror' isEnabled=false scale=(0.00,0.00,0.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceReflectionProbeBlurry' shader='Custom/SimpleLit' supported=true queue=2007 block: _Cutout
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3819ff37
+  Vivify visual check at 30s: 173 active renderer(s), 0 with no runnable shader; most drawn: Custom/Parametric3SliceSprite x50, Custom/TransparentNeonLight x30, Custom/CustomParticles x29, Custom/OpaqueNeonLight x18, Custom/SimpleLit x11, Cu
+  Vivify grab texture '_GrabTextureWater' at 30s: nothing bound
+  Vivify Blit check: effect(s) 'nasafrasa/PostProcessing/FMS_Cat/Glitch' -- 3+ colour(s) among 16 blocks going in, 3+ coming out (first rgb=(0,0,0)); screen 1680x1760 slices=2; _ScreenParams before the effects=(1680,1760)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.15,1.69,-0.15) fwd=(-0.06,0.06,1.00)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera: scene depth texture enabled for this map
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify level end: level ended (quit or finished)
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/563dd (_________ - Yaomin)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/563dd (_________ - Yaomin)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/563dd (_________ - Yaomin)/bundleAndroid2021.vivify' -> not needed
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/5617b (oo oo wish i wish i knew knew knew knew - kjxz Chesebuger25)' isCustom=true hasDetails=true
+=== end ===
+
