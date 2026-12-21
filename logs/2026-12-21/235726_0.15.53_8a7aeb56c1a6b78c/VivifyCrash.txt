@@ -1,0 +1,62 @@
+=== Vivify 0.15.53 native crash at 1797870907 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27de00007575
+thread 30117 'UnityMain'
+pc 0x78c032c9d8  lr 0x78c032c9a8  sp 0x77922420e0  fp 0x7792242180
+backtrace:
+  #00 pc 0x78c032c9d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x78c032c9a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7736548c64  libmetacore.so +0xcdc64
+  #03 fp 0x779350155c  libsl2.so +0x4fb55c
+  #04 fp 0x7793500e74  libsl2.so +0x4fae74
+  #05 fp 0x7793500d48  libsl2.so +0x4fad48
+  #06 fp 0x7793500ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x756298fcd4  libhitscorevisualizer.so +0x182cd4
+  #08 fp 0x7725c46fe0  libil2cpp.so +0x26b2fe0
+  #09 fp 0x756609cdc8  libbl.so +0x699dc8 (_ZN14ReplayRecorder24Hook_ProcessNewSwingData24hook_ProcessNewSwingDataEPN15GlobalNamespace23SaberSwingRatingCounterENS1_24BladeMovementDataElementES4_b +0x7c)
+  #10 fp 0x75660b0788  libbl.so +0x6ad788
+  #11 fp 0x755e2ebfec  libnoodleextensions.so +0x295fec (_ZN43Hook_SaberSwingRatingCounter_ProcessNewData43hook_SaberSwingRatingCounter_ProcessNewDataEPN15GlobalNamespace23SaberSwingRatingCounterENS0_24BladeMovementDataElementES3_b +0x214)
+  #12 fp 0x755e2eb9a8  libnoodleextensions.so +0x2959a8
+  #13 fp 0x7725c458dc  libil2cpp.so +0x26b18dc
+last Vivify log lines (oldest first):
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=2
+  Vivify sync: registered 'ToShowYouThePowerOfFlexTape(Clone)' with 0 video / 1 animator / 0 particle component(s), startTime=3.5090938
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=2
+  Vivify sync: registered 'ToShowYouThePowerOfFlexTape(Clone)' with 0 video / 1 animator / 0 particle component(s), startTime=4.007507
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=2
+  Vivify sync: registered 'ToShowYouThePowerOfFlexTape(Clone)' with 0 video / 1 animator / 0 particle component(s), startTime=4.507995
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=2
+  Vivify visual check at 5s: 23 live note(s), 23 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check: a live note has 6 renderer(s) (map prefab):
+  Vivify visual check:   'NoteCube' enabled=false active=true layer=8 material='NoteLW' shader='Custom/NoteLW' supported=true queue=2004 block: _Cutout=0.00 _Color=(1.00,1.00,0.00,1.00)
+  Vivify visual check:   'NoteArrow' enabled=false active=true layer=8 material='NoteArrowLW' shader='Custom/GlowingInstancedLW' supported=true queue=2002 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'NoteArrowGlow' enabled=false active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(1.00,1.00,0.00,1.00)
+  Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(1.00,1.00,0.00,1.00)
+  Vivify visual check:   'Base' enabled=true active=false layer=8 material='CustomNoteBase' shader='Vivify/CustomObjects/CustomNote' supported=true queue=2000 block: _Cutout=0.00 _Color=(1.00,1.00,0.00,1.00)
+  Vivify visual check:   'default' enabled=true active=true layer=8 material='Props' shader='Hidden/Locked/.poiyomi/Poiyomi Toon/636695efa886f6c42be5222ec0449de8' supported=true queue=2000 block: _Cutout=0.00 _Color=(1.00,1.00,0.00,1.00)
+  Vivify visual check: 1 light(s) on, 1 with shadows: 'Directional Light' type=1 intensity=1.00 shadows=1; ambient mode=3 intensity=1.00 sun='Directional Light'
+  Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check at 5s: 148 active renderer(s), 0 with no runnable shader; most drawn: Hidden/Locked/.poiyomi/Poiyomi Toon/636695efa886f6c42be5222ec0449de8 x90, Custom/CustomParticles x13, Custom/GlowUnlit x8, Custom/ObstacleCoreLW x5, 
+  Vivify grab texture '_GrabTexture1' at 5s: nothing bound
+  Vivify grab texture '_SceneColor' at 5s: nothing bound
+  Vivify visual check: main camera cullingMask=0x3819ff37 depthTextureMode=1 clearFlags=2
+  Vivify sync: registered 'ToShowYouThePowerOfFlexTape(Clone)' with 0 video / 1 animator / 0 particle component(s), startTime=5.004577
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=2
+  Vivify sync: registered 'ToShowYouThePowerOfFlexTape(Clone)' with 0 video / 1 animator / 0 particle component(s), startTime=5.509826
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=2
+  Vivify sync: registered 'ToShowYouThePowerOfFlexTape(Clone)' with 0 video / 1 animator / 0 particle component(s), startTime=6.0036006
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=2
+  Vivify sync: registered 'ToShowYouThePowerOfFlexTape(Clone)' with 0 video / 1 animator / 0 particle component(s), startTime=6.5033565
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=2
+  Vivify frame took 59.7ms, over the 50ms budget
+  Vivify sync: registered 'ToShowYouThePowerOfFlexTape(Clone)' with 0 video / 1 animator / 0 particle component(s), startTime=15.003112
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=2
+  Vivify sync: registered 'ToShowYouThePowerOfFlexTape(Clone)' with 0 video / 1 animator / 0 particle component(s), startTime=15.510802
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=2
+  Vivify sync: registered 'ToShowYouThePowerOfFlexTape(Clone)' with 0 video / 1 animator / 0 particle component(s), startTime=17.502869
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=2
+  Vivify sync: registered 'ToShowYouThePowerOfFlexTape(Clone)' with 0 video / 1 animator / 0 particle component(s), startTime=18.003967
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=2 hideOriginal=true hiddenOriginals=2
+  Vivify: Reduce Debris player option = false (custom debris enabled)
+  Vivify multiplayer check: inMultiplayerGameplay=false multiplayerModLoaded=false
+=== end ===
+
