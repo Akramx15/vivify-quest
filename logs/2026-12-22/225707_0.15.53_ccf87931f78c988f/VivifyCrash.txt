@@ -1,0 +1,63 @@
+=== Vivify 0.15.53 native crash at 1797980215 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27c400005237
+thread 21089 'UnityMain'
+pc 0x7ed8ee19d8  lr 0x7ed8ee19a8  sp 0x7d67bf8680  fp 0x7d67bf8720
+backtrace:
+  #00 pc 0x7ed8ee19d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x7ed8ee19a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7d79148c64  libmetacore.so +0xcdc64
+  #03 fp 0x7dd5d2155c  libsl2.so +0x4fb55c
+  #04 fp 0x7dd5d20e74  libsl2.so +0x4fae74
+  #05 fp 0x7dd5d20d48  libsl2.so +0x4fad48
+  #06 fp 0x7dd5d20ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x7ba258f12c  libhitscorevisualizer.so +0x18312c
+  #08 fp 0x7d64cdf174  libil2cpp.so +0x26b3174
+  #09 fp 0x7d647e678c  libil2cpp.so +0x21ba78c
+  #10 fp 0x7b87c2513c  libreplay.so +0x2aa13c
+  #11 fp 0x7d81bed040  libbsml.so +0x3d8040 (_ZN4BSML19MainThreadScheduler6UpdateEv +0x1104)
+  #12 fp 0x7d81b0fe08  libbsml.so +0x2fae08
+  #13 fp 0x7d647e6840  libil2cpp.so +0x21ba840
+  #14 fp 0x7d647e678c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 4 file part(s), 48 KB (logs/2026-12-22/225017_0.15.53_2c638d3bffc59e50 e351470; stored 4, deduplicated 0; 116093191 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.60,0.14) fwd=(-0.10,-0.10,0.99)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera cullingMask is now 0x3d3aff37
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.64,0.06) fwd=(-0.34,0.15,0.93)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera cullingMask is now 0x3d3aff37
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.04,1.64,0.03) fwd=(-0.10,0.17,0.98)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera cullingMask is now 0x3d3aff37
+  Vivify: the game uses STEREO_MULTIVIEW_ON (61 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3f829 (Extratongue - Cratornugget)' isCustom=true hasDetails=true
+  Vivify replay recorder: not recording this level (BeatLeader is installed and records its own (Record With BeatLeader is off))
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.01,1.60,0.01) fwd=(0.11,-0.07,0.99)
+  Vivify main camera cullingMask is now 0x3d3bfd37
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.04,1.65,-0.06) fwd=(0.18,0.43,0.88)
+  Vivify main camera cullingMask is now 0x3d3aff37
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/86565b47e14ca73da628eaee6c2a5f0b2e0f4f48' isCustom=true hasDetails=true
+  Vivify replay recorder: not recording this level (BeatLeader is installed and records its own (Record With BeatLeader is off))
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.04,1.61,0.00) fwd=(0.56,0.20,0.80)
+  Vivify main camera cullingMask is now 0x3d3bfd37
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.00,1.64,-0.01) fwd=(-0.10,0.39,0.92)
+  Vivify main camera cullingMask is now 0x3d3aff37
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3fbf8 (Lovers Rock - octavia)' isCustom=true hasDetails=true
+  Vivify replay recorder: not recording this level (BeatLeader is installed and records its own (Record With BeatLeader is off))
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.04,1.59,0.03) fwd=(0.31,0.02,0.95)
+  Vivify main camera cullingMask is now 0x3d3bfd37
+  Vivify replay recorder: not recording this level (BeatLeader is installed and records its own (Record With BeatLeader is off))
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.02,1.61,0.00) fwd=(-0.02,0.11,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.01,1.62,-0.01) fwd=(-0.00,0.00,1.00)
+  Vivify main camera cullingMask is now 0x3d3aff37
+  Vivify replay recorder: not recording this level (a replay is being watched or rendered)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.03,1.60,-0.06) fwd=(-0.11,0.19,0.98)
+  Vivify main camera cullingMask is now 0x3d3bfd37
+  Vivify main camera cullingMask is now 0x7f7bfdf7
+=== end ===
+
