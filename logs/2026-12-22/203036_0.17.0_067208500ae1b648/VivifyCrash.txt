@@ -1,0 +1,114 @@
+=== Vivify 0.17.0 native crash at 1797896778 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27d7000056be
+thread 22241 'UnityMain'
+pc 0x6fcf71e9d8  lr 0x6fcf71e9a8  sp 0x6e77c464b0  fp 0x6e77c46550
+backtrace:
+  #00 pc 0x6fcf71e9d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x6fcf71e9a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x6e64eefc64  libmetacore.so +0xcdc64
+  #03 fp 0x6e5bdaa114  libil2cpp.so +0x2226114 (_ZSt14get_unexpectedv +0x0)
+  #04 fp 0x6e5bdaa264  libil2cpp.so +0x2226264
+  #05 fp 0x6ebbfd1d48  libsl2.so +0x4fad48
+  #06 fp 0x6ebbfd1ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x6cb4a27b9c  libVivify.so +0x424b9c
+  #08 fp 0x6e5bd3e840  libil2cpp.so +0x21ba840
+  #09 fp 0x6e5bd3e78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)/NormalStandard.dat' at condition 794
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)/bundleWindows2021.vivify'
+  Vivify bulk convert: cached '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasafrasa_/43a25__Lifelike_-_nasafrasa__4dacf636ac1941be.vivify' predates this converter, redoing it
+  Vivify bulk convert: discarded cached '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasafrasa_/43a25__Lifelike_-_nasafrasa__4dacf636ac1941be.vivify' to reconvert
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)/bundleWindows2021.vivify' ok (SHA-256 80f7f6d01295dbf7, 26 ms)
+  Vivify shader translation left some variants on DirectX -- Bytesized/Grass: hull/domain tessellation stages remain DirectX; linked vertex/fragment/geometry programs are partial coverage
+  Vivify shader conversion: 16 of 16 shader(s) linked for multiview GLES, 78 keyword variant(s) linked and 0 left on DirectX (one of their stages did not translate), 166 variant(s) given their single-pass stereo twin's per-eye code, 0 stereo
+  Vivify conversion marked 13 of 13 block-compressed texture(s) readable (13 keep their pixels in a companion stream). A texture that is not readable loses its pixels at load, and decoding it then produces solid black.
+  Vivify bulk convert: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)/bundleWindows2021.vivify' -> '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasa
+  Vivify bulk convert: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)/bundleWindows2019.vivify' already cached at '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBun
+  Vivify bulk convert finished: scanned=70 converted=1 alreadyDone=1 failed=0
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=63
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4a (3 BIG SHOTS FROM [KITCHEN GUN] - Droobix)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=false prepareShaders=false geometryEffects=fal
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4a (3 BIG SHOTS FROM [KITCHEN GUN] - Droobix)' androidBundle=yes, Windows bundle chosen for this map android2021=223024126 pcBundle='/sdc
+  Vivify: play button blocked by Vivify ("Converting PC assets...")
+  Vivify converting PC asset bundle on device: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4a (3 BIG SHOTS FROM [KITCHEN GUN] - Droobix)/bundleAndroid2021.vivify' -> '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vi
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/5692e (Fairytale of New York - )' isCustom=true hasDetails=true
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/56932 (Baby Flower - eurnkung)' isCustom=true hasDetails=true
+  Vivify shader conversion: 0 of 19 shader(s) linked for multiview GLES, 0 keyword variant(s) linked and 0 left on DirectX (one of their stages did not translate), 0 variant(s) given their single-pass stereo twin's per-eye code, 0 stereo var
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/7077 (SNUFF - SLIPKNOT)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/1434b (ASGORE - skitty_catt)' isCustom=true hasDetails=true
+  Vivify source bundle shaders: unity=2021.3.16f1 serializedFiles=1 shaders=19 runnableOnQuest=19 platforms=[OpenGL ES 3.x(9), Vulkan(18)] programs=552 glslSource=148 binary=404 shadersWithTessellation=0 programTypes=[unknown, GLES 3.0, SPIR
+  Vivify bundle conversion succeeded: already targets Android and has no DirectX shaders to translate
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3bbb0 (Paradigm - Elecast)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3c853 (Worlds Smallest Violin - Noveliniel)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/200bd (We Dont Talk About Bruno - Alice)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3bbb0 (Paradigm - Elecast)' isCustom=true hasDetails=true
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.07,1.54,0.04) fwd=(0.01,-0.72,0.69)
+=== end ===
+
+=== Vivify 0.17.0 native crash at 1797971431 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x7ded679708
+thread 7682 'UnityMain'
+pc 0x7e64d426fc  lr 0x7b9777899c  sp 0x7d0e341b20  fp 0x7d0e341ee0
+backtrace:
+  #00 pc 0x7e64d426fc  libc.so +0xc76fc
+  #01 lr 0x7b9777899c  libtracks.so +0x15799c
+  #02 fp 0x7b9776c7ac  libtracks.so +0x14b7ac (_Z43InstallBeatmapObjectCallbackControllerHooksv +0x140)
+  #03 fp 0x7b97776514  libtracks.so +0x155514 (late_load +0x134)
+  #04 fp 0x7d601cfb9c  libsl2.so +0x543b9c
+  #05 fp 0x7d038f4fb4  libunity.so +0xab1fb4
+  #06 fp 0x7e7890c6c3
+  #07 fp 0x7d0e342f40
+last Vivify log lines (oldest first):
+  Vivify crash report:   Vivify bulk convert: cached '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasafrasa_/43a25__Lifelike_-_nasafrasa__4dacf636ac1941be.vivify' predates this converter, redoing it
+  Vivify crash report:   Vivify bulk convert: discarded cached '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasafrasa_/43a25__Lifelike_-_nasafrasa__4dacf636ac1941be.vivify' to reconvert
+  Vivify crash report:   Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)/bundleWindows2021.vivify' ok (SHA-256 80f7f6d01295dbf7, 26 ms)
+  Vivify crash report:   Vivify shader translation left some variants on DirectX -- Bytesized/Grass: hull/domain tessellation stages remain DirectX; linked vertex/fragment/geometry programs are partial coverage
+  Vivify crash report:   Vivify shader conversion: 16 of 16 shader(s) linked for multiview GLES, 78 keyword variant(s) linked and 0 left on DirectX (one of their stages did not translate), 166 variant(s) given their single-pass stereo twin's
+  Vivify crash report:   Vivify conversion marked 13 of 13 block-compressed texture(s) readable (13 keep their pixels in a companion stream). A texture that is not readable loses its pixels at load, and decoding it then produces solid black.
+  Vivify crash report:   Vivify bulk convert: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)/bundleWindows2021.vivify' -> '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles
+  Vivify crash report:   Vivify bulk convert: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)/bundleWindows2019.vivify' already cached at '/sdcard/ModData/com.beatgames.beatsaber/M
+  Vivify crash report:   Vivify bulk convert finished: scanned=70 converted=1 alreadyDone=1 failed=0
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=63
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4a (3 BIG SHOTS FROM [KITCHEN GUN] - Droobix)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify score submission: enabled for this Vivify map
+  Vivify crash report:   Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=false prepareShaders=fa
+  Vivify crash report:   Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4a (3 BIG SHOTS FROM [KITCHEN GUN] - Droobix)' androidBundle=yes, Windows bundle chosen for this map android2021=2
+  Vivify crash report:   Vivify: play button blocked by Vivify ("Converting PC assets...")
+  Vivify crash report:   Vivify converting PC asset bundle on device: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a4a (3 BIG SHOTS FROM [KITCHEN GUN] - Droobix)/bundleAndroid2021.vivify' -> '/sdcard/ModData/com.beat
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/5692e (Fairytale of New York - )' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify: play button is enabled (no mod is blocking it)
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/56932 (Baby Flower - eurnkung)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify shader conversion: 0 of 19 shader(s) linked for multiview GLES, 0 keyword variant(s) linked and 0 left on DirectX (one of their stages did not translate), 0 variant(s) given their single-pass stereo twin's per
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/7077 (SNUFF - SLIPKNOT)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/1434b (ASGORE - skitty_catt)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify source bundle shaders: unity=2021.3.16f1 serializedFiles=1 shaders=19 runnableOnQuest=19 platforms=[OpenGL ES 3.x(9), Vulkan(18)] programs=552 glslSource=148 binary=404 shadersWithTessellation=0 programTypes=[
+  Vivify crash report:   Vivify bundle conversion succeeded: already targets Android and has no DirectX shaders to translate
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3bbb0 (Paradigm - Elecast)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3c853 (Worlds Smallest Violin - Noveliniel)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/200bd (We Dont Talk About Bruno - Alice)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3bbb0 (Paradigm - Elecast)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify crash report:   Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.07,1.54,0.04) fwd=(0.01,-0.72,0.69)
+  Vivify crash report: === end ===
+  Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+=== end ===
+
