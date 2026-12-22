@@ -1,0 +1,61 @@
+=== Vivify 0.17.0 native crash at 1797949208 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27d2000044a2
+thread 17599 'UnityMain'
+pc 0x7e241089d8  lr 0x7e241089a8  sp 0x7cb7b3e100  fp 0x7cb7b3e1a0
+backtrace:
+  #00 pc 0x7e241089d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x7e241089a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7cb7ce2c64  libmetacore.so +0xcdc64
+  #03 fp 0x7d1e37055c  libsl2.so +0x4fb55c
+  #04 fp 0x7d1e36fe74  libsl2.so +0x4fae74
+  #05 fp 0x7d1e36fd48  libsl2.so +0x4fad48
+  #06 fp 0x7d1e36fce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x7cb5df9948  libseasonalthemes.so +0x171948
+  #08 fp 0x7c99126234  libil2cpp.so +0x2285234
+  #09 fp 0x7c9905b78c  libil2cpp.so +0x21ba78c
+  #10 fp 0x7c9a9f4958  libil2cpp.so +0x3b53958
+  #11 fp 0x7c9913bdf0  libil2cpp.so +0x229adf0
+  #12 fp 0x7c9905b78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify grab texture '_GrabTexture1' at 30s: nothing bound
+  Vivify grab texture '_GrabTextureWater' at 30s: nothing bound
+  Vivify custom event: type='InstantiatePrefab' time=72.47525 songTime=72.48566
+  Vivify InstantiatePrefab: asset='assets/prefabs/astrophage.prefab' id='prefab_astrophage_1' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='prefab_astrophage_1' asset='assets/prefabs/astrophage.prefab' tracks=1 animators=0 offscreenCulled=0
+  Vivify custom event: type='InstantiatePrefab' time=72.47525 songTime=72.48566
+  Vivify InstantiatePrefab: asset='assets/prefabs/far astrophage.prefab' id='prefab_far astrophage_1' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='prefab_far astrophage_1' asset='assets/prefabs/far astrophage.prefab' tracks=1 animators=0 offscreenCulled=0
+  Vivify custom event: type='InstantiatePrefab' time=72.47525 songTime=72.48566
+  Vivify InstantiatePrefab: asset='assets/prefabs/astrophage backlight.prefab' id='prefab_astrophage backlight_1' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='prefab_astrophage backlight_1' asset='assets/prefabs/astrophage backlight.prefab' tracks=1 animators=0 offscreenCulled=0
+  Vivify custom event: type='DestroyObject' time=72.47525 songTime=72.48566
+  Vivify DestroyObject: destroying live prefab id='prefab_planet_1'
+  Vivify visual check at 90s: 0 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify grab texture '_GrabTexture' at 90s: nothing bound
+  Vivify grab texture '_GrabTexture1' at 90s: nothing bound
+  Vivify grab texture '_GrabTextureWater' at 90s: nothing bound
+  Vivify custom event: type='InstantiatePrefab' time=135.38614 songTime=135.39648
+  Vivify InstantiatePrefab: asset='assets/prefabs/planet.prefab' id='prefab_planet_2' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='prefab_planet_2' asset='assets/prefabs/planet.prefab' tracks=1 animators=0 offscreenCulled=0
+  Vivify custom event: type='DestroyObject' time=135.44554 songTime=135.45123
+  Vivify DestroyObject: destroying live prefab id='prefab_astrophage_1'
+  Vivify custom event: type='DestroyObject' time=135.44554 songTime=135.45123
+  Vivify DestroyObject: destroying live prefab id='prefab_far astrophage_1'
+  Vivify custom event: type='DestroyObject' time=135.44554 songTime=135.45123
+  Vivify DestroyObject: destroying live prefab id='prefab_astrophage backlight_1'
+  Vivify replay recorder: BeatLeader saved this play (327235-A Moment-Hard-Standard-447CB94F34222D2399BCAFD1F43F807AB94E07BF-1797949003.bsor); Vivify's copy is not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.22,1.72,0.12) fwd=(-0.07,0.34,0.94)
+  Vivify main camera cullingMask is now 0x3d3aff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify level end: level ended (quit or finished)
+  Vivify ResetRuntime: livePrefabs=2 preloaded=9 synced=0 secondaryCameras=0 declaredTextures=0 assets=8
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+=== end ===
+
