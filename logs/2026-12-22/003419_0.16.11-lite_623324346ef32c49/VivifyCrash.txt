@@ -1,0 +1,117 @@
+=== Vivify 0.16.11 native crash at 1797899630 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x281e000008d7
+thread 2404 'UnityMain'
+pc 0x7e97f469d8  lr 0x7e97f469a8  sp 0x7d72485c20  fp 0x7d72485cc0
+backtrace:
+  #00 pc 0x7e97f469d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x7e97f469a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7d72559c64  libmetacore.so +0xcdc64
+  #03 fp 0x7d837b955c  libsl2.so +0x4fb55c
+  #04 fp 0x7d837b8e74  libsl2.so +0x4fae74
+  #05 fp 0x7d837b8d48  libsl2.so +0x4fad48
+  #06 fp 0x7d837b8ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x7b47e2babc  libbl.so +0x82babc
+  #08 fp 0x7b47e43844  libbl.so +0x843844
+  #09 fp 0x7d27037040  libbsml.so +0x3d8040 (_ZN4BSML19MainThreadScheduler6UpdateEv +0x1104)
+  #10 fp 0x7d26f59e08  libbsml.so +0x2fae08
+  #11 fp 0x7d0889b840  libil2cpp.so +0x21ba840
+  #12 fp 0x7d0889b78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.06,1.51,-0.09) fwd=(0.04,-0.06,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.47,-0.05) fwd=(0.23,-0.44,0.87)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.07,1.49,-0.05) fwd=(0.19,-0.16,0.97)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.05,1.51,-0.04) fwd=(0.07,-0.05,1.00)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.23,1.49,-0.10) fwd=(0.11,-0.22,0.97)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.00,1.53,-0.03) fwd=(0.21,0.10,0.97)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.08,1.50,-0.08) fwd=(0.13,-0.19,0.97)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.03,1.51,-0.08) fwd=(0.06,-0.09,0.99)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.01,1.51,-0.07) fwd=(0.03,-0.07,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.01,1.54,-0.01) fwd=(0.06,-0.01,1.00)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.00,1.40,-0.06) fwd=(0.11,0.15,0.98)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.09,1.42,-0.01) fwd=(0.36,-0.70,0.61)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.10,1.49,-0.07) fwd=(0.11,-0.29,0.95)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.08,1.52,-0.04) fwd=(0.25,-0.02,0.97)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.08,1.49,-0.09) fwd=(0.19,-0.27,0.94)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.11,1.40,-0.06) fwd=(0.06,-0.75,0.66)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.14,1.48,-0.02) fwd=(-0.04,-0.18,0.98)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.03,1.49,0.01) fwd=(0.15,-0.23,0.96)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.06,1.48,-0.05) fwd=(0.11,-0.35,0.93)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.19,1.42,0.03) fwd=(0.21,-0.61,0.76)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.07,1.50,-0.12) fwd=(0.03,-0.24,0.97)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.05,1.52,0.09) fwd=(0.08,-0.06,0.99)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.12,1.55,-0.00) fwd=(0.34,-0.12,0.93)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.03,1.16,-0.37) fwd=(-0.04,-0.14,0.99)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.13,1.49,-0.09) fwd=(0.07,-0.29,0.95)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.04,1.52,-0.03) fwd=(0.10,-0.04,0.99)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.23,1.50,-0.06) fwd=(0.15,-0.18,0.97)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.03,1.24,-0.47) fwd=(-0.15,0.64,0.75)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4db7c (FALL FROM THE SKY - Wind)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3fb9b ({ eXLIPXe } - Uadyet)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/61f5 (All the good girls go to hell - TheRealZeroz)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/2e3a2 (BPM = BPM  1 - wangyufy & seasonmouse)' isCustom=true hasDetails=true
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.08,1.48,-0.12) fwd=(0.14,-0.31,0.94)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.45,1.54,-0.15) fwd=(-0.92,0.31,0.24)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/2e3a2 (BPM = BPM  1 - wangyufy & seasonmouse)' isCustom=true hasDetails=true
+=== end ===
+
+=== Vivify 0.16.11 native crash at 1797899649 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x7e174e0140
+thread 15271 'UnityMain'
+pc 0x7e97f3f6fc  lr 0x7bb371ec10  sp 0x7d1390ba10  fp 0x7d1390bdd0
+backtrace:
+  #00 pc 0x7e97f3f6fc  libc.so +0xc76fc
+  #01 lr 0x7bb371ec10  libBSNightcoreQuest.so +0x11bc10
+  #02 fp 0x7bb371f014  libBSNightcoreQuest.so +0x11c014
+  #03 fp 0x7bb371b338  libBSNightcoreQuest.so +0x118338
+  #04 fp 0x7bb36c04f4  libBSNightcoreQuest.so +0xbd4f4 (late_load +0x21c)
+  #05 fp 0x7d84343b9c  libsl2.so +0x543b9c
+  #06 fp 0x7d1bf0efb4  libunity.so +0xab1fb4
+  #07 fp 0x7e93e216c3
+last Vivify log lines (oldest first):
+  Vivify crash report:   Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.07,1.49,-0.05) fwd=(0.19,-0.16,0.97)
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.05,1.51,-0.04) fwd=(0.07,-0.05,1.00)
+  Vivify crash report:   Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.23,1.49,-0.10) fwd=(0.11,-0.22,0.97)
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.00,1.53,-0.03) fwd=(0.21,0.10,0.97)
+  Vivify crash report:   Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.08,1.50,-0.08) fwd=(0.13,-0.19,0.97)
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.03,1.51,-0.08) fwd=(0.06,-0.09,0.99)
+  Vivify crash report:   Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.01,1.51,-0.07) fwd=(0.03,-0.07,1.00)
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.01,1.54,-0.01) fwd=(0.06,-0.01,1.00)
+  Vivify crash report:   Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.00,1.40,-0.06) fwd=(0.11,0.15,0.98)
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.09,1.42,-0.01) fwd=(0.36,-0.70,0.61)
+  Vivify crash report:   Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.10,1.49,-0.07) fwd=(0.11,-0.29,0.95)
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.08,1.52,-0.04) fwd=(0.25,-0.02,0.97)
+  Vivify crash report:   Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.08,1.49,-0.09) fwd=(0.19,-0.27,0.94)
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.11,1.40,-0.06) fwd=(0.06,-0.75,0.66)
+  Vivify crash report:   Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.14,1.48,-0.02) fwd=(-0.04,-0.18,0.98)
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.03,1.49,0.01) fwd=(0.15,-0.23,0.96)
+  Vivify crash report:   Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.06,1.48,-0.05) fwd=(0.11,-0.35,0.93)
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.19,1.42,0.03) fwd=(0.21,-0.61,0.76)
+  Vivify crash report:   Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.07,1.50,-0.12) fwd=(0.03,-0.24,0.97)
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.05,1.52,0.09) fwd=(0.08,-0.06,0.99)
+  Vivify crash report:   Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.12,1.55,-0.00) fwd=(0.34,-0.12,0.93)
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.03,1.16,-0.37) fwd=(-0.04,-0.14,0.99)
+  Vivify crash report:   Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.13,1.49,-0.09) fwd=(0.07,-0.29,0.95)
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.04,1.52,-0.03) fwd=(0.10,-0.04,0.99)
+  Vivify crash report:   Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.23,1.50,-0.06) fwd=(0.15,-0.18,0.97)
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.03,1.24,-0.47) fwd=(-0.15,0.64,0.75)
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4db7c (FALL FROM THE SKY - Wind)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3fb9b ({ eXLIPXe } - Uadyet)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/61f5 (All the good girls go to hell - TheRealZeroz)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/2e3a2 (BPM = BPM  1 - wangyufy & seasonmouse)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.08,1.48,-0.12) fwd=(0.14,-0.31,0.94)
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.45,1.54,-0.15) fwd=(-0.92,0.31,0.24)
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/2e3a2 (BPM = BPM  1 - wangyufy & seasonmouse)' isCustom=true hasDetails=true
+  Vivify crash report: === end ===
+  Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+=== end ===
+
