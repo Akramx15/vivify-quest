@@ -89,6 +89,16 @@ bool SplitMain(std::string const& text, std::string& header, std::string& body) 
   return false;
 }
 
+// The matching '}' of the '{' at open, or npos.
+size_t BlockEnd(std::string const& text, size_t open) {
+  int depth = 0;
+  for (size_t i = open; i < text.size(); i++) {
+    if (text[i] == '{') depth++;
+    else if (text[i] == '}' && --depth == 0) return i;
+  }
+  return std::string::npos;
+}
+
 // Removes every "if (VIVIFY_EYE_COPY != 0) { ... }" block (the converter's
 // per-eye copy for a geometry stage under multiview; a vertex stage has no
 // gl_Layer).
@@ -430,83 +440,212 @@ bool Mentions(std::string const& text, std::string const& word) {
 
 // Unrolls canonical constant-bounded integer for-loops, innermost first:
 //   for (int i = A; i < B; i++) { ... }   (also <=, ++i, i += 1)
-// A loop whose body writes the counter, or leaves early (break/continue),
-// is not unrolled; nor is one over maxTrip iterations, or past maxTotal in
-// all. The caller refuses whatever loop is left.
-bool UnrollConstantLoops(std::string& body, V4Options const& options, std::string& why) {
+// A loop whose body writes the counter or leaves early (break/continue), one
+// over maxTrip iterations, and those past maxTotal in all stay loops, which
+// GuardLoops then handles.
+void UnrollConstantLoops(std::string& body, V4Options const& options) {
   static std::regex const loop(
-      R"(for\s*\(\s*int\s+([A-Za-z_]\w*)\s*=\s*(\d+)\s*;\s*\1\s*(<=|<)\s*(\d+)\s*;\s*(?:\1\s*\+\+|\+\+\s*\1|\1\s*\+=\s*1)\s*\)\s*\{)");
+      R"(for\s*\(\s*int\s+([A-Za-z_]\w*)\s*=\s*(\d{1,9})\s*;\s*\1\s*(<=|<)\s*(\d{1,9})\s*;\s*(?:\1\s*\+\+|\+\+\s*\1|\1\s*\+=\s*1)\s*\)\s*\{)");
   static std::regex const inner(R"(\b(for|while|do)\b)");
   static std::regex const exits(R"(\b(break|continue)\s*;)");
   int total = 0;
+  size_t from = 0;  // loops before this one stay as they are
   for (int guard = 0; guard < 4096; ++guard) {
     // The first canonical loop with no loop inside it.
     bool found = false;
-    size_t start = 0, open = 0, close = 0;
-    std::string var;
-    int trip = 0;
-    for (auto it = std::sregex_iterator(body.begin(), body.end(), loop); it != std::sregex_iterator(); ++it) {
+    for (auto it = std::sregex_iterator(body.begin() + static_cast<std::ptrdiff_t>(from), body.end(), loop);
+         it != std::sregex_iterator(); ++it) {
       auto const& m = *it;
-      size_t const s = static_cast<size_t>(m.position());
-      size_t const o = s + static_cast<size_t>(m.length()) - 1;
-      int depth = 1;
-      size_t c = o + 1;
-      for (; c < body.size() && depth > 0; ++c) {
-        if (body[c] == '{') ++depth;
-        else if (body[c] == '}') --depth;
-      }
-      if (depth != 0) {
-        why = "an unbalanced loop body";
-        return false;
-      }
-      std::string const inside = body.substr(o + 1, c - 1 - (o + 1));
+      size_t const start = from + static_cast<size_t>(m.position());
+      size_t const open = start + static_cast<size_t>(m.length()) - 1;
+      size_t const close = BlockEnd(body, open);
+      if (close == std::string::npos) return;
+      std::string const inside = body.substr(open + 1, close - open - 1);
       if (std::regex_search(inside, inner)) continue;  // an outer loop: its inner one first
-      if (std::regex_search(inside, exits)) {
-        why = "a loop that leaves early (break/continue)";
-        return false;
-      }
+      if (std::regex_search(inside, exits)) continue;
       std::string const name = m[1].str();
       if (std::regex_search(inside, std::regex("\\b" + name + R"(\s*(=[^=]|\+\+|--|[-+*/%&|^]=))")) ||
-          std::regex_search(inside, std::regex(R"((\+\+|--)\s*)" + name + "\\b"))) {
-        why = "a loop whose body changes its counter";
-        return false;
-      }
-      long const from = std::stol(m[2].str());
-      long const to = std::stol(m[4].str());
-      long const n = (m[3].str() == "<=" ? to + 1 : to) - from;
-      trip = n > 0 ? static_cast<int>(std::min<long>(n, 1L << 20)) : 0;
-      if (trip > options.maxLoopTrip) {
-        why = "a loop of " + std::to_string(n) + " iterations, over the limit of " + std::to_string(options.maxLoopTrip);
-        return false;
-      }
-      start = s;
-      open = o;
-      close = c;  // one past the closing brace
-      var = name;
-      found = true;
-      total += trip;
-      if (total > options.maxUnrolledIterations) {
-        why = "loops that unroll to more than " + std::to_string(options.maxUnrolledIterations) + " iterations";
-        return false;
-      }
-      std::string const inner_body = inside;
+          std::regex_search(inside, std::regex(R"((\+\+|--)\s*)" + name + "\\b")))
+        continue;
+      long const first = std::stol(m[2].str());
+      long const last = std::stol(m[4].str()) + (m[3].str() == "<=" ? 1 : 0);
+      long const n = std::max(0L, last - first);
+      if (n > options.maxLoopTrip || total + n > options.maxUnrolledIterations ||
+          body.size() + static_cast<size_t>(n) * inside.size() > (512u << 10))
+        continue;
+      total += static_cast<int>(n);
       std::string expanded;
-      for (int i = 0; i < trip; ++i) {
-        std::string iteration = inner_body;
-        Rename(iteration, var, std::to_string(from + i));
+      for (long i = first; i < last; ++i) {
+        std::string iteration = inside;
+        Rename(iteration, name, std::to_string(i));
         expanded += "{\n" + iteration + "\n}\n";
       }
-      body.replace(start, close - start, expanded);
-      if (body.size() > (512u << 10)) {
-        why = "loops that unroll to more than 512 KiB of source";
-        return false;
-      }
+      body.replace(start, close + 1 - start, expanded);
+      found = true;
       break;
     }
-    if (!found) return true;
-    (void)open;
+    if (!found) return;
   }
-  why = "too many loops";
+}
+
+// The loops left after unrolling, however they are bounded, can run in the
+// vertex stage as they are: the emission record already copes with any
+// number of emissions, and max_vertices already bounds what the mesh holds.
+// This is also the shape every compiled loop has (0.17.0): DXBC only knows
+// "while (true) { ...; if (done) break; ... }", constant bound or not.
+// Each gets an iteration ceiling no real geometry program reaches, so a
+// never-ending loop cannot hang the GPU once per vertex. Refuses (with why)
+// a loop without a braced body, and one with no way out.
+constexpr int kLoopCeiling = 4096;
+bool GuardLoops(std::string& body, int& loops, std::string& why) {
+  static std::regex const keyword(R"(\b(for|while|do)\b)");
+  loops = 0;
+  size_t at = 0;
+  std::smatch m;
+  while (true) {
+    std::string const rest = body.substr(at);
+    if (!std::regex_search(rest, m, keyword)) return true;
+    if (m[1].str() == "do") {
+      why = "a do-while loop";
+      return false;
+    }
+    size_t i = at + static_cast<size_t>(m.position() + m.length());
+    bool const endless = std::regex_search(body.substr(i, 32), std::regex(R"(^\s*\(\s*true\s*\))"));
+    while (i < body.size() && std::isspace(static_cast<unsigned char>(body[i]))) ++i;
+    int depth = 0;
+    if (i < body.size() && body[i] == '(')
+      do {
+        if (body[i] == '(') ++depth;
+        else if (body[i] == ')') --depth;
+        ++i;
+      } while (i < body.size() && depth > 0);
+    while (i < body.size() && std::isspace(static_cast<unsigned char>(body[i]))) ++i;
+    size_t const end = i < body.size() && body[i] == '{' ? BlockEnd(body, i) : std::string::npos;
+    if (end == std::string::npos) {
+      why = "a loop without a braced body";
+      return false;
+    }
+    if (endless && !std::regex_search(body.substr(i, end - i), std::regex(R"(\b(break|return)\s*;)"))) {
+      why = "a loop with no way out";
+      return false;
+    }
+    body.insert(i + 1, "\n    if (++vivify_loops > " + std::to_string(kLoopCeiling) + ") break;");
+    ++loops;
+    at = i + 1;
+  }
+}
+
+// Whether every strip the program can draw is exactly `corners` vertices
+// long: the EmitVertex calls come in groups of that size, each closed by an
+// EndPrimitive (the last may be closed by the end of the program). Between
+// the calls of a group there may be whole braced branches that pick values,
+// but nothing that emits, leaves or loops.
+bool SingleElementStrips(std::string const& body, int corners) {
+  static std::regex const token(R"([{}]|\b(?:EmitVertex|EndPrimitive|return|break|continue|for|while|do|if|else|switch)\b)");
+  int emitted = 0;
+  int depth = 0;         // blocks opened since the group's first vertex
+  bool openEnd = false;  // a whole group whose EndPrimitive has not come yet
+  bool branch = false;   // just after an if/else: its body must be braced
+  for (auto it = std::sregex_iterator(body.begin(), body.end(), token); it != std::sregex_iterator(); ++it) {
+    std::string const t = it->str();
+    bool const isBranch = t == "if" || t == "else" || t == "switch";
+    if (branch && t != "{" && t != "if") return false;
+    branch = isBranch;
+    if (t == "EmitVertex") {
+      if (openEnd || depth != 0) return false;
+      if (++emitted == corners) {
+        emitted = 0;
+        openEnd = true;
+      }
+    } else if (t == "EndPrimitive") {
+      if (emitted != 0) return false;
+      openEnd = false;
+    } else if (emitted != 0) {
+      if (t == "{") ++depth;
+      else if (t == "}") {
+        if (--depth < 0) return false;
+      } else if (!isBranch) {
+        return false;
+      }
+    } else if (openEnd) {
+      // Left open: only the program's end may close it. A block's end may
+      // be a loop's, whose next turn would go on with the same strip.
+      if (t != "return" && static_cast<size_t>(it->position()) != body.rfind('}')) return false;
+      openEnd = false;
+    }
+  }
+  return emitted == 0;
+}
+
+// Which components of a vector `name` the text reads or writes, over every
+// mention: bit i for component i. All four for a mention without a swizzle.
+uint8_t SwizzleMask(std::string const& swizzle) {
+  if (swizzle.empty()) return 0xF;
+  uint8_t mask = 0;
+  for (char c : swizzle) {
+    size_t const at = std::string("xyzwrgbastpq").find(c);
+    if (at == std::string::npos) return 0xF;
+    mask = static_cast<uint8_t>(mask | (1u << (at % 4)));
+  }
+  return mask;
+}
+
+struct StreamUse {
+  int components = 4;
+  uint8_t corners = 0;  // bit c: corner c's value matters
+};
+
+// How much of one vertex input the geometry program can see. A stream that
+// the vertex program only copies into varyings (a statement "vs_X.xy = ...;"
+// each time) matters for the corners at which the geometry program reads
+// those components; one used in any other way, for every corner.
+StreamUse UseOf(std::string const& input, std::string const& vsBody, std::string const& gsBody, int corners,
+                std::vector<Declaration> const& varyings) {
+  uint8_t const all = static_cast<uint8_t>((1u << corners) - 1);
+  StreamUse use;
+  uint8_t read = 0;
+  std::regex const mention("\\b" + input + R"(\b(?:\s*\.\s*([xyzwrgba]+))?)");
+  for (auto it = std::sregex_iterator(vsBody.begin(), vsBody.end(), mention); it != std::sregex_iterator(); ++it) {
+    read = static_cast<uint8_t>(read | SwizzleMask((*it)[1].str()));
+    // The statement around it.
+    size_t const at = static_cast<size_t>(it->position());
+    size_t const before = vsBody.find_last_of(";{}", at);
+    size_t const begin = before == std::string::npos ? 0 : before + 1;
+    std::string const statement = vsBody.substr(begin, vsBody.find(';', at) - begin);
+    static std::regex const copy(R"(^\s*(\w+)(?:\s*\.\s*([xyzwrgba]+))?\s*=[^=][\s\S]*$)");
+    std::smatch m;
+    bool simple = false;
+    // A copy inside a branch still only reaches the varying it names.
+    if (std::regex_match(statement, m, copy))
+      for (auto const& varying : varyings) simple = simple || varying.name == m[1].str();
+    if (!simple) {
+      use.corners = all;
+      continue;
+    }
+    // The varying must not feed anything else in the vertex program.
+    std::string const varying = m[1].str();
+    uint8_t const written = SwizzleMask(m[2].str());
+    std::regex const others("\\b" + varying + R"(\b(?:\s*\.\s*[xyzwrgba]+)?\s*(=(?!=))?)");
+    for (auto o = std::sregex_iterator(vsBody.begin(), vsBody.end(), others); o != std::sregex_iterator(); ++o)
+      if (!(*o)[1].matched) use.corners = all;
+    std::regex const reads("\\b" + varying + R"(\b\s*(?:\[\s*([^\]]*?)\s*\])?(?:\s*\.\s*([xyzwrgba]+))?)");
+    for (auto r = std::sregex_iterator(gsBody.begin(), gsBody.end(), reads); r != std::sregex_iterator(); ++r) {
+      if (!(SwizzleMask((*r)[2].str()) & written)) continue;
+      std::string const index = (*r)[1].str();
+      if (index.size() == 1 && index[0] >= '0' && index[0] < '0' + corners)
+        use.corners = static_cast<uint8_t>(use.corners | (1u << (index[0] - '0')));
+      else
+        use.corners = all;
+    }
+  }
+  use.components = read & 8 ? 4 : read & 4 ? 3 : read & 2 ? 2 : 1;
+  return use;
+}
+
+// Whether a program turns positions into clip space.
+bool Projects(std::string const& body) {
+  for (char const* matrix : {"MatrixVP", "MatrixMVP", "StereoGlobals", "glstate_matrix"})
+    if (body.find(matrix) != std::string::npos) return true;
   return false;
 }
 
@@ -614,7 +753,15 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
   if (maxVertices > options.maxOutputVertices)
     return refuse("max_vertices = " + std::to_string(maxVertices) + ", over the V4 limit of " +
                   std::to_string(options.maxOutputVertices));
-  GX::Layout layout{*input, *output, maxVertices, 0};
+  // A tessellated pass whose geometry stage takes points draws one primitive
+  // per tessellated point: no point of the source mesh stands for them, so
+  // the variant keeps its stages (Separate-Eye with Triangle Tessellation).
+  if (options.tessellated && *input == GX::InputTopology::Points)
+    return refuse("its points come from the pass's tessellation stages, not from the mesh");
+  GX::Layout layout;
+  layout.input = *input;
+  layout.output = *output;
+  layout.maxVertices = maxVertices;
   if (GX::ElementsPerPrimitive(layout) == 0)
     return refuse("max_vertices = " + std::to_string(maxVertices) + " cannot complete one " +
                   std::string(GX::Name(*output)) + " element");
@@ -631,6 +778,7 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
     Declaration declaration;
   };
   std::vector<CornerInput> cornerInputs;
+  std::vector<CornerInput> unseenInputs;  // read, but nothing the geometry stage reads depends on them
   std::string vsGlobals, vsPreamble, vsInputs;
   bool position = false;
   for (auto const& line : Lines(vsHeader)) {
@@ -674,13 +822,42 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
   }
   if (!points && !position) return refuse("the vertex stage has no in_POSITION0");
   std::vector<GX::CornerSlot> cornerSlots;
+  std::vector<GX::PackedSlot> packedSlots;
   if (!points && layout.cornerStreams) {
-    auto slots = GX::CornerSlots(layout);
-    if (!slots)
-      return refuse("the vertex stage reads " + std::to_string(cornerInputs.size()) +
-                    " streams besides the position, more than the free channels can carry to every " +
-                    std::string(GX::Name(*input)) + " corner");
-    cornerSlots = *slots;
+    if (auto slots = GX::CornerSlots(layout)) {
+      cornerSlots = *slots;
+    } else {
+      // Whole channels do not fit: carry only the components and corners the
+      // geometry program can see, and nothing of a stream it cannot (0.17.0).
+      std::vector<StreamUse> uses;
+      std::vector<CornerInput> seen;
+      for (auto const& in : cornerInputs) {
+        auto const use = UseOf(in.declaration.name, vsBody, gsBody, corners, vsOutputs);
+        if (use.corners == 0) {
+          layout.cornerStreams = static_cast<uint8_t>(layout.cornerStreams & ~GX::Bit(in.stream));
+          unseenInputs.push_back(in);
+          continue;
+        }
+        seen.push_back(in);
+        uses.push_back(use);
+      }
+      cornerInputs = std::move(seen);
+      auto const whole = GX::CornerSlots(layout);
+      layout.packed = !whole;
+      if (whole) cornerSlots = *whole;
+      for (size_t i = 0; layout.packed && i < cornerInputs.size(); ++i) {
+        auto const& in = cornerInputs[i];
+        auto const& use = uses[i];
+        layout.components[static_cast<size_t>(in.stream)] = static_cast<uint8_t>(use.components);
+        layout.packedCorners[static_cast<size_t>(in.stream)] = static_cast<uint8_t>(use.corners & ~1u);
+      }
+      auto packed = GX::PackedSlots(layout);
+      if (!packed)
+        return refuse("the vertex stage reads " + std::to_string(cornerInputs.size()) +
+                      " streams besides the position, more than the free channels can carry to every " +
+                      std::string(GX::Name(*input)) + " corner");
+      packedSlots = *packed;
+    }
   }
   if (Mentions(vsBody, "gl_VertexID")) return refuse("the vertex stage reads gl_VertexID");
   for (auto const& in : gsInputs) {
@@ -747,12 +924,14 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
     if (Mentions(gs, ban.word)) return refuse(std::string("the geometry stage ") + ban.why);
   if (std::regex_search(gs, std::regex(R"(\b(imageAtomic\w*|atomic\w*)\s*\()")))
     return refuse("the geometry stage uses atomics");
+  UnrollConstantLoops(gs, options);
+  if (maxVertices > GX::CornersPerElement(*output) && GX::CornersPerElement(*output) > 1 &&
+      SingleElementStrips(gs, GX::CornersPerElement(*output)))
+    layout.step = GX::CornersPerElement(*output);
   {
     std::string why;
-    if (!UnrollConstantLoops(gs, options, why)) return refuse("the geometry stage has " + why);
+    if (!GuardLoops(gs, result.loops, why)) return refuse("the geometry stage has " + why);
   }
-  if (std::regex_search(gs, std::regex(R"(\b(for|while|do)\b)")))
-    return refuse("the geometry stage has a loop that is not canonical and constant-bounded");
   result.emitCalls = static_cast<int>(Count(gs, "EmitVertex"));
   if (result.emitCalls == 0) return refuse("the geometry stage never emits a vertex");
   gs = std::regex_replace(gs, std::regex(R"(gl_in\s*\.\s*length\s*\(\s*\))"), std::to_string(corners));
@@ -762,6 +941,12 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
   for (auto const& in : gsInputs) Rename(gs, in.name, "vivify_c_" + in.name);
   for (auto const& out : gsOutputs) Rename(gs, out.name, "vivify_g_" + out.name);
   Rename(gs, "gl_Position", "vivify_g_Position");
+  // Once the vertices of the wanted element are out, nothing the program
+  // still does can change what this vertex draws.
+  if (maxVertices > GX::CornersPerElement(*output))
+    gs = std::regex_replace(gs, std::regex(R"(\bEmitVertex\s*\(\s*\)\s*;)"),
+                            "{ vivify_emit_vertex(); if (vivify_emit >= vivify_want + " +
+                                std::to_string(GX::CornersPerElement(*output)) + ") return; }");
   Rename(gs, "EmitVertex", "vivify_emit_vertex");
   Rename(gs, "EndPrimitive", "vivify_end_primitive");
   if (std::regex_search(gs, std::regex(R"(\bgl_\w+)"))) {
@@ -775,6 +960,10 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
   if (!points) {
     Rename(vs, "in_POSITION0", "vivify_corner_position");
     Rename(vsGlobals, "in_POSITION0", "vivify_corner_position");
+    for (auto const& in : unseenInputs) {
+      Rename(vs, in.declaration.name, "vivify_corner_" + in.declaration.name);
+      Rename(vsGlobals, in.declaration.name, "vivify_corner_" + in.declaration.name);
+    }
     for (auto const& in : cornerInputs) {
       Rename(vs, in.declaration.name, "vivify_corner_" + in.declaration.name);
       Rename(vsGlobals, in.declaration.name, "vivify_corner_" + in.declaration.name);
@@ -782,6 +971,21 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
   }
   Rename(vs, "gl_Position", "vivify_v_Position");
   for (auto const& out : vsOutputs) Rename(vs, out.name, "vivify_v_" + out.name);
+
+  if (!options.meshLayout.empty()) {
+    // The mesh is expanded for every variant of the shader: read the streams
+    // from where that layout puts them.
+    auto const mesh = GX::ParseSignature(options.meshLayout);
+    auto const merged = mesh ? GX::Merge(*mesh, layout) : std::nullopt;
+    if (!merged || !(*merged == *mesh)) return refuse("the shader's shared mesh layout does not hold this variant");
+    layout = *merged;
+    maxVertices = layout.maxVertices;
+    auto const whole = GX::CornerSlots(layout);
+    auto const packed = GX::PackedSlots(layout);
+    if (!whole || !packed) return refuse("the shader's shared mesh layout is not valid");
+    cornerSlots = *whole;
+    packedSlots = *packed;
+  }
 
   std::string const C = std::to_string(corners);
   std::string const MAX = std::to_string(maxVertices);
@@ -802,6 +1006,14 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
         if (in.stream == slot.source)
           text += in.declaration.qualifiers + "in " + in.declaration.type + " " +
                   std::string(GX::GlslName(slot.carrier)) + ";\n";
+    uint8_t declared = 0;
+    for (auto const& slot : packedSlots) {
+      bool read = false;
+      for (auto const& in : cornerInputs) read = read || in.stream == slot.source;
+      if (!read || slot.positionCorner >= 0) continue;  // another variant's, or in a channel declared above
+      if (!(declared & GX::Bit(slot.carrier))) text += "in vec4 " + std::string(GX::GlslName(slot.carrier)) + ";\n";
+      declared |= GX::Bit(slot.carrier);
+    }
   }
   text += "in vec4 in_TEXCOORD4;\n";
   for (int c = 0; c < GX::CornerChannels(*input); ++c) text += "in vec4 in_TEXCOORD" + std::to_string(5 + c) + ";\n";
@@ -809,9 +1021,12 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
   if (!points) {
     text += "vec4 vivify_corner_position;\n";
     for (auto const& in : cornerInputs) text += in.declaration.type + " vivify_corner_" + in.declaration.name + ";\n";
+    for (auto const& in : unseenInputs)
+      text += in.declaration.type + " vivify_corner_" + in.declaration.name + " = " + ZeroOf(in.declaration.type) + ";\n";
   }
   text += "vec4 vivify_v_Position;\nvec4 vivify_c_Position[" + C + "];\nvec4 vivify_g_Position;\n";
-  text += "int vivify_primitive_id;\nint vivify_emit;\nint vivify_strip;\nint vivify_want;\nint vivify_pos[" + MAX + "];\n";
+  text += "int vivify_primitive_id;\nint vivify_emit;\nint vivify_strip;\nint vivify_want;\n" +
+          std::string(result.loops ? "int vivify_loops;\n" : "") + "int vivify_pos[" + MAX + "];\n";
   for (auto const& out : vsOutputs) {
     text += out.type + " vivify_v_" + out.name + ";\n";
     text += out.type + " vivify_c_" + out.name + "[" + C + "];\n";
@@ -869,12 +1084,35 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
     for (auto const& out : vsOutputs) text += "  vivify_c_" + out.name + "[0] = vivify_v_" + out.name + ";\n";
   } else {
     for (int c = 0; c < corners; c++) {
-      text += "  vivify_corner_position = vivify_prepared ? in_TEXCOORD" + std::to_string(5 + c) + " : in_POSITION0;\n";
+      if (!layout.packed)
+        text += "  vivify_corner_position = vivify_prepared ? in_TEXCOORD" + std::to_string(5 + c) + " : in_POSITION0;\n";
+      else if (c == 0)
+        text += "  vivify_corner_position = in_POSITION0;\n";  // UV5 repeats it, so it may carry floats instead
+      else
+        text += "  vivify_corner_position = vivify_prepared ? vec4(in_TEXCOORD" + std::to_string(5 + c) +
+                ".xyz, 1.0) : in_POSITION0;\n";
       for (auto const& in : cornerInputs) {
         std::string from = in.declaration.name;
         for (auto const& slot : cornerSlots)
           if (slot.source == in.stream && slot.corner == c)
             from = "(vivify_prepared ? " + std::string(GX::GlslName(slot.carrier)) + " : " + in.declaration.name + ")";
+        // Packed: the components one by one; (0, 0, 0, 1) for those the
+        // program does not read.
+        std::string parts[4] = {"0.0", "0.0", "0.0", "1.0"};
+        bool carried = false;
+        for (auto const& slot : packedSlots)
+          if (slot.source == in.stream && slot.corner == c) {
+            parts[slot.component] = (slot.positionCorner >= 0 ? "in_TEXCOORD" + std::to_string(5 + slot.positionCorner)
+                                                              : std::string(GX::GlslName(slot.carrier))) +
+                                    "." + "xyzw"[slot.carrierComponent];
+            carried = true;
+          }
+        if (carried) {
+          std::string const whole = "vec4(" + parts[0] + ", " + parts[1] + ", " + parts[2] + ", " + parts[3] + ")";
+          char const width = in.declaration.type.back();
+          std::string const value = width == '2' ? whole + ".xy" : width == '3' ? whole + ".xyz" : width == '4' ? whole : whole + ".x";
+          from = "(vivify_prepared ? " + value + " : " + in.declaration.name + ")";
+        }
         text += "  vivify_corner_" + in.declaration.name + " = " + from + ";\n";
       }
       text += "  vivify_vertex();\n";
@@ -884,13 +1122,20 @@ V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry,
     }
   }
   std::string const pointSize = *output == GX::OutputTopology::Points ? "  gl_PointSize = 1.0;\n" : "";
-  text += "  if (!vivify_prepared) {\n    gl_Position = vivify_c_Position[0];\n";
+  // A mesh that was not expanded (skinned, over budget, or of another
+  // topology) draws plain. Not where only the geometry program projects:
+  // there the vertex stage's position is not a clip position, and the mesh
+  // came out as shards across the view; nothing is drawn instead (0.17.0).
+  bool const plain = *input == GX::InputTopology::Triangles && (Projects(vsBody) || !Projects(gsBody));
+  text += std::string("  if (!vivify_prepared) {\n    gl_Position = ") +
+          (plain ? "vivify_c_Position[0]" : "vec4(2.0, 2.0, 2.0, 1.0)") + ";\n";
   for (auto const& out : gsOutputs) text += "    " + out.name + " = " + ZeroOf(out.type) + ";\n";
   text += "  " + pointSize + "    return;\n  }\n";
   text += "  int vivify_element = int(in_TEXCOORD4.x + 0.5);\n";
   text += "  int vivify_corner = int(in_TEXCOORD4.y + 0.5);\n";
   text += "  vivify_primitive_id = int(in_TEXCOORD4.z + 0.5);\n";
   text += "  vivify_want = vivify_element;\n  vivify_emit = 0;\n  vivify_strip = 0;\n";
+  if (result.loops) text += "  vivify_loops = 0;\n";
   text += "  for (int vivify_i = 0; vivify_i < " + MAX + "; vivify_i++) vivify_pos[vivify_i] = -1;\n";
   for (int k = 0; k < candidates; ++k) {
     std::string const o = "vivify_o" + std::to_string(k) + "_";

@@ -2663,7 +2663,13 @@ void Runtime::ApplySaberTrailVisuals(GlobalNamespace::SaberModelController* smc,
 
     auto* trailObject = UnityEngine::GameObject::New_ctor(u"VivifyFollowedSaberTrail");
     if (!IsAlive(trailObject)) continue;
-    trailObject->get_transform()->SetParent(parent, false);
+    // On the game's saber itself, which no saber mod switches off (0.17.1).
+    // Under the saber's model object, ReeSabers switches it off to hide the
+    // game's saber, the trail's component never ran and the map's trail never
+    // drew (no "drawing" line in any ReeSabers log). The trail's offsets still
+    // go by `parent`, the model's transform.
+    auto* holder = IsAlive(saber) ? saber->get_transform().unsafePtr() : parent;
+    trailObject->get_transform()->SetParent(holder, false);
     auto* followedTrail = trailObject->AddComponent<FollowedSaberTrail*>();
     if (!IsAlive(followedTrail)) {
       UnityEngine::Object::Destroy(trailObject);

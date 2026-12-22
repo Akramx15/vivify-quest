@@ -44,7 +44,7 @@ int main() {
   int count = 0;
   auto check = [&](bool valid, char const* name) { ++count; if (!valid) { std::fprintf(stderr, "FAIL %s\n", name); std::exit(1); } };
   std::string const declaration = "uniform vec4 unity_OrthoParams;\n";
-  std::string const locals = "ivec4 r0, r1; ivec4 x0[6]; ivec4 vPrimitiveID = ivec4(gl_PrimitiveID);";
+  std::string const locals = "ivec4 r0, r1; ivec4 x0[6]; ivec4 vPrimitiveID = ivec4(gl_PrimitiveIDIn);";
   auto shader = [&](std::string body) { return declaration + "void main() {" + locals + body + "}"; };
   std::string const guard = "r0.x = (unity_OrthoParams.w != 1.0) ? -1 : 0; if (r0.x != 0) { return; }";
   check(EmptyForPerspective(shader(guard + "EmitVertex();")), "all geometry is behind perspective return");

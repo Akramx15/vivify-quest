@@ -47,8 +47,9 @@ Result LowerTriangleGeometry(std::string const& vertex, std::string const& geome
 // Takes points, lines or triangles in; points, line strips or triangle
 // strips out; any number of EmitVertex and EndPrimitive calls, in branches
 // too, up to a static max_vertices of at most options.maxOutputVertices.
-// Canonical constant-bounded for-loops (nested too) are unrolled; any other
-// loop is refused. The marker line carries the layout signature
+// Small canonical constant-bounded for-loops (nested too) are unrolled; any
+// other loop runs in the vertex stage as it is, under an iteration ceiling
+// (0.17.0). The marker line carries the layout signature
 // (GeometryExpansion::Signature) the runtime prepares meshes for:
 //
 //   // vivify:lowered-geometry-v4 in=triangles out=triangle_strip max=4
@@ -61,10 +62,10 @@ Result LowerTriangleGeometry(std::string const& vertex, std::string const& geome
 // route or the flat fallback: adjacency inputs, instanced stages
 // (invocations), streams, gl_Layer / gl_ViewportIndex / gl_PrimitiveID
 // writes, gl_PointSize, image/atomic/barrier side effects, gl_in beyond
-// gl_Position, dynamic loops, a stage that never emits, and -- for lines and
-// triangles in, where every input corner comes from UV channels 5..7 -- a
-// vertex program that reads anything but in_POSITION0. A points-in program
-// may read any vertex input but in_TEXCOORD4..7, and none may use
+// gl_Position, loops with no way out, a stage that never emits, points that a
+// tessellated pass makes, and -- for lines and triangles in -- a vertex
+// program whose other streams do not fit the free channels. A points-in
+// program may read any vertex input but in_TEXCOORD4..7, and none may use
 // gl_VertexID (the expanded mesh renumbers vertices).
 inline constexpr char const* kMarkerV4 = "// vivify:lowered-geometry-v4";
 
@@ -72,6 +73,10 @@ struct V4Options {
   int maxOutputVertices = 16;  // GeometryExpansion::kDefaultMaxOutputVertices
   int maxLoopTrip = 32;        // iterations of one unrolled loop
   int maxUnrolledIterations = 256;
+  bool tessellated = false;  // the pass has hull/domain stages
+  // A layout signature the mesh is expanded to whatever this variant alone
+  // needs (GeometryExpansion::Merge of the shader's variants); "" for none.
+  std::string meshLayout;
 };
 
 struct V4Result {
@@ -80,6 +85,7 @@ struct V4Result {
   std::string reason;
   std::string signature;  // GeometryExpansion::Signature of the layout, when ok
   int emitCalls = 0;      // EmitVertex calls in the program after unrolling
+  int loops = 0;          // loops left in the program
 };
 
 V4Result LowerGeometryV4(std::string const& vertex, std::string const& geometry, V4Options const& options = {});

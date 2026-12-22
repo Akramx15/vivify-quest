@@ -125,6 +125,22 @@ void Render(Step step, float fraction, std::string const& detail) {
 Step gStep = Step::Download;
 std::string gDetailText;
 float gFraction = -1.0f;
+bool gReportedShown = false;
+bool gReportedError = false;
+bool gBulk = false;
+
+// The bar logs nothing else; whether it ever came up was not in any log
+// (0.17.1).
+void ReportShown(std::string const& what) {
+  if (gReportedShown) return;
+  gReportedShown = true;
+  PaperLogger.info("Vivify progress bar: shown on the floor ahead ({})", what);
+}
+void ReportError(char const* what) {
+  if (gReportedError) return;
+  gReportedError = true;
+  PaperLogger.warn("Vivify progress bar: could not be drawn: {}", what);
+}
 }  // namespace
 
 void Show(Step step, float fraction, std::string const& detail) {
@@ -134,9 +150,14 @@ void Show(Step step, float fraction, std::string const& detail) {
   gDetailText = detail;
   gConverting = step == Step::Convert;
   gHideArmed = false;
+  gBulk = false;
   try {
     Render(step, fraction, detail);
+    ReportShown(kStepNames[static_cast<int>(step)]);
+  } catch (std::exception const& e) {
+    ReportError(e.what());
   } catch (...) {
+    ReportError("unknown error");
   }
 }
 
@@ -147,7 +168,10 @@ void Done() {
     gHeader->set_text("Vivify: <color=#80ff80>Ready</color>");
     gDetail->set_text("");
     SetBar(1.0f);
+  } catch (std::exception const& e) {
+    ReportError(e.what());
   } catch (...) {
+    ReportError("unknown error");
   }
   gHideAt = Clock::now() + std::chrono::milliseconds(1500);
   gHideArmed = true;
@@ -160,6 +184,42 @@ void Fail(std::string const& why) {
     gHeader->set_text("Vivify: <color=#ff8080>cannot play</color>");
     gDetail->set_text(StringW(why));
     SetVisible(true);
+  } catch (std::exception const& e) {
+    ReportError(e.what());
+  } catch (...) {
+    ReportError("unknown error");
+  }
+  gHideAt = Clock::now() + std::chrono::seconds(4);
+  gHideArmed = true;
+}
+
+void ShowBulk(float overall, std::string const& header, std::string const& detail) {
+  gConverting = false;
+  gHideArmed = false;
+  gBulk = true;
+  try {
+    if (!EnsureBar()) return;
+    gHeader->set_text(StringW("Vivify: " + header));
+    gDetail->set_text(StringW(detail));
+    SetBar(overall);
+    SetVisible(true);
+    ReportShown("converting all PC bundles");
+  } catch (std::exception const& e) {
+    ReportError(e.what());
+  } catch (...) {
+    ReportError("unknown error");
+  }
+}
+
+void FinishBulk(std::string const& status) {
+  if (!gBulk) return;
+  gBulk = false;
+  try {
+    if (!EnsureBar()) return;
+    gHeader->set_text("Vivify: <color=#80ff80>conversion finished</color>");
+    gDetail->set_text(StringW(status));
+    SetBar(1.0f);
+    SetVisible(true);
   } catch (...) {
   }
   gHideAt = Clock::now() + std::chrono::seconds(4);
@@ -167,7 +227,7 @@ void Fail(std::string const& why) {
 }
 
 void Tick() {
-  if (!gRoot || !gRoot->get_activeSelf()) return;
+  if (!gRoot || !gRoot->get_activeSelf() || gBulk) return;
   if (gHideArmed) {
     if (Clock::now() >= gHideAt) {
       gHideArmed = false;
@@ -185,7 +245,10 @@ void Tick() {
     } else if (gFraction < 0.0f) {
       Render(gStep, gFraction, gDetailText);  // keeps the sweep moving
     }
+  } catch (std::exception const& e) {
+    ReportError(e.what());
   } catch (...) {
+    ReportError("unknown error");
   }
 }
 

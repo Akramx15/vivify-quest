@@ -407,6 +407,7 @@ struct MeshReadableFlag {
   bool readable = false;
   bool streamed = false;
   bool streamChecked = false;
+  uint32_t largestPointSubmesh = 0;  // indices of its largest submesh drawn as points
 };
 
 // True for the block-compressed formats no Quest GPU can sample, which are the

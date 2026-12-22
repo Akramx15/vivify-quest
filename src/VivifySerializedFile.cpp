@@ -1391,6 +1391,40 @@ ShaderObject ReadShaderObject(uint8_t const* data, size_t size, size_t fileOffse
 // stay in step with the byte stream.
 // A Mesh's top-level m_IsReadable and m_StreamData, found by name and walked
 // to like a texture's fields.
+//
+// The indices of the largest submesh drawn as points, from the bytes of a
+// Mesh's m_SubMeshes (a counted array of fixed-size SubMesh records). 0 when
+// the records are not the shape read here.
+uint32_t LargestPointSubmesh(uint8_t const* data, size_t begin, size_t end, SerializedTypeInfo const& type, size_t field) {
+  constexpr uint32_t kTopologyPoints = 5;
+  auto const array = ChildIndices(type.nodes, field);
+  if (array.size() != 1) return 0;
+  auto const parts = ChildIndices(type.nodes, array[0]);  // size, data
+  if (parts.size() != 2) return 0;
+  size_t stride = 0, countAt = std::string::npos, topologyAt = std::string::npos;
+  for (size_t child : ChildIndices(type.nodes, parts[1])) {
+    auto const& node = type.nodes[child];
+    if (node.byteSize <= 0) return 0;
+    std::string const name = NodeName(type, node);
+    if (name == "indexCount" && node.byteSize == 4) countAt = stride;
+    if (name == "topology" && node.byteSize == 4) topologyAt = stride;
+    stride += static_cast<size_t>(node.byteSize);
+  }
+  if (countAt == std::string::npos || topologyAt == std::string::npos || end - begin < 4) return 0;
+  uint32_t count = 0;
+  std::memcpy(&count, data + begin, 4);
+  if (count > (end - begin - 4) / stride) return 0;
+  uint32_t largest = 0;
+  for (size_t i = 0; i < count; ++i) {
+    uint8_t const* const record = data + begin + 4 + i * stride;
+    uint32_t indices = 0, topology = 0;
+    std::memcpy(&indices, record + countAt, 4);
+    std::memcpy(&topology, record + topologyAt, 4);
+    if (topology == kTopologyPoints) largest = std::max(largest, indices);
+  }
+  return largest;
+}
+
 MeshReadableFlag ReadMeshReadable(uint8_t const* data, size_t size, size_t fileOffset,
                                   SerializedTypeInfo const& type) {
   MeshReadableFlag mesh;
@@ -1428,6 +1462,8 @@ MeshReadableFlag ReadMeshReadable(uint8_t const* data, size_t size, size_t fileO
     }
     WalkNode(reader, type, child, nullptr, 1);
     if (reader.position() <= before) continue;
+    if (name == "m_SubMeshes" && reader.position() <= size)
+      mesh.largestPointSubmesh = LargestPointSubmesh(data, before, reader.position(), type, child);
     if (name == "m_IsReadable" && type.nodes[child].byteSize == 1 && before < size) {
       mesh.present = true;
       mesh.fileOffset = fileOffset + before;

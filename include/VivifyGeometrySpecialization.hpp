@@ -40,7 +40,7 @@ inline bool EmptyForPerspective(std::string_view translated) {
     auto end = body.find(';');
     if (end == std::string_view::npos) return false;
     auto statement = body.substr(0, end);
-    bool local = statement == "ivec4vPrimitiveID=ivec4(gl_PrimitiveID)";
+    bool local = statement == "ivec4vPrimitiveID=ivec4(gl_PrimitiveIDIn)";
     if (statement.starts_with("ivec4r")) local = registers(statement.substr(5));
     if (statement.starts_with("ivec4x")) {
       auto bracket = statement.find('[');

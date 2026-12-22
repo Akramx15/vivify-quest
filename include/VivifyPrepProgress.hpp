@@ -17,6 +17,9 @@ void Show(Step step, float fraction, std::string const& detail = {});
 void Done();
 // The map cannot be played: the reason for a few seconds, then the bar goes.
 void Fail(std::string const& why);
+// "Convert All PC Bundles" (0.17.1): the whole pass on the same bar.
+void ShowBulk(float overall, std::string const& header, std::string const& detail);
+void FinishBulk(std::string const& status);
 // Once a frame, menu included: conversion progress and the bar's timers.
 void Tick();
 

@@ -1,5 +1,6 @@
 #include <atomic>
 #include "VivifyBundleConvert.hpp"
+#include "VivifyGeometryExpansion.hpp"
 #include "VivifyGeometryLowering.hpp"
 #include "VivifyGeometrySpecialization.hpp"
 #include "VivifyMaterialSpecialization.hpp"
@@ -2016,6 +2017,7 @@ LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
 
   std::map<VariantKey, std::vector<ParsedProgramRef const*>> byStage[5];
   bool tessellation = false;
+  std::set<VariantKey> tessellatedPasses;
   for (auto const& ref : refs) {
     VariantKey const key{ref.subShader, ref.pass, ref.player, ref.list};
     if (unusable(ref)) {
@@ -2024,6 +2026,7 @@ LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
     }
     if (ref.stage == SerializedFileParse::kProgramStageHull || ref.stage == SerializedFileParse::kProgramStageDomain) {
       tessellation = true;
+      tessellatedPasses.insert(key);
       if (!conversionOptions.uniformTriangleTessellation) {
         out.tessellationUntranslated = true;
         out.variantReasons.insert("hull/domain tessellation stages remain DirectX; linked vertex/fragment/geometry programs are partial coverage");
@@ -2086,6 +2089,84 @@ LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
       if (!BestMatch(geometries, *vertex) || !translatedVertex || !GeometrySpecialization::SideEffectFreeVertex(translatedVertex->source)) perspectiveEmpty = false;
     }
     for (auto const* fragment : fragments) if (!BestMatch(geometries, *fragment)) perspectiveEmpty = false;
+  }
+  // V4: a mesh is expanded once for a shader, so its variants must agree on
+  // the layout (0.17.0). Every pair is lowered first; when the layouts
+  // differ, all are lowered again for one that holds them all, or, when none
+  // does, none is lowered. Each pair is lowered once however many stages
+  // link it.
+  std::map<std::tuple<Vivify::Dxbc::GlslResult const*, Vivify::Dxbc::GlslResult const*, bool>,
+           Vivify::GeometryLowering::V4Result> loweredV4;
+  auto lowerV4 = [&](Vivify::Dxbc::GlslResult const* vs, Vivify::Dxbc::GlslResult const* gs,
+                     bool tessellated) -> Vivify::GeometryLowering::V4Result const& {
+    auto [it, added] = loweredV4.try_emplace({vs, gs, tessellated});
+    if (added) {
+      Vivify::GeometryLowering::V4Options v4Options;
+      v4Options.tessellated = tessellated;
+      it->second = Vivify::GeometryLowering::LowerGeometryV4(vs->source, gs->source, v4Options);
+      // A mesh the runtime would refuse to expand draws nothing. Which mesh a
+      // material is put on is not known here, so any such point mesh counts.
+      namespace GX = Vivify::GeometryExpansion;
+      auto const layout = it->second.ok ? GX::ParseSignature(it->second.signature) : std::nullopt;
+      if (layout && layout->input == GX::InputTopology::Points && conversionOptions.largestPointMesh > 0) {
+        std::string why;
+        if (conversionOptions.largestPointMesh == ~0u) {
+          why = "a point mesh in the bundle keeps no copy the mod can read";
+        } else if (auto const plan = GX::MakePlan({conversionOptions.largestPointMesh}, *layout, {}, {}, 0); !plan.ok) {
+          why = "a mesh of " + std::to_string(conversionOptions.largestPointMesh) + " points in the bundle needs " + plan.reason;
+        }
+        if (!why.empty()) {
+          it->second = {};
+          it->second.reason = std::move(why);
+        }
+      }
+    }
+    return it->second;
+  };
+  if (v4 && conversionOptions.dropGeometryStages) {
+    for (auto const& key : keys)
+      for (int stage : {0, 1, 2})
+        for (auto const* ref : byStage[stage][key]) {
+          auto const* vertex = stage == 0 ? ref : BestMatch(byStage[0][key], *ref);
+          auto const* geometry = stage == 2 ? ref : BestMatch(byStage[2][key], *ref);
+          if (vertex == nullptr || geometry == nullptr) continue;
+          auto const* vs = translate(*vertex);
+          auto const* gs = translate(*geometry);
+          // Linked single-view instead (orthographicOnly below).
+          if (gs != nullptr && GeometrySpecialization::EmptyForPerspective(gs->source)) continue;
+          if (vs != nullptr && gs != nullptr) lowerV4(vs, gs, tessellatedPasses.contains(key));
+        }
+    namespace GX = Vivify::GeometryExpansion;
+    std::set<std::string> signatures;
+    for (auto const& [_, result] : loweredV4)
+      if (result.ok) signatures.insert(result.signature);
+    if (signatures.size() > 1) {
+      std::optional<GX::Layout> merged;
+      for (auto const& signature : signatures) {
+        auto const layout = GX::ParseSignature(signature);
+        merged = !layout ? std::nullopt : signature == *signatures.begin() ? layout : merged ? GX::Merge(*merged, *layout) : merged;
+        if (!merged) break;
+      }
+      for (auto& [pair, result] : loweredV4) {
+        if (!result.ok) continue;
+        if (merged) {
+          Vivify::GeometryLowering::V4Options v4Options;
+          v4Options.tessellated = std::get<2>(pair);
+          v4Options.meshLayout = GX::Signature(*merged);
+          result = Vivify::GeometryLowering::LowerGeometryV4(std::get<0>(pair)->source, std::get<1>(pair)->source, v4Options);
+        }
+        if (!merged || !result.ok) {
+          merged.reset();
+          break;
+        }
+      }
+      if (!merged)
+        for (auto& [_, result] : loweredV4) {
+          if (!result.ok) continue;
+          result = {};
+          result.reason = "its variants need different mesh layouts";
+        }
+    }
   }
   for (auto const& key : keys) {
     auto const& vertices = byStage[0][key];
@@ -2297,11 +2378,11 @@ LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
         Vivify::GeometryLowering::Result lowered;
         std::string signature;
         if (v4) {
-          auto v4Lowered = Vivify::GeometryLowering::LowerGeometryV4(vs->source, gs->source);
+          auto const& v4Lowered = lowerV4(vs, gs, tessellatedPasses.contains(key));
           lowered.ok = v4Lowered.ok;
-          lowered.source = std::move(v4Lowered.source);
-          lowered.reason = std::move(v4Lowered.reason);
-          signature = std::move(v4Lowered.signature);
+          lowered.source = v4Lowered.source;
+          lowered.reason = v4Lowered.reason;
+          signature = v4Lowered.signature;
         } else {
           lowered = Vivify::GeometryLowering::LowerTriangleGeometry(vs->source, gs->source);
           signature = "in=triangles out=triangle_strip max=3";
@@ -2737,6 +2818,11 @@ ShaderConversion ConvertShadersToGles(std::string const& sourcePath,
           profile &= MaterialSpecialization::Matches(material.floats);
         }
         shaderOptions.specializeImmutableMaterialFeatures = profile && matchingMaterials > 0;
+        for (auto const& mesh : file.meshes) {
+          if (mesh.largestPointSubmesh == 0) continue;
+          bool const lost = !mesh.readable && (mesh.streamed || !mesh.streamChecked);
+          shaderOptions.largestPointMesh = std::max(shaderOptions.largestPointMesh, lost ? ~0u : mesh.largestPointSubmesh);
+        }
         auto linked = ConvertThroughParsedForm(nodeData, nodeSize, shader, shaderOptions, bundleShaderNames);
         conversion.variantsLinked += linked.variantsLinked;
         conversion.variantsRefused += linked.variantsRefused;

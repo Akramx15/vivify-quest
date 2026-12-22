@@ -15,6 +15,29 @@ Not tried on a headset.
 
 ### Added
 
+- **VTR in every release.** Each Vivify release now carries VTR (Vivify to
+  ReeSabers), built from trail-b1az3r/vivify-to-reesabers the way its own
+  release builds it (new build-vtr job). VTR 0.2.7 (on its own repository)
+  forces your saber and note colours on converted parts, which earlier
+  versions left white (only maps with fixed colours, like Get Your Wish, came
+  out right), and adds a "Convert Notes" button that converts only a map's
+  notes, chains and bombs.
+- **Score submission check (Pseudo-PC investigation).** At the start of each
+  Vivify level the log says whether BeatLeader can upload the play and, if
+  not, which mod turned submission off. BeatLeader's Quest mod uploads unless
+  a mod registers a MetaCore submission disabler, and BeatLeader's server
+  checks Quest replays of Vivify maps exactly as it checks PC ones (nothing in
+  either names Vivify or requires a PC headset), so no change to the reported
+  headset is needed or made.
+- **Preparation bar for Convert All PC Bundles.** The bar on the floor, where
+  SongCore shows its loading bar, now also follows the bulk conversion (maps
+  done, shaders in the current map). The bar logs once when it first shows,
+  and logs the error if it cannot be drawn.
+- **Memory checks with map texture cameras.** Every 5 seconds of a level with
+  texture cameras the log can record free memory and what the game holds;
+  under 450 MB free, the textures of cameras that no longer draw are given up
+  before Android ends the game.
+
 - **Log server warning.** In the main menu, the level list and the results
   screen (never the pause menu or a level), a popup says when the Send Logs
   server is overloaded, down or starting up, each with its own message. A
@@ -22,7 +45,40 @@ Not tried on a headset.
   most every five minutes, and only with Send Logs on. Logs that could not be
   sent stay on the Quest and go later.
 
+### Changed
+
+- **Geometry Patch V4 handles far more shaders.** It now takes the loops
+  compiled shaders really have, packs vertex data so shaders that need normal,
+  tangent and UV at every corner fit, gives all variants of a shader one mesh
+  layout, and builds up to 2.5x smaller meshes for effects made of separate
+  triangles. 42-flux's note dissolve and outline are the first real shaders to
+  gain from it. V4 stays off by default. Converted bundles are rebuilt once
+  (converter 43).
+- **V4 is checked against the real thing.** A new test runs each original
+  geometry shader and its V4 version on a software GPU and compares every
+  primitive they draw; it runs with the other checks on every pull request.
+
 ### Fixed
+
+- **Geometry shaders that use the primitive number.** They read an undefined
+  value on Quest (Through The Screen's visualizer, AreaLit's light meshes).
+- **Shards across the view with V4.** When a mesh could not be prepared and
+  only the geometry shader placed it on screen, its raw vertices were drawn;
+  nothing is drawn now.
+- **End Times on Quest 2 (still crashing).** Quest 2 now draws 3 map texture
+  cameras every frame and 1 in turn (was 4 and 2), and past 32 the oldest keep
+  their last picture instead of taking turns (End Times reaches 314).
+- **Keep Native Runway did nothing to see.** Turning the game's runway objects
+  back on did not show them on most maps: maps flatten their children or draw
+  their own world over them. Vivify now also draws its own runway on the
+  player's play area: a dark platform with light edges and a four-lane track
+  40 m ahead, with the game's plain lit shader, on a layer every camera draws.
+- **No map saber trail with ReeSabers.** The trail's component sat on the
+  game's saber model object, which ReeSabers switches off to hide the game's
+  saber, so it never ran (no "drawing" line in any ReeSabers log). It now sits
+  on the game's saber itself.
+- **"not loaded: custom-json-data" warning on every 1.40.8 log.**
+  CustomJSONData registers as "CustomJSONData"; both names are accepted.
 
 - **Aether (and other maps) crashing as the level starts.** The converter
   marked every mesh readable so lowered geometry could rebuild it, including

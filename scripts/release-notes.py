@@ -84,6 +84,10 @@ def describe_file(name):
                 "setting. Install this or the full build, not both.")
     if name.startswith("Vivify-v"):
         return f"{game}, full build with every feature."
+    if name.startswith("VTR-v"):
+        return ("Beat Saber 1.40.8, VTR (Vivify to ReeSabers): turns a Vivify map's "
+                "custom saber, trail and notes into ReeSabers presets on the headset. "
+                "Needs ReeSabers 0.4 or newer.")
     if name.startswith("Replay4Vivify"):
         return ("Beat Saber 1.40.8, Replay for Vivify: watch and render the replays "
                 "Vivify records on the headset (Record Replays in Vivify's settings), "
@@ -100,7 +104,7 @@ def file_guide(files_dir):
     # 1.40.8 first, then 1.45.3; in each, full, Lite, Replay4Vivify, ports.
     order = lambda n: ("-bs1.45.3" in n or describe_file(n) is not None and "1.45.3 only" in describe_file(n),
                        0 if n.startswith("Vivify-v") else 1 if n.startswith("Vivify-Lite") else
-                       2 if n.startswith("Replay4Vivify") else 3, n)
+                       2 if n.startswith("Replay4Vivify") else 3 if n.startswith("VTR-v") else 4, n)
     lines = []
     for name in sorted(files, key=order):
         lines.append(f"- **{name}**: {describe_file(name) or 'Part of this release.'}")

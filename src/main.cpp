@@ -1,4 +1,5 @@
 #include "VivifyUpdater.hpp"
+#include "VivifyPrepProgress.hpp"
 #include "main.hpp"
 #include "VivifySeparateEye.hpp"
 #include "VivifyGlobalLog.hpp"
@@ -1773,6 +1774,7 @@ void RegisterModSettings() {
               [](Vivify::BulkConversionProgress const& progress) {
                 if (progress.finished) {
                   SetConvertStatusText(progress.status);
+                  Vivify::PrepProgress::FinishBulk(progress.status);
                   return;
                 }
                 // Maps done, plus how far the one converting now has got
@@ -1789,6 +1791,12 @@ void RegisterModSettings() {
                 SetConvertStatusText(ProgressBarText(done, total) + "\n" + std::to_string(progress.levelsScanned) +
                                      "/" + std::to_string(progress.levelsTotal) + " maps" + shaders +
                                      "  <size=80%>" + progress.status + "</size>");
+                // And on the floor, where SongCore shows its loading bar (0.17.1).
+                Vivify::PrepProgress::ShowBulk(static_cast<float>(done) / static_cast<float>(total),
+                                               "converting PC maps <size=60%>" +
+                                                   std::to_string(progress.levelsScanned) + " of " +
+                                                   std::to_string(progress.levelsTotal) + "</size>",
+                                               progress.status + shaders);
               },
               force);
         };
@@ -2444,10 +2452,21 @@ void WarnMissingMapMods() {
   if (checked) return;
   checked = true;
   std::string missing;
-  for (char const* id : {"NoodleExtensions", "custom-json-data", "tracks"}) {
-    if (LoadedModHandle(id) != nullptr) continue;
+  // The loader knows a mod by the id its own code registers, which is not
+  // always its QMOD id: CustomJSONData registers as "CustomJSONData" while its
+  // QMOD is "custom-json-data", and every 1.40.8 log warned about it (0.17.1).
+  struct Wanted {
+    char const* shown;
+    std::initializer_list<char const*> ids;
+  };
+  for (Wanted const& wanted : {Wanted{"NoodleExtensions", {"NoodleExtensions"}},
+                               Wanted{"custom-json-data", {"custom-json-data", "CustomJSONData"}},
+                               Wanted{"tracks", {"tracks"}}}) {
+    bool found = false;
+    for (char const* id : wanted.ids) found = found || LoadedModHandle(id) != nullptr;
+    if (found) continue;
     if (!missing.empty()) missing += ", ";
-    missing += id;
+    missing += wanted.shown;
   }
   if (missing.empty()) return;
   PaperLogger.warn("Vivify: not loaded: {}. Vivify maps need them; {}", missing,

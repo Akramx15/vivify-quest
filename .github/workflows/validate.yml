@@ -174,7 +174,14 @@ jobs:
             tools/separate-eye/policy_test.cpp -o /tmp/eye-policy-test
         /tmp/eye-policy-test
 
+    - name: Install a software GLES 3.2 driver
+      # The lowered geometry programs are run against the geometry stages they
+      # replace, and must draw the same primitives.
+      run: sudo apt-get install -y -qq libegl-dev libgles-dev libegl-mesa0 libgl1-mesa-dri
+
     - name: Check geometry-stage lowering (wireframes into the vertex stage)
+      env:
+        VIVIFY_REQUIRE_GL: "1"
       run: python3 tools/geometry-lowering/lower_test.py
 
     - name: Check V4 geometry mesh expansion, strip conversion, budgets and route tags

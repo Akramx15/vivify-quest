@@ -4087,7 +4087,11 @@ GlslResult GlslEmitter::Run() {
   }
   if (_emitViewIndexVarying) addPrologue("vivify_ViewIndex = int(gl_ViewID_OVR);");
   if (_usedViewLayer) addPrologue("float vivify_ViewLayer = float(gl_ViewID_OVR);");
-  if (_usedPrimitiveID) addPrologue("ivec4 vPrimitiveID = ivec4(gl_PrimitiveID);");
+  // A GLES geometry stage reads its input primitive's number from
+  // gl_PrimitiveIDIn; there gl_PrimitiveID is an output, undefined to read.
+  if (_usedPrimitiveID)
+    addPrologue(_program.stage == Stage::Geometry ? "ivec4 vPrimitiveID = ivec4(gl_PrimitiveIDIn);"
+                                                  : "ivec4 vPrimitiveID = ivec4(gl_PrimitiveID);");
   if (_usedSampleIndex) addPrologue("ivec4 vSampleIndex = ivec4(gl_SampleID);");
   // The right-eye copy runs on a second invocation of its own; a stage that
   // already instances itself keeps its invocations and gets no copy.

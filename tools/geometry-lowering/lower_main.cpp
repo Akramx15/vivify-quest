@@ -30,9 +30,12 @@ int main(int argc, char** argv) {
     return 0;
   }
   // --v4 <vertex> <geometry>: the Geometry CPU Patch V4 lowering; prints
-  // the program, and the layout signature on stderr.
-  if (argc == 4 && std::string(argv[1]) == "--v4") {
-    auto result = Vivify::GeometryLowering::LowerGeometryV4(Slurp(argv[2]), Slurp(argv[3]));
+  // the program, and the layout signature on stderr. A fourth argument is
+  // the mesh layout the shader's variants share.
+  if ((argc == 4 || argc == 5) && std::string(argv[1]) == "--v4") {
+    Vivify::GeometryLowering::V4Options options;
+    if (argc == 5) options.meshLayout = argv[4];
+    auto result = Vivify::GeometryLowering::LowerGeometryV4(Slurp(argv[2]), Slurp(argv[3]), options);
     if (!result.ok) {
       std::cerr << "refused: " << result.reason << "\n";
       return 1;

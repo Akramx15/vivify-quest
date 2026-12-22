@@ -1,7 +1,9 @@
 # Geometry CPU Patch V4
 
-Status: work in progress. This document defines the V4 acceptance contract; it does
-not claim that the generalized CPU lowering described below is already implemented.
+Status: the lowering, mesh expansion, routing and host validation are
+implemented. V4 stays opt-in until the headset matrix ("Not yet implemented",
+below) passes. The sections up to "Work completed" are the original contract;
+where they are stricter than what V4 now does (loops), the later sections hold.
 
 ## Goals
 
@@ -176,8 +178,14 @@ fallback. V4 accepts `points`, `lines` and `triangles` input and `points`,
 `line_strip` and `triangle_strip` output, up to 16 output vertices, any number
 of `EmitVertex`/`EndPrimitive` calls, and structured branches. Canonical
 integer `for` loops with constant bounds are unrolled (innermost first, up to
-32 iterations per loop and 256 in total); dynamic loops, `break`/`continue`
-and writes to the counter are refused.
+32 iterations per loop and 256 in total).
+
+Every other loop runs in the vertex stage as it is, data-dependent bounds,
+`break` and `continue` included: `max_vertices` already bounds the mesh, and
+the emission record already copes with any number of emissions. This is the
+only shape a compiled loop has (`while (true) { ... break; ... }`). Each loop
+gets a ceiling of 4096 iterations so none can hang the GPU. Loops with no way
+out, `do`-`while` loops and loops without braces are refused.
 
 The lowered vertex stage runs the original vertex stage once per input corner,
 then runs the geometry program once per drawn vertex, keeping an emission
@@ -198,14 +206,39 @@ order UV3, UV2, UV1, UV0, tangents (colours and normals are never carriers:
 Unity may store colours as 8-bit, and normals hold three floats). The
 signature lists the streams, for example
 `in=triangles out=triangle_strip max=3 corner=color+uv0`, and the runtime
-fills the carriers from the same assignment (`CornerSlots`). A program that
-reads more streams than the free channels can carry, an integer stream, or any
-other input is refused.
+fills the carriers from the same assignment (`CornerSlots`).
+
+When whole channels do not fit, the streams are packed float by float
+(`PackedSlots`): only the components the vertex program reads, only for the
+corners at which the geometry program can see them, and nothing of a stream it
+never sees. Past the ordinary carriers a packed layout uses UV5 (corner 0's
+position, which `in_POSITION0` repeats) and the w of UV6 and UV7. The
+signature then says how each stream is packed (components, corners):
+`corner=normal+tangent+uv0 pack=normal:3:12+tangent:4:0+uv0:2:12`. That is
+enough for normal, tangent and UV at every corner. A program that needs still
+more, an integer stream, or any other input is refused.
+
+### One mesh layout per shader
+
+A renderer has one mesh for every pass and variant of its shader, so the
+converter lowers all of a shader's variants, merges their layouts
+(`GeometryExpansion::Merge`) and lowers them again for the merged one. When no
+layout holds them all, none is lowered.
+
+### Strips of single triangles
+
+When every strip is provably one triangle (three emits, `EndPrimitive`), only
+elements 0, 3, 6, ... can draw, and the mesh has only those (`step=3` in the
+signature): 12 instead of 30 vertices per triangle for `max_vertices = 12`.
+A program that emits more than one element also stops as soon as the vertices
+its own element needs are out.
 
 Refused: instancing (`invocations`), multiple streams, adjacency input, array
 outputs, `gl_Layer`/`gl_ViewportIndex`, image stores, atomics, barriers,
-corner streams beyond the free channels, and vertex stages that read UV4-UV7
-or `gl_VertexID`.
+corner streams beyond the free channels, vertex stages that read UV4-UV7
+or `gl_VertexID`, points that a pass's tessellation stages make (Lifelike's
+grass: no point of the mesh stands for them), and points-in stages in a bundle
+with a point mesh over the mesh budget or without a readable copy.
 Refused programs fall through to the kept translated stage (when the effect
 option asks for it), then the flat fallback.
 
@@ -219,8 +252,10 @@ winding (even `e, e+1, e+2`; odd `e+1, e, e+2`). The expanded mesh uses
 
 Budgets: 1,048,576 vertices, 3,145,728 indices and 64 MiB per expanded mesh,
 and 256 MiB of expanded meshes per level. Sizes use checked 64-bit
-arithmetic. A mesh over budget is not expanded, the renderer keeps its plain
-mesh, and the lowered program draws nothing for it. Expanded meshes are
+arithmetic. A mesh over budget is not expanded and the renderer keeps its plain
+mesh. The lowered program draws that mesh plain when its vertex stage projects;
+when only the geometry stage projected, or the input is points or lines, it
+draws nothing (the unprojected mesh came out as shards across the view). Expanded meshes are
 destroyed when their source mesh dies or the level changes.
 
 ## Routing diagnostics
@@ -257,7 +292,7 @@ JSON. It exits 1 when V4 does worse than V3 on any shader.
 - The crash watchdog moves a V4 user back to V3 (source `watchdog`) before it
   turns geometry settings off.
 - V4 conversions use their own cache entries (split mode +64), and the
-  conversion version is 41 (40 before 0.17.0).
+  conversion version is 43.
 
 ### Removing V3
 
@@ -290,14 +325,41 @@ maps, and are now accepted:
   `gl_Layer` is still refused.
 
 Lifelike's grass draws a uniform-dependent number of blade segments, which no
-static mesh can hold; as designed it stays on the kept route, and the map turns
+static mesh can hold; it stays on the kept route, and the map turns
 on the Separate-Eye Renderer with Triangle Tessellation by itself (Auto
 Tessellation Maps, 0.16.11). Host tests cover both new constructs
 (`tools/geometry-lowering/lower_test.py`).
 
+### Since then
+
+(Lifelike's grass was in fact refused for the shape of its loop, which draws a
+constant three segments. V4 now takes loops, but the pass is tessellated, so
+it stays on the kept route for that reason.)
+
+| Map | Shader | V3 | V4 before | V4 now |
+|---|---|---|---|---|
+| 42-flux (43999) | Vilar/GeometryDissolve | flat 16 | kept 16 (corner streams) | **cpu-v4 16** |
+| 42-flux (43999) | Vilar/GeometryDissolveOutline | flat 12 | kept 12 (corner streams) | **cpu-v4 12** |
+| 743_Aether (4968d) | Wireframe 3D-Noise | cpu-v3 16, flat 2 | cpu-v4 18 | cpu-v4 18 |
+| 743_Aether (4968d) | Swifter/TriangleExplosion | cpu-v3 8, flat 8 | cpu-v4 16 | cpu-v4 16 |
+| Through The Screen (43a5d) | ParticleScreen/Visualizer | flat 12 | kept 12 (primitive number) | kept 12 (409,920 points, over the mesh budget) |
+
+The translator used to read a geometry stage's input primitive number from
+`gl_PrimitiveID`, which is an output there and undefined to read; it is
+`gl_PrimitiveIDIn` now. That affected the Visualizer and AreaLit's light mesh
+on every route that keeps the stage.
+
+## Equivalence test
+
+`tools/geometry-lowering/gl_compare.cpp` runs a vertex and geometry pair and
+the V4 program made from it on a GLES 3.2 driver, over random meshes, uniforms
+and textures and for each eye, and compares every primitive's position and
+varyings. `lower_test.py` runs it on every V4 fixture; CI does so with Mesa's
+software driver (`VIVIFY_REQUIRE_GL=1`). It was also run by hand on the lowered
+programs of the maps above, which match.
+
 ## Not yet implemented
 
-- GLSL compile checks for the V4 fixtures run in CI (Validate workflow, which
-  installs glslang); the host tests skip compiling when glslangValidator is
-  missing.
+- A route for point meshes over the mesh budget: V4 leaves them to the kept
+  stage.
 - Headset validation (Quest 2, Quest 3/3S, both eyes, frame time, memory).
