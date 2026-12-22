@@ -5,7 +5,10 @@ Lowers hand-written vertex/geometry pairs shaped like the converter's output
 (a wireframe and an exploding-triangles stage under multiview, with the
 converter's per-eye copy blocks) and checks with glslangValidator that the
 lowered vertex program compiles and links with the fragment program. Shapes
-the lowering must refuse are checked too.
+the lowering must refuse are checked too. Where EGL and a GLES 3.2 driver are
+installed (libegl-dev libgles-dev libegl-mesa0), each V4 program is also run
+against the pair it came from and must draw the same primitives
+(gl_compare.cpp); VIVIFY_REQUIRE_GL=1 makes a missing driver a failure.
 """
 import os
 import shutil
@@ -178,6 +181,41 @@ def stereo_instanced_gs():
 VS_INSTANCED = VS.replace("uniform vec4 hlslcc_mtx4x4unity_ObjectToWorld[4];\n",
                           "uniform vec4 hlslcc_mtx4x4unity_ObjectToWorld[4];\n" + INSTANCING_BLOCK)
 
+# The shape a compiled loop has (DXBC has no other): grass blades.
+GS_COMPILED_LOOP = gs_with("triangles", "layout(triangle_strip, max_vertices = 8) out;",
+                           "  ivec4 r0;\n  r0.x = 0;\n  while (true) {\n    r0.y = (r0.x >= 3) ? -1 : 0;\n"
+                           "    if (r0.y != 0) break;\n" +
+                           put("gl_in[0].gl_Position + vec4(0.1, 0.2, 0.0, 0.0) * float(r0.x)", "vec4(float(r0.x))",
+                               "vs_TEXCOORD1[r0.x % 3]") +
+                           put("gl_in[1].gl_Position + vec4(0.1, 0.2, 0.0, 0.0) * float(r0.x)", "vec4(1.0)") +
+                           "    r0.x = r0.x + 1;\n  }\n" +
+                           put("gl_in[2].gl_Position", "vec4(0.5)", "vs_TEXCOORD1[2]"))
+# A UV and a normal at every corner, a tangent the geometry stage reads at
+# corner 0 only.
+VS_PACKED = VS.replace("in vec4 in_POSITION0;\n", "in vec4 in_POSITION0;\nin vec4 in_TEXCOORD0;\nin vec4 in_NORMAL0;\n"
+                       "in vec4 in_TANGENT0;\nout vec4 vs_UV;\nout vec4 vs_NORMAL;\nout vec4 vs_TANGENT;\n").replace(
+    "  vs_TEXCOORD1 = world;\n",
+    "  vs_TEXCOORD1 = world;\n  vs_UV = vec4(0.0);\n  vs_UV.xy = in_TEXCOORD0.xy;\n  vs_NORMAL = vec4(0.0);\n"
+    "  vs_NORMAL.xyz = in_NORMAL0.xyz;\n  vs_TANGENT.xyzw = in_TANGENT0.xyzw;\n")
+GS_PACKED = GS_WIREFRAME.replace("in vec4 vs_TEXCOORD1[];\n", "in vec4 vs_TEXCOORD1[];\nin vec4 vs_UV[];\nin vec4 vs_NORMAL[];\n"
+                                 "in vec4 vs_TANGENT[];\n")
+for corner in range(3):
+    GS_PACKED = GS_PACKED.replace(
+        f"vs_TEXCOORD2 = vs_TEXCOORD1[{corner}] * _WireThickness;",
+        f"vs_TEXCOORD2 = vec4(vs_UV[{corner}].xy, 0.0, 0.0) + vec4(vs_NORMAL[{corner}].xyz, 0.0) + vs_TANGENT[0].xyzw;")
+
+# Everything at every corner, as 42-flux's lit dissolve pass: 18 floats, which
+# fills the free channels to the last one. Two more UVs reach only varyings
+# the geometry stage never reads.
+VS_PACKED_FULL = VS_PACKED.replace("in vec4 in_NORMAL0;\n", "in vec4 in_TEXCOORD1;\nin vec4 in_TEXCOORD2;\nin vec4 in_NORMAL0;\n"
+                                   "out vec4 vs_UNREAD;\n").replace(
+    "  vs_UV.xy = in_TEXCOORD0.xy;\n",
+    "  vs_UV.xy = in_TEXCOORD0.xy;\n  vs_UV.zw = in_TEXCOORD1.xy;\n  vs_UNREAD = vec4(0.0);\n"
+    "  vs_UNREAD.xy = in_TEXCOORD2.xy;\n")
+GS_PACKED_FULL = GS_PACKED
+for corner in range(3):
+    GS_PACKED_FULL = GS_PACKED_FULL.replace("vs_TANGENT[0].xyzw;", f"vs_TANGENT[{corner}].wxyz;", 1)
+
 V4_CASES = [
     ("v4 stereo-instanced gl_Layer and instancing block", VS, stereo_instanced_gs(),
      "in=triangles out=triangle_strip max=3"),
@@ -204,7 +242,7 @@ V4_CASES = [
                                       "".join(put(f"gl_in[{i}].gl_Position", "vec4(1.0)") for i in range(3)) +
                                       "  EndPrimitive();\n" +
                                       "".join(put(f"gl_in[{i}].gl_Position * 0.5", "vec4(0.5)") for i in (2, 1, 0)) +
-                                      "  EndPrimitive();\n"), "in=triangles out=triangle_strip max=6"),
+                                      "  EndPrimitive();\n"), "in=triangles out=triangle_strip max=6 step=3"),
     ("v4 conditional emission", VS, gs_with("triangles", "layout(triangle_strip, max_vertices = 6) out;",
                                             "  if (vs_TEXCOORD1[0].w > 0.0) {\n" +
                                             "".join(put(f"gl_in[{i}].gl_Position", "vec4(1.0)") for i in range(3)) +
@@ -213,7 +251,50 @@ V4_CASES = [
                                             put("gl_in[i + j].gl_Position", "vec4(float(i))") + "    }\n  }\n"),
      "in=triangles out=triangle_strip max=6"),
     ("v4 per-corner colour and UV", VS_CORNER, GS_WIREFRAME, "in=triangles out=triangle_strip max=3 corner=color+uv0"),
+    # Loops that are not unrolled run in the vertex stage (0.17.0).
+    ("v4 compiled loop", VS, GS_COMPILED_LOOP, "in=triangles out=triangle_strip max=8"),
+    # The corner is picked in words: Mesa's software driver reads one corner
+    # for every "[r0.x % 3]" of a geometry input in a loop it cannot unroll.
+    ("v4 data-dependent loop", VS, GS_COMPILED_LOOP.replace(
+        "vs_TEXCOORD1[r0.x % 3]",
+        "(r0.x == 0 ? vs_TEXCOORD1[0] : r0.x == 1 ? vs_TEXCOORD1[1] : vs_TEXCOORD1[2])").replace("r0.x >= 3", "r0.x >= (vs_TEXCOORD1[0].x > 0.0 ? 3 : 1)"),
+     "in=triangles out=triangle_strip max=8"),
+    ("v4 loop over the unroll limit", VS, GS_LOOP.replace("i < 3", "i < 40"), "in=triangles out=triangle_strip max=3"),
+    ("v4 loop that changes its counter", VS, GS_LOOP.replace("i < 3", "i < 6").replace("[i]", "[i / 2]").replace(
+        "EmitVertex();\n  }", "EmitVertex();\n    i += 1;\n  }"), "in=triangles out=triangle_strip max=3"),
+    ("v4 early loop exit", VS, GS_LOOP.replace("EmitVertex();\n  }", "EmitVertex();\n    if (i == 2) break;\n  }"),
+     "in=triangles out=triangle_strip max=3"),
+    # One strip that a loop goes on with: its elements are not every third.
+    ("v4 strip across loop turns", VS, gs_with(
+        "triangles", "layout(triangle_strip, max_vertices = 9) out;",
+        "  int n = 0;\n  while (true) {\n    if (n >= 3) break;\n" +
+        "".join(put(f"gl_in[{i}].gl_Position * float(n + 1)", "vec4(1.0)") for i in range(3)) + "    n++;\n  }\n"),
+     "in=triangles out=triangle_strip max=9"),
+    # Branches that only pick values between a triangle's vertices.
+    ("v4 single triangles with branches", VS, gs_with(
+        "triangles", "layout(triangle_strip, max_vertices = 6) out;",
+        "  float pick = 0.0;\n" + "".join(
+            "".join(f"  if (_WireThickness > {i}.0) {{\n    pick = 1.0;\n  }} else {{\n    pick = 2.0;\n  }}\n" +
+                    put(f"gl_in[{i}].gl_Position * pick", "vec4(1.0)") for i in range(3)) + "  EndPrimitive();\n"
+            for _ in range(2))), "in=triangles out=triangle_strip max=6 step=3"),
+    # A vertex only some runs emit: strips differ in length.
+    ("v4 conditional vertex", VS, gs_with(
+        "triangles", "layout(triangle_strip, max_vertices = 6) out;",
+        "".join(put(f"gl_in[{i}].gl_Position", "vec4(1.0)") for i in range(2)) + "  if (_WireThickness > 0.0) {\n" +
+        put("gl_in[2].gl_Position", "vec4(1.0)") + "  }\n  EndPrimitive();\n"),
+     "in=triangles out=triangle_strip max=6"),
+    # Three streams: too wide for whole channels, carried by component.
+    ("v4 packed corner streams", VS_PACKED, GS_PACKED,
+     "in=triangles out=triangle_strip max=3 corner=normal+tangent+uv0 pack=normal:3:12+tangent:4:0+uv0:2:12"),
+    ("v4 packed to the last float", VS_PACKED_FULL, GS_PACKED_FULL,
+     "in=triangles out=triangle_strip max=3 corner=normal+tangent+uv0 pack=normal:3:12+tangent:4:12+uv0:2:12"),
+    ("v4 primitive id", VS, GS_WIREFRAME.replace("  gl_Position = gl_in[0]", "  if ((gl_PrimitiveIDIn & 1) != 0) return;\n"
+                                                 "  gl_Position = gl_in[0]", 1), "in=triangles out=triangle_strip max=3"),
 ]
+
+# Loops V4 does not unroll: they stay, with an iteration ceiling.
+V4_KEPT_LOOPS = {"v4 loop that changes its counter", "v4 early loop exit", "v4 loop over the unroll limit",
+                 "v4 compiled loop", "v4 data-dependent loop", "v4 strip across loop turns"}
 
 # What a corner-stream program must declare and read: corner 0 from the
 # stream's own channel, corners 1 and 2 from UV3, UV2 (colour) and UV1,
@@ -232,10 +313,9 @@ V4_CORNER_LINES = {
 
 V4_REFUSED = {
     "more than 16 vertices": GS_WIREFRAME.replace("max_vertices = 3", "max_vertices = 32"),
-    "a dynamic loop": GS_WIREFRAME.replace("  return;\n}\n", "  while (true) {}\n  return;\n}\n"),
-    "a loop over its limit": GS_LOOP.replace("i < 3", "i < 40"),
-    "a loop that changes its counter": GS_LOOP.replace("EmitVertex();\n  }", "EmitVertex();\n    i += 1;\n  }"),
-    "an early loop exit": GS_LOOP.replace("EmitVertex();\n  }", "EmitVertex();\n    if (i == 1) break;\n  }"),
+    "a loop with no way out": GS_WIREFRAME.replace("  return;\n}\n", "  while (true) {}\n  return;\n}\n"),
+    "a do-while loop": GS_WIREFRAME.replace("  return;\n}\n", "  int k = 0;\n  do { k++; } while (k < 3);\n  return;\n}\n"),
+    "a loop without braces": GS_WIREFRAME.replace("  return;\n}\n", "  int k = 0;\n  while (k < 3) k++;\n  return;\n}\n"),
     "no emission": GS_WIREFRAME.replace("EmitVertex();", "/* none */"),
     "adjacency input": GS_WIREFRAME.replace("layout(triangles) in;", "layout(triangles_adjacency) in;"),
 }
@@ -328,8 +408,27 @@ def main():
     return 1 if failures else 0
 
 
+def build_gl_compare(work):
+    """The gl_compare tool, or None where it cannot be built."""
+    out = os.path.join(work, "gl_compare")
+    run = subprocess.run([os.environ.get("CXX", "g++"), "-std=c++20", "-O1", "-Wall", "-Wextra", "-Werror",
+                          "-I", os.path.join(ROOT, "include"), "-o", out, os.path.join(HERE, "gl_compare.cpp"),
+                          os.path.join(ROOT, "src", "VivifyGeometryExpansion.cpp"), "-lEGL", "-lGLESv2"],
+                         capture_output=True, text=True)
+    if run.returncode != 0 and os.environ.get("VIVIFY_REQUIRE_GL"):
+        print(run.stderr)
+    return out if run.returncode == 0 else None
+
+
+# Reads corners a triangle does not have, or emits past max_vertices:
+# undefined in the original, so there is nothing to compare with.
+V4_NOT_DRAWN = {"v4 loop over the unroll limit"}
+
+
 def check_v4(tool, write, frag):
     failures = 0
+    gl = build_gl_compare(os.path.dirname(tool))
+    drawn = 0
     for label, vs_text, gs_text, signature in V4_CASES:
         vs = write("v4.vert.txt", vs_text)
         gs = write("v4.geom.txt", gs_text)
@@ -346,7 +445,7 @@ def check_v4(tool, write, frag):
                      "vivify_EyeCopy", "#ifdef", "layout(triangle", "layout(points", "layout(line"):
             if word in out:
                 problems.append("kept " + word)
-        if "for (int i = 0; i < 3" in out or "for (int j" in out:
+        if label not in V4_KEPT_LOOPS and ("for (int i = 0; i < 3" in out or "for (int j" in out):
             problems.append("kept a source loop")
         if out.count("void main()") != 1 or "in vec4 in_TEXCOORD4;" not in out:
             problems.append("program shape")
@@ -354,6 +453,8 @@ def check_v4(tool, write, frag):
             problems.append("no corner channel")
         if "out=points" in signature and "gl_PointSize = 1.0;" not in out:
             problems.append("no point size")
+        if (label in V4_KEPT_LOOPS) != ("if (++vivify_loops > 4096) break;" in out):
+            problems.append("loop ceiling")
         for line in V4_CORNER_LINES.get(label, []):
             if line not in out:
                 problems.append("missing " + line)
@@ -369,7 +470,40 @@ def check_v4(tool, write, frag):
             print(f"FAIL {label}: glslangValidator\n{check.stdout}{check.stderr}")
             failures += 1
             continue
-        print(f"ok   {label}: {run.stderr.strip()}" + ("" if check else " (not compiled)"))
+        note = "" if check else " (not compiled)"
+        if gl and label not in V4_NOT_DRAWN:
+            same = subprocess.run([gl, vs, gs, lowered], capture_output=True, text=True, timeout=60)
+            if same.returncode == 77:
+                gl = None
+            elif same.returncode != 0 or same.stdout.startswith("0 "):
+                print(f"FAIL {label}: does not draw what the geometry stage draws: {same.stdout}{same.stderr}")
+                failures += 1
+                continue
+            else:
+                drawn += 1
+                note += "; " + same.stdout.strip()
+        print(f"ok   {label}: {run.stderr.strip()}" + note)
+    if not drawn:
+        print("note: no GLES 3.2 driver; the V4 programs were not compared with their geometry stages")
+        if os.environ.get("VIVIFY_REQUIRE_GL"):
+            failures += 1
+    # A shader's variants share one expanded mesh: each must draw the same from
+    # a layout wider than its own needs.
+    shared = "in=triangles out=triangle_strip max=8 corner=normal+tangent+uv0 pack=normal:3:12+tangent:4:12+uv0:2:12"
+    for label, vs_text, gs_text in (("no streams", VS, GS_EXPLODE), ("a loop", VS, GS_COMPILED_LOOP),
+                                    ("part of the streams", VS_PACKED, GS_PACKED),
+                                    ("all of the streams", VS_PACKED_FULL, GS_PACKED_FULL)):
+        vs = write("v4.vert.txt", vs_text)
+        gs = write("v4.geom.txt", gs_text)
+        run = subprocess.run([tool, "--v4", vs, gs, shared], capture_output=True, text=True)
+        problem = run.stderr.strip() if run.returncode or f"-v4 {shared}\n" not in run.stdout else ""
+        note = ""
+        if gl and not problem:
+            same = subprocess.run([gl, vs, gs, write("shared.vert", run.stdout)], capture_output=True, text=True, timeout=60)
+            problem = "" if same.returncode == 0 and not same.stdout.startswith("0 ") else same.stdout + same.stderr
+            note = "; " + same.stdout.strip()
+        print(f"FAIL v4 shared layout, {label}: {problem}" if problem else f"ok   v4 shared layout, {label}{note}")
+        failures += bool(problem)
     for label, gs_text in V4_REFUSED.items():
         vs = write("v4.vert.txt", VS)
         gs = write("v4.refuse.geom.txt", gs_text)

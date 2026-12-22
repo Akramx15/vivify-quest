@@ -1,5 +1,6 @@
 #include "VivifyGeometryExpansion.hpp"
 
+#include <algorithm>
 #include <charconv>
 #include <iterator>
 #include <cmath>
@@ -65,8 +66,13 @@ int ElementsPerPrimitive(Layout const& layout) {
   return elements > 0 ? elements : 0;
 }
 
+int DrawnElements(Layout const& layout) {
+  int const step = layout.step > 0 ? layout.step : 1;
+  return (ElementsPerPrimitive(layout) + step - 1) / step;
+}
+
 int VerticesPerPrimitive(Layout const& layout) {
-  return ElementsPerPrimitive(layout) * CornersPerElement(layout.output);
+  return DrawnElements(layout) * CornersPerElement(layout.output);
 }
 
 SourceTopology DrawTopology(OutputTopology output) {
@@ -141,11 +147,15 @@ std::optional<CornerStream> CornerStreamOfGlsl(std::string_view name) {
   return std::nullopt;
 }
 
+namespace {
+constexpr CornerStream kCarriers[] = {CornerStream::UV3, CornerStream::UV2, CornerStream::UV1, CornerStream::UV0,
+                                      CornerStream::Tangent};
+}  // namespace
+
 std::optional<std::vector<CornerSlot>> CornerSlots(Layout const& layout) {
   std::vector<CornerSlot> slots;
-  if (layout.input == InputTopology::Points || layout.cornerStreams == 0) return slots;
-  CornerStream const carriers[] = {CornerStream::UV3, CornerStream::UV2, CornerStream::UV1, CornerStream::UV0,
-                                   CornerStream::Tangent};
+  if (layout.input == InputTopology::Points || layout.cornerStreams == 0 || layout.packed) return slots;
+  auto const& carriers = kCarriers;
   size_t next = 0;
   int const corners = Corners(layout.input);
   for (int i = 0; i < kCornerStreamCount; ++i) {
@@ -155,6 +165,35 @@ std::optional<std::vector<CornerSlot>> CornerSlots(Layout const& layout) {
       while (next < std::size(carriers) && (layout.cornerStreams & Bit(carriers[next]))) ++next;
       if (next == std::size(carriers)) return std::nullopt;
       slots.push_back(CornerSlot{source, c, carriers[next++]});
+    }
+  }
+  return slots;
+}
+
+std::optional<std::vector<PackedSlot>> PackedSlots(Layout const& layout) {
+  std::vector<PackedSlot> slots;
+  if (layout.input == InputTopology::Points || layout.cornerStreams == 0 || !layout.packed) return slots;
+  size_t next = 0;  // a carrier's component: 4 * carrier + component
+  int spare = 0;    // past those: 0-3 corner 0's position channel, then one w per further corner
+  for (int i = 0; i < kCornerStreamCount; ++i) {
+    auto const source = static_cast<CornerStream>(i);
+    if (!(layout.cornerStreams & Bit(source))) continue;
+    for (int c = 1; c < Corners(layout.input); ++c) {
+      if (!(layout.packedCorners[static_cast<size_t>(i)] & (1u << c))) continue;
+      for (int k = 0; k < layout.components[static_cast<size_t>(i)]; ++k) {
+        while (next / 4 < std::size(kCarriers) && (layout.cornerStreams & Bit(kCarriers[next / 4]))) next += 4 - next % 4;
+        if (next / 4 < std::size(kCarriers)) {
+          slots.push_back(PackedSlot{source, k, c, kCarriers[next / 4], static_cast<int>(next % 4), -1});
+          ++next;
+        } else if (spare < 4) {
+          slots.push_back(PackedSlot{source, k, c, CornerStream::UV3, spare++, 0});
+        } else if (spare - 3 < Corners(layout.input)) {
+          slots.push_back(PackedSlot{source, k, c, CornerStream::UV3, 3, spare - 3});
+          ++spare;
+        } else {
+          return std::nullopt;
+        }
+      }
     }
   }
   return slots;
@@ -177,6 +216,7 @@ std::optional<OutputTopology> ParseOutputTopology(std::string_view name) {
 std::string Signature(Layout const& layout) {
   std::string text = "in=" + std::string(Name(layout.input)) + " out=" + std::string(Name(layout.output)) +
                      " max=" + std::to_string(layout.maxVertices);
+  if (layout.step > 1) text += " step=" + std::to_string(layout.step);
   if (layout.cornerStreams) {
     text += " corner=";
     bool first = true;
@@ -186,8 +226,48 @@ std::string Signature(Layout const& layout) {
       text += Name(static_cast<CornerStream>(i));
       first = false;
     }
+    if (layout.packed) {
+      text += " pack=";
+      first = true;
+      for (size_t i = 0; i < kCornerStreamCount; ++i) {
+        if (!(layout.cornerStreams & Bit(static_cast<CornerStream>(i)))) continue;
+        text += std::string(first ? "" : "+") + std::string(Name(static_cast<CornerStream>(i))) + ":" +
+                std::to_string(layout.components[i]) + ":";
+        for (int c = 1; c < Corners(layout.input); ++c)
+          if (layout.packedCorners[i] & (1u << c)) text += std::to_string(c);
+        if (!layout.packedCorners[i]) text += "0";
+        first = false;
+      }
+    }
   }
   return text;
+}
+
+std::optional<Layout> Merge(Layout const& a, Layout const& b) {
+  if (a.input != b.input || a.output != b.output) return std::nullopt;
+  if (a == b) return a;
+  Layout merged;
+  merged.input = a.input;
+  merged.output = a.output;
+  merged.maxVertices = std::max(a.maxVertices, b.maxVertices);
+  // A layout of one element has nothing to step over: it fits any step.
+  auto const stepOf = [](Layout const& layout, Layout const& other) {
+    return ElementsPerPrimitive(layout) <= 1 ? other.step : layout.step;
+  };
+  merged.step = stepOf(a, b) == stepOf(b, a) ? stepOf(a, b) : 1;
+  merged.cornerStreams = static_cast<uint8_t>(a.cornerStreams | b.cornerStreams);
+  if (CornerSlots(merged)) return merged;  // whole channels fit
+  merged.packed = true;
+  uint8_t const every = static_cast<uint8_t>(((1u << Corners(a.input)) - 1) & ~1u);
+  for (size_t i = 0; i < kCornerStreamCount; ++i)
+    for (Layout const* layout : {&a, &b}) {
+      if (!(layout->cornerStreams & Bit(static_cast<CornerStream>(i)))) continue;
+      merged.components[i] = std::max(merged.components[i], layout->packed ? layout->components[i] : uint8_t{4});
+      merged.packedCorners[i] =
+          static_cast<uint8_t>(merged.packedCorners[i] | (layout->packed ? layout->packedCorners[i] : every));
+    }
+  if (!PackedSlots(merged)) return std::nullopt;
+  return merged;
 }
 
 std::optional<Layout> ParseSignature(std::string_view text) {
@@ -202,8 +282,16 @@ std::optional<Layout> ParseSignature(std::string_view text) {
   if (!input || !output || parsed.ec != std::errc() || parsed.ptr != max->data() + max->size() || vertices < 1 ||
       vertices > 64)
     return std::nullopt;
-  Layout layout{*input, *output, vertices, 0};
+  Layout layout;
+  layout.input = *input;
+  layout.output = *output;
+  layout.maxVertices = vertices;
   if (ElementsPerPrimitive(layout) == 0) return std::nullopt;
+  if (auto step = Field(text, "step")) {
+    // The only step the lowering writes.
+    if (CornersPerElement(*output) < 2 || *step != std::to_string(CornersPerElement(*output))) return std::nullopt;
+    layout.step = CornersPerElement(*output);
+  }
   if (auto corner = Field(text, "corner")) {
     if (layout.input == InputTopology::Points || corner->empty()) return std::nullopt;
     std::string_view rest = *corner;
@@ -223,7 +311,36 @@ std::optional<Layout> ParseSignature(std::string_view text) {
       rest = rest.substr(plus + 1);
       if (rest.empty()) return std::nullopt;
     }
-    if (!CornerSlots(layout)) return std::nullopt;
+    if (auto pack = Field(text, "pack")) {
+      // "name:components:corners" for exactly the corner streams, in order.
+      layout.packed = true;
+      std::string_view entries = *pack;
+      for (size_t i = 0; i < kCornerStreamCount; ++i) {
+        auto const stream = static_cast<CornerStream>(i);
+        if (!(layout.cornerStreams & Bit(stream))) continue;
+        std::string_view entry = entries.substr(0, entries.find('+'));
+        entries.remove_prefix(std::min(entries.size(), entry.size() + 1));
+        std::string_view const name = Name(stream);
+        if (entry.size() < name.size() + 4 || entry.substr(0, name.size()) != name || entry[name.size()] != ':' ||
+            entry[name.size() + 2] != ':')
+          return std::nullopt;
+        char const width = entry[name.size() + 1];
+        if (width < '1' || width > '4') return std::nullopt;
+        layout.components[i] = static_cast<uint8_t>(width - '0');
+        auto const list = entry.substr(name.size() + 3);
+        if (list == "0") continue;
+        for (char c : list) {
+          int const corner = c - '0';
+          if (corner < 1 || corner >= Corners(layout.input) || (layout.packedCorners[i] & (1u << corner))) return std::nullopt;
+          layout.packedCorners[i] = static_cast<uint8_t>(layout.packedCorners[i] | (1u << corner));
+        }
+      }
+      if (!entries.empty() || pack->back() == '+' || !PackedSlots(layout)) return std::nullopt;
+    } else if (!CornerSlots(layout)) {
+      return std::nullopt;
+    }
+  } else if (Field(text, "pack")) {
+    return std::nullopt;
   }
   return layout;
 }
@@ -300,6 +417,14 @@ uint64_t BytesPerVertex(Layout const& layout, Streams const& streams) {
     for (int i = 0; i < kCornerStreamCount; ++i)
       if (layout.cornerStreams & Bit(static_cast<CornerStream>(i))) bytes += 16;  // corner 0, own channel
     if (auto slots = CornerSlots(layout)) bytes += 16ull * slots->size();
+    if (auto slots = PackedSlots(layout)) {
+      uint8_t carriers = 0;
+      for (auto const& slot : *slots) {
+        if (slot.positionCorner >= 0) continue;  // in a channel counted already
+        if (!(carriers & Bit(slot.carrier))) bytes += 16;
+        carriers |= Bit(slot.carrier);
+      }
+    }
   }
   return bytes;
 }

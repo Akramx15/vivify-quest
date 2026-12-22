@@ -1,6 +1,7 @@
 // Host tests for Geometry CPU Patch V4's mesh expansion and routing
 // diagnostics (src/VivifyGeometryExpansion.cpp, src/VivifyGeometryRouting.cpp).
 // Build and run: python3 tools/geometry-expansion/run_tests.py
+#include <algorithm>
 #include <bit>
 #include <cstdio>
 #include <string>
@@ -173,6 +174,87 @@ static void CornerStreams() {
   CHECK(GX::CornerStreamOfGlsl("in_TEXCOORD2") == CS::UV2 && !GX::CornerStreamOfGlsl("in_TEXCOORD4"), "glsl names");
 }
 
+static void PackedAndMerged() {
+  using CS = GX::CornerStream;
+  // 42-flux's dissolve: normal and UV at every corner, the tangent at one.
+  auto const text = std::string("in=triangles out=triangle_strip max=12 step=3 corner=normal+tangent+uv0 "
+                                "pack=normal:3:12+tangent:4:0+uv0:2:12");
+  auto const layout = GX::ParseSignature(text);
+  CHECK(layout && GX::Signature(*layout) == text, "packed round-trip");
+  if (!layout) return;
+  auto const slots = GX::PackedSlots(*layout);
+  CHECK(slots && slots->size() == 10, "3 + 3 + 2 + 2 floats");
+  std::vector<std::pair<CS, int>> used;
+  for (auto const& slot : *slots) {
+    std::pair<CS, int> const at{slot.carrier, slot.carrierComponent};
+    CHECK(std::find(used.begin(), used.end(), at) == used.end(), "a component carries two floats");
+    CHECK(!(layout->cornerStreams & GX::Bit(slot.carrier)), "carries in a read stream");
+    used.push_back(at);
+  }
+  CHECK(GX::ElementsPerPrimitive(*layout) == 10 && GX::DrawnElements(*layout) == 4 &&
+            GX::VerticesPerPrimitive(*layout) == 12, "4 triangles, not 10");
+  // Everything at every corner: into the position channels' spare room, all
+  // of it used, none of it twice, and no position but corner 0's touched.
+  auto const full = GX::ParseSignature("in=triangles out=triangle_strip max=12 corner=normal+tangent+uv0 "
+                                       "pack=normal:3:12+tangent:4:12+uv0:2:12");
+  auto const all = full ? GX::PackedSlots(*full) : std::nullopt;
+  CHECK(all && all->size() == 18, "18 floats fit");
+  if (all) {
+    std::vector<std::array<int, 3>> places;
+    for (auto const& slot : *all) {
+      std::array<int, 3> const at{slot.positionCorner, slot.positionCorner >= 0 ? 0 : static_cast<int>(slot.carrier),
+                                  slot.carrierComponent};
+      CHECK(std::find(places.begin(), places.end(), at) == places.end(), "a component carries two floats");
+      CHECK(slot.positionCorner <= 0 || slot.carrierComponent == 3, "overwrites a corner's position");
+      places.push_back(at);
+    }
+  }
+  int seen = 0;
+  GX::Primitives one;
+  one.corners = {0, 1, 2};
+  one.count = 1;
+  GX::ForEachExpandedVertex(one, *layout, [&](size_t, uint32_t const*, GX::Selector const& s) {
+    CHECK(s.element == 3 * (seen / 3) && s.corner == seen % 3, "vertex %d", seen);
+    seen++;
+  });
+  CHECK(seen == GX::VerticesPerPrimitive(*layout), "%d vertices", seen);
+  // The skipped elements of single-triangle strips never draw.
+  auto const record = GX::RecordOf("EEEPEEEPEEEPEEEP", 12);
+  for (auto const& drawn : GX::ResolveElements(*layout, record)) CHECK(drawn.slots[0] % 3 == 0, "element %d", drawn.slots[0]);
+  CHECK(GX::ResolveElements(*layout, record).size() == 4, "all four triangles");
+  for (char const* bad :
+       {"in=triangles out=triangle_strip max=3 pack=normal:3:12", "in=triangles out=triangle_strip max=3 step=2",
+        "in=triangles out=triangle_strip max=3 corner=normal pack=normal:5:12",
+        "in=triangles out=triangle_strip max=3 corner=normal pack=normal:3:3",
+        "in=triangles out=triangle_strip max=3 corner=normal pack=normal:3:11",
+        "in=triangles out=triangle_strip max=3 corner=normal pack=uv0:3:12",
+        "in=triangles out=triangle_strip max=3 corner=normal pack=normal:3:12+uv0:2:1",
+        "in=triangles out=triangle_strip max=3 corner=normal pack=normal:3:",
+        "in=triangles out=triangle_strip max=3 corner=normal+color+uv0+uv1+uv2 "
+        "pack=normal:3:12+color:4:12+uv0:4:12+uv1:4:12+uv2:4:12"})
+    CHECK(!GX::ParseSignature(bad), "accepts %s", bad);
+
+  auto const parse = [](char const* t) { return *GX::ParseSignature(t); };
+  auto const merge = [&](char const* a, char const* b) {
+    auto const m = GX::Merge(parse(a), parse(b));
+    auto const n = GX::Merge(parse(b), parse(a));
+    CHECK(m.has_value() == n.has_value() && (!m || *m == *n), "merge order: %s, %s", a, b);
+    if (m) CHECK(*GX::Merge(*m, parse(a)) == *m && *GX::Merge(*m, parse(b)) == *m, "a merge holds both: %s, %s", a, b);
+    return m ? GX::Signature(*m) : std::string("none");
+  };
+  CHECK(merge("in=triangles out=triangle_strip max=12 step=3", "in=triangles out=triangle_strip max=12") ==
+            "in=triangles out=triangle_strip max=12", "the finer step wins");
+  CHECK(merge("in=triangles out=triangle_strip max=12 step=3", "in=triangles out=triangle_strip max=3") ==
+            "in=triangles out=triangle_strip max=12 step=3", "one element fits any step");
+  CHECK(merge("in=triangles out=triangle_strip max=3 corner=normal", "in=triangles out=triangle_strip max=3 corner=uv0") ==
+            "in=triangles out=triangle_strip max=3 corner=normal+uv0", "streams of both");
+  CHECK(merge("in=triangles out=triangle_strip max=3 corner=normal+tangent+uv0 pack=normal:3:12+tangent:4:0+uv0:2:1",
+              "in=triangles out=triangle_strip max=3 corner=normal+tangent+uv0 pack=normal:2:1+tangent:1:0+uv0:2:2") ==
+            "in=triangles out=triangle_strip max=3 corner=normal+tangent+uv0 pack=normal:3:12+tangent:4:0+uv0:2:12",
+        "packed needs add up");
+  CHECK(merge("in=points out=triangle_strip max=4", "in=triangles out=triangle_strip max=4") == "none", "topologies differ");
+}
+
 static void Routing() {
   GR::Decision d{GR::Route::CpuV4, 4, "s0.p1.k2 7", "in=triangles out=triangle_strip max=6"};
   std::string program = "void main() {}\n" + GR::Tag(d) + "\n";
@@ -217,6 +299,7 @@ int main() {
   Budgets();
   Signatures();
   CornerStreams();
+  PackedAndMerged();
   Routing();
   std::printf("%d/%d checks passed\n", checks - failures, checks);
   return failures ? 1 : 0;

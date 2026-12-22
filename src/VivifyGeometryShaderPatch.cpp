@@ -442,7 +442,8 @@ UnityEngine::Mesh* ExpandV4(UnityEngine::Mesh* source, GX::Layout const& layout,
   auto const plan = GX::MakePlan(counts, layout, streams, budget, gV4BytesInUse);
   if (!plan.ok) return refuse(plan.reason);
   auto const cornerSlots = GX::CornerSlots(layout);
-  if (!cornerSlots) return refuse("the program reads more corner streams than the mesh has free channels");
+  auto const packedSlots = GX::PackedSlots(layout);
+  if (!cornerSlots || !packedSlots) return refuse("the program reads more corner streams than the mesh has free channels");
   // Corner streams: each read stream's source data, and an output channel
   // per read stream (corner 0) and per carrier (corners 1..).
   std::vector<std::vector<std::array<float, 4>>> cornerSource(GX::kCornerStreamCount);
@@ -471,6 +472,8 @@ UnityEngine::Mesh* ExpandV4(UnityEngine::Mesh* source, GX::Layout const& layout,
     for (int i = 0; i < GX::kCornerStreamCount; ++i)
       if (layout.cornerStreams & GX::Bit(static_cast<GX::CornerStream>(i))) vec4s(static_cast<GX::CornerStream>(i));
   for (auto const& slot : *cornerSlots) vec4s(slot.carrier);
+  for (auto const& slot : *packedSlots)
+    if (slot.positionCorner < 0) vec4s(slot.carrier);
   int const channels = 1 + GX::CornerChannels(layout.input);
   std::vector<ArrayW<UnityEngine::Vector4>> selector;
   for (int c = 0; c < channels; ++c) selector.push_back(ArrayW<UnityEngine::Vector4>(count));
@@ -505,6 +508,18 @@ UnityEngine::Mesh* ExpandV4(UnityEngine::Mesh* source, GX::Layout const& layout,
         }
         for (auto const& slot : *cornerSlots)
           if (slot.corner < corners) put(slot.carrier, slot.source, corner[slot.corner]);
+        for (auto const& slot : *packedSlots) {
+          float const value = cornerSource[static_cast<size_t>(slot.source)][corner[slot.corner]]
+                                          [static_cast<size_t>(slot.component)];
+          auto& carrier = slot.positionCorner >= 0 ? selector[static_cast<size_t>(slot.positionCorner) + 1][v]
+                                                   : cornerOut[static_cast<size_t>(slot.carrier)][v];
+          switch (slot.carrierComponent) {
+            case 0: carrier.x = value; break;
+            case 1: carrier.y = value; break;
+            case 2: carrier.z = value; break;
+            default: carrier.w = value; break;
+          }
+        }
       }
     });
     auto indices = ArrayW<int32_t>(static_cast<il2cpp_array_size_t>(at - first));

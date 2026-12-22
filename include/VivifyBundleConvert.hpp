@@ -47,7 +47,11 @@
 
 namespace Vivify::BundleConvert {
 // 41 (0.17.0): V4 lowers stereo-instanced geometry (instancing block, gl_Layer).
-inline constexpr int kShaderConversionVersion = 41;
+// 42 (0.17.1): meshes whose vertex data is streamed from a .resS node are no
+//     longer marked readable (Mesh.vertices crashed on them, e.g. Aether).
+// 43 (0.17.1): Geometry Patch V4 lowers loops, packed corner streams and
+// primitive numbers, and a shader's variants share one mesh layout.
+inline constexpr int kShaderConversionVersion = 43;
 inline constexpr std::string_view kRenderDependencyCacheProof = "render-dependencies-v5-unique-asset-identity";
 inline constexpr std::string_view kRenderDependencyAssetPrefix = "assets/__vivify_internal__/render/";
 // Main, companion and explicit-eye caches must agree on translator changes.
@@ -228,6 +232,7 @@ struct ShaderConversion {
   int stereoVariantsSplit = 0;  // separateStereoVariants: variants renamed to STEREO_MULTIVIEW_ON
   int geometryStagesDropped = 0;  // variants linked without the geometry stage they could not use
   int meshesMarkedReadable = 0;   // meshes kept readable so a lowered geometry stage can be prepared
+  int meshesLeftStreamed = 0;     // meshes whose vertex data is in a .resS node, left unreadable
   int geometryStagesLowered = 0;  // of those, wireframe-style stages moved into the vertex stage
   int geometryStagesGated = 0;    // of those, flattened ones that keep the stage's camera check (0.16.4)
   int geometryStagesLoweredV4 = 0;  // of the lowered ones, those lowered by the V4 lowering
@@ -365,6 +370,12 @@ struct ShaderConversionOptions {
   // dropGeometryStages is set; flatten only what does not translate. 3 is
   // the default until the Quest validation matrix is complete.
   int geometryPatchVersion = 3;
+  // The bundle's largest submesh drawn as points, in points; set by the
+  // conversion itself. V4 cannot expand one past its mesh budget (Through The
+  // Screen's visualizer: one vertex drawn 409,920 times), so a points-in
+  // geometry stage in such a bundle keeps its stage. ~0u for a point mesh the
+  // mod cannot read at all.
+  uint32_t largestPointMesh = 0;
   // Leave untranslated the variants a Quest never selects in a converted
   // map: GPU instancing (turned off on converted materials) and unsplit
   // single-pass stereo. Most of a PC bundle's programs; far less to load and

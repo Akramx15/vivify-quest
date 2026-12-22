@@ -347,3 +347,10 @@ including a glslang compile of every translated program.
 
 ## Disclamer
 ### ***This project was use with heavy help/asssitance with claude code***
+
+
+## License
+
+Original Vivify Quest project code is licensed under **MIT + NO CLAUDE License (MITNC-1.0)**. See [LICENSE](LICENSE).
+
+This license applies only to original project material. Third-party and upstream components retain their respective original licenses and notices; they are not relicensed by the project license. Their license texts and attribution information are preserved in [licenses/](licenses/) and [licenses/THIRD-PARTY-NOTICES.md](licenses/THIRD-PARTY-NOTICES.md).

@@ -596,6 +596,12 @@ BundleConversionOutcome RunBundleConversionUnclaimed(std::string const& source, 
         "it then produces solid black.",
         conversion.texturesMarkedReadable, conversion.texturesSeen, conversion.texturesStreamed);
   }
+  if (conversion.meshesMarkedReadable > 0 || conversion.meshesLeftStreamed > 0) {
+    PaperLogger.info(
+        "Vivify conversion marked {} mesh(es) readable for lowered geometry; {} keep their vertices in a "
+        "companion stream and stay as they are (they draw as the plain mesh).",
+        conversion.meshesMarkedReadable, conversion.meshesLeftStreamed);
+  }
   return {conversion.status, conversion.message};
 }
 

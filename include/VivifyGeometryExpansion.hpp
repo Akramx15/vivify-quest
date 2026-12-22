@@ -64,12 +64,25 @@ struct Layout {
   // Bit(CornerStream) for every stream the vertex program reads besides the
   // position. Always 0 for points input (its one corner is the vertex).
   uint8_t cornerStreams = 0;
+  // Emissions between elements worth a mesh element (0.17.0): 1, or
+  // CornersPerElement when the lowering proved that every strip is exactly
+  // one element long (emit, emit, emit, EndPrimitive), so only elements 0,
+  // 3, 6, ... of a triangle strip can draw.
+  int step = 1;
+  // Set when whole channels cannot carry the corner streams: they travel
+  // packed instead (PackedSlots), each only as wide as `components` and only
+  // for the corners in `packedCorners` (bit c = corner c, c >= 1) the
+  // program needs. A corner without its bit reads corner 0's value.
+  bool packed = false;
+  std::array<uint8_t, kCornerStreamCount> components{};
+  std::array<uint8_t, kCornerStreamCount> packedCorners{};
   bool operator==(Layout const&) const = default;
 };
 
 int Corners(InputTopology input);              // 1, 2, 3
 int CornersPerElement(OutputTopology output);  // 1, 2, 3
 int ElementsPerPrimitive(Layout const& layout);
+int DrawnElements(Layout const& layout);  // of those, the ones the mesh has (every layout.step-th)
 int VerticesPerPrimitive(Layout const& layout);
 // The Unity mesh topology an expanded submesh is drawn with.
 SourceTopology DrawTopology(OutputTopology output);
@@ -98,12 +111,39 @@ struct CornerSlot {
   bool operator==(CornerSlot const&) const = default;
 };
 // nullopt when the program reads more streams than the free channels carry.
+// Empty for a packed layout.
 std::optional<std::vector<CornerSlot>> CornerSlots(Layout const& layout);
 
-// "in=triangles out=triangle_strip max=3", plus " corner=uv0+normal" when the
-// vertex program reads streams besides the position: the text the lowered program's
+// One float of a packed layout: component `component` of corner `corner`'s
+// `source` stream travels in component `carrierComponent` of `carrier` (the
+// channels CornerSlots uses, in the same order), or, when positionCorner is
+// not -1, of the UV channel that holds that corner's position. Those have room
+// to spare: corner 0's repeats the vertex's own position, so a packed program
+// reads that one from in_POSITION0 and all of UV5 is free, and the others'
+// w is always 1.
+struct PackedSlot {
+  CornerStream source = CornerStream::UV0;
+  int component = 0;
+  int corner = 1;
+  CornerStream carrier = CornerStream::UV3;
+  int carrierComponent = 0;
+  int positionCorner = -1;
+  bool operator==(PackedSlot const&) const = default;
+};
+// Empty for a layout that is not packed; nullopt when the floats do not fit.
+std::optional<std::vector<PackedSlot>> PackedSlots(Layout const& layout);
+
+// "in=triangles out=triangle_strip max=3", plus " step=3" when only every
+// third element can draw, " corner=uv0+normal" when the vertex program reads
+// streams besides the position, and " pack=normal:3:12+uv0:2:1" (components,
+// then the corners carried, 0 for none) for a packed layout: the text the lowered program's
 // marker line carries, and the cache key of a prepared mesh.
 std::string Signature(Layout const& layout);
+// One layout a mesh can be expanded to for programs of either layout: the
+// variants of a shader share one mesh (0.17.0). nullopt when they take or
+// draw different topologies. A stream only one of them reads whole counts as
+// four components at every corner unless the layout says less.
+std::optional<Layout> Merge(Layout const& a, Layout const& b);
 // Reads a Signature (anywhere in the text, after "in="). nullopt when it is
 // missing, malformed, or outside 1..64 vertices.
 std::optional<Layout> ParseSignature(std::string_view text);
@@ -175,9 +215,10 @@ void ForEachExpandedVertex(Primitives const& primitives, Layout const& layout, V
   int const corners = Corners(layout.input);
   int const elements = ElementsPerPrimitive(layout);
   int const perElement = CornersPerElement(layout.output);
+  int const step = layout.step > 0 ? layout.step : 1;
   for (size_t p = 0; p < primitives.count; ++p) {
     uint32_t const* cornerVertices = primitives.corners.data() + p * static_cast<size_t>(corners);
-    for (int e = 0; e < elements; ++e)
+    for (int e = 0; e < elements; e += step)
       for (int c = 0; c < perElement; ++c)
         visit(p, cornerVertices, Selector{e, c, static_cast<uint32_t>(p)});
   }

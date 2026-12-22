@@ -393,11 +393,21 @@ struct TextureObject {
 // into the vertex stage needs each triangle's corners in extra UV channels,
 // which the mod adds to a copy of the mesh at run time; Unity only lets it
 // read a mesh whose flag is set. Patched in place like a texture's.
+//
+// A mesh whose vertex data lives in a companion .resS node (m_StreamData has a
+// path) must be left as it is: Unity streams that data straight to the GPU and
+// keeps no CPU copy, so a flag set by hand makes Mesh.vertices read through a
+// null buffer and the game crashes (Aether, 0.17.0 nightly). streamChecked is
+// false when the walk stopped before it could tell; such a mesh is left alone
+// too.
 struct MeshReadableFlag {
   int64_t pathID = 0;
   bool present = false;
   size_t fileOffset = 0;
   bool readable = false;
+  bool streamed = false;
+  bool streamChecked = false;
+  uint32_t largestPointSubmesh = 0;  // indices of its largest submesh drawn as points
 };
 
 // True for the block-compressed formats no Quest GPU can sample, which are the

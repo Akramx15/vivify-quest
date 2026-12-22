@@ -45,8 +45,26 @@ Not tried on a headset.
   most every five minutes, and only with Send Logs on. Logs that could not be
   sent stay on the Quest and go later.
 
+### Changed
+
+- **Geometry Patch V4 handles far more shaders.** It now takes the loops
+  compiled shaders really have, packs vertex data so shaders that need normal,
+  tangent and UV at every corner fit, gives all variants of a shader one mesh
+  layout, and builds up to 2.5x smaller meshes for effects made of separate
+  triangles. 42-flux's note dissolve and outline are the first real shaders to
+  gain from it. V4 stays off by default. Converted bundles are rebuilt once
+  (converter 43).
+- **V4 is checked against the real thing.** A new test runs each original
+  geometry shader and its V4 version on a software GPU and compares every
+  primitive they draw; it runs with the other checks on every pull request.
+
 ### Fixed
 
+- **Geometry shaders that use the primitive number.** They read an undefined
+  value on Quest (Through The Screen's visualizer, AreaLit's light meshes).
+- **Shards across the view with V4.** When a mesh could not be prepared and
+  only the geometry shader placed it on screen, its raw vertices were drawn;
+  nothing is drawn now.
 - **End Times on Quest 2 (still crashing).** Quest 2 now draws 3 map texture
   cameras every frame and 1 in turn (was 4 and 2), and past 32 the oldest keep
   their last picture instead of taking turns (End Times reaches 314).
@@ -62,6 +80,12 @@ Not tried on a headset.
 - **"not loaded: custom-json-data" warning on every 1.40.8 log.**
   CustomJSONData registers as "CustomJSONData"; both names are accepted.
 
+- **Aether (and other maps) crashing as the level starts.** The converter
+  marked every mesh readable so lowered geometry could rebuild it, including
+  meshes whose vertices Unity streams from a companion .resS file and never
+  keeps on the CPU. Reading those crashed the game (Aether has 8). Such meshes
+  are now left as they are and draw as the plain mesh. Converted bundles are
+  rebuilt once (converter 42).
 - **Send Logs uploads failing since Nov 28.** The relay's 1.6 MB
   deduplication index cost more CPU per upload than the free Worker allows,
   so uploads ended in Cloudflare "exceeded resource limits". An index that
