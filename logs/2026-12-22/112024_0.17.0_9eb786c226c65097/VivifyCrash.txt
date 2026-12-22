@@ -1,0 +1,58 @@
+=== Vivify 0.17.0 native crash at 1797935557 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27d20000648d
+thread 25777 'UnityMain'
+pc 0x7e241089d8  lr 0x7e241089a8  sp 0x7cb3b37c60  fp 0x7cb3b37d00
+backtrace:
+  #00 pc 0x7e241089d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x7e241089a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7cc7555c64  libmetacore.so +0xcdc64
+  #03 fp 0x7d1f32055c  libsl2.so +0x4fb55c
+  #04 fp 0x7d1f31fe74  libsl2.so +0x4fae74
+  #05 fp 0x7d1f31fd48  libsl2.so +0x4fad48
+  #06 fp 0x7d1f31fce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x7cc1c58948  libseasonalthemes.so +0x171948
+  #08 fp 0x7cb7614218  libil2cpp.so +0x3ad5218
+  #09 fp 0x7cb5cf978c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify material: context=bundle-load asset=assets/shaders/universemesh.mat material='UniverseMesh' shader='Doppels shaders/Models shaders/Best Universe Within 1.02' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/wtfisgoingon.mat material='wtfisgoingon' shader='Custom/AAAAAA' supported=true internalError=false
+  Vivify texture decode: scanned 10 material(s), replaced 0 unsupported texture reference(s) in 0ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify material 'UniverseMesh': 'B' is an int in shader 'Doppels shaders/Models shaders/Best Universe Within 1.02'; set as integer 0
+  Vivify material 'UniverseMesh': '_samples' is an int in shader 'Doppels shaders/Models shaders/Best Universe Within 1.02'; set as integer 10
+  Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+  Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+  Vivify preload prefab: asset='assets/prefabs/universesphere.prefab' id='background' instance=true
+  Vivify PreloadInstantiatePrefabs: 1 prefab event(s) preloaded
+  Vivify catch-up event: type='SetMaterialProperty' time=0
+  Vivify catch-up: replayed 1 event(s) up to time=0
+  Vivify PrepareBeatmap done: assets=11 livePrefabs=0 preloadedPrefabs=1
+  Vivify main camera cullingMask is now 0x3d3bfd37
+  Vivify main camera: no shader in this map reads the scene depth texture; not rendering it
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify: Reduce Debris player option = true (custom debris disabled)
+  Vivify custom event: type='InstantiatePrefab' time=1.1999999 songTime=1.2038035
+  Vivify InstantiatePrefab: asset='assets/prefabs/universesphere.prefab' id='background' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='background' asset='assets/prefabs/universesphere.prefab' tracks=0 animators=0 offscreenCulled=0
+  Vivify custom event: type='SetMaterialProperty' time=1.1999999 songTime=1.2038035
+  Vivify custom event: type='Blit' time=1.1999999 songTime=1.2038035
+  Vivify material: context=Blit asset=assets/shaders/glitch.mat material='glitch' shader='Hidden/Glitch_VR' supported=true internalError=false
+  Vivify Blit event: time=1.1999999 asset='assets/shaders/glitch.mat' source='_Main' targets=1 priority=0 pass=-1 order=7 durationBeats=2
+  Vivify Blit check: effect(s) 'Hidden/Glitch_VR' -- 3+ colour(s) among 16 blocks going in, 3+ coming out (first rgb=(22,24,26)); screen 1680x1760 slices=2; _ScreenParams before the effects=(1680,1760)
+  Vivify pause menu opened: syncedObjects=0 secondaryCameras=0
+  Vivify replay recorder: quit at 2.9 s; not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.02,1.72,-0.05) fwd=(-0.10,-0.01,1.00)
+  Vivify main camera cullingMask is now 0x3d3aff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify level end: level ended (quit or finished)
+  Vivify ResetRuntime: livePrefabs=1 preloaded=1 synced=0 secondaryCameras=0 declaredTextures=0 assets=11
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+=== end ===
+
