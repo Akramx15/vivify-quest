@@ -1,0 +1,53 @@
+=== Vivify 0.17.0 native crash at 1797950583 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x8
+thread 7315 'UnityMain'
+pc 0x6e8abfd560  lr 0x6e8abfd344  sp 0x6eb1d43ec0  fp 0x6eb1d43f80
+backtrace:
+  #00 pc 0x6e8abfd560  libil2cpp.so +0x2154560
+  #01 lr 0x6e8abfd344  libil2cpp.so +0x2154344
+  #02 fp 0x6e8abfd148  libil2cpp.so +0x2154148
+  #03 fp 0x6e8abfd148  libil2cpp.so +0x2154148
+  #04 fp 0x6e8abfd148  libil2cpp.so +0x2154148
+last Vivify log lines (oldest first):
+  Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+  Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+  Vivify mirror: eye pose used for the reflection (right eye): the game's was 0.000 m and 0.00 degrees from the eye's own; rect=(0.50,0.50)
+  Vivify main camera cullingMask is now 0x3819fd37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify mirror test: 'Floor' ('Custom/Mirror', reflection in _ReflectionTex): the two-eye program reads no known layout; the one-eye program reads it upright, only its left half; Vivify now draws one-eye reflections that way. Read back: two
+  Vivify heat: GPU temperature 50 C, Android thermal status 0
+  Vivify visual check at 5s: 3 live note(s), 3 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check: a live note has 7 renderer(s) (map prefab):
+  Vivify visual check:   'NoteCube' enabled=false active=true layer=8 material='NoteLW' shader='Custom/NoteLW' supported=true queue=2004 block: _Cutout=0.00 _Color=(1.00,0.00,0.00,1.00)
+  Vivify visual check:   'NoteArrow' enabled=false active=true layer=8 material='NoteArrowLW' shader='Custom/GlowingInstancedLW' supported=true queue=2002 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'NoteArrowGlow' enabled=false active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(1.00,0.00,0.00,1.00)
+  Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(1.00,0.00,0.00,1.00)
+  Vivify visual check:   'Base' enabled=true active=true layer=8 material='customnotebase' shader='Vivify/CustomObjects/CustomNote' supported=true queue=2000 block: _Cutout=0.00 _Color=(1.00,0.00,0.00,1.00)
+  Vivify visual check:   'Arrow' enabled=true active=true layer=8 material='customnotearrow' shader='Vivify/CustomObjects/CustomNoteArrow' supported=true queue=2000 block: _Cutout=0.00 _Color=(1.00,0.00,0.00,1.00)
+  Vivify visual check:   'Arrow Shadow' enabled=true active=true layer=8 material='ArrowGlow' shader='Unlit/ArrowShadow' supported=true queue=3000 block: _Cutout=0.00 _Color=(1.00,0.00,0.00,1.00)
+  Vivify visual check: 0 light(s) on, 0 with shadows; ambient mode=3 intensity=1.00 sun='<none>'
+  Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check: mirror 'Floor' isEnabled=true scale=(0.00,0.00,0.00) renderer: 'Floor' enabled=true active=true layer=4 material='GridMirror' shader='Custom/Mirror' supported=true queue=2007 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3819fd37
+  Vivify visual check at 5s: 281 active renderer(s), 0 with no runnable shader; most drawn: BeatSaber/UberFogNT x110, Custom/TransparentNeonLight x73, Custom/Parametric3SliceSprite x26, Custom/CustomParticles x22, iSF/FirstFire x10, Custom/S
+  Vivify visual check: main camera cullingMask=0x3819fd37 depthTextureMode=1 clearFlags=2
+  Vivify visual check at 30s: 6 live note(s), 6 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check: mirror 'Floor' isEnabled=true scale=(0.00,0.00,0.00) renderer: 'Floor' enabled=true active=true layer=4 material='GridMirror' shader='Custom/Mirror' supported=true queue=2007 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3819fd37
+  Vivify visual check at 30s: 295 active renderer(s), 0 with no runnable shader; most drawn: BeatSaber/UberFogNT x110, Custom/TransparentNeonLight x73, Custom/Parametric3SliceSprite x26, Custom/CustomParticles x24, iSF/FirstFire x10, Custom/
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.01,2.01,-0.04) fwd=(-0.02,-0.47,0.88)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify level end: level ended (quit or finished)
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+=== end ===
+
