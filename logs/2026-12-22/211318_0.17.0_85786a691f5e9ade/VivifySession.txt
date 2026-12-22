@@ -1,0 +1,932 @@
+=== Vivify 0.17.0 for Beat Saber 1.40.8 session log, started 2026-12-22 20:01:33 ===
+[INFO] Vivify log files: session -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+[INFO] Vivify log files: global -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/vivify_global.txt
+[INFO] Vivify log files: report -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifyReport.txt
+[INFO] Vivify startup compatibility: custom-types legacy liveness debug checks bypassed for 1.40.8; original Unity traversal remains active
+[INFO] Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+[INFO] Installing hook: SaberModelController_Init to offset: 0x71bda84928
+[INFO] Installing hook: Thermal_ResultsDidActivate to offset: 0x71bda078b8
+[INFO] Installing hook: RelayWarning_MainMenuDidActivate to offset: 0x71bda03aa0
+[INFO] Installing hook: RelayWarning_LevelSelectionDidActivate to offset: 0x71bda02c4c
+[INFO] Installing hook: RelayWarning_ResultsDidActivate to offset: 0x71bda078b8
+[INFO] Installing hook: GameNoteController_Init to offset: 0x71bd9821d0
+[INFO] Installing hook: BombNoteController_Init to offset: 0x71bd97f2d4
+[INFO] Installing hook: BurstSliderGameNoteController_Init to offset: 0x71bd980668
+[INFO] Installing hook: NoteCutCoreEffectsSpawner_SpawnNoteCutEffect to offset: 0x71bda22bb8
+[INFO] Installing hook: NoteDebris_Init to offset: 0x71bd9852e8
+[INFO] Installing hook: CutoutEffect_SetCutout to offset: 0x71bda19144
+[INFO] Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x71bdf19968
+[INFO] Installing hook: ImageEffectController_OnRenderImage to offset: 0x71bd877018
+[INFO] Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x71bdf1ce78
+[INFO] Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x71bdf1c9f0
+[INFO] Installing hook: MirrorRendererSO_RenderMirror to offset: 0x71bdf1dbb8
+[INFO] Installing hook: MirrorRendererSO_OnDisable to offset: 0x71bdf1df2c
+[INFO] Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x71bdf1d7f4
+[INFO] Installing hook: VRCenterAdjust_Start to offset: 0x71bd9cc37c
+[INFO] Installing hook: VRCenterAdjust_OnEnable to offset: 0x71bd9cc58c
+[INFO] Installing hook: VRCenterAdjust_OnDisable to offset: 0x71bd9cc658
+[INFO] Installing hook: VRCenterAdjust_Update to offset: 0x71bd9cc560
+[INFO] Installing hook: VRCenterAdjust_ResetRoom to offset: 0x71bd9cc3e0
+[INFO] Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x71bd9cc4a4
+[INFO] Installing hook: PauseController_Pause to offset: 0x71bda3e7ec
+[INFO] Installing hook: PauseMenuManager_ShowMenu to offset: 0x71bda48c54
+[INFO] Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x71bda49734
+[INFO] Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x71bda49094
+[INFO] Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x71bda48d88
+[INFO] Installing hook: GamePause_Resume to offset: 0x71bda44178
+[INFO] Installing hook: Recorder_InstallBindings to offset: 0x71bda8d294
+[INFO] Installing hook: Recorder_HeightLateUpdate to offset: 0x71bda818b8
+[INFO] Installing hook: Recorder_SpawnNote to offset: 0x71bd978928
+[INFO] Installing hook: Recorder_SpawnObstacle to offset: 0x71bd977dec
+[INFO] Installing hook: Recorder_NoteWasCut to offset: 0x71bd979de4
+[INFO] Installing hook: Recorder_ScoreLateUpdate to offset: 0x71bda8744c
+[INFO] Installing hook: Recorder_ScoreStart to offset: 0x71bda87038
+[INFO] Installing hook: Recorder_ComputeSwingRating to offset: 0x71bc54adb4
+[INFO] Installing hook: Recorder_ProcessSwing to offset: 0x71bc54b690
+[INFO] Installing hook: Recorder_SpawnControllerStart to offset: 0x71bd97aae0
+[INFO] Installing hook: Recorder_ShowPause to offset: 0x71bda48c54
+[INFO] Installing hook: Recorder_Resume to offset: 0x71bda4976c
+[INFO] Installing hook: Recorder_Finish to offset: 0x71bd9d81dc
+[INFO] Vivify: loaded mods (36): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavcodec.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavformat.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libpaper2_scotland2.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libbeatsaber-hook.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libzip.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libweb-utils.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libbeatsaverplusplus.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libcustom-types.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libsongdetails.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libtinyxml2.so 0.0.0, FakeId 0.1.9, BSML 0.4.55, datakeeper 0.2.5, graphicstweaks 0
+[INFO] .1.13, MetaCore 1.6.3, Hollywood 1.2.2, Lapiz 0.2.23, SongCore 1.1.26, MultiplayerCore 1.6.7, BeatTogether 2.2.5, BetterSongSearch 2.2.13, ModifiersCoreQuest 0.1.0, CustomJSONData 0.24.5, Tracks 2.5.4, Vivify 0.17.0, PlaylistCore 1.5.5, bl 0.9.666, Chroma 2.10.3, MappingExtensions 0.25.4, NoodleExtensions 1.6.3, Replay 0.5.2, SongDownloader 0.8.8, unicode 0.1.7
+[INFO] Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+[INFO] Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.95,1.58,-2.36) fwd=(0.84,-0.25,-0.49)
+[INFO] Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.32,1.59,-0.16) fwd=(0.99,-0.05,0.15)
+[INFO] Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.80,1.51,0.05) fwd=(0.90,-0.35,0.24)
+[WARN] Vivify: not loaded: custom-json-data. Vivify maps need them; install them from your mod manager
+[INFO] Vivify: the game uses STEREO_MULTIVIEW_ON (60 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+[INFO] Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4b981 (115 - RateGyro, Bytrius, Zarok)' isCustom=true hasDetails=true
+[INFO] Vivify score submission: enabled for this Vivify map
+[INFO] Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=false offscreenCulling=false farCulling=0m crashGuard=true pcBundleForMissingShaders=false replayRenderMode=false windowsBundleForThisMap=false mapRealtimeShadows=false mapReflectionProbes=reduced crashRecovery=true gameMirrors=true mapSabers=true
+[INFO] Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4b981 (115 - RateGyro, Bytrius, Zarok)/bundleAndroid2021.vivify' recorded (SHA-256 317fa324dfb86be0, 20 ms)
+[INFO] Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4b981 (115 - RateGyro, Bytrius, Zarok)/bundleAndroid2021.vivify'
+[INFO] Vivify: play button blocked by Vivify ("Checking shaders...")
+[INFO] Vivify: play button is enabled (no mod is blocking it)
+[INFO] Vivify depth copy: PC 2D material=true PC array-slice material=true native slice binding=true
+[INFO] Vivify: the Replay mod's button is clickable again now that the map is ready
+[INFO] Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4b981 (115 - RateGyro, Bytrius, Zarok)/bundleAndroid2021.vivify' -> needed by BeatSaber/newParticle Alpha Blended
+[INFO] Vivify replay recorder: recording this level
+[INFO] Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(-0.16,1.59,-0.09) fwd=(0.12,-0.19,0.97)
+[INFO] Vivify graphics: api=OpenGLES3 (11) shaderLevel=50 (SM5.0) geometryShaderStagePossible=true gpu='Adreno (TM) 740'
+[INFO] Vivify Projector interface: managedType=false nativeGetMaterial=true nativeSetMaterial=true
+[INFO] Vivify texture decode: scanned 126 material(s), replaced 0 unsupported texture reference(s) in 5ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+[INFO] Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+[INFO] Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+[INFO] Vivify main camera cullingMask is now 0x3819fd37
+[INFO] Vivify main camera: scene depth texture enabled for this map
+[INFO] Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+[INFO] Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+[INFO] Vivify heat: GPU temperature 43 C, Android thermal status 0
+[INFO] Vivify visual check at 5s: 8 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+[INFO] Vivify visual check: a live note has 4 renderer(s):
+[INFO] Vivify visual check:   'NoteCube' enabled=true active=true layer=8 material='NoteLW' shader='Custom/NoteLW' supported=true queue=2004 block: _Cutout=0.00 _Color=(0.78,0.08,0.08,1.00)
+[INFO] Vivify visual check:   'NoteArrow' enabled=true active=true layer=8 material='NoteArrowLW' shader='Custom/GlowingInstancedLW' supported=true queue=2002 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+[INFO] Vivify visual check:   'NoteArrowGlow' enabled=true active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.78,0.08,0.08,1.00)
+[INFO] Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.78,0.08,0.08,1.00)
+[INFO] Vivify visual check: 12 light(s) on, 0 with shadows: 'Point Light (11)' type=2 intensity=0.00 shadows=0; 'Point Light (10)' type=2 intensity=0.00 shadows=0; 'Point Light (9)' type=2 intensity=0.00 shadows=0; 'Point Light (8)' type=2 intensity=0.00 shadows=0; 'Point Light (7)' type=2 intensity=0.00 shadows=0; 'Point Light (6)' type=2 intensity=0.00 shadows=0; ambient mode=3 intensity=1.00 sun='<none>'
+[INFO] Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+[INFO] Vivify visual check at 5s: 1413 active renderer(s), 0 with no runnable shader; most drawn: Standard x593, Hidden/Locked/.poiyomi/Poiyomi Pro/76c65e76b0be2524498643e5c8dec5fe x442, Hidden/Locked/.poiyomi/Poiyomi Pro/82cd950be7241d846829b3269e085456 x153, Hidden/Locked/.poiyomi/Poiyomi Pro/1c602b8389578d542b22bb2d0f296ed2 x37, Custom/CustomParticles x30, Hidden/Locked/.poiyomi/Poiyomi Pro/21b593bf83b35714284590d9df01493d x25, Hidden/Locked/.poiyomi/Poiyomi Pro/5eab273da6a77c64ba7b19f743800215 x23, Hidden/Locked/.poiyomi/Poiyomi Pro/671dc50df5c15d54e87818d5cd58f4a4 x22; screen effects: 0 before, 0 after the main effect
+[INFO] Vivify visual check: main camera cullingMask=0x3819fd37 depthTextureMode=1 clearFlags=2
+[INFO] Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.05,1.60,-0.02) fwd=(-0.04,-0.10,0.99)
+[INFO] Vivify main camera cullingMask is now 0x3818ff37
+[INFO] Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+[INFO] Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+[INFO] Vivify level end: level ended (quit or finished)
+[INFO] Vivify level end: camera effects removed
+[INFO] Vivify level end: note and saber visuals restored
+[INFO] Vivify level end: camera restored
+[INFO] Vivify level end: map prefabs destroyed
+[INFO] Vivify level end: render textures released
+[INFO] Vivify level end: render settings restored
+[INFO] Vivify level end: done
+[INFO] Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4b981 (115 - RateGyro, Bytrius, Zarok)' isCustom=true hasDetails=true
+[INFO] Vivify score submission: enabled for this Vivify map
+[INFO] Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=false offscreenCulling=false farCulling=0m crashGuard=true pcBundleForMissingShaders=false replayRenderMode=false windowsBundleForThisMap=false mapRealtimeShadows=false mapReflectionProbes=reduced crashRecovery=true gameMirrors=true mapSabers=true
+[INFO] Vivify: play button blocked by Vivify ("Checking shaders...")
+[INFO] Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4b981 (115 - RateGyro, Bytrius, Zarok)' isCustom=true hasDetails=true
+[INFO] Vivify score submission: enabled for this Vivify map
+[INFO] Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=false offscreenCulling=false farCulling=0m crashGuard=true pcBundleForMissingShaders=false replayRenderMode=false windowsBundleForThisMap=false mapRealtimeShadows=false mapReflectionProbes=reduced crashRecovery=true gameMirrors=true mapSabers=true
+[INFO] Vivify: play button is enabled (no mod is blocking it)
+[INFO] Vivify: the Replay mod's button is clickable again now that the map is ready
+[INFO] Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-115-Expert-Standard-BAD44AC1950F6CBD81922B0CD6DAD93B2B61B4E6-1797969745.bsor (348 frames, 17 notes, 0 walls, 0 pauses)
+[INFO] Vivify replay recorder: recording this level
+[INFO] Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(0.08,1.55,-0.08) fwd=(0.47,-0.39,0.79)
+[INFO] Vivify texture decode: scanned 126 material(s), replaced 0 unsupported texture reference(s) in 4ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+[INFO] Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+[INFO] Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+[INFO] Vivify main camera cullingMask is now 0x3819fd37
+[INFO] Vivify main camera: scene depth texture enabled for this map
+[INFO] Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+[INFO] Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+[INFO] Vivify visual check at 5s: 5 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+[INFO] Vivify visual check: a live note has 4 renderer(s):
+[INFO] Vivify visual check:   'NoteCube' enabled=true active=true layer=8 material='NoteLW' shader='Custom/NoteLW' supported=true queue=2004 block: _Cutout=0.00 _Color=(0.16,0.56,0.82,1.00)
+[INFO] Vivify visual check:   'NoteArrow' enabled=false active=true layer=8 material='NoteArrowLW' shader='Custom/GlowingInstancedLW' supported=true queue=2002 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+[INFO] Vivify visual check:   'NoteArrowGlow' enabled=false active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.16,0.56,0.82,1.00)
+[INFO] Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.16,0.56,0.82,1.00)
+[INFO] Vivify visual check: 12 light(s) on, 0 with shadows: 'Point Light (11)' type=2 intensity=0.00 shadows=0; 'Point Light (10)' type=2 intensity=0.00 shadows=0; 'Point Light (9)' type=2 intensity=0.00 shadows=0; 'Point Light (8)' type=2 intensity=0.00 shadows=0; 'Point Light (7)' type=2 intensity=0.00 shadows=0; 'Point Light (6)' type=2 intensity=0.00 shadows=0; ambient mode=3 intensity=1.00 sun='<none>'
+[INFO] Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+[INFO] Vivify visual check at 5s: 1392 active renderer(s), 0 with no runnable shader; most drawn: Standard x593, Hidden/Locked/.poiyomi/Poiyomi Pro/76c65e76b0be2524498643e5c8dec5fe x442, Hidden/Locked/.poiyomi/Poiyomi Pro/82cd950be7241d846829b3269e085456 x153, Hidden/Locked/.poiyomi/Poiyomi Pro/1c602b8389578d542b22bb2d0f296ed2 x37, Hidden/Locked/.poiyomi/Poiyomi Pro/21b593bf83b35714284590d9df01493d x25, Custom/CustomParticles x23, Hidden/Locked/.poiyomi/Poiyomi Pro/5eab273da6a77c64ba7b19f743800215 x23, Hidden/Locked/.poiyomi/Poiyomi Pro/671dc50df5c15d54e87818d5cd58f4a4 x22; screen effects: 0 before, 0 after the main effect
+[INFO] Vivify visual check: main camera cullingMask=0x3819fd37 depthTextureMode=1 clearFlags=2
+[INFO] Vivify visual check at 30s: 7 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+[INFO] Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+[INFO] Vivify visual check at 30s: 1403 active renderer(s), 0 with no runnable shader; most drawn: Standard x593, Hidden/Locked/.poiyomi/Poiyomi Pro/76c65e76b0be2524498643e5c8dec5fe x442, Hidden/Locked/.poiyomi/Poiyomi Pro/82cd950be7241d846829b3269e085456 x153, Hidden/Locked/.poiyomi/Poiyomi Pro/1c602b8389578d542b22bb2d0f296ed2 x37, Custom/CustomParticles x27, Hidden/Locked/.poiyomi/Poiyomi Pro/21b593bf83b35714284590d9df01493d x25, Hidden/Locked/.poiyomi/Poiyomi Pro/5eab273da6a77c64ba7b19f743800215 x23, Hidden/Locked/.poiyomi/Poiyomi Pro/671dc50df5c15d54e87818d5cd58f4a4 x22; screen effects: 0 before, 0 after the main effect
+[INFO] Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.12,1.53,0.14) fwd=(-0.09,-0.41,0.91)
+[INFO] Vivify main camera cullingMask is now 0x3818ff37
+[INFO] Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+[INFO] Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+[INFO] Vivify level end: level ended (quit or finished)
+[INFO] Vivify level end: camera effects removed
+[INFO] Vivify level end: note and saber visuals restored
+[INFO] Vivify level end: camera restored
+[INFO] Vivify level end: map prefabs destroyed
+[INFO] Vivify level end: render textures released
+[INFO] Vivify level end: render settings restored
+[INFO] Vivify level end: done
+[INFO] Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-115-Hard-Standard-BAD44AC1950F6CBD81922B0CD6DAD93B2B61B4E6-1797969998.bsor (3063 frames, 162 notes, 0 walls, 0 pauses)
+[INFO] Vivify replay recorder: recording this level
+[INFO] Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(-0.01,1.59,0.02) fwd=(0.08,-0.07,0.99)
+[INFO] Vivify texture decode: scanned 126 material(s), replaced 0 unsupported texture reference(s) in 4ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+[INFO] Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+[INFO] Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+[INFO] Vivify main camera cullingMask is now 0x3819fd37
+[INFO] Vivify main camera: scene depth texture enabled for this map
+[INFO] Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+[INFO] Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+[INFO] Vivify visual check at 5s: 4 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+[INFO] Vivify visual check: a live note has 4 renderer(s):
+[INFO] Vivify visual check:   'NoteCube' enabled=true active=true layer=8 material='NoteLW' shader='Custom/NoteLW' supported=true queue=2004 block: _Cutout=0.00 _Color=(0.78,0.08,0.08,1.00)
+[INFO] Vivify visual check:   'NoteArrow' enabled=true active=true layer=8 material='NoteArrowLW' shader='Custom/GlowingInstancedLW' supported=true queue=2002 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+[INFO] Vivify visual check:   'NoteArrowGlow' enabled=true active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.78,0.08,0.08,1.00)
+[INFO] Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.78,0.08,0.08,1.00)
+[INFO] Vivify visual check: 12 light(s) on, 0 with shadows: 'Point Light (11)' type=2 intensity=0.00 shadows=0; 'Point Light (10)' type=2 intensity=0.00 shadows=0; 'Point Light (9)' type=2 intensity=0.00 shadows=0; 'Point Light (8)' type=2 intensity=0.00 shadows=0; 'Point Light (7)' type=2 intensity=0.00 shadows=0; 'Point Light (6)' type=2 intensity=0.00 shadows=0; ambient mode=3 intensity=1.00 sun='<none>'
+[INFO] Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+[INFO] Vivify visual check at 5s: 1389 active renderer(s), 0 with no runnable shader; most drawn: Standard x593, Hidden/Locked/.poiyomi/Poiyomi Pro/76c65e76b0be2524498643e5c8dec5fe x442, Hidden/Locked/.poiyomi/Poiyomi Pro/82cd950be7241d846829b3269e085456 x153, Hidden/Locked/.poiyomi/Poiyomi Pro/1c602b8389578d542b22bb2d0f296ed2 x37, Hidden/Locked/.poiyomi/Poiyomi Pro/21b593bf83b35714284590d9df01493d x25, Hidden/Locked/.poiyomi/Poiyomi Pro/5eab273da6a77c64ba7b19f743800215 x23, Custom/CustomParticles x22, Hidden/Locked/.poiyomi/Poiyomi Pro/671dc50df5c15d54e87818d5cd58f4a4 x22; screen effects: 0 before, 0 after the main effect
+[INFO] Vivify visual check: main camera cullingMask=0x3819fd37 depthTextureMode=1 clearFlags=2
+[INFO] Vivify visual check at 30s: 4 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+[INFO] Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+[INFO] Vivify visual check at 30s: 1392 active renderer(s), 0 with no runnable shader; most drawn: Standard x593, Hidden/Locked/.poiyomi/Poiyomi Pro/76c65e76b0be2524498643e5c8dec5fe x442, Hidden/Locked/.poiyomi/Poiyomi Pro/82cd950be7241d846829b3269e085456 x153, Hidden/Locked/.poiyomi/Poiyomi Pro/1c602b8389578d542b22bb2d0f296ed2 x37, Hidden/Locked/.poiyomi/Poiyomi Pro/21b593bf83b35714284590d9df01493d x25, Hidden/Locked/.poiyomi/Poiyomi Pro/5eab273da6a77c64ba7b19f743800215 x23, Hidden/Locked/.poiyomi/Poiyomi Pro/671dc50df5c15d54e87818d5cd58f4a4 x22, Custom/CustomParticles x21; screen effects: 0 before, 0 after the main effect
+[INFO] Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.52,-0.09) fwd=(0.03,-0.54,0.84)
+[INFO] Vivify main camera cullingMask is now 0x3818ff37
+[INFO] Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+[INFO] Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+[INFO] Vivify level end: level ended (quit or finished)
+[INFO] Vivify level end: camera effects removed
+[INFO] Vivify level end: note and saber visuals restored
+[INFO] Vivify level end: camera restored
+[INFO] Vivify level end: map prefabs destroyed
+[INFO] Vivify level end: render textures released
+[INFO] Vivify level end: render settings restored
+[INFO] Vivify level end: done
+[INFO] Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-115-Hard-Standard-BAD44AC1950F6CBD81922B0CD6DAD93B2B61B4E6-1797970127.bsor (2556 frames, 136 notes, 0 walls, 0 pauses)
+[INFO] Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)' isCustom=true hasDetails=true
+[INFO] Vivify score submission: enabled for this Vivify map
+[INFO] Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=false offscreenCulling=false farCulling=0m crashGuard=true pcBundleForMissingShaders=false replayRenderMode=false windowsBundleForThisMap=false mapRealtimeShadows=false mapReflectionProbes=reduced crashRecovery=true gameMirrors=true mapSabers=true
+[INFO] Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)/bundleWindows2019.vivify'
+[INFO] Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__0beadd5f858a54ec.vivify' ok (SHA-256 5f6f06e8eb80c991, 57 ms)
+[INFO] Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)/bundleWindows2019.vivify' convertedCache='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__0beadd5f858a54ec.vivify' cached=true
+[INFO] Vivify lowered geometry: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__0beadd5f858a54ec.vivify' has wireframe-style geometry stages done in the vertex stage: Mawntee/Beat Saber Wireframe 3D-Noise
+[INFO] Vivify geometry routes for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)':
+[INFO]   'Mawntee/Beat Saber Wireframe 3D-Noise': cpu-v3 -> CPU-lowered, 3 variant(s), patch v3; in=triangles out=triangle_strip max=3
+[INFO]   'Swifter/TriangleExplosion': flat -> flat, 4 variant(s), patch v3; V3 lowering refused: a geometry declaration not understood: int unity_StereoEyeIndex;
+[INFO] Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__0beadd5f858a54ec.vivify' grabs _GrabTexture1
+[INFO] Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__0beadd5f858a54ec.vivify' -> needed by Swifter/VFX/StarFlare, Swifter/VFX/RingArtifact, Swifter/Blit/Bokeh
+[WARN] Vivify: the Android bundle contains geometry shaders, but this map has no separate PC shader donor; automatic per-eye geometry rendering is unavailable for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)'
+[INFO] Vivify: '4968d (743Aether .  111}  , . - Swifter)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+[INFO] Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__0beadd5f858a54ec_replay.vivify' ok (SHA-256 76cce10af83f4ec6, 76 ms)
+[INFO] Vivify replay recorder: recording this level
+[INFO] Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(0.03,1.58,-0.01) fwd=(-0.11,-0.14,0.98)
+[INFO] Vivify texture decode: scanned 222 material(s), replaced 0 unsupported texture reference(s) in 8ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+[INFO] Vivify lowered geometry: mesh 'CubeNoteSmooth_0' is not readable; it draws as the plain mesh
+[INFO] Vivify lowered geometry: mesh 'Tower' is not readable; it draws as the plain mesh
+[INFO] Vivify lowered geometry: 'Ambient' -- 240 renderer(s) given prepared meshes for their lowered geometry shaders (2 mesh(es) built so far)
+[INFO] Vivify: GPU instancing turned off on 64 material(s) of this converted bundle, so notes drawn together (chords, chains) each get their own transform
+[INFO] Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+[INFO] Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+[INFO] Vivify saber trail: 1 map trail(s) created (following the game's trail)
+[INFO] Vivify saber trail: 1 map trail(s) created (following the game's trail)
+[INFO] Vivify notes: a note dissolved to cutout 1.00 was on its plain material; gave it the dissolving one (fully dissolved notes stay hidden)
+[INFO] Vivify main camera cullingMask is now 0x3819fd37
+[INFO] Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+[INFO] Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+[INFO] Vivify separate-eye prototype: keeping normal frame: eye shader donors are not ready for this level
+[INFO] Vivify saber trail: drawing (180 vertices, layer 12, started, shader 'Swifter/SaberTrail')
+[INFO] Vivify saber trail: drawing (180 vertices, layer 12, started, shader 'Swifter/SaberTrail')
+[INFO] Vivify replay recorder: quit at 4.0 s; not kept
+[INFO] Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.14,1.58,0.52) fwd=(-0.21,-0.12,0.97)
+[INFO] Vivify main camera cullingMask is now 0x3818ff37
+[INFO] Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+[INFO] Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+[INFO] Vivify level end: level ended (quit or finished)
+[INFO] Vivify level end: camera effects removed
+[INFO] Vivify level end: note and saber visuals restored
+[INFO] Vivify level end: camera restored
+[INFO] Vivify level end: map prefabs destroyed
+[INFO] Vivify level end: render textures released
+[INFO] Vivify level end: render settings restored
+[INFO] Vivify level end: done
+[INFO] Vivify replay recorder: recording this level
+[INFO] Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(-0.01,1.58,-0.13) fwd=(0.04,-0.00,1.00)
+[INFO] Vivify texture decode: scanned 222 material(s), replaced 0 unsupported texture reference(s) in 7ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+[INFO] Vivify: GPU instancing turned off on 64 material(s) of this converted bundle, so notes drawn together (chords, chains) each get their own transform
+[INFO] Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+[INFO] Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+[INFO] Vivify saber trail: 1 map trail(s) created (following the game's trail)
+[INFO] Vivify saber trail: 1 map trail(s) created (following the game's trail)
+[INFO] Vivify main camera cullingMask is now 0x3819fd37
+[INFO] Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+[INFO] Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+[INFO] Vivify separate-eye prototype: keeping normal frame: eye shader donors are not ready for this level
+[INFO] Vivify saber trail: drawing (180 vertices, layer 12, started, shader 'Swifter/SaberTrail')
+[INFO] Vivify saber trail: drawing (180 vertices, layer 12, started, shader 'Swifter/SaberTrail')
+[INFO] Vivify visual check at 5s: 5 live note(s), 5 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+[INFO] Vivify visual check: a live note has 6 renderer(s) (map prefab):
+[INFO] Vivify visual check:   'NoteCube' enabled=false active=true layer=8 material='NoteHD' shader='Custom/NoteHD' supported=true queue=2004 block: _Cutout=0.00 _Color=(0.00,0.80,1.00,1.00)
+[INFO] Vivify visual check:   'NoteArrow' enabled=false active=true layer=8 material='NoteArrowHD' shader='Custom/GlowingInstancedHD' supported=true queue=2002 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+[INFO] Vivify visual check:   'NoteArrowGlow' enabled=false active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.00,0.80,1.00,1.00)
+[INFO] Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.00,0.80,1.00,1.00)
+[INFO] Vivify visual check:   'Base' enabled=true active=true layer=8 material='Terrain Note' shader='Swifter/SimpleTerrainFog' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.80,1.00,1.00)
+[INFO] Vivify visual check:   'Arrow' enabled=true active=true layer=8 material='White Arrow' shader='Swifter/CustomNoteArrow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.80,1.00,1.00)
+[INFO] Vivify visual check: 0 light(s) on, 0 with shadows; ambient mode=3 intensity=1.00 sun='<none>'
+[INFO] Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+[INFO] Vivify visual check at 5s: 414 active renderer(s), 0 with no runnable shader; most drawn: Swifter/SimpleTerrainFog x371, Custom/CustomParticles x9, Swifter/Gemstone x8, Swifter/CustomNoteArrow x5, Custom/NoteHD x3, Swifter/VFX/StarFlare x3, Custom/NoteLW x2, Custom/GlowingInstancedLW x2; screen effects: 0 before, 1 after the main effect
+[INFO] Vivify grab texture '_GrabTexture1' at 5s: nothing bound
+[INFO] Vivify visual check: main camera cullingMask=0x3819fd37 depthTextureMode=1 clearFlags=2
+[INFO] Vivify visual check at 30s: 8 live note(s), 8 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+[INFO] Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+[INFO] Vivify visual check at 30s: 387 active renderer(s), 0 with no runnable shader; most drawn: Swifter/SimpleTerrainFog x320, Custom/CustomParticles x9, Custom/NoteLW x8, Swifter/CustomNoteArrow x8, Custom/GlowingInstancedLW x8, Swifter/Gemstone x8, Swifter/Ribbon x4, Swifter/VFX/StarFlare x4; screen effects: 0 before, 0 after the main effect
+[INFO] Vivify grab texture '_GrabTexture1' at 30s: nothing bound
+[INFO] Vivify text check +1s: prefab='assets/aether/prefabs/sections/drop.prefab' text='Aether' active=false enabled=true chars=10 shown=10 lossyScale=(1,1,1) font='times SDF' dynamic=true sourceFont=true mesh vertices=36 uv2[0]=(0,0.04) bounds=(19.8,2.52,0) renderer=on material='times Graphic' shader='Swifter/GraphicText' subMeshes=0
+[INFO] Vivify text check +6s: prefab='assets/aether/prefabs/sections/drop.prefab' text='Aether' active=false enabled=true chars=10 shown=10 lossyScale=(1,1,1) font='times SDF' dynamic=true sourceFont=true mesh vertices=36 uv2[0]=(0,0.04) bounds=(19.8,2.52,0) renderer=on material='times Graphic' shader='Swifter/GraphicText' subMeshes=0
+[INFO] Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.10,1.57,-0.10) fwd=(0.23,0.17,0.96)
+[INFO] Vivify main camera cullingMask is now 0x3818ff37
+[INFO] Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+[INFO] Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+[INFO] Vivify level end: level ended (quit or finished)
+[INFO] Vivify level end: camera effects removed
+[INFO] Vivify level end: note and saber visuals restored
+[INFO] Vivify level end: camera restored
+[INFO] Vivify level end: map prefabs destroyed
+[INFO] Vivify level end: render textures released
+[INFO] Vivify level end: render settings restored
+[INFO] Vivify level end: done
+[INFO] Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-743+Aether_ . _ 111} + , .-Expert-Standard-CC66335F2B8BF50FE49591DD925860B2E596018E-1797970313.bsor (3881 frames, 160 notes, 0 walls, 0 pauses)
+[INFO] Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/44750 (Celeste First Steps - Pixy)' isCustom=true hasDetails=true
+[INFO] Vivify score submission: enabled for this Vivify map
+[INFO] Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=false offscreenCulling=false farCulling=0m crashGuard=true pcBundleForMissingShaders=false replayRenderMode=false windowsBundleForThisMap=false mapRealtimeShadows=false mapReflectionProbes=reduced crashRecovery=true gameMirrors=true mapSabers=true
+[INFO] Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/44750 (Celeste First Steps - Pixy)/bundleWindows2021.vivify'
+[INFO] Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/44750 (Celeste First Steps - Pixy)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/44750 (Celeste First Steps - Pixy)/bundleWindows2021.vivify' convertedCache='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/44750__Celeste_First_Steps_-_Pixy_/44750__Celeste_First_Steps_-_Pixy__a551f07a27f76376.vivify' cached=false
+[INFO] Vivify: play button blocked by Vivify ("Converting PC assets...")
+[INFO] Vivify converting PC asset bundle on device: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/44750 (Celeste First Steps - Pixy)/bundleWindows2021.vivify' -> '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/44750__Celeste_First_Steps_-_Pixy_/44750__Celeste_First_Steps_-_Pixy__a551f07a27f76376.vivify'
+[INFO] Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/44750 (Celeste First Steps - Pixy)/bundleWindows2021.vivify' recorded (SHA-256 c741fc08d8998193, 25 ms)
+[INFO] Vivify shader conversion: 7 of 7 shader(s) linked for multiview GLES, 127 keyword variant(s) linked and 0 left on DirectX (one of their stages did not translate), 226 variant(s) given their single-pass stereo twin's per-eye code, 0 stereo variant(s) moved to STEREO_MULTIVIEW_ON beside single-view plain variants, 0 shader(s) refused
+[INFO] Vivify conversion marked 4 of 4 block-compressed texture(s) readable (4 keep their pixels in a companion stream). A texture that is not readable loses its pixels at load, and decoding it then produces solid black.
+[INFO] Vivify source bundle shaders: unity=2019.4.28f1 serializedFiles=1 shaders=7 runnableOnQuest=0 platforms=[Direct3D 11(4)] programs=372 glslSource=0 binary=372 shadersWithTessellation=0 programTypes=[D3D11 vertex sm4.0, D3D11 vertex sm5.0, D3D11 pixel sm4.0, D3D11 pixel sm5.0]
+[INFO] Vivify bundle conversion succeeded: translated 7 of 7 shader(s) (182 program(s)) across 1 serialized file(s); 0 already ran here, 0 left as they were; 4 of 4 block-compressed texture(s) marked readable (4 streamed)
+[INFO] Vivify: play button is enabled (no mod is blocking it)
+[INFO] Vivify: the Replay mod's button is clickable again now that the map is ready
+[INFO] Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/44750__Celeste_First_Steps_-_Pixy_/44750__Celeste_First_Steps_-_Pixy__a551f07a27f76376.vivify' -> not needed
+[INFO] Vivify replay render: preparing the single-view conversion of '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/44750 (Celeste First Steps - Pixy)/bundleWindows2021.vivify' -> '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/44750__Celeste_First_Steps_-_Pixy_/44750__Celeste_First_Steps_-_Pixy__a551f07a27f76376_replay.vivify'
+[INFO] Vivify shader conversion: 7 of 7 shader(s) linked for multiview GLES, 127 keyword variant(s) linked and 0 left on DirectX (one of their stages did not translate), 0 variant(s) given their single-pass stereo twin's per-eye code, 0 stereo variant(s) moved to STEREO_MULTIVIEW_ON beside single-view plain variants, 0 shader(s) refused
+[INFO] Vivify conversion marked 4 of 4 block-compressed texture(s) readable (4 keep their pixels in a companion stream). A texture that is not readable loses its pixels at load, and decoding it then produces solid black.
+[INFO] Vivify replay render: single-view conversion ready: translated 7 of 7 shader(s) (182 program(s)) across 1 serialized file(s); 0 already ran here, 0 left as they were; 4 of 4 block-compressed texture(s) marked readable (4 streamed)
+[INFO] Vivify replay recorder: recording this level
+[INFO] Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(-0.20,1.58,0.09) fwd=(0.07,-0.09,0.99)
+[INFO] Vivify texture decode: scanned 7 material(s), replaced 0 unsupported texture reference(s) in 0ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+[INFO] Vivify: GPU instancing turned off on 2 material(s) of this converted bundle, so notes drawn together (chords, chains) each get their own transform
+[INFO] Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+[INFO] Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+[INFO] Vivify main camera cullingMask is now 0x3819fd37
+[INFO] Vivify main camera: no shader in this map reads the scene depth texture; not rendering it
+[INFO] Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+[INFO] Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+[INFO] Vivify visual check at 5s: 7 live note(s), 7 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+[INFO] Vivify visual check: a live note has 6 renderer(s) (map prefab):
+[INFO] Vivify visual check:   'NoteCube' enabled=false active=true layer=8 material='NoteLW' shader='Custom/NoteLW' supported=true queue=2004 block: _Cutout=0.00 _Color=(0.16,0.56,0.82,1.00)
+[INFO] Vivify visual check:   'NoteArrow' enabled=false active=true layer=8 material='NoteArrowLW' shader='Custom/GlowingInstancedLW' supported=true queue=2002 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+[INFO] Vivify visual check:   'NoteArrowGlow' enabled=false active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.16,0.56,0.82,1.00)
+[INFO] Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.16,0.56,0.82,1.00)
+[INFO] Vivify visual check:   'Note' enabled=true active=true layer=8 material='CustomNoteBase' shader='Vivify/CustomObjects/CustomNote' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.16,0.56,0.82,1.00)
+[INFO] Vivify visual check:   'Dot' enabled=true active=true layer=8 material='CustomNoteArrow' shader='Vivify/CustomObjects/CustomNoteArrow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.16,0.56,0.82,1.00)
+[INFO] Vivify visual check: 0 light(s) on, 0 with shadows; ambient mode=3 intensity=1.00 sun='<none>'
+[INFO] Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+[INFO] Vivify visual check at 5s: 65 active renderer(s), 0 with no runnable shader; most drawn: Custom/CustomParticles x21, Custom/NoteLW x7, Vivify/CustomObjects/CustomNote x7, Vivify/CustomObjects/CustomNoteArrow x7, TextMeshPro/Mobile/Distance Field Zero Alpha Write x4, Custom/Parametric3SliceSprite x4, Custom/NoteHD x3, Custom/GlowingInstancedLW x2; screen effects: 0 before, 0 after the main effect
+[INFO] Vivify grab texture '_GrabTexture1' at 5s: nothing bound
+[INFO] Vivify visual check: main camera cullingMask=0x3819fd37 depthTextureMode=0 clearFlags=2
+[INFO] Vivify visual check at 30s: 0 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+[INFO] Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+[INFO] Vivify visual check at 30s: 74 active renderer(s), 0 with no runnable shader; most drawn: Custom/CustomParticles x24, Custom/ParametricBoxFrameHD x13, Custom/ParametricBoxFakeGlow x13, Custom/Parametric3SliceSprite x4, Custom/NoteHD x3, TextMeshPro/Mobile/Distance Field Zero Alpha Write x3, Custom/SliderNoteCrossedStrips x2, Custom/GlowingInstancedLW x2; screen effects: 0 before, 0 after the main effect
+[INFO] Vivify grab texture '_GrabTexture1' at 30s: nothing bound
+[INFO] Vivify visual check at 90s: 3 live note(s), 3 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+[INFO] Vivify grab texture '_GrabTexture1' at 90s: nothing bound
+[INFO] Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.04,1.59,-0.07) fwd=(-0.31,-0.08,0.95)
+[INFO] Vivify main camera cullingMask is now 0x3818ff37
+[INFO] Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+[INFO] Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+[INFO] Vivify level end: level ended (quit or finished)
+[INFO] Vivify level end: camera effects removed
+[INFO] Vivify level end: note and saber visuals restored
+[INFO] Vivify level end: camera restored
+[INFO] Vivify level end: map prefabs destroyed
+[INFO] Vivify level end: render textures released
+[INFO] Vivify level end: render settings restored
+[INFO] Vivify level end: done
+[INFO] Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-Celeste First Steps-ExpertPlus-Lawless-6D3039C632405337C78D806C05DE17FC1B6474C0-1797970570.bsor (11192 frames, 453 notes, 0 walls, 0 pauses)
+[INFO] Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3835f (LAST RIZZMAS, I GAVE YOU MY GYATT - SameDach)' isCustom=true hasDetails=true
+[INFO] Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/2abb8 (Gypsy in my Mind - Sped up - CMP1111)' isCustom=true hasDetails=true
+[INFO] Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a24 (End Times - Chaimzy)' isCustom=true hasDetails=true
+[INFO] Vivify score submission: enabled for this Vivify map
+[INFO] Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=false offscreenCulling=false farCulling=0m crashGuard=true pcBundleForMissingShaders=false replayRenderMode=false windowsBundleForThisMap=false mapRealtimeShadows=false mapReflectionProbes=reduced crashRecovery=true gameMirrors=true mapSabers=true
+[INFO] Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a24 (End Times - Chaimzy)' androidBundle=no android2021=268337194 pcBundle='<none>' convertedCache='<none>' cached=false
+[INFO] Vivify: play button blocked by Vivify ("Downloading assets...")
+[INFO] Vivify bundle download: checksum=268337194 metadataUrl='https://repo.totalbs.dev/api/v1/bundles/268337194' saving to '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a24 (End Times - Chaimzy)/bundleAndroid2021.vivify'
+[INFO] Vivify epilepsy warning: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a24 (End Times - Chaimzy)' has 13 Blit events, up to 9 within 2 s; asking
+[INFO] Vivify: play button blocked by Vivify ("Downloading assets..."), Vivify Accessibility ("Photosensitivity warning: choose in the window")
+[INFO] Vivify bundle download URL resolved: 'https://cdn.repo.totalbs.dev/268337194.vivify'
+[INFO] Vivify bundle download complete: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a24 (End Times - Chaimzy)/bundleAndroid2021.vivify' bytes=16004974 written=true
+[INFO] Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a24 (End Times - Chaimzy)/bundleAndroid2021.vivify'
+[INFO] Vivify: play button blocked by Vivify Accessibility ("Photosensitivity warning: choose in the window")
+[INFO] Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a24 (End Times - Chaimzy)/bundleAndroid2021.vivify' grabs _GrabTexture2
+[INFO] Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a24 (End Times - Chaimzy)/bundleAndroid2021.vivify' -> not needed
+[INFO] Vivify: '43a24 (End Times - Chaimzy)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+[INFO] Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a24 (End Times - Chaimzy)' isCustom=true hasDetails=true
+[INFO] Vivify score submission: enabled for this Vivify map
+[INFO] Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=false offscreenCulling=false farCulling=0m crashGuard=true pcBundleForMissingShaders=false replayRenderMode=false windowsBundleForThisMap=false mapRealtimeShadows=false mapReflectionProbes=reduced crashRecovery=true gameMirrors=true mapSabers=true
+[INFO] Vivify: play button blocked by Vivify Accessibility ("Photosensitivity warning: choose in the window"), Vivify ("Checking shaders...")
+[INFO] Vivify epilepsy warning: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a24 (End Times - Chaimzy)' has 13 Blit events, up to 9 within 2 s; asking
+[INFO] Vivify: play button blocked by Vivify Accessibility ("Photosensitivity warning: choose in the window")
+[INFO] Vivify: play button is enabled (no mod is blocking it)
+[INFO] Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4d77b (jane didn_t _invent dariacore_, i did - Darkrealm7)' isCustom=true hasDetails=true
+[INFO] Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4d77b (jane didn_t _invent dariacore_, i did - Darkrealm7)' isCustom=true hasDetails=true
+[INFO] Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4d77b (jane didn_t _invent dariacore_, i did - Darkrealm7)' isCustom=true hasDetails=true
+[INFO] Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4d77b (jane didn_t _invent dariacore_, i did - Darkrealm7)' isCustom=true hasDetails=true
+[INFO] Vivify replay recorder: recording this level
+[INFO] Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(-0.35,1.56,0.10) fwd=(0.12,-0.07,0.99)
+[INFO] Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.13,1.56,0.17) fwd=(0.29,0.02,0.96)
+[INFO] Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-jane didn't _invent dariacore_, i did-Expert-Standard-28CDFC3507C5924C603B5FE2F7AAE7F6A9EF762A-1797971154.bsor (8916 frames, 1017 notes, 2 walls, 1 pauses)
+[INFO] Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)' isCustom=true hasDetails=true
+[INFO] Vivify score submission: enabled for this Vivify map
+[INFO] Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=false offscreenCulling=false farCulling=0m crashGuard=true pcBundleForMissingShaders=false replayRenderMode=false windowsBundleForThisMap=false mapRealtimeShadows=false mapReflectionProbes=reduced crashRecovery=true gameMirrors=true mapSabers=true
+[INFO] Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__c790e243fbe7f09a.vivify' ok (SHA-256 c3edcc97bbbd9cfb, 60 ms)
+[INFO] Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)/bundleWindows2019.vivify' convertedCache='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__c790e243fbe7f09a.vivify' cached=true
+[INFO] Vivify shaders: bundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__c790e243fbe7f09a.vivify' converted=true total=35 runnable=35 noAndroidProgram=0 deviceRejected=0
+[INFO] Vivify: play button blocked by VivifyRenderer ("Preparing map effects...")
+[INFO] Vivify lowered geometry: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__c790e243fbe7f09a.vivify' has wireframe-style geometry stages done in the vertex stage: Mawntee/Beat Saber Wireframe 3D-Noise
+[INFO] Vivify geometry routes for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)':
+[INFO]   'Mawntee/Beat Saber Wireframe 3D-Noise': cpu-v3 -> CPU-lowered, 3 variant(s), patch v3; in=triangles out=triangle_strip max=3
+[INFO]   'Swifter/TriangleExplosion': flat -> flat, 4 variant(s), patch v3; V3 lowering refused: a geometry declaration not understood: int unity_StereoEyeIndex;
+[INFO] Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__c790e243fbe7f09a.vivify' grabs _GrabTexture1
+[INFO] Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__c790e243fbe7f09a.vivify' -> needed by Swifter/VFX/StarFlare, Swifter/VFX/RingArtifact, Swifter/Blit/Bokeh
+[INFO] Vivify: '4968d (743Aether .  111}  , . - Swifter)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+[INFO] Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__c790e243fbe7f09a_replay.vivify' ok (SHA-256 534fda72b29a9d7d, 76 ms)
+[INFO] Vivify separate-eye classification: complete=true, 2 geometry/tessellation shader(s)
+[INFO] Vivify separate-eye donor 3 ready: 35 shader object(s), 274 asset bindings, 0 ambiguous display name(s)
+[INFO] Vivify separate-eye donor 4 ready: 35 shader object(s), 274 asset bindings, 0 ambiguous display name(s)
+[INFO] Vivify separate-eye donor 2 ready: 35 shader object(s), 274 asset bindings, 0 ambiguous display name(s)
+[INFO] Vivify separate-eye donor 1 ready: 35 shader object(s), 274 asset bindings, 0 ambiguous display name(s)
+[INFO] Vivify separate-eye donor 5 ready: 0 shader object(s), 0 asset bindings, 0 ambiguous display name(s)
+[INFO] Vivify separate-eye donor 0 ready: 35 shader object(s), 274 asset bindings, 0 ambiguous display name(s)
+[INFO] Vivify: play button is enabled (no mod is blocking it)
+[INFO] Vivify renderer preflight complete: map effects ready; GPU image/performance validation is still required
+[INFO] Vivify: the Replay mod's button is clickable again now that the map is ready
+[INFO] Vivify replay recorder: recording this level
+[INFO] Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(-0.27,1.54,0.17) fwd=(0.18,-0.17,0.97)
+[INFO] Vivify shaders: bundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__c790e243fbe7f09a.vivify' converted=true total=35 runnable=35 noAndroidProgram=0 deviceRejected=0
+[INFO] Vivify texture decode: scanned 226 material(s), replaced 0 unsupported texture reference(s) in 8ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+[INFO] Vivify: GPU instancing turned off on 64 material(s) of this converted bundle, so notes drawn together (chords, chains) each get their own transform
+[INFO] Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+[INFO] Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+[INFO] Vivify saber trail: 1 map trail(s) created (following the game's trail)
+[INFO] Vivify saber trail: 1 map trail(s) created (following the game's trail)
+[INFO] Vivify main camera cullingMask is now 0x3819fd37
+[INFO] Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+[INFO] Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+[INFO] Vivify separate-eye: eye images at 100% (1680x1760 of 1680x1760)
+[INFO] Vivify scene route: separate eyes; native compatibility was not established
+[INFO] Vivify scene route detail: perspective=true shadowsDisabled=true effectsCompatible=true image=1680x1760 XR=1680x1760 viewportScale=1 bloom=false
+[INFO] Vivify native scene blocker: material='97-101 Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify separate-eye 0: configured its own native bloom pre-pass
+[INFO] Vivify separate-eye 0: depth=1680x1760, color=1680x1760, rendering map effects in the eye camera callback
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 119268: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 119268: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye: each eye gets its own copy of the screen grab (2 name(s), 1680x1760)
+[INFO] Vivify separate-eye 1: configured its own native bloom pre-pass
+[INFO] Vivify separate-eye 1: depth=1680x1760, color=1680x1760, rendering map effects in the eye camera callback
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 119268: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 119268: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[WARN] Vivify separate-eye prototype: two scene renders completed before main culling, 32 tracked material renderer(s); Quest validation required
+[INFO] Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+[INFO] Vivify saber trail: drawing (180 vertices, layer 12, started, shader 'Swifter/SaberTrail')
+[INFO] Vivify saber trail: drawing (180 vertices, layer 12, started, shader 'Swifter/SaberTrail')
+[INFO] Vivify stereo screen effects: explicit-eye image processing; reusing the native multiview scene
+[INFO] Vivify visual check at 5s: 3 live note(s), 3 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+[INFO] Vivify visual check: a live note has 6 renderer(s) (map prefab):
+[INFO] Vivify visual check:   'NoteCube' enabled=false active=true layer=8 material='NoteHD' shader='Custom/NoteHD' supported=true queue=2004 block: _Cutout=0.00 _Color=(0.00,0.80,1.00,1.00)
+[INFO] Vivify visual check:   'NoteArrow' enabled=false active=true layer=8 material='NoteArrowHD' shader='Custom/GlowingInstancedHD' supported=true queue=2002 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+[INFO] Vivify visual check:   'NoteArrowGlow' enabled=false active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.00,0.80,1.00,1.00)
+[INFO] Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.00,0.80,1.00,1.00)
+[INFO] Vivify visual check:   'Base' enabled=true active=true layer=8 material='Terrain Note' shader='Swifter/SimpleTerrainFog' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.80,1.00,1.00)
+[INFO] Vivify visual check:   'Arrow' enabled=true active=true layer=8 material='White Arrow' shader='Swifter/CustomNoteArrow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.00,0.80,1.00,1.00)
+[INFO] Vivify visual check: 0 light(s) on, 0 with shadows; ambient mode=3 intensity=1.00 sun='<none>'
+[INFO] Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+[INFO] Vivify visual check at 5s: 407 active renderer(s), 0 with no runnable shader; most drawn: Swifter/SimpleTerrainFog x369, Custom/CustomParticles x9, Swifter/Gemstone x8, Custom/NoteHD x3, Swifter/CustomNoteArrow x3, Swifter/VFX/StarFlare x3, Swifter/SimpleColor x2, Swifter/VFX/RingArtifact x2; screen effects: 0 before, 1 after the main effect
+[INFO] Vivify grab texture '_GrabTexture1' at 5s: render texture dimension=2 layers=1 1680x1760 msaa=1
+[INFO] Vivify grab texture '_GrabTexture2' at 5s: render texture dimension=2 layers=1 1680x1760 msaa=1
+[INFO] Vivify visual check: main camera cullingMask=0x3819fd37 depthTextureMode=1 clearFlags=2
+[INFO] Vivify visual check at 30s: 8 live note(s), 8 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+[INFO] Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+[INFO] Vivify visual check at 30s: 387 active renderer(s), 0 with no runnable shader; most drawn: Swifter/SimpleTerrainFog x320, Custom/CustomParticles x9, Custom/NoteLW x8, Swifter/CustomNoteArrow x8, Custom/GlowingInstancedLW x8, Swifter/Gemstone x8, Swifter/Ribbon x4, Swifter/VFX/StarFlare x4; screen effects: 0 before, 0 after the main effect
+[INFO] Vivify grab texture '_GrabTexture1' at 30s: nothing bound
+[INFO] Vivify grab texture '_GrabTexture2' at 30s: render texture dimension=2 layers=1 1680x1760 msaa=1
+[INFO] Vivify text check +1s: prefab='assets/aether/prefabs/sections/drop.prefab' text='Aether' active=false enabled=true chars=10 shown=10 lossyScale=(1,1,1) font='times SDF' dynamic=true sourceFont=true mesh vertices=36 uv2[0]=(0,0.04) bounds=(19.8,2.52,0) renderer=on material='times Graphic' shader='Swifter/GraphicText' subMeshes=0
+[INFO] Vivify scene route: separate eyes; native compatibility was not established
+[INFO] Vivify scene route detail: perspective=true shadowsDisabled=true effectsCompatible=true image=1680x1760 XR=1680x1760 viewportScale=1 bloom=false
+[INFO] Vivify native scene blocker: material='85-89 Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 120631: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 120631: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 120631: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 120631: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+[INFO] Vivify scene route: separate eyes; native compatibility was not established
+[INFO] Vivify scene route detail: perspective=true shadowsDisabled=true effectsCompatible=true image=1680x1760 XR=1680x1760 viewportScale=1 bloom=false
+[INFO] Vivify native scene blocker: material='85-89 Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 120807: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 120807: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 120807: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 120807: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify text check +6s: prefab='assets/aether/prefabs/sections/drop.prefab' text='Aether' active=false enabled=true chars=10 shown=10 lossyScale=(1,1,1) font='times SDF' dynamic=true sourceFont=true mesh vertices=36 uv2[0]=(0,0.04) bounds=(19.8,2.52,0) renderer=on material='times Graphic' shader='Swifter/GraphicText' subMeshes=0
+[INFO] Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+[INFO] Vivify scene route: separate eyes; native compatibility was not established
+[INFO] Vivify scene route detail: perspective=true shadowsDisabled=true effectsCompatible=true image=1680x1760 XR=1680x1760 viewportScale=1 bloom=false
+[INFO] Vivify native scene blocker: material='93-97 Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify separate-eye performance: 300 prepared frames, eye preparation CPU wall time avg=5.35ms max=76.82ms (not GPU frame time)
+[INFO] Vivify scene-route counts: native=1370 separate=300
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 120951: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 120951: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 120951: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 120951: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+[INFO] Vivify scene route: separate eyes; native compatibility was not established
+[INFO] Vivify scene route detail: perspective=true shadowsDisabled=true effectsCompatible=true image=1680x1760 XR=1680x1760 viewportScale=1 bloom=false
+[INFO] Vivify native scene blocker: material='97-101 Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 121084: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 121084: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 121085: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 121085: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+[INFO] Vivify scene route: separate eyes; native compatibility was not established
+[INFO] Vivify scene route detail: perspective=true shadowsDisabled=true effectsCompatible=true image=1680x1760 XR=1680x1760 viewportScale=1 bloom=false
+[INFO] Vivify native scene blocker: material='117-121 Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 121561: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 121561: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 121561: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 121561: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+[INFO] Vivify scene route: separate eyes; native compatibility was not established
+[INFO] Vivify scene route detail: perspective=true shadowsDisabled=true effectsCompatible=true image=1680x1760 XR=1680x1760 viewportScale=1 bloom=false
+[INFO] Vivify native scene blocker: material='117-121 Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+[INFO] Vivify scene route: separate eyes; native compatibility was not established
+[INFO] Vivify scene route detail: perspective=true shadowsDisabled=true effectsCompatible=true image=1680x1760 XR=1680x1760 viewportScale=1 bloom=false
+[INFO] Vivify native scene blocker: material='117-121 Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 121737: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 121737: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 121737: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 121737: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+[INFO] Vivify scene route: separate eyes; native compatibility was not established
+[INFO] Vivify scene route detail: perspective=true shadowsDisabled=true effectsCompatible=true image=1680x1760 XR=1680x1760 viewportScale=1 bloom=false
+[INFO] Vivify native scene blocker: material='117-121 Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 121880: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 121880: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 121880: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 121880: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+[INFO] Vivify scene route: separate eyes; native compatibility was not established
+[INFO] Vivify scene route detail: perspective=true shadowsDisabled=true effectsCompatible=true image=1680x1760 XR=1680x1760 viewportScale=1 bloom=false
+[INFO] Vivify native scene blocker: material='117-121 Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='117-121 Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='117-121 Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+[INFO] Vivify scene route: separate eyes; native compatibility was not established
+[INFO] Vivify scene route detail: perspective=true shadowsDisabled=true effectsCompatible=true image=1680x1760 XR=1680x1760 viewportScale=1 bloom=false
+[INFO] Vivify native scene blocker: material='129-133 Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify separate-eye performance: 300 prepared frames, eye preparation CPU wall time avg=5.03ms max=16.48ms (not GPU frame time)
+[INFO] Vivify scene-route counts: native=2144 separate=600
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 122023: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 122023: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 122023: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 122023: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+[INFO] Vivify visual check at 90s: 0 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+[INFO] Vivify grab texture '_GrabTexture1' at 90s: render texture dimension=5 layers=2 1680x1760 msaa=1
+[INFO] Vivify grab texture '_GrabTexture2' at 90s: render texture dimension=2 layers=1 1680x1760 msaa=1
+[INFO] Vivify scene route: separate eyes; native compatibility was not established
+[INFO] Vivify scene route detail: perspective=true shadowsDisabled=true effectsCompatible=true image=1680x1760 XR=1680x1760 viewportScale=1 bloom=false
+[INFO] Vivify native scene blocker: material='261 - Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='261 - Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='261 - Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='261 - Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='261 - Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='261 - Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='261 - Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='261 - Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 124967: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 124967: 'Vivify Eye Grab Left' id=-405154 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 124967: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 124967: 'Vivify Eye Grab Right' id=-405174 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye resolution: frames at 39.5 ms against a best of 13.5 ms; eye images down to 80%
+[INFO] Vivify text check +1s: prefab='assets/aether/prefabs/sections/ambient.prefab' text='Text' active=false enabled=true chars=14 shown=-1 lossyScale=(0.2679,0.2679,0.2679) font='times SDF' dynamic=true sourceFont=true mesh vertices=0 uv2[0]=- bounds=(0,0,0) renderer=on material='times Graphic' shader='Swifter/GraphicText' subMeshes=0
+[INFO] Vivify separate-eye: eye images at 80% (1344x1408 of 1680x1760)
+[INFO] Vivify separate-eye resolution: frames at 44.5 ms against a best of 13.5 ms; eye images down to 60%
+[INFO] Vivify separate-eye: eye images at 60% (1008x1056 of 1680x1760)
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 125010: 'Vivify Eye Grab Left' id=-409826 1008x1056 rt=yes eyeTarget=no eyeImage=1008x1056
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 125010: 'Vivify Eye Grab Left' id=-409826 1008x1056 rt=yes eyeTarget=no eyeImage=1008x1056
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 125010: 'Vivify Eye Grab Right' id=-409840 1008x1056 rt=yes eyeTarget=no eyeImage=1008x1056
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 125010: 'Vivify Eye Grab Right' id=-409840 1008x1056 rt=yes eyeTarget=no eyeImage=1008x1056
+[INFO] Vivify separate-eye resolution: frames at 46.5 ms against a best of 13.5 ms; eye images down to 50%
+[INFO] Vivify separate-eye: eye images at 50% (840x880 of 1680x1760)
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 125055: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 125055: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 125055: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 125055: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify text check +6s: prefab='assets/aether/prefabs/sections/ambient.prefab' text='Text' active=false enabled=true chars=14 shown=-1 lossyScale=(0.2679,0.2679,0.2679) font='times SDF' dynamic=true sourceFont=true mesh vertices=0 uv2[0]=- bounds=(0,0,0) renderer=on material='times Graphic' shader='Swifter/GraphicText' subMeshes=0
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 125101: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 125101: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 125102: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 125102: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 125146: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 125146: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 125147: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 125147: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 125192: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 125192: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 125193: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 125193: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 125235: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 125235: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 125236: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 125236: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye performance: 300 prepared frames, eye preparation CPU wall time avg=11.42ms max=68.73ms (not GPU frame time)
+[INFO] Vivify scene-route counts: native=5079 separate=900
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 125279: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 125279: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 125280: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 125280: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 125322: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 125322: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 125322: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 125322: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 125364: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 125364: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 125364: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 125364: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 125425: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 125425: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 125426: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 125426: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 125498: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 125498: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 125500: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 125500: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye performance: 300 prepared frames, eye preparation CPU wall time avg=11.89ms max=46.11ms (not GPU frame time)
+[INFO] Vivify scene-route counts: native=5079 separate=1200
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 125573: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 125573: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 125575: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 125575: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 125647: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 125647: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 125648: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 125648: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 125719: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 125719: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 125720: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 125720: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 125793: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 125793: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 125794: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 125794: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye performance: 300 prepared frames, eye preparation CPU wall time avg=8.97ms max=20.33ms (not GPU frame time)
+[INFO] Vivify scene-route counts: native=5079 separate=1500
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 125865: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 125865: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 125866: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 125866: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+[INFO] Vivify scene route: separate eyes; native compatibility was not established
+[INFO] Vivify scene route detail: perspective=true shadowsDisabled=true effectsCompatible=true image=1680x1760 XR=1680x1760 viewportScale=1 bloom=false
+[INFO] Vivify native scene blocker: material='363.33 - Wireframe' sourceShader='Mawntee/Beat Saber Wireframe 3D-Noise' currentShader='Mawntee/Beat Saber Wireframe 3D-Noise' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='363.33 - Wireframe' sourceShader='Mawntee/Beat Saber Wireframe 3D-Noise' currentShader='Mawntee/Beat Saber Wireframe 3D-Noise' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='363.33 - Wireframe' sourceShader='Mawntee/Beat Saber Wireframe 3D-Noise' currentShader='Mawntee/Beat Saber Wireframe 3D-Noise' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='363.33 - Wireframe' sourceShader='Mawntee/Beat Saber Wireframe 3D-Noise' currentShader='Mawntee/Beat Saber Wireframe 3D-Noise' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='363.33 - Wireframe' sourceShader='Mawntee/Beat Saber Wireframe 3D-Noise' currentShader='Mawntee/Beat Saber Wireframe 3D-Noise' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='363.33 - Wireframe' sourceShader='Mawntee/Beat Saber Wireframe 3D-Noise' currentShader='Mawntee/Beat Saber Wireframe 3D-Noise' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='363.33 - Wireframe' sourceShader='Mawntee/Beat Saber Wireframe 3D-Noise' currentShader='Mawntee/Beat Saber Wireframe 3D-Noise' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='363.33 - Wireframe' sourceShader='Mawntee/Beat Saber Wireframe 3D-Noise' currentShader='Mawntee/Beat Saber Wireframe 3D-Noise' remembered=true geometryOrTessellation=true
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 126300: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 126300: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 126300: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 126300: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 126348: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 126348: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 126349: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 126349: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 126394: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 126394: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 126395: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 126395: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 126489: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 126489: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 126493: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 126493: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye performance: 300 prepared frames, eye preparation CPU wall time avg=10.79ms max=65.62ms (not GPU frame time)
+[INFO] Vivify scene-route counts: native=5487 separate=1800
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 126611: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 126611: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 126615: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 126615: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 126737: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 126737: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 126741: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 126741: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 126854: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 126854: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye performance: 300 prepared frames, eye preparation CPU wall time avg=10.46ms max=13.59ms (not GPU frame time)
+[INFO] Vivify scene-route counts: native=5487 separate=2100
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 126858: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 126858: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 126979: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 126979: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 126983: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 126983: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 127092: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 127092: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 127097: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 127097: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye performance: 300 prepared frames, eye preparation CPU wall time avg=10.52ms max=14.27ms (not GPU frame time)
+[INFO] Vivify scene-route counts: native=5487 separate=2400
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 127205: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 127205: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 127209: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 127209: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 127317: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 127317: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 127319: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 127319: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 127424: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 127424: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 127428: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 127428: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye performance: 300 prepared frames, eye preparation CPU wall time avg=12.10ms max=18.06ms (not GPU frame time)
+[INFO] Vivify scene-route counts: native=5487 separate=2700
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 127538: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 127538: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 127542: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 127542: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 127646: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 127646: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 127650: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 127650: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 127753: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 127753: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye performance: 300 prepared frames, eye preparation CPU wall time avg=11.99ms max=15.91ms (not GPU frame time)
+[INFO] Vivify scene-route counts: native=5487 separate=3000
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 127757: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 127757: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 127859: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 127859: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 127863: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 127863: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 127962: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 127962: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 127965: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 127965: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye performance: 300 prepared frames, eye preparation CPU wall time avg=12.12ms max=14.65ms (not GPU frame time)
+[INFO] Vivify scene-route counts: native=5487 separate=3300
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 128065: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 128065: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 128068: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 128068: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 128176: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 128176: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 128179: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 128179: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 128280: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 128280: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 128283: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 128283: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye performance: 300 prepared frames, eye preparation CPU wall time avg=11.85ms max=14.71ms (not GPU frame time)
+[INFO] Vivify scene-route counts: native=5487 separate=3600
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 128391: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 128391: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 128395: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 128395: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 128503: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 128503: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 128507: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 128507: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 128617: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 128617: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 128622: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 128622: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+[INFO] Vivify scene route: separate eyes; native compatibility was not established
+[INFO] Vivify scene route detail: perspective=true shadowsDisabled=true effectsCompatible=true image=1680x1760 XR=1680x1760 viewportScale=1 bloom=false
+[INFO] Vivify native scene blocker: material='673 - Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='673 - Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='673 - Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='673 - Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='673 - Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='673 - Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='673 - Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='673 - Triangle Explosion' sourceShader='Swifter/TriangleExplosion' currentShader='Swifter/TriangleExplosion' remembered=true geometryOrTessellation=true
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 132264: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 132264: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 132264: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 132264: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[WARN] Vivify frame stall: the game did not draw for 0.6s (songTime 264.71, bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__c790e243fbe7f09a.vivify')
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 132266: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 132266: 'Vivify Eye Grab Left' id=-409850 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 132266: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 132266: 'Vivify Eye Grab Right' id=-409864 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[WARN] Vivify frame stall: the game did not draw for 5.0s (songTime 269.60, bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__c790e243fbe7f09a.vivify')
+[WARN] Vivify: the game stalled while geometry-shader effect 'Swifter/TriangleExplosion' was drawn for each eye; it is turned off for the rest of this map so the game keeps running
+[WARN] Vivify frame took 934.8ms, over the 50ms budget
+[INFO] Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+[WARN] Vivify geometry watchdog: 3 frames in a row took over 0.5s each (songTime 270.7); suspending geometry renderers for the rest of this map
+[WARN] Vivify geometry watchdog disable check 1/2: matched=0 disabled=0 stillEnabled=0
+[WARN] Vivify geometry watchdog: geometry renderers are off for the rest of this map
+[WARN] Vivify frame stall: the game did not draw for 1.1s (songTime 270.71, bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__c790e243fbe7f09a.vivify')
+[INFO] Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.16,1.54,-0.16) fwd=(-0.01,-0.02,1.00)
+[INFO] Vivify main camera cullingMask is now 0x3818ff37
+[INFO] Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+[INFO] Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+[INFO] Vivify level end: level ended (quit or finished)
+[INFO] Vivify level end: camera effects removed
+[INFO] Vivify level end: note and saber visuals restored
+[INFO] Vivify level end: camera restored
+[INFO] Vivify level end: map prefabs destroyed
+[INFO] Vivify level end: render textures released
+[INFO] Vivify level end: render settings restored
+[INFO] Vivify level end: done
+[INFO] Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)' isCustom=true hasDetails=true
+[INFO] Vivify score submission: enabled for this Vivify map
+[INFO] Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=false offscreenCulling=false farCulling=0m crashGuard=true pcBundleForMissingShaders=false replayRenderMode=false windowsBundleForThisMap=false mapRealtimeShadows=false mapReflectionProbes=reduced crashRecovery=true gameMirrors=true mapSabers=true
+[INFO] Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4968d (743Aether .  111}  , . - Swifter)/bundleWindows2019.vivify' convertedCache='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__c790e243fbe7f09a.vivify' cached=true
+[INFO] Vivify replay recorder: recording this level
+[INFO] Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(-0.06,1.59,-0.11) fwd=(0.14,-0.08,0.99)
+[INFO] Vivify shaders: bundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__c790e243fbe7f09a.vivify' converted=true total=35 runnable=35 noAndroidProgram=0 deviceRejected=0
+[INFO] Vivify texture decode: scanned 226 material(s), replaced 0 unsupported texture reference(s) in 8ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+[INFO] Vivify: GPU instancing turned off on 64 material(s) of this converted bundle, so notes drawn together (chords, chains) each get their own transform
+[INFO] Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+[INFO] Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+[INFO] Vivify saber trail: 1 map trail(s) created (following the game's trail)
+[INFO] Vivify saber trail: 1 map trail(s) created (following the game's trail)
+[INFO] Vivify main camera cullingMask is now 0x3819fd37
+[INFO] Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+[INFO] Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+[INFO] Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+[INFO] Vivify saber trail: drawing (180 vertices, layer 12, started, shader 'Swifter/SaberTrail')
+[INFO] Vivify saber trail: drawing (180 vertices, layer 12, started, shader 'Swifter/SaberTrail')
+[INFO] Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-743+Aether_ . _ 111} + , .-Expert-Standard-CC66335F2B8BF50FE49591DD925860B2E596018E-1797971416.bsor (13087 frames, 444 notes, 0 walls, 0 pauses)
+[INFO] Vivify visual check at 5s: 6 live note(s), 6 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+[INFO] Vivify visual check: a live note has 6 renderer(s) (map prefab):
+[INFO] Vivify visual check:   'NoteCube' enabled=false active=true layer=8 material='NoteHD' shader='Custom/NoteHD' supported=true queue=2004 block: _Cutout=1.00 _Color=(0.94,0.61,1.00,1.00)
+[INFO] Vivify visual check:   'NoteArrow' enabled=false active=true layer=8 material='NoteArrowHD' shader='Custom/GlowingInstancedHD' supported=true queue=2002 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+[INFO] Vivify visual check:   'NoteArrowGlow' enabled=false active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.94,0.61,1.00,1.00)
+[INFO] Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.94,0.61,1.00,1.00)
+[INFO] Vivify visual check:   'Base' enabled=true active=true layer=8 material='Terrain Note' shader='Swifter/SimpleTerrainFog' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.94,0.61,1.00,1.00)
+[INFO] Vivify visual check:   'Arrow' enabled=true active=true layer=8 material='White Arrow' shader='Swifter/CustomNoteArrow' supported=true queue=2000 block: _Cutout=0.00 _Color=(0.94,0.61,1.00,1.00)
+[INFO] Vivify visual check: 0 light(s) on, 0 with shadows; ambient mode=3 intensity=1.00 sun='<none>'
+[INFO] Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+[INFO] Vivify visual check at 5s: 413 active renderer(s), 0 with no runnable shader; most drawn: Swifter/SimpleTerrainFog x372, Custom/CustomParticles x9, Swifter/Gemstone x8, Swifter/CustomNoteArrow x6, Custom/NoteHD x3, Swifter/VFX/StarFlare x3, Swifter/SimpleColor x2, Swifter/VFX/RingArtifact x2; screen effects: 0 before, 1 after the main effect
+[INFO] Vivify grab texture '_GrabTexture1' at 5s: nothing bound
+[INFO] Vivify grab texture '_GrabTexture2' at 5s: nothing bound
+[INFO] Vivify visual check: main camera cullingMask=0x3819fd37 depthTextureMode=1 clearFlags=2
+[WARN] Vivify frame took 54.2ms, over the 50ms budget
+[WARN] Vivify frame took 85.7ms, over the 50ms budget
+[WARN] Vivify frame took 73.5ms, over the 50ms budget
+[WARN] Vivify frame took 66.5ms, over the 50ms budget
+[WARN] Vivify frame took 59.3ms, over the 50ms budget
+[WARN] Vivify frame took 62.5ms, over the 50ms budget
+[WARN] Vivify frame took 58.8ms, over the 50ms budget
+[WARN] Vivify frame took 67.0ms, over the 50ms budget
+[WARN] Vivify frame took 64.7ms, over the 50ms budget
+[WARN] Vivify frame took 53.1ms, over the 50ms budget
+[WARN] Vivify frame took 61.8ms, over the 50ms budget
+[WARN] Vivify frame took 52.6ms, over the 50ms budget
+[WARN] Vivify frame took 52.5ms, over the 50ms budget
+[WARN] Vivify frame took 50.5ms, over the 50ms budget
+[WARN] Vivify frame took 58.6ms, over the 50ms budget
+[WARN] Vivify frame took 72.2ms, over the 50ms budget
+[WARN] Vivify frame took 52.3ms, over the 50ms budget
+[WARN] Vivify frame took 51.2ms, over the 50ms budget
+[WARN] Vivify frame took 70.7ms, over the 50ms budget
+[WARN] Vivify frame took 75.4ms, over the 50ms budget
+[WARN] Vivify frame took 59.4ms, over the 50ms budget
+[INFO] Vivify visual check at 30s: 16 live note(s), 16 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+[INFO] Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+[INFO] Vivify visual check at 30s: 420 active renderer(s), 0 with no runnable shader; most drawn: Swifter/SimpleTerrainFog x328, Swifter/CustomNoteArrow x16, Custom/NoteLW x16, Custom/GlowingInstancedLW x14, Custom/CustomParticles x13, Swifter/Gemstone x8, Swifter/VFX/StarFlare x4, Swifter/Ribbon x4; screen effects: 0 before, 0 after the main effect
+[INFO] Vivify grab texture '_GrabTexture1' at 30s: render texture dimension=5 layers=2 1680x1760 msaa=1
+[INFO] Vivify grab texture '_GrabTexture2' at 30s: nothing bound
+[INFO] Vivify text check +1s: prefab='assets/aether/prefabs/sections/drop.prefab' text='Aether' active=false enabled=true chars=10 shown=10 lossyScale=(1,1,1) font='times SDF' dynamic=true sourceFont=true mesh vertices=36 uv2[0]=(0,0.04) bounds=(19.8,2.52,0) renderer=on material='times Graphic' shader='Swifter/GraphicText' subMeshes=0
+[INFO] Vivify text check +6s: prefab='assets/aether/prefabs/sections/drop.prefab' text='Aether' active=false enabled=true chars=10 shown=10 lossyScale=(1,1,1) font='times SDF' dynamic=true sourceFont=true mesh vertices=36 uv2[0]=(0,0.04) bounds=(19.8,2.52,0) renderer=on material='times Graphic' shader='Swifter/GraphicText' subMeshes=0
+[INFO] Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.03,0.62,-0.00) fwd=(-0.28,0.20,0.94)
+[INFO] Vivify main camera cullingMask is now 0x3818ff37
+[INFO] Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+[INFO] Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+[INFO] Vivify level end: level ended (quit or finished)
+[INFO] Vivify level end: camera effects removed
+[INFO] Vivify level end: note and saber visuals restored
+[INFO] Vivify level end: camera restored
+[INFO] Vivify level end: map prefabs destroyed
+[INFO] Vivify level end: render textures released
+[INFO] Vivify level end: render settings restored
+[INFO] Vivify level end: done
+[INFO] Vivify replay recorder: recording this level
+[INFO] Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(-0.00,0.62,0.01) fwd=(0.02,0.21,0.98)
+[INFO] Vivify shaders: bundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/4968d__743Aether____111_______-_Swifter_/4968d__743Aether____111_______-_Swifter__c790e243fbe7f09a.vivify' converted=true total=35 runnable=35 noAndroidProgram=0 deviceRejected=0
+[INFO] Vivify texture decode: scanned 226 material(s), replaced 0 unsupported texture reference(s) in 9ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+[INFO] Vivify: GPU instancing turned off on 64 material(s) of this converted bundle, so notes drawn together (chords, chains) each get their own transform
+[INFO] Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+[INFO] Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+[INFO] Vivify saber trail: 1 map trail(s) created (following the game's trail)
+[INFO] Vivify saber trail: 1 map trail(s) created (following the game's trail)
+[INFO] Vivify main camera cullingMask is now 0x3819fd37
+[INFO] Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+[INFO] Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+[INFO] Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+[INFO] Vivify saber trail: drawing (180 vertices, layer 12, started, shader 'Swifter/SaberTrail')
+[INFO] Vivify saber trail: drawing (180 vertices, layer 12, started, shader 'Swifter/SaberTrail')
+[INFO] Vivify visual check at 5s: 0 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+[INFO] Vivify visual check: 0 light(s) on, 0 with shadows; ambient mode=3 intensity=1.00 sun='<none>'
+[INFO] Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+[INFO] Vivify visual check at 5s: 397 active renderer(s), 0 with no runnable shader; most drawn: Swifter/SimpleTerrainFog x366, Custom/CustomParticles x9, Swifter/Gemstone x8, Swifter/VFX/StarFlare x3, Swifter/SimpleColor x2, Swifter/VFX/RingArtifact x2, Swifter/SaberTrail x2, Custom/BloomSkyboxQuad x1; screen effects: 0 before, 1 after the main effect
+[INFO] Vivify grab texture '_GrabTexture1' at 5s: nothing bound
+[INFO] Vivify grab texture '_GrabTexture2' at 5s: nothing bound
+[INFO] Vivify visual check: main camera cullingMask=0x3819fd37 depthTextureMode=1 clearFlags=2
+[INFO] Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-743+Aether_ . _ 111} + , .-ExpertPlus-Lawless-CC66335F2B8BF50FE49591DD925860B2E596018E-1797971703.bsor (2506 frames, 223 notes, 0 walls, 1 pauses)
+[INFO] Vivify visual check at 30s: 0 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+[INFO] Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+[INFO] Vivify visual check at 30s: 350 active renderer(s), 0 with no runnable shader; most drawn: Swifter/SimpleTerrainFog x312, Custom/CustomParticles x9, Swifter/Gemstone x8, Swifter/Ribbon x4, Swifter/VFX/StarFlare x4, Swifter/VFX/RingArtifact x4, Swifter/SimpleColor x2, Swifter/SaberTrail x2; screen effects: 0 before, 0 after the main effect
+[INFO] Vivify grab texture '_GrabTexture1' at 30s: nothing bound
+[INFO] Vivify grab texture '_GrabTexture2' at 30s: nothing bound
+[INFO] Vivify text check +1s: prefab='assets/aether/prefabs/sections/drop.prefab' text='Aether' active=false enabled=true chars=10 shown=10 lossyScale=(1,1,1) font='times SDF' dynamic=true sourceFont=true mesh vertices=36 uv2[0]=(0,0.04) bounds=(19.8,2.52,0) renderer=on material='times Graphic' shader='Swifter/GraphicText' subMeshes=0
+[INFO] Vivify text check +6s: prefab='assets/aether/prefabs/sections/drop.prefab' text='Aether' active=false enabled=true chars=10 shown=10 lossyScale=(1,1,1) font='times SDF' dynamic=true sourceFont=true mesh vertices=36 uv2[0]=(0,0.04) bounds=(19.8,2.52,0) renderer=on material='times Graphic' shader='Swifter/GraphicText' subMeshes=0
+[INFO] Vivify visual check at 90s: 0 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+[INFO] Vivify grab texture '_GrabTexture1' at 90s: render texture dimension=5 layers=2 1680x1760 msaa=1
+[INFO] Vivify grab texture '_GrabTexture2' at 90s: nothing bound
+[INFO] Vivify text check +1s: prefab='assets/aether/prefabs/sections/ambient.prefab' text='Text' active=false enabled=true chars=14 shown=-1 lossyScale=(0.2679,0.2679,0.2679) font='times SDF' dynamic=true sourceFont=true mesh vertices=0 uv2[0]=- bounds=(0,0,0) renderer=on material='times Graphic' shader='Swifter/GraphicText' subMeshes=0
+[INFO] Vivify text check +6s: prefab='assets/aether/prefabs/sections/ambient.prefab' text='Text' active=false enabled=true chars=14 shown=-1 lossyScale=(0.2679,0.2679,0.2679) font='times SDF' dynamic=true sourceFont=true mesh vertices=0 uv2[0]=- bounds=(0,0,0) renderer=on material='times Graphic' shader='Swifter/GraphicText' subMeshes=0
+[INFO] Vivify separate-eye: eye images at 100% (1680x1760 of 1680x1760)
+[INFO] Vivify scene route: separate eyes; native compatibility was not established
+[INFO] Vivify scene route detail: perspective=true shadowsDisabled=true effectsCompatible=true image=1680x1760 XR=1680x1760 viewportScale=1 bloom=false
+[INFO] Vivify native scene blocker: material='363.33 - Wireframe' sourceShader='Mawntee/Beat Saber Wireframe 3D-Noise' currentShader='Mawntee/Beat Saber Wireframe 3D-Noise' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='363.33 - Wireframe' sourceShader='Mawntee/Beat Saber Wireframe 3D-Noise' currentShader='Mawntee/Beat Saber Wireframe 3D-Noise' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='363.33 - Wireframe' sourceShader='Mawntee/Beat Saber Wireframe 3D-Noise' currentShader='Mawntee/Beat Saber Wireframe 3D-Noise' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='363.33 - Wireframe' sourceShader='Mawntee/Beat Saber Wireframe 3D-Noise' currentShader='Mawntee/Beat Saber Wireframe 3D-Noise' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='363.33 - Wireframe' sourceShader='Mawntee/Beat Saber Wireframe 3D-Noise' currentShader='Mawntee/Beat Saber Wireframe 3D-Noise' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='363.33 - Wireframe' sourceShader='Mawntee/Beat Saber Wireframe 3D-Noise' currentShader='Mawntee/Beat Saber Wireframe 3D-Noise' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='363.33 - Wireframe' sourceShader='Mawntee/Beat Saber Wireframe 3D-Noise' currentShader='Mawntee/Beat Saber Wireframe 3D-Noise' remembered=true geometryOrTessellation=true
+[INFO] Vivify native scene blocker: material='363.33 - Wireframe' sourceShader='Mawntee/Beat Saber Wireframe 3D-Noise' currentShader='Mawntee/Beat Saber Wireframe 3D-Noise' remembered=true geometryOrTessellation=true
+[INFO] Vivify separate-eye 0: configured its own native bloom pre-pass
+[INFO] Vivify separate-eye 0: depth=1680x1760, color=1680x1760, rendering map effects in the eye camera callback
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 177360: 'Vivify Eye Grab Left' id=-572930 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 177360: 'Vivify Eye Grab Left' id=-572930 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye: each eye gets its own copy of the screen grab (2 name(s), 1680x1760)
+[INFO] Vivify separate-eye 1: configured its own native bloom pre-pass
+[INFO] Vivify separate-eye 1: depth=1680x1760, color=1680x1760, rendering map effects in the eye camera callback
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 177360: 'Vivify Eye Grab Right' id=-572950 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 177360: 'Vivify Eye Grab Right' id=-572950 1680x1760 rt=yes eyeTarget=no eyeImage=1680x1760
+[WARN] Vivify separate-eye prototype: two scene renders completed before main culling, 386 tracked material renderer(s); Quest validation required
+[INFO] Vivify separate-eye resolution: frames at 37.8 ms against a best of 13.5 ms; eye images down to 80%
+[INFO] Vivify separate-eye: eye images at 80% (1344x1408 of 1680x1760)
+[INFO] Vivify separate-eye resolution: frames at 40.7 ms against a best of 13.5 ms; eye images down to 60%
+[INFO] Vivify separate-eye: eye images at 60% (1008x1056 of 1680x1760)
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 177410: 'Vivify Eye Grab Left' id=-572982 1008x1056 rt=yes eyeTarget=no eyeImage=1008x1056
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 177410: 'Vivify Eye Grab Left' id=-572982 1008x1056 rt=yes eyeTarget=no eyeImage=1008x1056
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 177410: 'Vivify Eye Grab Right' id=-572990 1008x1056 rt=yes eyeTarget=no eyeImage=1008x1056
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 177410: 'Vivify Eye Grab Right' id=-572990 1008x1056 rt=yes eyeTarget=no eyeImage=1008x1056
+[INFO] Vivify separate-eye resolution: frames at 42.5 ms against a best of 13.5 ms; eye images down to 50%
+[INFO] Vivify separate-eye: eye images at 50% (840x880 of 1680x1760)
+[INFO] Vivify separate-eye 1 grab '_GrabTexture1__VivifyEye1' frame 177458: 'Vivify Eye Grab Right' id=-573008 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 1 grab '_GrabTexture2__VivifyEye1' frame 177458: 'Vivify Eye Grab Right' id=-573008 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture1__VivifyEye0' frame 177459: 'Vivify Eye Grab Left' id=-573000 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify separate-eye 0 grab '_GrabTexture2__VivifyEye0' frame 177459: 'Vivify Eye Grab Left' id=-573000 840x880 rt=yes eyeTarget=no eyeImage=840x880
+[INFO] Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+[WARN] Vivify frame took 64.5ms, over the 50ms budget
+[WARN] Vivify frame took 133.4ms, over the 50ms budget
+[INFO] Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.03,0.59,-0.09) fwd=(0.10,-0.23,0.97)
+[INFO] Vivify main camera cullingMask is now 0x3818ff37
+[INFO] Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+[INFO] Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+[INFO] Vivify level end: level ended (quit or finished)
+[INFO] Vivify level end: camera effects removed
+[INFO] Vivify level end: note and saber visuals restored
+[INFO] Vivify level end: camera restored
+[INFO] Vivify level end: map prefabs destroyed
+[INFO] Vivify level end: render textures released
+[INFO] Vivify level end: render settings restored
+[INFO] Vivify level end: done
+[INFO] Vivify Send Logs: relay health check succeeded
