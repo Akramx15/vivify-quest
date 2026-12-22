@@ -1,0 +1,69 @@
+=== Vivify 0.16.12 native crash at 1797898495 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x30
+thread 4866 'UnityMain'
+pc 0x6fbe3536a0  lr 0x6fbe3e80e0  sp 0x71ad534640  fp 0x71ad534680
+backtrace:
+  #00 pc 0x6fbe3536a0  libscorepercentage.so +0x13c6a0
+  #01 lr 0x6fbe3e80e0  libscorepercentage.so +0x1d10e0
+  #02 fp 0x6fbe3ec3d0  libscorepercentage.so +0x1d53d0
+  #03 fp 0x6fbe404860  libscorepercentage.so +0x1ed860
+  #04 fp 0x6fbe418858  libscorepercentage.so +0x201858
+  #05 fp 0x6fe0f96410  libbl.so +0x770410
+  #06 fp 0x718b933534  libil2cpp.so +0x3b5a534
+  #07 fp 0x7189f9378c  libil2cpp.so +0x21ba78c
+  #08 fp 0x6fcd2c4e0c  libqbeatsaberplus-multiplayer.so +0x369e0c
+  #09 fp 0x6fcd2c52f0  libqbeatsaberplus-multiplayer.so +0x36a2f0
+  #10 fp 0x6fcd2e16d0  libqbeatsaberplus-multiplayer.so +0x3866d0
+  #11 fp 0x6fda5d1fa0  libchatplex-sdk-bs.so +0x5b5fa0
+  #12 fp 0x6fda5cf44c  libchatplex-sdk-bs.so +0x5b344c (_ZN6CP_SDK2UI17DefaultComponents28DefaultCTextSegmentedControl16OnControlClickedEPN11UnityEngine2UI6ButtonEb +0x130)
+  #13 fp 0x6fda54a360  libchatplex-sdk-bs.so +0x52e360 (_ZN6CP_SDK2UI10Components21CTextSegmentedControl13SetActiveTextEib +0x4c)
+  #14 fp 0x6fcd2e1800  libqbeatsaberplus-multiplayer.so +0x386800
+  #15 fp 0x6fcd2e04b8  libqbeatsaberplus-multiplayer.so +0x3854b8
+  #16 fp 0x6fcd2e013c  libqbeatsaberplus-multiplayer.so +0x38513c
+  #17 fp 0x6fcd1fa700  libqbeatsaberplus-multiplayer.so +0x29f700
+  #18 fp 0x71bcfa59c4  libcustom-types.so +0x2d49c4
+  #19 fp 0x718c6834a8  libil2cpp.so +0x48aa4a8
+  #20 fp 0x7189f9378c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x718be5c9f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x718be5dbb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x718be5df2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x718be5d7f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x718b90c37c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x718b90c58c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x718b90c658
+  Installing hook: VRCenterAdjust_Update to offset: 0x718b90c560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x718b90c3e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x718b90c4a4
+  Installing hook: PauseController_Pause to offset: 0x718b97e7ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x718b988c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x718b989734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x718b989094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x718b988d88
+  Installing hook: GamePause_Resume to offset: 0x718b984178
+  Vivify: loaded mods (62): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  pLoader.so 0.0.0, BSML 0.4.55, EasyOffsetQuest 0.1.7, FakeId 0.1.9, datakeeper 0.2.5, graphicstweaks 0.1.13, MetaCore 1.6.3, Hollywood 1.2.2, JDFixer 3.4.0, Lapiz 0.2.23,  , seasonalthemes 1.0.0, SongCore 1.1.26, MultiplayerCore 1.6.7, Bea
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 4 file part(s), 48 KB (logs/2026-12-22/000909_0.16.12-lite_8edd67dfd2a23298 d494390; stored 4, deduplicated 0; 115753390 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.02,1.39,0.00) fwd=(0.03,-0.73,0.68)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.01,1.40,0.00) fwd=(-0.01,-0.67,0.75)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.00,1.37,0.01) fwd=(0.04,-0.81,0.59)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.01,1.41,-0.03) fwd=(0.09,-0.11,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.41,-0.05) fwd=(0.01,-0.18,0.98)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; install them from your mod manager
+  Vivify: the game uses STEREO_MULTIVIEW_ON (60 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/277b7 (een auto - WalkingKat)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/277b7 (een auto - WalkingKat)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/29099 (ADHD - shqrks)' isCustom=true hasDetails=true
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.01,1.41,-0.01) fwd=(0.02,0.06,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.40,-0.01) fwd=(0.00,-0.22,0.98)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/29099 (ADHD - shqrks)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/277b7 (een auto - WalkingKat)' isCustom=true hasDetails=true
+=== end ===
+
