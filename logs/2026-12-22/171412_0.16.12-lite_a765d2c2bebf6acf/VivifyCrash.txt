@@ -1,0 +1,61 @@
+=== Vivify 0.16.12 native crash at 1797959641 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x290300002b60
+thread 11129 'UnityMain'
+pc 0x730c5469d8  lr 0x730c5469a8  sp 0x71a4a071b0  fp 0x71a4a07250
+backtrace:
+  #00 pc 0x730c5469d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x730c5469a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x71ae959c64  libmetacore.so +0xcdc64
+  #03 fp 0x720e18e55c  libsl2.so +0x4fb55c
+  #04 fp 0x720e18de74  libsl2.so +0x4fae74
+  #05 fp 0x720e18dd48  libsl2.so +0x4fad48
+  #06 fp 0x720e18dce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x6fd9199cd4  libhitscorevisualizer.so +0x182cd4
+  #08 fp 0x71898ccfe0  libil2cpp.so +0x26b2fe0
+  #09 fp 0x6fe26af788  libbl.so +0x6ad788
+  #10 fp 0x6fd8ce2fec  libnoodleextensions.so +0x295fec (_ZN43Hook_SaberSwingRatingCounter_ProcessNewData43hook_SaberSwingRatingCounter_ProcessNewDataEPN15GlobalNamespace23SaberSwingRatingCounterENS0_24BladeMovementDataElementES3_b +0x214)
+  #11 fp 0x6fd8ce29a8  libnoodleextensions.so +0x2959a8
+  #12 fp 0x71898cb8dc  libil2cpp.so +0x26b18dc
+last Vivify log lines (oldest first):
+  Vivify visual check at 48s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check: mirror 'Mirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceReflectionProbeVeryBlurry' shader='Custom/SimpleLit' supported=true queue=2007 block: _Cu
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3d3bfd37
+  Vivify visual check at 48s: 410 active renderer(s), 0 with no runnable shader; most drawn: Custom/CustomParticles x280, Custom/Parametric3SliceSprite x49, Custom/SimpleLit x36, Custom/TransparentNeonLight x27, Ree/BlurlessSaber x6, Ree/Sim
+  Vivify visual check: main camera cullingMask=0x3d3bfd37 depthTextureMode=1 clearFlags=2
+  Vivify visual check at 48s: 0 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check at 48s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check: mirror 'Mirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceReflectionProbeVeryBlurry' shader='Custom/SimpleLit' supported=true queue=2007 block: _Cu
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3d3bfd37
+  Vivify visual check at 48s: 410 active renderer(s), 0 with no runnable shader; most drawn: Custom/CustomParticles x280, Custom/Parametric3SliceSprite x49, Custom/SimpleLit x36, Custom/TransparentNeonLight x27, Ree/BlurlessSaber x6, Ree/Sim
+  Vivify custom event: type='SetMaterialProperty' time=48.311687 songTime=48.323517
+  Vivify: Reduce Debris player option = true (custom debris disabled)
+  Vivify custom event: type='SetMaterialProperty' time=49.87013 songTime=49.876495
+  Vivify visual check at 90s: 3 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check: mirror 'Mirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceReflectionProbeVeryBlurry' shader='Custom/SimpleLit' supported=true queue=2007 block: _Cu
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3d3bfd37
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.01,1.42,-0.03) fwd=(0.10,-0.05,0.99)
+  Vivify main camera cullingMask is now 0x3d3aff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify main camera: game main effect (bloom) is on; rendering it between the map's effects
+  Vivify level end: level ended (quit or finished)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=8
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify Send Logs: uploaded 2 file part(s), 24 KB (logs/2026-12-22/171249_0.16.12-lite_84f293d6ee67f1a8 58aa828; stored 2, deduplicated 0; 115753914 bytes saved cumulatively
+  )
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.10,1.38,0.10) fwd=(-0.31,-0.45,0.84)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.09,1.36,0.22) fwd=(-0.64,-0.25,0.73)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.01,1.41,-0.03) fwd=(-0.13,-0.24,0.96)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.00,1.42,-0.03) fwd=(-0.03,-0.05,1.00)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.01,1.41,-0.06) fwd=(0.03,-0.12,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.01,1.36,0.01) fwd=(0.20,-0.63,0.75)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.01,1.41,-0.04) fwd=(-0.06,-0.15,0.99)
+=== end ===
+
