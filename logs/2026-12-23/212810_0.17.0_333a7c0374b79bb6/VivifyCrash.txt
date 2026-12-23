@@ -1,0 +1,58 @@
+=== Vivify 0.17.0 native crash at 1798061282 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27d700007f6e
+thread 2649 'Thread-56'
+pc 0x7e8bd279d8  lr 0x7e8bd279a8  sp 0x7ab4fedc50  fp 0x7ab4fedcf0
+backtrace:
+  #00 pc 0x7e8bd279d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x7e8bd279a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7d2854ec64  libmetacore.so +0xcdc64
+  #03 fp 0x7d3b93b6e4  libcustom-types.so +0x4ce6e4
+  #04 fp 0x7d3b93b188  libcustom-types.so +0x4ce188
+  #05 fp 0x7d3b93b124  libcustom-types.so +0x4ce124
+  #06 fp 0x7d3b93b0e8  libcustom-types.so +0x4ce0e8
+  #07 fp 0x7d3b762680  libcustom-types.so +0x2f5680
+  #08 fp 0x7d3b76af08  libcustom-types.so +0x2fdf08
+  #09 fp 0x7d0909b5c4  libil2cpp.so +0x21b25c4
+last Vivify log lines (oldest first):
+  Installing hook: NoteDebris_Init to offset: 0x7d0a9d52e8
+  Installing hook: CutoutEffect_SetCutout to offset: 0x7d0aa69144
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x7d0af69968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x7d0a8c7018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x7d0af6ce78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x7d0af6c9f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x7d0af6dbb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x7d0af6df2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x7d0af6d7f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x7d0aa1c37c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x7d0aa1c58c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x7d0aa1c658
+  Installing hook: VRCenterAdjust_Update to offset: 0x7d0aa1c560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x7d0aa1c3e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x7d0aa1c4a4
+  Installing hook: PauseController_Pause to offset: 0x7d0aa8e7ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x7d0aa98c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x7d0aa99734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x7d0aa99094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x7d0aa98d88
+  Installing hook: GamePause_Resume to offset: 0x7d0aa94178
+  Installing hook: Recorder_InstallBindings to offset: 0x7d0aadd294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x7d0aad18b8
+  Installing hook: Recorder_SpawnNote to offset: 0x7d0a9c8928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x7d0a9c7dec
+  Installing hook: Recorder_NoteWasCut to offset: 0x7d0a9c9de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x7d0aad744c
+  Installing hook: Recorder_ScoreStart to offset: 0x7d0aad7038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x7d0959adb4
+  Installing hook: Recorder_ProcessSwing to offset: 0x7d0959b690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x7d0a9caae0
+  Installing hook: Recorder_ShowPause to offset: 0x7d0aa98c54
+  Installing hook: Recorder_Resume to offset: 0x7d0aa9976c
+  Installing hook: Recorder_Finish to offset: 0x7d0aa281dc
+  Vivify: loaded mods (45): /data/user/0/com.beatgames.beatsaber/files/libs/libpaper2_scotland2.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libbeatsaber-hook.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libzip.so 0
+  -list 0.2.7, smoothedcontroller 1.7.4, tricksaberlite 0.1.1, SongCore 1.1.26, MultiplayerCore 1.6.7, BeatTogether 2.2.5, ModifiersCoreQuest 0.1.0, CustomJSONData 0.24.5, Tracks 2.5.4, Vivify 0.17.0, PlaylistCore 1.5.5, bl 0.9.666, ChatPlex
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 4 file part(s), 32 KB (logs/2026-12-23/212754_0.17.0_a8119dad7c53a768 d729310; stored 4, deduplicated 0; 116443283 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.02,1.60,0.04) fwd=(-0.03,-0.48,0.88)
+=== end ===
+
