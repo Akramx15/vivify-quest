@@ -1,0 +1,70 @@
+=== Vivify 0.16.12 native crash at 1797872382 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x28
+thread 11028 'UnityMain'
+pc 0x6f72d4bd90  lr 0x6f72d4f794  sp 0x70f83f9e90  fp 0x70f83f9eb0
+backtrace:
+  #00 pc 0x6f72d4bd90  libnoodleextensions.so +0x13dd90
+  #01 lr 0x6f72d4f794  libnoodleextensions.so +0x141794
+  #02 fp 0x6f72d4e744  libnoodleextensions.so +0x140744 (_ZN16NoodleExtensions26NoodleMovementDataProvider10InitObjectEPN15GlobalNamespace17BeatmapObjectDataE +0x140)
+  #03 fp 0x6f72e00f7c  libnoodleextensions.so +0x1f2f7c
+  #04 fp 0x6f72e01584  libnoodleextensions.so +0x1f3584
+  #05 fp 0x70a5931b10  libil2cpp.so +0x5d21b10
+  #06 fp 0x70a5921398  libil2cpp.so +0x5d11398
+  #07 fp 0x70a30e3a68  libil2cpp.so +0x34d3a68
+  #08 fp 0x6f7457b11c  libcustom-json-data.so +0x17911c
+  #09 fp 0x6f7457a1b4  libcustom-json-data.so +0x1781b4
+  #10 fp 0x6f74589444  libcustom-json-data.so +0x187444
+  #11 fp 0x6f6e37e2ac  libtracks.so +0x1602ac
+  #12 fp 0x6f74cb9b30  libchroma.so +0x227b30
+  #13 fp 0x6f74cf2afc  libchroma.so +0x260afc
+  #14 fp 0x6f72d786e0  libnoodleextensions.so +0x16a6e0
+  #15 fp 0x70a30e3af4  libil2cpp.so +0x34d3af4
+  #16 fp 0x70a30e3a68  libil2cpp.so +0x34d3a68
+  #17 fp 0x719eee269c  libgame.so +0x1969c (_Z8MainLoopP11android_app +0x40)
+  #18 fp 0x719eee2748  libgame.so +0x19748 (android_main +0x78)
+  #19 fp 0x719eeea920  libgame.so +0x21920
+  #20 fp 0x725c94a470  libc.so +0x138470
+  #21 fp 0x725c8e2334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Hook: Recorder_Resume installed with flamingo!
+  Installing hook: Recorder_Finish to offset: 0x70a5976f1c
+  Hook: Recorder_Finish installed with flamingo!
+  Vivify: loaded mods (33): /data/user/0/com.beatgames.beatsaber/files/libs/libpaper2_scotland2.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libflamingo.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libbeatsaber-hook
+  0.2, SongCore 1.3.5, BetterSongSearch 2.3.2, ClockMod 1.15.1-Dev, ModifiersCoreQuest 0.1.0, Vivify 0.16.12, PlaylistCore 1.7.3, bl 0.9.666, Chroma 2.10.2, CustomJSONData 0.24.6, NoodleExtensions 1.6.2, SongDownloader 0.9.1, Tracks 2.5.5, U
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.57,0.02) fwd=(-0.25,-0.06,0.97)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.08,1.57,0.01) fwd=(-0.07,-0.05,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(-0.03,1.58,0.02) fwd=(-0.06,0.00,1.00)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; for Beat Saber 1.45.3 install the ports from the Vivify Quest release (custom-json-data.qmod, Tracks.qmod, NoodleExtensions.qmod)
+  Vivify: the game uses STEREO_MULTIVIEW_ON (137 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/14c4f (Battle Against a True Hero - skittycatt)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/475ef (Stained, Brutal Calamity - The Calamity Mod Team)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/475ef (Stained, Brutal Calamity - The Calamity Mod Team)/bundleAndroid2021.vivify' recorded (SHA-256 ca22c91697d90c58, 25 ms)
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/475ef (Stained, Brutal Calamity - The Calamity Mod Team)/bundleAndroid2021.vivify'
+  Vivify: moved 16 converted file(s) into one folder per map
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify depth copy: PC 2D material=true PC array-slice material=true native slice binding=false
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/475ef (Stained, Brutal Calamity - The Calamity Mod Team)/bundleAndroid2021.vivify' -> not needed
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4772e (Decimate [MASS PANIC FLIP] - Rxerti, Skilljoyjr)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4772e (Decimate [MASS PANIC FLIP] - Rxerti, Skilljoyjr)/bundleAndroid2021.vivify' recorded (SHA-256 cb4be3e066f94fa4, 25 ms)
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4772e (Decimate [MASS PANIC FLIP] - Rxerti, Skilljoyjr)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4772e (Decimate [MASS PANIC FLIP] - Rxerti, Skilljoyjr)/bundleAndroid2021.vivify' -> not needed
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/475ea (The Devourer of Gods (Non-stop Mix) - SkilljoyJr, Rashed, Meme Doggo)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/475ea (The Devourer of Gods (Non-stop Mix) - SkilljoyJr, Rashed, Meme Doggo)/bundleAndroid2021.vivify' recorded (SHA-256 8c456a8cc7aa4f28, 25 ms)
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/475ea (The Devourer of Gods (Non-stop Mix) - SkilljoyJr, Rashed, Meme Doggo)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/475ea (The Devourer of Gods (Non-stop Mix) - SkilljoyJr, Rashed, Meme Doggo)/bundleAndroid2021.vivify' -> not needed
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x381bfd37 stereoMode=3 multipassSetting=false pos=(0.07,1.57,0.07) fwd=(0.03,-0.03,1.00)
+=== end ===
+
