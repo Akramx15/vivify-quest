@@ -1,0 +1,71 @@
+=== Vivify 0.16.9 native crash at 1798007704 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27970000750a
+thread 30001 'UnityMain'
+pc 0x7770766e14  lr 0x7770766de8  sp 0x75fb3f6a00  fp 0x75fb3f6aa0
+backtrace:
+  #00 pc 0x7770766e14  libc.so +0xcfe14 (abort +0xa4)
+  #01 lr 0x7770766de8  libc.so +0xcfde8 (abort +0x78)
+  #02 fp 0x75e050fc64  libmetacore.so +0xcdc64
+  #03 fp 0x764d57555c  libsl2.so +0x4fb55c
+  #04 fp 0x764d574e74  libsl2.so +0x4fae74
+  #05 fp 0x74065d59fc  libcustommodels.so +0x1ab9fc
+  #06 fp 0x74065d599c  libcustommodels.so +0x1ab99c (_ZSt9terminatev +0x3c)
+  #07 fp 0x74066aacd4  libcustommodels.so +0x280cd4
+  #08 fp 0x75cd16ae8c  libil2cpp.so +0x3b89e8c
+  #09 fp 0x740a71ffd8  libchroma.so +0x2eefd8
+  #10 fp 0x75cd16aad8  libil2cpp.so +0x3b89ad8
+  #11 fp 0x75cb68ad40  libil2cpp.so +0x20a9d40
+  #12 fp 0x7419c4808c  libVivify.so +0x42408c
+  #13 fp 0x74136c3278  libbl.so +0x694278 (_ZN14ReplayRecorder35Hook_HandleNoteControllerNoteWasCut35hook_HandleNoteControllerNoteWasCutEPN15GlobalNamespace20BeatmapObjectManagerEPNS1_14NoteControllerE5ByRefINS1_11NoteCutInfoEE +0x28)
+  #14 fp 0x74136ddf58  libbl.so +0x6aef58
+  #15 fp 0x740a70d3e8  libchroma.so +0x2dc3e8
+  #16 fp 0x73ff40262c  libnoodleextensions.so +0x1f462c
+  #17 fp 0x75cd0c815c  libil2cpp.so +0x3ae715c
+  #18 fp 0x73ff4660bc  libnoodleextensions.so +0x2580bc
+  #19 fp 0x75cd0cadd8  libil2cpp.so +0x3ae9dd8
+  #20 fp 0x73fbc01ebc  libreplay.so +0x32cebc
+  #21 fp 0x75cd1cb3b4  libil2cpp.so +0x3bea3b4
+  #22 fp 0x75cb79b78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/569ab (Albert fingernoodle - )' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/569ab (Albert fingernoodle - )' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/569ab (Albert fingernoodle - )' isCustom=true hasDetails=true
+  Vivify replay recorder: not recording this level (BeatLeader is installed and records its own (Record With BeatLeader is off))
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(-0.07,1.56,-0.28) fwd=(-0.04,0.03,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.02,1.76,-0.24) fwd=(-0.30,0.21,0.93)
+  Vivify replay recorder: not recording this level (BeatLeader is installed and records its own (Record With BeatLeader is off))
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(0.00,1.93,0.06) fwd=(-0.06,0.02,1.00)
+  Vivify replay recorder: not recording this level (BeatLeader is installed and records its own (Record With BeatLeader is off))
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(-0.03,1.93,-0.00) fwd=(0.00,-0.00,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.10,1.76,-0.39) fwd=(-0.30,0.44,0.84)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/2b80e (Arc Chain Teaser - SGL Galaxy)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/2b80e (Arc Chain Teaser - SGL Galaxy)' isCustom=true hasDetails=true
+  Vivify replay recorder: not recording this level (BeatLeader is installed and records its own (Record With BeatLeader is off))
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(0.07,1.74,-0.34) fwd=(-0.03,0.02,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.06,1.74,-0.27) fwd=(0.02,0.11,0.99)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/2b80e (Arc Chain Teaser - SGL Galaxy)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/569ab (Albert fingernoodle - )' isCustom=true hasDetails=true
+  Vivify replay recorder: not recording this level (BeatLeader is installed and records its own (Record With BeatLeader is off))
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(0.01,1.92,-0.10) fwd=(0.05,-0.05,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.04,1.81,-0.39) fwd=(-0.44,0.41,0.80)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/569ab (Albert fingernoodle - )' isCustom=true hasDetails=true
+  Vivify replay recorder: not recording this level (BeatLeader is installed and records its own (Record With BeatLeader is off))
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(0.07,1.85,-0.25) fwd=(0.04,0.01,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.12,1.75,-0.43) fwd=(-0.19,0.16,0.97)
+  Vivify replay recorder: not recording this level (a replay is being watched or rendered)
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(0.10,1.20,-0.34) fwd=(-0.03,0.16,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.06,1.72,-0.32) fwd=(-0.50,-0.04,0.87)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify replay recorder: not recording this level (BeatLeader is installed and records its own (Record With BeatLeader is off))
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(0.03,1.93,-0.01) fwd=(-0.14,0.02,0.99)
+=== end ===
+
