@@ -1,0 +1,61 @@
+=== Vivify 0.17.0 native crash at 1798062028 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x2906000066e1
+thread 26373 'UnityMain'
+pc 0x730c5469d8  lr 0x730c5469a8  sp 0x71ac3f7ad0  fp 0x71ac3f7b70
+backtrace:
+  #00 pc 0x730c5469d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x730c5469a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x71b8750c64  libmetacore.so +0xcdc64
+  #03 fp 0x720f7b455c  libsl2.so +0x4fb55c
+  #04 fp 0x720f7b3e74  libsl2.so +0x4fae74
+  #05 fp 0x720f7b3d48  libsl2.so +0x4fad48
+  #06 fp 0x720f7b3ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x6fe6d9ccd4  libhitscorevisualizer.so +0x182cd4
+  #08 fp 0x71a9590fe0  libil2cpp.so +0x26b2fe0
+  #09 fp 0x6ff1ab0788  libbl.so +0x6ad788
+  #10 fp 0x6fe66fffec  libnoodleextensions.so +0x295fec (_ZN43Hook_SaberSwingRatingCounter_ProcessNewData43hook_SaberSwingRatingCounter_ProcessNewDataEPN15GlobalNamespace23SaberSwingRatingCounterENS0_24BladeMovementDataElementES3_b +0x214)
+  #11 fp 0x6fe66ff9a8  libnoodleextensions.so +0x2959a8
+  #12 fp 0x71a958f8dc  libil2cpp.so +0x26b18dc
+last Vivify log lines (oldest first):
+  Installing hook: VRCenterAdjust_Update to offset: 0x71aaa11560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x71aaa113e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x71aaa114a4
+  Installing hook: PauseController_Pause to offset: 0x71aaa837ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x71aaa8dc54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x71aaa8e734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x71aaa8e094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x71aaa8dd88
+  Installing hook: GamePause_Resume to offset: 0x71aaa89178
+  Vivify: loaded mods (52): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  .1.13, MetaCore 1.6.3, Hollywood 1.2.2, Lapiz 0.2.23,  , SongCore 1.1.26, MultiplayerCore 1.6.7, BeatTogether 2.2.5, BetterSongSearch 2.2.13, ClockMod 1.15.0-Dev, ModifiersCoreQuest 0.1.0, RecentlyPlayed 1.0.0, CustomJSONData 0.24.5, Track
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 4 file part(s), 36 KB (logs/2026-12-23/213738_0.17.0-lite_3009f7914d98b54b 2b8f73d; stored 4, deduplicated 0; 116443283 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.01,1.40,0.02) fwd=(0.03,-0.10,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.08,1.30,0.01) fwd=(-0.44,-0.85,0.28)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.00,1.42,0.03) fwd=(-0.15,0.05,0.99)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; install them from your mod manager
+  Vivify: the game uses STEREO_MULTIVIEW_ON (60 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/253be (FINAL PHASE - Hades, Daan, Josh & Aqua)' isCustom=true hasDetails=true
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.01,1.41,0.01) fwd=(-0.04,-0.16,0.99)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.00,1.41,-0.00) fwd=(0.01,-0.13,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.41,0.01) fwd=(-0.12,-0.19,0.97)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.01,1.41,0.01) fwd=(0.00,-0.16,0.99)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.02,1.41,0.00) fwd=(0.03,-0.13,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.11,1.41,0.02) fwd=(0.10,-0.05,0.99)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.01,1.42,-0.00) fwd=(-0.04,-0.13,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.08,1.38,0.08) fwd=(-0.07,0.36,0.93)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.02,1.41,0.02) fwd=(0.01,-0.08,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.06,1.42,0.03) fwd=(-0.26,0.16,0.95)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3bbeb (___ (null) - charlie1epicdude)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/130b (M1dy Cold Pizza 350 BPM - jimzyz)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51d87 (Ghost Ship - Miljon)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/ac5f (100 Bpm vibro training - VrDudePaw)' isCustom=true hasDetails=true
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.00,1.41,0.01) fwd=(-0.04,-0.06,1.00)
+=== end ===
+
