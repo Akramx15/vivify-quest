@@ -1,0 +1,112 @@
+=== Vivify 0.17.0 native crash at 1797986235 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x48
+thread 28953 'UnityMain'
+pc 0x763a365f30  lr 0x763a365f30  sp 0x78215f9f60  fp 0x78215f9f70
+backtrace:
+  #00 pc 0x763a365f30  libplaylistdownloader.so +0x33ef30 (_ZN18PlaylistDownloader14PlaylistDetail21UpdateDownloadButtonsEv +0x4c)
+  #01 lr 0x763a365f30  libplaylistdownloader.so +0x33ef30 (_ZN18PlaylistDownloader14PlaylistDetail21UpdateDownloadButtonsEv +0x4c)
+  #02 fp 0x763a37929c  libplaylistdownloader.so +0x35229c
+  #03 fp 0x763a3790dc  libplaylistdownloader.so +0x3520dc
+  #04 fp 0x781ebdf040  libbsml.so +0x3d8040 (_ZN4BSML19MainThreadScheduler6UpdateEv +0x1104)
+  #05 fp 0x781eb01e08  libbsml.so +0x2fae08
+  #06 fp 0x77fb82a840  libil2cpp.so +0x21ba840
+  #07 fp 0x77fb82a78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify material: context=bundle-load asset=assets/error3.mat material='error3' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/finnish.mat material='finnish' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/folder.mat material='folder' shader='BeatSaber/Transparent' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/green.mat material='Green' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/grey.mat material='Grey' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/jevk.mat material='jevk' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/kaoplo.mat material='kaoplo' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/kick.mat material='kick' shader='Custom/kickwow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/killeddabitchhaha.mat material='KilledDaBitchHAHA' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/pc.mat material='pc' shader='BeatSaber/Transparent' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/red.mat material='red' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/renycs.mat material='renycs' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/rushe.mat material='rushe' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shadow.mat material='shadow' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/sky3.mat material='sky3' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/skybox.mat material='skybox' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/ss.mat material='Ss' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/steam.mat material='steam' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/storm.mat material='storm' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/sync.mat material='sync' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/thing.mat material='thing' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/umm.mat material='umm' shader='Custom/umm' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/virus.mat material='virus' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/virus2.mat material='virus2' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/warp.mat material='warp' shader='Custom/warp' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/white.mat material='white' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/windowsbackground.mat material='windowsbackground' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/windowscube.mat material='windowscube' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify: play button blocked by Vivify ("Preparing shaders 0/45...")
+  Vivify: preparing the shaders of 45 material(s) before play ('/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a2e (Ego Death - Sands)/bundleAndroid2021.vivify')
+  Vivify shader preparation: material 'Default-ParticleSystem' pass 0 did not bind (non-draw passes such as GrabPass return false)
+  Vivify shader preparation: material 'Default-ParticleSystem' pass 0 did not bind (non-draw passes such as GrabPass return false)
+  Vivify: shaders of 45 material(s) prepared in 0.3s
+  Vivify shader preparation: 118 pass bind attempt(s), 58 drawn once offscreen, 2 non-binding/exception result(s), including non-draw passes; compilation is not pixel validation
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a2e (Ego Death - Sands)/bundleAndroid2021.vivify' grabs _GrabTexture
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a2e (Ego Death - Sands)/bundleAndroid2021.vivify' -> needed by Legacy Shaders/Particles/Alpha Blended Premultiply
+  Vivify: '43a2e (Ego Death - Sands)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-WHY'S THIS DEALER_-ExpertPlus-Standard-769F90E88681F152123A05B97AF6D4E1C63F8029-1797986058.bsor (5629 frames, 366 notes, 0 walls, 0 paus
+=== end ===
+
+=== Vivify 0.17.0 native crash at 1797986362 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x78fc1178ac
+thread 5874 'UnityMain'
+pc 0x7998cea6e4  lr 0x769b79799c  sp 0x7819744b20  fp 0x7819744ee0
+backtrace:
+  #00 pc 0x7998cea6e4  libc.so +0xc76e4
+  #01 lr 0x769b79799c  libtracks.so +0x15799c
+  #02 fp 0x769b785d00  libtracks.so +0x145d00 (_Z24InstallBaseProviderHooksv +0x13c)
+  #03 fp 0x769b795514  libtracks.so +0x155514 (late_load +0x134)
+  #04 fp 0x787d5beb9c  libsl2.so +0x543b9c
+  #05 fp 0x7814b1cfb4  libunity.so +0xab1fb4
+  #06 fp 0x798f7df6c3
+  #07 fp 0x7819745f40
+last Vivify log lines (oldest first):
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/folder.mat material='folder' shader='BeatSaber/Transparent' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/green.mat material='Green' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/grey.mat material='Grey' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/jevk.mat material='jevk' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/kaoplo.mat material='kaoplo' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/kick.mat material='kick' shader='Custom/kickwow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/killeddabitchhaha.mat material='KilledDaBitchHAHA' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/pc.mat material='pc' shader='BeatSaber/Transparent' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/red.mat material='red' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/renycs.mat material='renycs' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/rushe.mat material='rushe' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/shadow.mat material='shadow' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/sky3.mat material='sky3' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/skybox.mat material='skybox' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/ss.mat material='Ss' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/steam.mat material='steam' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/storm.mat material='storm' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/sync.mat material='sync' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/thing.mat material='thing' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/umm.mat material='umm' shader='Custom/umm' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/virus.mat material='virus' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/virus2.mat material='virus2' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/warp.mat material='warp' shader='Custom/warp' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/white.mat material='white' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/windowsbackground.mat material='windowsbackground' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/windowscube.mat material='windowscube' shader='BeatSaber/Lit Glow' supported=true internalError=false
+  Vivify crash report:   Vivify: play button blocked by Vivify ("Preparing shaders 0/45...")
+  Vivify crash report:   Vivify: preparing the shaders of 45 material(s) before play ('/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a2e (Ego Death - Sands)/bundleAndroid2021.vivify')
+  Vivify crash report:   Vivify shader preparation: material 'Default-ParticleSystem' pass 0 did not bind (non-draw passes such as GrabPass return false)
+  Vivify crash report:   Vivify shader preparation: material 'Default-ParticleSystem' pass 0 did not bind (non-draw passes such as GrabPass return false)
+  Vivify crash report:   Vivify: shaders of 45 material(s) prepared in 0.3s
+  Vivify crash report:   Vivify shader preparation: 118 pass bind attempt(s), 58 drawn once offscreen, 2 non-binding/exception result(s), including non-draw passes; compilation is not pixel validation
+  Vivify crash report:   Vivify: play button is enabled (no mod is blocking it)
+  Vivify crash report:   Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify crash report:   Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a2e (Ego Death - Sands)/bundleAndroid2021.vivify' grabs _GrabTexture
+  Vivify crash report:   Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a2e (Ego Death - Sands)/bundleAndroid2021.vivify' -> needed by Legacy Shaders/Particles/Alpha Blended Premultiply
+  Vivify crash report:   Vivify: '43a2e (Ego Death - Sands)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify crash report:   Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-WHY'S THIS DEALER_-ExpertPlus-Standard-769F90E88681F152123A05B97AF6D4E1C63F8029-1797986058.bsor (5629 frames, 366
+  Vivify crash report: === end ===
+  Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+=== end ===
+
