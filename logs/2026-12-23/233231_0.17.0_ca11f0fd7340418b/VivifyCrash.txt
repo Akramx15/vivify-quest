@@ -1,0 +1,67 @@
+=== Vivify 0.17.0 native crash at 1798062282 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x7ba5610a38
+thread 28640 'UnityMain'
+pc 0x74eb237760  lr 0x74eb2376d8  sp 0x76d3ff4f90  fp 0x76d3ff61b0
+backtrace:
+  #00 pc 0x74eb237760  libnoodleextensions.so +0x1a2760 (_ZN14TrackParenting12ParentObject11AssignTrackERK20ParentTrackEventData +0x9a8)
+  #01 lr 0x74eb2376d8  libnoodleextensions.so +0x1a26d8 (_ZN14TrackParenting12ParentObject11AssignTrackERK20ParentTrackEventData +0x920)
+  #02 fp 0x74eb22d828  libnoodleextensions.so +0x198828 (_Z19CustomEventCallbackPN15GlobalNamespace26BeatmapCallbacksControllerEPN14CustomJSONData15CustomEventDataE +0x124)
+  #03 fp 0x7548af1b54  libcustom-json-data.so +0x191b54 (_ZN14CustomJSONData32CustomBeatmapDataCallbackWrapper12CallCallbackEPN15GlobalNamespace15BeatmapDataItemE +0x194)
+  #04 fp 0x76ad408bbc  libil2cpp.so +0x3adcbbc
+  #05 fp 0x76abae678c  libil2cpp.so +0x21ba78c
+  #06 fp 0x7548b062f0  libcustom-json-data.so +0x1a62f0
+  #07 fp 0x7548b04ff0  libcustom-json-data.so +0x1a4ff0 (_ZN53Hook_BeatmapCallbacksController_ManualUpdateTranspile53hook_BeatmapCallbacksController_ManualUpdateTranspileEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x238)
+  #08 fp 0x7548b0ef38  libcustom-json-data.so +0x1aef38
+  #09 fp 0x7544b6ebc8  libtracks.so +0x14cbc8 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x40)
+  #10 fp 0x7544b6e758  libtracks.so +0x14c758
+  #11 fp 0x74f62ea098  libchroma.so +0x2a4098 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x38)
+  #12 fp 0x74f62e9c30  libchroma.so +0x2a3c30
+  #13 fp 0x74f632ef9c  libchroma.so +0x2e8f9c (_ZN44Hook_BeatmapCallbacksController_ManualUpdate44hook_BeatmapCallbacksController_ManualUpdateEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x2bc)
+  #14 fp 0x74f632e8b0  libchroma.so +0x2e88b0
+  #15 fp 0x74eb25dc28  libnoodleextensions.so +0x1c8c28 (_ZN39Hook_BeatmapCallbacksUpdater_LateUpdate39hook_BeatmapCallbacksUpdater_LateUpdateEPN15GlobalNamespace23BeatmapCallbacksUpdaterE +0x21c)
+  #16 fp 0x74eb25d5dc  libnoodleextensions.so +0x1c85dc
+  #17 fp 0x76abae6840  libil2cpp.so +0x21ba840
+  #18 fp 0x76abae678c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify preload prefab: asset='assets/prefabs/screen2.prefab' id='swL24' instance=true
+  Vivify preload prefab: asset='assets/prefabs/screen3.prefab' id='swR24' instance=true
+  Vivify preload prefab: asset='assets/prefabs/screen4.prefab' id='4' instance=true
+  Vivify preload prefab: asset='assets/prefabs/tracks.prefab' id='trks' instance=true
+  Vivify preload prefab: asset='assets/prefabs/city1.prefab' id='c1' instance=true
+  Vivify preload prefab: asset='assets/prefabs/city2.prefab' id='c2' instance=true
+  Vivify preload prefab: asset='assets/prefabs/city3.prefab' id='c3' instance=true
+  Vivify preload prefab: asset='assets/prefabs/carp.prefab' id='cp' instance=true
+  Vivify preload prefab: asset='assets/prefabs/car.prefab' id='cs' instance=true
+  Vivify preload prefab: asset='assets/prefabs/car.prefab' id='cr' instance=true
+  Vivify preload prefab: asset='assets/prefabs/ralsei.prefab' id='ra' instance=true
+  Vivify preload prefab: asset='assets/prefabs/susie.prefab' id='su' instance=true
+  Vivify preload prefab: asset='assets/prefabs/screen2.prefab' id='2' instance=true
+  Vivify preload prefab: asset='assets/prefabs/screen3.prefab' id='3' instance=true
+  Vivify preload prefab: asset='assets/prefabs/leftwing.prefab' id='wingL' instance=true
+  Vivify preload prefab: asset='assets/prefabs/rightwing.prefab' id='wingR' instance=true
+  Vivify preload prefab: asset='assets/prefabs/string.prefab' id='str0' instance=true
+  Vivify preload prefab: asset='assets/prefabs/string.prefab' id='str1' instance=true
+  Vivify preload prefab: asset='assets/prefabs/string.prefab' id='str2' instance=true
+  Vivify preload prefab: asset='assets/prefabs/string.prefab' id='str3' instance=true
+  Vivify preload prefab: asset='assets/prefabs/string.prefab' id='str4' instance=true
+  Vivify preload prefab: asset='assets/prefabs/string.prefab' id='str5' instance=true
+  Vivify preload prefab: asset='assets/prefabs/string.prefab' id='str6' instance=true
+  Vivify preload prefab: asset='assets/prefabs/string.prefab' id='str7' instance=true
+  Vivify preload prefab: asset='assets/prefabs/screen4.prefab' id='b0' instance=true
+  Vivify preload prefab: asset='assets/prefabs/screen4.prefab' id='b1' instance=true
+  Vivify PreloadInstantiatePrefabs: 133 prefab event(s) preloaded
+  Vivify catch-up event: type='SetRenderingSettings' time=0
+  Vivify SetRenderingSettings: ignoring the map's realtimeReflectionProbes; turn on 'Map Reflection Probes' to let maps enable them
+  Vivify SetRenderingSettings: time=0 durationSeconds=0 immediate=true
+  Vivify catch-up event: type='InstantiatePrefab' time=0
+  Vivify InstantiatePrefab: asset='assets/prefabs/thetvplane.prefab' id='tvP' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='tvP' asset='assets/prefabs/thetvplane.prefab' tracks=1 animators=0 offscreenCulled=0
+  Vivify catch-up: replayed 2 event(s) up to time=0
+  Vivify PrepareBeatmap done: assets=43 livePrefabs=1 preloadedPrefabs=133
+  Vivify mirror: eye pose used for the reflection (right eye): the game's was 0.000 m and 0.00 degrees from the eye's own; rect=(0.50,0.50)
+  Vivify main camera: no shader in this map reads the scene depth texture; not rendering it
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify main camera: game main effect (bloom) is on; rendering it between the map's effects
+=== end ===
+
