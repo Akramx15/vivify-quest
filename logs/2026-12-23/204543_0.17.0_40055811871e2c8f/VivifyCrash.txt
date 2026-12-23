@@ -1,0 +1,57 @@
+=== Vivify 0.17.0 native crash at 1798058708 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x749b25cd18
+thread 20088 'UnityMain'
+pc 0x7535b076fc  lr 0x71cc304614  sp 0x742a65f9c0  fp 0x742a65fd80
+backtrace:
+  #00 pc 0x7535b076fc  libc.so +0xc76fc
+  #01 lr 0x71cc304614  libnoodleextensions.so +0x2a5614
+  #02 fp 0x71cc21a4cc  libnoodleextensions.so +0x1bb4cc (_Z38InstallBeatmapDataTransformHelperHooksv +0x578)
+  #03 fp 0x71cc2fe1ec  libnoodleextensions.so +0x29f1ec (_Z21InstallAndRegisterAllv +0x1b8)
+  #04 fp 0x71cc303e34  libnoodleextensions.so +0x2a4e34 (late_load +0x98)
+  #05 fp 0x7432f9eb9c  libsl2.so +0x543b9c
+  #06 fp 0x73b7af2fb4  libunity.so +0xab1fb4
+  #07 fp 0x754282f6c3
+  #08 fp 0x742a660f40
+last Vivify log lines (oldest first):
+  Installing hook: BombNoteController_Init to offset: 0x739c73b2d4
+  Installing hook: BurstSliderGameNoteController_Init to offset: 0x739c73c668
+  Installing hook: NoteCutCoreEffectsSpawner_SpawnNoteCutEffect to offset: 0x739c7debb8
+  Installing hook: NoteDebris_Init to offset: 0x739c7412e8
+  Installing hook: CutoutEffect_SetCutout to offset: 0x739c7d5144
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x739ccd5968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x739c633018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x739ccd8e78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x739ccd89f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x739ccd9bb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x739ccd9f2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x739ccd97f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x739c78837c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x739c78858c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x739c788658
+  Installing hook: VRCenterAdjust_Update to offset: 0x739c788560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x739c7883e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x739c7884a4
+  Installing hook: PauseController_Pause to offset: 0x739c7fa7ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x739c804c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x739c805734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x739c805094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x739c804d88
+  Installing hook: GamePause_Resume to offset: 0x739c800178
+  Installing hook: Recorder_InstallBindings to offset: 0x739c849294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x739c83d8b8
+  Installing hook: Recorder_SpawnNote to offset: 0x739c734928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x739c733dec
+  Installing hook: Recorder_NoteWasCut to offset: 0x739c735de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x739c84344c
+  Installing hook: Recorder_ScoreStart to offset: 0x739c843038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x739b306db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x739b307690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x739c736ae0
+  Installing hook: Recorder_ShowPause to offset: 0x739c804c54
+  Installing hook: Recorder_Resume to offset: 0x739c80576c
+  Installing hook: Recorder_Finish to offset: 0x739c7941dc
+  Vivify: loaded mods (78): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  , datakeeper 0.2.5, graphicstweaks 0.1.13, MetaCore 1.6.3, Hollywood 1.2.2, imagecoverexpander 0.2.4, JDFixer 3.4.0, Lapiz 0.2.23, mod-list 0.2.7, perfect-notes 1.0.2,  , smoothedcontroller 1.7.4, transparency 0.1.1, BSNightcoreQuest 0.3.0
+   6.4.5, QBeatSaberPlus-Multiplayer 6.4.5, QBeatSaberPlus-NoteTweaker 6.4.5, QustomMenu 1.0.3, Replay 0.5.2, scorepercentage 3.3.4, SnipeFeed 3.4.0, songchartvisualizer 1.1.3, SongDownloader 0.8.8, spotify-search 1.2.1, unicode 0.1.7
+=== end ===
+
