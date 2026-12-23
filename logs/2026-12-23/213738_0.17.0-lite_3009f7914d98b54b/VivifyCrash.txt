@@ -1,0 +1,61 @@
+=== Vivify 0.17.0 native crash at 1798061848 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x290600004e8a
+thread 20136 'UnityMain'
+pc 0x730c5469d8  lr 0x730c5469a8  sp 0x71b0660180  fp 0x71b0660220
+backtrace:
+  #00 pc 0x730c5469d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x730c5469a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x71b42ecc64  libmetacore.so +0xcdc64
+  #03 fp 0x720d34255c  libsl2.so +0x4fb55c
+  #04 fp 0x720d341e74  libsl2.so +0x4fae74
+  #05 fp 0x720d341d48  libsl2.so +0x4fad48
+  #06 fp 0x720d341ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x6fe1d82cd4  libhitscorevisualizer.so +0x182cd4
+  #08 fp 0x719cf09fe0  libil2cpp.so +0x26b2fe0
+  #09 fp 0x6ff3cbd788  libbl.so +0x6ad788
+  #10 fp 0x6fdc769fec  libnoodleextensions.so +0x295fec (_ZN43Hook_SaberSwingRatingCounter_ProcessNewData43hook_SaberSwingRatingCounter_ProcessNewDataEPN15GlobalNamespace23SaberSwingRatingCounterENS0_24BladeMovementDataElementES3_b +0x214)
+  #11 fp 0x6fdc7699a8  libnoodleextensions.so +0x2959a8
+  #12 fp 0x719cf088dc  libil2cpp.so +0x26b18dc
+last Vivify log lines (oldest first):
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x719e8db7f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x719e38a37c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x719e38a58c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x719e38a658
+  Installing hook: VRCenterAdjust_Update to offset: 0x719e38a560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x719e38a3e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x719e38a4a4
+  Installing hook: PauseController_Pause to offset: 0x719e3fc7ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x719e406c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x719e407734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x719e407094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x719e406d88
+  Installing hook: GamePause_Resume to offset: 0x719e402178
+  Vivify: loaded mods (52): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  .1.13, MetaCore 1.6.3, Hollywood 1.2.2, Lapiz 0.2.23,  , SongCore 1.1.26, MultiplayerCore 1.6.7, BeatTogether 2.2.5, BetterSongSearch 2.2.13, ClockMod 1.15.0-Dev, ModifiersCoreQuest 0.1.0, RecentlyPlayed 1.0.0, CustomJSONData 0.24.5, Track
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 4 file part(s), 28 KB (logs/2026-12-23/213402_0.17.0-lite_c525d6d2f1504eaf 89e96fe; stored 4, deduplicated 0; 116443283 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.04,1.41,-0.00) fwd=(-0.24,-0.08,0.97)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.03,1.41,-0.01) fwd=(-0.22,-0.18,0.96)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.00,1.41,0.00) fwd=(-0.03,-0.17,0.98)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; install them from your mod manager
+  Vivify: the game uses STEREO_MULTIVIEW_ON (60 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/253be (FINAL PHASE - Hades, Daan, Josh & Aqua)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/253be (FINAL PHASE - Hades, Daan, Josh & Aqua)' isCustom=true hasDetails=true
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.02,1.41,-0.01) fwd=(-0.05,-0.10,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.41,-0.02) fwd=(0.06,-0.16,0.99)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/253be (FINAL PHASE - Hades, Daan, Josh & Aqua)' isCustom=true hasDetails=true
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.02,1.41,-0.02) fwd=(-0.09,-0.14,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.03,1.41,-0.05) fwd=(-0.25,-0.17,0.95)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.01,1.41,-0.05) fwd=(0.01,-0.15,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.02,1.41,0.00) fwd=(0.04,-0.12,0.99)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(-0.00,1.41,-0.02) fwd=(0.04,-0.15,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.01,1.41,-0.01) fwd=(-0.12,-0.08,0.99)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.02,1.41,-0.02) fwd=(0.03,-0.12,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.41,-0.03) fwd=(-0.10,-0.14,0.98)
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.00,1.41,-0.02) fwd=(0.01,-0.14,0.99)
+=== end ===
+
