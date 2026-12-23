@@ -1,0 +1,58 @@
+=== Vivify 0.17.0 native crash at 1797985503 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27f000006254
+thread 25208 'UnityMain'
+pc 0x7998cf19d8  lr 0x7998cf19a8  sp 0x7815757dc0  fp 0x7815757e60
+backtrace:
+  #00 pc 0x7998cf19d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x7998cf19a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7823933c64  libmetacore.so +0xcdc64
+  #03 fp 0x7817985114  libil2cpp.so +0x2226114 (_ZSt14get_unexpectedv +0x0)
+  #04 fp 0x7817985264  libil2cpp.so +0x2226264
+  #05 fp 0x787cd8fd48  libsl2.so +0x4fad48
+  #06 fp 0x787cd8fce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x7669e28b9c  libVivify.so +0x424b9c
+  #08 fp 0x7817919840  libil2cpp.so +0x21ba840
+  #09 fp 0x781791978c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify material: context=bundle-load asset=assets/shaders/crt effect.mat material='Crt effect' shader='Custom/Standard' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/crt.mat material='CRT' shader='BeatSaber/VHS' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/drop 2.mat material='drop 2' shader='Custom/DropEffect_VR' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/glowy.mat material='Glowy' shader='Custom/GlowyBeam_VR' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/kickwow.mat material='Kickwow' shader='Custom/kickwow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/rainbowskybox.mat material='rainbowskybox' shader='Custom/WavySkyboxRotating_BeatSaber' supported=true internalError=false
+  Vivify: play button blocked by Vivify ("Preparing shaders 0/46...")
+  Vivify: preparing the shaders of 46 material(s) before play ('/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/5129a__Light_-_Pixy31_/5129a__Light_-_Pixy31__8f37c19f33cbec47.vivify')
+  Vivify replay render: preparing the single-view conversion of '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/5129a (Light - Pixy31)/bundleWindows2019.vivify' -> '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/Conv
+  Vivify lowered geometry: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/5129a__Light_-_Pixy31_/5129a__Light_-_Pixy31__8f37c19f33cbec47.vivify' has wireframe-style geometry stages done in the vertex stage: VR/SpatialM
+  Vivify geometry routes for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/5129a (Light - Pixy31)':
+    'VR/SpatialMapping/Wireframe': cpu-v3 -> CPU-lowered, 1 variant(s), patch v3; in=triangles out=triangle_strip max=3
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/5129a__Light_-_Pixy31_/5129a__Light_-_Pixy31__8f37c19f33cbec47.vivify' -> not needed
+  Vivify: geometry shaders found in the Android bundle; preparing automatic left/right-eye shader donors from '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/5129a (Light - Pixy31)/bundleWindows2019.vivify'
+  Vivify: play button blocked by Vivify ("Preparing shaders 0/46..."), VivifyRenderer ("Preparing map effects...")
+  Vivify shader conversion: 38 of 38 shader(s) linked for multiview GLES, 797 keyword variant(s) linked and 0 left on DirectX (one of their stages did not translate), 0 variant(s) given their single-pass stereo twin's per-eye code, 0 stereo 
+  Vivify shader conversion: 1 variant(s) lost a geometry stage the headset's two-eye pass cannot run; 2 of them (wireframe-style, one triangle in and three corners out) now do that work in the vertex stage on a prepared mesh; 0 keep the stag
+  Vivify conversion marked 26 of 26 block-compressed texture(s) readable (26 keep their pixels in a companion stream). A texture that is not readable loses its pixels at load, and decoding it then produces solid black.
+  Vivify conversion marked 32 mesh(es) readable for lowered geometry; 15 keep their vertices in a companion stream and stay as they are (they draw as the plain mesh).
+  Vivify replay render: single-view conversion ready: translated 38 of 38 shader(s) (1144 program(s)) across 1 serialized file(s); 0 already ran here, 0 left as they were; 26 of 26 block-compressed texture(s) marked readable (26 streamed)
+  Vivify: shaders of 46 material(s) prepared in 3.3s
+  Vivify shader preparation: 224 pass bind attempt(s), 112 drawn once offscreen, 0 non-binding/exception result(s), including non-draw passes; compilation is not pixel validation
+  Vivify: play button blocked by VivifyRenderer ("Preparing map effects...")
+  Vivify Blit: 7 single-view shader(s) ready for blits into screen textures ('/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/5129a__Light_-_Pixy31_/5129a__Light_-_Pixy31__8f37c19f33cbec47_blit.vivify')
+  Vivify Blit: 38 single-view shader(s) ready for blits into screen textures ('/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/5129a__Light_-_Pixy31_/5129a__Light_-_Pixy31__ec1a53fb277785cd_blit.vivify')
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-Lucky Number 3-Hard-Standard-D893B8966E711614D5E7D5FDF498B98A9B58539C-1797985407.bsor (1403 frames, 67 notes, 0 walls, 0 pauses)
+  Vivify separate-eye classification: complete=true, 1 geometry/tessellation shader(s)
+  Vivify separate-eye donor 4 ready: 38 shader object(s), 91 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 5 ready: 0 shader object(s), 0 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 0 ready: 38 shader object(s), 91 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 1 ready: 38 shader object(s), 91 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 2 ready: 38 shader object(s), 91 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 3 ready: 38 shader object(s), 91 asset bindings, 0 ambiguous display name(s)
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify renderer preflight complete: map effects ready; GPU image/performance validation is still required
+  Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=21
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4b3c9 (Unwelcome School - Salty)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bff37 stereoMode=3 multipassSetting=false pos=(0.02,1.38,0.47) fwd=(-0.02,0.06,1.00)
+=== end ===
+
