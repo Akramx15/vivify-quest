@@ -1,0 +1,63 @@
+=== Vivify 0.16.11 native crash at 1798056776 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27bf00005345
+thread 21397 'UnityMain'
+pc 0x6fcacf69d8  lr 0x6fcacf69a8  sp 0x6e73140970  fp 0x6e73140a10
+backtrace:
+  #00 pc 0x6fcacf69d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x6fcacf69a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x6e62954c64  libmetacore.so +0xcdc64
+  #03 fp 0x6eb6d7e55c  libsl2.so +0x4fb55c
+  #04 fp 0x6eb6d7de74  libsl2.so +0x4fae74
+  #05 fp 0x6eb6d7dd48  libsl2.so +0x4fad48
+  #06 fp 0x6eb6d7dce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x6f1e780e54  libModifiersCoreQuest.so +0xefe54
+  #08 fp 0x6e5b5570a0  libil2cpp.so +0x4ac40a0
+  #09 fp 0x6e58c4d78c  libil2cpp.so +0x21ba78c
+  #10 fp 0x6e58c4d78c  libil2cpp.so +0x21ba78c
+  #11 fp 0x6e58c4d78c  libil2cpp.so +0x21ba78c
+  #12 fp 0x6e6858f9c4  libcustom-types.so +0x2d49c4
+  #13 fp 0x6e5b33d4a8  libil2cpp.so +0x48aa4a8
+  #14 fp 0x6e58c4d78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify material: context=bundle-load asset=assets/yoi okashi/assets/textcm.mat material='textcm' shader='Unlit/BasicParticleBlending' supported=true internalError=false
+  Vivify shaders: bundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast_/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast__3e05680fc36b5aad.vivify' converted=true total=24 runnabl
+  Vivify: play button blocked by VivifyRenderer ("Preparing map effects...")
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast_/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast__3e05680fc36b5aad.vivify' grabs _SceneColor, _GrabTexture1
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast_/43a4b__Yoi_Okashi_to_Warui_Okashi_-_Elecast__3e05680fc36b5aad.vivify' -> not needed
+  Vivify optional triangle tessellation: 1 source shader(s) covered in both scene eyes; map-camera and blit stages remain separate
+  Vivify mono donor: tessellation translated for map cameras and rendered replays
+  Vivify renderer coverage: 'Roystan/Grass' has paired triangle tessellation scene-eye donors; authored-camera/blit tessellation is still untranslated
+  Vivify separate-eye classification: complete=true, 1 geometry/tessellation shader(s)
+  Vivify Projector interface: managedType=false nativeGetMaterial=true nativeSetMaterial=true
+  Vivify separate-eye donor 0 ready: 24 shader object(s), 171 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 4 ready: 24 shader object(s), 171 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 1 ready: 24 shader object(s), 171 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 3 ready: 24 shader object(s), 171 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 5 ready: 0 shader object(s), 0 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 2 ready: 24 shader object(s), 171 asset bindings, 0 ambiguous display name(s)
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify renderer preflight complete: 1 source tessellation shader(s), 1 paired scene-eye shader(s), 0 untranslated in scene eyes; authored-camera/blit tessellation and PC parity remain separate
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=222
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/31cf9a0825865d1f8a9731c94023e86d537d65bc' isCustom=true hasDetails=true
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.04,1.33,0.16) fwd=(-0.17,0.13,0.98)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.30,1.32,0.03) fwd=(-0.38,-0.00,0.92)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/e54dd0e2b0b12201b0b28fab14119cb4af0902b6' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/e54dd0e2b0b12201b0b28fab14119cb4af0902b6' isCustom=true hasDetails=true
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.12,1.33,-0.10) fwd=(0.07,0.25,0.96)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.14,1.32,-0.14) fwd=(-0.29,0.21,0.93)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.13,1.27,-0.15) fwd=(-0.09,-0.34,0.94)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.25,1.32,-0.14) fwd=(-0.18,0.10,0.98)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.10,1.31,-0.17) fwd=(-0.15,-0.04,0.99)
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(0.04,1.29,-0.09) fwd=(0.23,-0.14,0.96)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.23,1.31,-0.12) fwd=(-0.41,0.17,0.90)
+=== end ===
+
