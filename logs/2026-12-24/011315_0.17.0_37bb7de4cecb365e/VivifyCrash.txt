@@ -1,0 +1,58 @@
+=== Vivify 0.17.0 native crash at 1798074784 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x72f6ba93f4
+thread 27923 'UnityMain'
+pc 0x7367b4f714  lr 0x701cdd9350  sp 0x71f85f8a90  fp 0x71f85f8e50
+backtrace:
+  #00 pc 0x7367b4f714  libc.so +0xc7714
+  #01 lr 0x701cdd9350  libhighsaber.so +0x396350
+  #02 fp 0x701cdd9754  libhighsaber.so +0x396754
+  #03 fp 0x701cdc1428  libhighsaber.so +0x37e428 (_ZN7Hooking13__InstallHookIN9HighSaber9NewsPanel15Hook_MenuStartsEKN5Paper18ConstLoggerContextILm10EEELb1EEEvRT0_Pv +0xdc)
+  #04 fp 0x701cda91a8  libhighsaber.so +0x3661a8 (_ZN9HighSaber9NewsPanel7InstallEv +0x34)
+  #05 fp 0x701ccfcd94  libhighsaber.so +0x2b9d94 (late_load +0x38)
+  #06 fp 0x7261749b9c  libsl2.so +0x543b9c
+  #07 fp 0x71fb8ecfb4  libunity.so +0xab1fb4
+  #08 fp 0x737043a6c3
+  #09 fp 0x71f85f9f40
+last Vivify log lines (oldest first):
+  Installing hook: BombNoteController_Init to offset: 0x71f6b9b2d4
+  Installing hook: BurstSliderGameNoteController_Init to offset: 0x71f6b9c668
+  Installing hook: NoteCutCoreEffectsSpawner_SpawnNoteCutEffect to offset: 0x71f6c3ebb8
+  Installing hook: NoteDebris_Init to offset: 0x71f6ba12e8
+  Installing hook: CutoutEffect_SetCutout to offset: 0x71f6c35144
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x71f7135968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x71f6a93018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x71f7138e78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x71f71389f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x71f7139bb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x71f7139f2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x71f71397f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x71f6be837c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x71f6be858c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x71f6be8658
+  Installing hook: VRCenterAdjust_Update to offset: 0x71f6be8560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x71f6be83e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x71f6be84a4
+  Installing hook: PauseController_Pause to offset: 0x71f6c5a7ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x71f6c64c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x71f6c65734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x71f6c65094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x71f6c64d88
+  Installing hook: GamePause_Resume to offset: 0x71f6c60178
+  Installing hook: Recorder_InstallBindings to offset: 0x71f6ca9294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x71f6c9d8b8
+  Installing hook: Recorder_SpawnNote to offset: 0x71f6b94928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x71f6b93dec
+  Installing hook: Recorder_NoteWasCut to offset: 0x71f6b95de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x71f6ca344c
+  Installing hook: Recorder_ScoreStart to offset: 0x71f6ca3038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x71f5766db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x71f5767690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x71f6b96ae0
+  Installing hook: Recorder_ShowPause to offset: 0x71f6c64c54
+  Installing hook: Recorder_Resume to offset: 0x71f6c6576c
+  Installing hook: Recorder_Finish to offset: 0x71f6bf41dc
+  Vivify: loaded mods (72): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  2.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/early_mods/libBSMapLoader.so 0.0.0, FakeId 0.1.9, BSML 0.4.55, FasterScroll 1.17.0, NoPromo 0.1.13, anytext 1.0.1, bstheater 0.1.0, datakeeper 0.2.5, graphicstweaks 0.1.13, MetaCore 1.
+  ersQounts 0.3.0, QustomMenu 1.0.3, ReeSabers 0.4.1, Replay4Vivify 0.5.4, scorepercentage 3.3.4, ScoreSaber 2.5.0, songchartvisualizer 1.1.3, SongDownloader 0.8.8, Transitions 1.2.3, unicode 0.1.7, VTR 0.2.6
+=== end ===
+
