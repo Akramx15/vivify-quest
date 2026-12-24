@@ -1,0 +1,57 @@
+=== Vivify 0.17.0 native crash at 1798122006 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27c200002e7e
+thread 11969 'UnityMain'
+pc 0x7bb091c9d8  lr 0x7bb091c9a8  sp 0x7a263f88e0  fp 0x7a263f8980
+backtrace:
+  #00 pc 0x7bb091c9d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x7bb091c9a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x7a36112c64  libmetacore.so +0xcdc64
+  #03 fp 0x7a91d0b55c  libsl2.so +0x4fb55c
+  #04 fp 0x7a91d0ae74  libsl2.so +0x4fae74
+  #05 fp 0x7a91d0ad48  libsl2.so +0x4fad48
+  #06 fp 0x7a91d0ace8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x78ac4f7e54  libModifiersCoreQuest.so +0xefe54
+  #08 fp 0x7a23826144  libil2cpp.so +0x29a1144
+last Vivify log lines (oldest first):
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(-0.04,1.70,-0.10) fwd=(-0.14,-0.16,0.98)
+  Vivify texture decode: scanned 15 material(s), replaced 0 unsupported texture reference(s) in 0ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+  Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+  Vivify main camera: scene depth texture enabled for this map
+  Vivify main camera: depth-normals texture enabled for this map (ambient occlusion)
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify Blit check: effect(s) 'Custom/PosterizeVR_PixelSnapped' -- 2 colour(s) among 16 blocks going in, 2 coming out (first rgb=(0,0,0)); screen 1680x1760 slices=2; _ScreenParams before the effects=(1680,1760)
+  Vivify replay recorder: quit at 0.1 s; not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.04,1.67,-0.09) fwd=(0.47,-0.40,0.79)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify level end: level ended (quit or finished)
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/539c4 (Friends - slabs37)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/539c4 (Friends - slabs37)/bundleAndroid2021.vivify' recorded (SHA-256 474563ac8c371870, 37 ms)
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/539c4 (Friends - slabs37)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/539c4 (Friends - slabs37)/bundleAndroid2021.vivify' grabs _GrabTexture
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/539c4 (Friends - slabs37)/bundleAndroid2021.vivify' -> needed by Custom/SphereFog, Custom/Fog
+  Vivify: '539c4 (Friends - slabs37)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-fail-Hush-ExpertPlus-Standard-F7E03802A9BE322208FD75B9D2F688B511D9C6C5-1798121924.bsor (1918 frames, 409 notes, 0 walls, 0 pauses)
+  Vivify settings: 'effectResolutionPercent' for map '539c4 (Friends - slabs37)' is now 25
+  Vivify settings: 'effectResolutionPercent' for map '539c4 (Friends - slabs37)' now follows the global setting
+  Vivify settings: 'effectResolutionPercent' for map '539c4 (Friends - slabs37)' is now 25
+  Vivify settings: 'effectResolutionPercent' for map '539c4 (Friends - slabs37)' is now 30
+  Vivify settings: 'effectResolutionPercent' for map '539c4 (Friends - slabs37)' is now 25
+  Vivify settings: 'effectResolutionPercent' for map '539c4 (Friends - slabs37)' now follows the global setting
+=== end ===
+
