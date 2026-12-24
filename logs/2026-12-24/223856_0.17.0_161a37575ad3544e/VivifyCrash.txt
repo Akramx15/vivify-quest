@@ -1,0 +1,65 @@
+=== Vivify 0.17.0 native crash at 1798151689 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x282200003928
+thread 15093 'UnityMain'
+pc 0x78eeb1f818  lr 0x78eeb1f7e8  sp 0x77c64af960  fp 0x77c64afa00
+backtrace:
+  #00 pc 0x78eeb1f818  libc.so +0xcd818 (abort +0xa8)
+  #01 lr 0x78eeb1f7e8  libc.so +0xcd7e8 (abort +0x78)
+  #02 fp 0x78f572b50c
+  #03 fp 0x7782714fb4  libcustom-types.so +0x4f2fb4
+  #04 fp 0x77827148cc  libcustom-types.so +0x4f28cc
+  #05 fp 0x77827147a0  libcustom-types.so +0x4f27a0
+  #06 fp 0x77827305f4  libcustom-types.so +0x50e5f4 (__cxa_get_exception_ptr +0x0)
+  #07 fp 0x77827305d0  libcustom-types.so +0x50e5d0
+  #08 fp 0x75e8792218  libVivify.so +0x31e218
+  #09 fp 0x75e8792ed4  libVivify.so +0x31eed4 (_ZN6Vivify18FollowedSaberTrail10LateUpdateEv +0xbc)
+  #10 fp 0x775856faf4  libil2cpp.so +0x34d3af4
+  #11 fp 0x775856fa68  libil2cpp.so +0x34d3a68
+  #12 fp 0x783791a69c  libgame.so +0x1969c (_Z8MainLoopP11android_app +0x40)
+  #13 fp 0x783791a748  libgame.so +0x19748 (android_main +0x78)
+  #14 fp 0x7837922920  libgame.so +0x21920
+  #15 fp 0x78eeb892b0  libc.so +0x1372b0
+  #16 fp 0x78eeb21174  libc.so +0xcf174
+last Vivify log lines (oldest first):
+  Vivify visual check at 30s: 14 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check at 30s: 98 active renderer(s), 0 with no runnable shader; most drawn: Custom/CustomParticles x31, Custom/NoteHD x15, Custom/GlowingInstancedHD x14, AreaLit/LightMesh x6, AreaLit/Standard x6, Custom/Parametric3SliceSprit
+  Vivify grab texture '_MPSGrab' at 30s: nothing bound
+  Vivify grab texture '_SceneColor' at 30s: nothing bound
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.24,-0.00) fwd=(-0.10,-0.07,0.99)
+  Vivify main camera cullingMask is now 0x381aff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify level end: level ended (quit or finished)
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify map cameras: level end; 4 texture camera(s) were budgeted, 0 texture(s) halved
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify separate-eye prototype: keeping normal frame: the game's post-processing pass is not running (bloom/post-processing off)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/539c4 (Friends - slabs37)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/539c4 (Friends - slabs37)/bundleAndroid2021.vivify' ok (SHA-256 474563ac8c371870, 17 ms)
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/539c4 (Friends - slabs37)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/539c4 (Friends - slabs37)/bundleAndroid2021.vivify' grabs _GrabTexture
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/539c4 (Friends - slabs37)/bundleAndroid2021.vivify' -> needed by Custom/SphereFog, Custom/Fog
+  Vivify: '539c4 (Friends - slabs37)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x381bfd37 stereoMode=3 multipassSetting=false pos=(0.01,1.24,-0.01) fwd=(0.11,-0.04,0.99)
+  Vivify texture decode: scanned 30 material(s), replaced 0 unsupported texture reference(s) in 1ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+  Vivify: could not read the game's shadow quality; realtime shadows left as they are
+  Vivify event 'AssignObjectPrefab' (time=0) threw and was skipped: Method: Init failed with an exception: System.NullReferenceException: Object reference not set to an instance of an object.
+  Vivify event 'AssignObjectPrefab' (time=0) threw and was skipped: Method: Init failed with an exception: System.NullReferenceException: Object reference not set to an instance of an object.
+  Vivify main camera cullingMask is now 0x381bfd37
+  Vivify main camera: scene depth texture enabled for this map
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+=== end ===
+
