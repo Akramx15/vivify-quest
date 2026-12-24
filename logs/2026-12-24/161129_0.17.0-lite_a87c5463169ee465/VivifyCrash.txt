@@ -1,0 +1,54 @@
+=== Vivify 0.17.0 native crash at 1798128683 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x79dbd910e0
+thread 15380 'UnityMain'
+pc 0x7a65f4a714  lr 0x7715fa8230  sp 0x78fb53b750  fp 0x78fb53bb10
+backtrace:
+  #00 pc 0x7a65f4a714  libc.so +0xc7714
+  #01 lr 0x7715fa8230  libreplay.so +0x39a230
+  #02 fp 0x7715fa8630  libreplay.so +0x39a630
+  #03 fp 0x7715f4ddec  libreplay.so +0x33fdec (_ZN7Hooking13__InstallHookI33Hook_PauseController_get_canPauseKN5Paper18ConstLoggerContextILm7EEELb1EEEvRT0_Pv +0xfc)
+  #04 fp 0x7715f51994  libreplay.so +0x343994 (late_load +0xf4)
+  #05 fp 0x795676fb9c  libsl2.so +0x543b9c
+  #06 fp 0x78f5ab8fb4  libunity.so +0xab1fb4
+  #07 fp 0x7a614246c3
+  #08 fp 0x78fb53cf40
+last Vivify log lines (oldest first):
+  Vivify log files: session -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Vivify log files: global -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/vivify_global-p2.txt
+  Vivify log files: report -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifyReport.txt
+  Vivify startup compatibility: custom-types legacy liveness debug checks bypassed for 1.40.8; original Unity traversal remains active
+  Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+  Installing hook: SaberModelController_Init to offset: 0x78dbe7f928
+  Installing hook: Thermal_ResultsDidActivate to offset: 0x78dbe028b8
+  Installing hook: RelayWarning_MainMenuDidActivate to offset: 0x78dbdfeaa0
+  Installing hook: RelayWarning_LevelSelectionDidActivate to offset: 0x78dbdfdc4c
+  Installing hook: RelayWarning_ResultsDidActivate to offset: 0x78dbe028b8
+  Installing hook: GameNoteController_Init to offset: 0x78dbd7d1d0
+  Installing hook: BombNoteController_Init to offset: 0x78dbd7a2d4
+  Installing hook: BurstSliderGameNoteController_Init to offset: 0x78dbd7b668
+  Installing hook: NoteCutCoreEffectsSpawner_SpawnNoteCutEffect to offset: 0x78dbe1dbb8
+  Installing hook: NoteDebris_Init to offset: 0x78dbd802e8
+  Installing hook: CutoutEffect_SetCutout to offset: 0x78dbe14144
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x78dc314968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x78dbc72018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x78dc317e78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x78dc3179f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x78dc318bb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x78dc318f2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x78dc3187f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x78dbdc737c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x78dbdc758c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x78dbdc7658
+  Installing hook: VRCenterAdjust_Update to offset: 0x78dbdc7560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x78dbdc73e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x78dbdc74a4
+  Installing hook: PauseController_Pause to offset: 0x78dbe397ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x78dbe43c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x78dbe44734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x78dbe44094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x78dbe43d88
+  Installing hook: GamePause_Resume to offset: 0x78dbe3f178
+  Vivify: loaded mods (52): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  .1.13, MetaCore 1.6.3, Hollywood 1.2.2, Lapiz 0.2.23,  , SongCore 1.1.26, MultiplayerCore 1.6.7, BeatTogether 2.2.5, BetterSongSearch 2.2.13, ClockMod 1.15.0-Dev, ModifiersCoreQuest 0.1.0, RecentlyPlayed 1.0.0, CustomJSONData 0.24.5, Track
+=== end ===
+
