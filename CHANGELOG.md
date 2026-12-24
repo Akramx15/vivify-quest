@@ -60,6 +60,11 @@ Not tried on a headset.
 
 ### Fixed
 
+- **The mod links again.** VivifyAccessibility.cpp used
+  ShadowCastingMode::Off without its header, so both Vivify builds failed at
+  the end.
+- **build-vtr runs again.** qpm-action looked for VTR's qpm.json in the
+  repository's top folder.
 - **Geometry shaders that use the primitive number.** They read an undefined
   value on Quest (Through The Screen's visualizer, AreaLit's light meshes).
 - **Shards across the view with V4.** When a mesh could not be prepared and

@@ -543,12 +543,15 @@ jobs:
       uses: Fernthedev/qpm-action@v1
       with:
         workflow_token: ${{ secrets.GITHUB_TOKEN }}
+        # The action ignores the job's working-directory and runs qpm where
+        # there is no qpm.json, so the next step resolves the NDK
         restore: false
-        resolve_ndk: true
+        resolve_ndk: false
         cache: false
 
     - name: qpm restore (with retries)
       run: |
+        qpm ndk resolve -d
         for i in 1 2 3 4; do
           if qpm restore; then exit 0; fi
           echo "::warning::qpm restore failed (attempt $i); retrying in $((i * 20)) s"
