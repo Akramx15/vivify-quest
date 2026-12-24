@@ -1,0 +1,59 @@
+=== Vivify 0.16.12 native crash at 1798079256 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27d400003169
+thread 12683 'UnityMain'
+pc 0x707e8e49d8  lr 0x707e8e49a8  sp 0x6f4c85c2a0  fp 0x6f4c85c340
+backtrace:
+  #00 pc 0x707e8e49d8  libc.so +0xce9d8 (abort +0xa8)
+  #01 lr 0x707e8e49a8  libc.so +0xce9a8 (abort +0x78)
+  #02 fp 0x6eedd12c64  libmetacore.so +0xcdc64
+  #03 fp 0x6edbb42114  libil2cpp.so +0x2226114 (_ZSt14get_unexpectedv +0x0)
+  #04 fp 0x6edbb42264  libil2cpp.so +0x2226264
+  #05 fp 0x6f61758d48  libsl2.so +0x4fad48
+  #06 fp 0x6f61758ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x6d727dfabc  libsongcore.so +0x3ceabc
+  #08 fp 0x6edd481958  libil2cpp.so +0x3b65958
+  #09 fp 0x6d16b95e20  libbl.so +0x770e20
+  #10 fp 0x6edb7cca0c  libil2cpp.so +0x1eb0a0c
+last Vivify log lines (oldest first):
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=false hiddenOriginals=0
+  Vivify: Reduce Debris player option = false (custom debris enabled)
+  Vivify multiplayer check: inMultiplayerGameplay=false multiplayerModLoaded=true
+  Vivify visual check at 5s: 5 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check: a live note has 4 renderer(s):
+  Vivify visual check:   'NoteCube' enabled=true active=true layer=8 material='NoteLW' shader='Custom/NoteLW' supported=true queue=2004 block: _Cutout=0.00 _Color=(0.78,0.08,0.08,1.00)
+  Vivify visual check:   'NoteArrow' enabled=true active=true layer=8 material='NoteArrowLW' shader='Custom/GlowingInstancedLW' supported=true queue=2002 block: _Cutout=0.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'NoteArrowGlow' enabled=true active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.78,0.08,0.08,1.00)
+  Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.78,0.08,0.08,1.00)
+  Vivify visual check: 0 light(s) on, 0 with shadows; ambient mode=3 intensity=1.00 sun='<none>'
+  Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check: mirror 'TrackMirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'TrackMirror' enabled=true active=true layer=4 material='GridFakeMirror' shader='Custom/SimpleLit' supported=true queue=1970 block: _Cutout=0.00 _Co
+  Vivify visual check: mirror 'Mirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceReflectionProbeBlurry' shader='Custom/SimpleLit' supported=true queue=2007 block: _Cutout
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3819ff37
+  Vivify visual check at 5s: 333 active renderer(s), 0 with no runnable shader; most drawn: Custom/Parametric3SliceSprite x110, Custom/OpaqueNeonLight x78, Custom/SimpleLit x57, Custom/CustomParticles x32, Custom/TransparentNeonLight x28, Cu
+  Vivify visual check: main camera cullingMask=0x3819ff37 depthTextureMode=1 clearFlags=2
+  Vivify note replaced: valid=1 spawned=1 replacementRenderers=1 hideOriginal=false hiddenOriginals=0
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.10,1.43,-0.02) fwd=(0.39,0.06,0.92)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify level end: level ended (quit or finished)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=1
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify Send Logs: uploaded 3 file part(s), 27 KB (logs/2026-12-24/022659_0.16.12-lite_f14a6373dc9c56e7 4979a28; stored 3, deduplicated 0; 116630483 bytes saved cumulatively
+  )
+  Vivify saber chain modelNode(smc): BasicSaberModelHologram(Clone)[w=(0.11,13.46,178.00) l=(0.00,0.00,0.00)] <- RightSaberBase[w=(0.11,13.46,178.00) l=(1.20,3.36,34.00)] <- AvatarAndSabers[w=(-4.69,0.00,42.00) l=(0.00,0.00,34.00)] <- Multip
+  Vivify saber chain saberNode: RightSaberBase[w=(0.11,13.46,178.00) l=(1.20,3.36,34.00)] <- AvatarAndSabers[w=(-4.69,0.00,42.00) l=(0.00,0.00,34.00)] <- MultiplayerGameBigAvatar[w=(-4.69,0.00,8.00) l=(-4.69,0.00,0.00)] <- ShaderWarmup[w=(0.
+  Vivify saber chain initParent: RightSaberBase[w=(0.11,13.46,178.00) l=(1.20,3.36,34.00)] <- AvatarAndSabers[w=(-4.69,0.00,42.00) l=(0.00,0.00,34.00)] <- MultiplayerGameBigAvatar[w=(-4.69,0.00,8.00) l=(-4.69,0.00,0.00)] <- ShaderWarmup[w=(0
+  Vivify saber chain modelNode(smc): BasicSaberModelHologram(Clone)[w=(-9.49,13.46,178.00) l=(0.00,0.00,0.00)] <- LeftSaberBase[w=(-9.49,13.46,178.00) l=(-1.20,3.36,34.00)] <- AvatarAndSabers[w=(-4.69,0.00,42.00) l=(0.00,0.00,34.00)] <- Mult
+  Vivify saber chain saberNode: LeftSaberBase[w=(-9.49,13.46,178.00) l=(-1.20,3.36,34.00)] <- AvatarAndSabers[w=(-4.69,0.00,42.00) l=(0.00,0.00,34.00)] <- MultiplayerGameBigAvatar[w=(-4.69,0.00,8.00) l=(-4.69,0.00,0.00)] <- ShaderWarmup[w=(0
+  Vivify saber chain initParent: LeftSaberBase[w=(-9.49,13.46,178.00) l=(-1.20,3.36,34.00)] <- AvatarAndSabers[w=(-4.69,0.00,42.00) l=(0.00,0.00,34.00)] <- MultiplayerGameBigAvatar[w=(-4.69,0.00,8.00) l=(-4.69,0.00,0.00)] <- ShaderWarmup[w=(
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.08,1.42,-0.03) fwd=(0.30,0.03,0.95)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.08,1.41,-0.04) fwd=(0.30,0.01,0.95)
+=== end ===
+
