@@ -1,0 +1,68 @@
+=== Vivify 0.17.0 native crash at 1798104969 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x3f666676
+thread 24279 'UnityMain'
+pc 0x7b2ad44250  lr 0x7b2ad5602c  sp 0x7d01ff5090  fp 0x7d01ff50d0
+backtrace:
+  #00 pc 0x7b2ad44250  libnoodleextensions.so +0x24e250
+  #01 lr 0x7b2ad5602c  libnoodleextensions.so +0x26002c (_ZN24Hook_NoteController_Init24hook_NoteController_InitEPN15GlobalNamespace14NoteControllerEPNS0_8NoteDataE5ByRefINS0_13NoteSpawnDataEEffbb +0xbbc)
+  #02 fp 0x7b2ad55040  libnoodleextensions.so +0x25f040
+  #03 fp 0x7b2ad6d2b0  libnoodleextensions.so +0x2772b0 (_ZN24Hook_ReplaceNoteMovement24hook_ReplaceNoteMovementEPN15GlobalNamespace14NoteControllerEPNS0_8NoteDataE5ByRefINS0_13NoteSpawnDataEEffbb +0x29c)
+  #04 fp 0x7b2ad6cbe4  libnoodleextensions.so +0x276be4
+  #05 fp 0x7cf75c537c  libil2cpp.so +0x3ae937c
+  #06 fp 0x7b39804750  libVivify.so +0x3d6750
+  #07 fp 0x7cf75b5a64  libil2cpp.so +0x3ad9a64
+  #08 fp 0x7cf5c9678c  libil2cpp.so +0x21ba78c
+  #09 fp 0x7b8001a2f0  libcustom-json-data.so +0x1a62f0
+  #10 fp 0x7b80018ff0  libcustom-json-data.so +0x1a4ff0 (_ZN53Hook_BeatmapCallbacksController_ManualUpdateTranspile53hook_BeatmapCallbacksController_ManualUpdateTranspileEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x238)
+  #11 fp 0x7b80022f38  libcustom-json-data.so +0x1aef38
+  #12 fp 0x7b7bf77bc8  libtracks.so +0x14cbc8 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x40)
+  #13 fp 0x7b7bf77758  libtracks.so +0x14c758
+  #14 fp 0x7b2f0a4098  libchroma.so +0x2a4098 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x38)
+  #15 fp 0x7b2f0a3c30  libchroma.so +0x2a3c30
+  #16 fp 0x7b2f0e8f9c  libchroma.so +0x2e8f9c (_ZN44Hook_BeatmapCallbacksController_ManualUpdate44hook_BeatmapCallbacksController_ManualUpdateEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x2bc)
+  #17 fp 0x7b2f0e88b0  libchroma.so +0x2e88b0
+  #18 fp 0x7cf7681dd4  libil2cpp.so +0x3ba5dd4
+  #19 fp 0x7cf5c9678c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/56061 (Golden Hour - Rytia_Bucam)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLeve
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.20,1.54,-0.15) fwd=(0.00,0.06,1.00)
+  Vivify texture decode: scanned 5 material(s), replaced 0 unsupported texture reference(s) in 1ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify: GPU instancing turned off on 1 material(s) of this converted bundle, so notes drawn together (chords, chains) each get their own transform
+  Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+  Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+  Vivify main camera cullingMask is now 0x3819ff37
+  Vivify main camera: scene depth texture enabled for this map
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify Blit check: effect(s) 'Golden/Sun Lens Flare' -- 2 colour(s) among 16 blocks going in, 2 coming out (first rgb=(0,0,0)); screen 1680x1760 slices=2; _ScreenParams before the effects=(1680,1760)
+  Vivify level end: level ended (quit or finished)
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.14,1.52,-0.15) fwd=(0.13,-0.22,0.97)
+  Vivify texture decode: scanned 5 material(s), replaced 0 unsupported texture reference(s) in 0ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+  Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+  Vivify main camera: scene depth texture enabled for this map
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify Blit check: effect(s) 'Golden/Sun Lens Flare' -- 2 colour(s) among 16 blocks going in, 2 coming out (first rgb=(0,0,0)); screen 1680x1760 slices=2; _ScreenParams before the effects=(1680,1760)
+  Vivify level end: level ended (quit or finished)
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.11,1.03,-0.42) fwd=(0.03,-0.12,0.99)
+  Vivify texture decode: scanned 5 material(s), replaced 0 unsupported texture reference(s) in 0ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+  Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+=== end ===
+
