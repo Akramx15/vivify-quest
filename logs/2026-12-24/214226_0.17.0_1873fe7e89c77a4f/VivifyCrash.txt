@@ -1,0 +1,588 @@
+=== Vivify 0.17.0 native crash at 1798059077 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x5c
+thread 25367 'Thread-3'
+pc 0x75302657b4  lr 0x7530265768  sp 0x744617e480  fp 0x744617e7b0
+backtrace:
+  #00 pc 0x75302657b4  libunity.so +0x13ee7b4
+  #01 lr 0x7530265768  libunity.so +0x13ee768
+  #02 fp 0x753044b9f4  libunity.so +0x15d49f4
+  #03 fp 0x768b539774  libc.so +0xd1774
+last Vivify log lines (oldest first):
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(0.05,1.03,0.11) fwd=(0.20,-0.32,0.93)
+  Vivify graphics: api=OpenGLES3 (11) shaderLevel=50 (SM5.0) geometryShaderStagePossible=true gpu='Adreno (TM) 650'
+  Vivify Projector interface: managedType=false nativeGetMaterial=true nativeSetMaterial=true
+  Vivify texture decode: scanned 122 material(s), replaced 0 unsupported texture reference(s) in 5ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify material 'StarNova': '_GridSize' is an int in shader 'Swifter/AftershockParticle'; set as integer 4
+  Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+  Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+  VRCenterAdjust.OnEnable skipped: missing _settingsManager=true _settingsApplicator=true
+  Vivify map cameras: texture cameras draw at half size (1920x1080 -> 960x540) on this headset
+  Vivify: watching cameras (reflection probes, the map's HUD)
+  Vivify HUD: 18 object(s) of 'assets/player/ui/outerwildsui.prefab' on layer 17 drawn at 70% of their distance
+  Vivify prefab 'assets/player/ui/outerwildsui.prefab' has objects on headset-only layer(s) 0x00020000; the main camera will draw them, as the PC headset camera does
+  Vivify: this map has its own saber, so 'CustomSaberAPI(Clone)' (CustomModels::CustomSaberAPI) from another saber mod is off for this level; 'Auto Off CustomModels' off in settings keeps it
+  Vivify: this map has its own saber, so 'CustomModelsTrail1' (CustomModels::CustomSaberTrail) from another saber mod is off for this level; 'Auto Off CustomModels' off in settings keeps it
+  Vivify saber trail: 1 map trail(s) created (following the saber)
+  Vivify saber trail: 1 map trail(s) created (following the saber)
+  VRCenterAdjust.Start skipped: missing _settingsManager=true _settingsApplicator=true
+  Vivify desktop HUD: showing 'DesktopUITex' from 'Aeroluna/OverlayUITex' on a panel in front of the head
+  Vivify main camera: now draws layer(s) 0x00020000 for this map's headset-only objects
+  Vivify main camera cullingMask is now 0x381bff37
+  Vivify main camera: no shader in this map reads the scene depth texture; not rendering it
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  VRCenterAdjust.Update skipped: missing _settingsManager=true _settingsApplicator=true
+  Vivify Blit: 'Aeroluna/OverlayUITex' leaves a texture out of its two-eye program; that is its headset path (as on PC VR), so it runs as a two-eye effect
+  Vivify Blit check: effect(s) 'Aeroluna/OverlayUITex', 'Chaim/Blink' -- 1 colour(s) among 16 blocks going in, 1 coming out (first rgb=(0,0,0)); screen 1440x1584 slices=2; _ScreenParams before the effects=(1440,1584)
+  Vivify map cameras: 7 cameras render into textures; the newest 4 draw every frame and the rest take turns, 2 a frame (Quest 2: 4 and 2; others: 8 and 4)
+  Vivify saber trail: drawing (180 vertices, layer 12, started, shader 'Aeroluna/DreamTrail')
+  Vivify saber trail: drawing (180 vertices, layer 12, started, shader 'Aeroluna/DreamTrail')
+  Vivify heat: GPU temperature 77 C, Android thermal status 2
+  Vivify visual check at 5s: 0 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check: 0 light(s) on, 0 with shadows; ambient mode=3 intensity=1.00 sun='<none>'
+  Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check: mirror 'TrackMirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'TrackMirror' enabled=true active=true layer=4 material='GridFakeMirror' shader='Custom/SimpleLit' supported=true queue=1970 block: _Cutout=0.00 _Co
+  Vivify visual check: mirror 'Mirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceReflectionProbeBlurry' shader='Custom/SimpleLit' supported=true queue=2007 block: _Cutout
+  Vivify visual check: cameras that may render the mirror: 'CameraRight' stereo=false eye=0 target=texture mask=0xfffffb37; 'Camera' stereo=false eye=0 target=texture mask=0xfffffb37; 'MainCamera' stereo=true eye=3 target=screen mask=0x381bf
+  Vivify visual check at 5s: 367 active renderer(s), 0 with no runnable shader; most drawn: Custom/Parametric3SliceSprite x106, Custom/OpaqueNeonLight x78, Custom/SimpleLit x54, Custom/TransparentNeonLight x28, Swifter/SimpleMaterialPointLig
+  Vivify grab texture '_GrabTexture2' at 5s: render texture dimension=5 layers=2 1440x1584 msaa=1
+  Vivify visual check: main camera cullingMask=0x381bff37 depthTextureMode=0 clearFlags=2
+=== end ===
+
+=== Vivify 0.17.0 native crash at 1798059766 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27f100006992
+thread 27122 'UnityMain'
+pc 0x768b537e14  lr 0x768b537de8  sp 0x7540ff94a0  fp 0x7540ff9540
+backtrace:
+  #00 pc 0x768b537e14  libc.so +0xcfe14 (abort +0xa4)
+  #01 lr 0x768b537de8  libc.so +0xcfde8 (abort +0x78)
+  #02 fp 0x7539d39c64  libmetacore.so +0xcdc64
+  #03 fp 0x752b88a114  libil2cpp.so +0x2226114 (_ZSt14get_unexpectedv +0x0)
+  #04 fp 0x752b88a264  libil2cpp.so +0x2226264
+  #05 fp 0x75903bfd48  libsl2.so +0x4fad48
+  #06 fp 0x75903bfce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x7378831b9c  libVivify.so +0x424b9c
+  #08 fp 0x752b81e840  libil2cpp.so +0x21ba840
+  #09 fp 0x752b81e78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.03,1.73,-0.04) fwd=(-0.17,0.34,0.92)
+  Vivify texture decode: scanned 50 material(s), replaced 0 unsupported texture reference(s) in 1ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify material 'DropSkybox': '_Mirrors' is an int in shader 'You/DropSkybox'; set as integer 5
+  Vivify material 'ReflectiveNote_Debris': '_BlurSteps' is an int in shader 'You/ReflectiveNote'; set as integer 2
+  Vivify material 'ReflectiveNote': '_BlurSteps' is an int in shader 'You/ReflectiveNote'; set as integer 2
+  Vivify material 'ReflectiveArrow': '_BlurSteps' is an int in shader 'You/ReflectiveNote'; set as integer 4
+  Vivify material 'BuildupEffects': '_BlurSteps' is an int in shader 'You/EdgeHighlights'; set as integer 2
+  Vivify material 'DropEffects': '_BlurSteps' is an int in shader 'You/DropEffects'; set as integer 3
+  Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+  Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+  Vivify reflection probe 'Reflection Probe(Clone)' reduced: 256 px -> 128 px, no HDR, refreshed once a second
+  Vivify: this map has its own saber, so 'CustomSaberAPI(Clone)' (CustomModels::CustomSaberAPI) from another saber mod is off for this level; 'Auto Off CustomModels' off in settings keeps it
+  Vivify: this map has its own saber, so 'CustomModelsTrail1' (CustomModels::CustomSaberTrail) from another saber mod is off for this level; 'Auto Off CustomModels' off in settings keeps it
+  Vivify saber trail: 1 map trail(s) created (following the saber)
+  Vivify saber trail: 1 map trail(s) created (following the saber)
+  Vivify main camera cullingMask is now 0x3819ff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify replay recorder: quit at 1.2 s; not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.03,1.73,-0.03) fwd=(-0.22,0.29,0.93)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify level end: level ended (quit or finished)
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify Send Logs: relay health check succeeded
+  Vivify Send Logs: uploaded 6 file part(s), 230 KB (logs/2026-12-23/210140_0.17.0_a5ba9602db4f8e32 2b216d2; stored 6, deduplicated 0; 116443283 bytes saved cumulatively
+  )
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3bbb0 (Paradigm - Elecast)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.72,-0.00) fwd=(-0.20,0.27,0.94)
+=== end ===
+
+=== Vivify 0.17.0 native crash at 1798060351 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27f100001393
+thread 5104 'UnityMain'
+pc 0x768b537e14  lr 0x768b537de8  sp 0x752b7f90d0  fp 0x752b7f9170
+backtrace:
+  #00 pc 0x768b537e14  libc.so +0xcfe14 (abort +0xa4)
+  #01 lr 0x768b537de8  libc.so +0xcfde8 (abort +0x78)
+  #02 fp 0x753d159c64  libmetacore.so +0xcdc64
+  #03 fp 0x75284c7114  libil2cpp.so +0x2226114 (_ZSt14get_unexpectedv +0x0)
+  #04 fp 0x75284c7264  libil2cpp.so +0x2226264
+  #05 fp 0x7591b06d48  libsl2.so +0x4fad48
+  #06 fp 0x7591b06ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x7534504394  liblapiz.so +0xb3394
+  #08 fp 0x752adc6cd8  libil2cpp.so +0x4b25cd8
+last Vivify log lines (oldest first):
+  Vivify visual check at 5s: 0 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check: 0 light(s) on, 0 with shadows; ambient mode=3 intensity=1.00 sun='<none>'
+  Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check at 5s: 98 active renderer(s), 0 with no runnable shader; most drawn: BeatSaber/Alyng/ADVANCED Unlit x58, Custom/CustomParticles x14, BeatSaber/Lit Glow x6, BeatSaber/AlyngsUnlit x4, Cat Centrals Shaders/CatsGalaxyParall
+  Vivify grab texture '_GrabTexture' at 5s: render texture dimension=5 layers=2 1440x1584 msaa=1
+  Vivify grab texture '_GrabTexture1' at 5s: nothing bound
+  Vivify visual check: main camera cullingMask=0x3819ff37 depthTextureMode=1 clearFlags=2
+  Vivify Blit check: effect(s) 'Custom/kickwow' -- 3+ colour(s) among 16 blocks going in, 3+ coming out (first rgb=(0,0,0)); screen 1440x1584 slices=2; _ScreenParams before the effects=(1440,1584)
+  Vivify visual check at 30s: 2 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check at 30s: 208 active renderer(s), 0 with no runnable shader; most drawn: BeatSaber/Lit Glow x65, BeatSaber/Alyng/ADVANCED Unlit x58, Custom/CustomParticles x16, Mdot/Plasma x14, BeatSaber/Transparent x9, Custom/NoteHD x7,
+  Vivify grab texture '_GrabTexture' at 30s: render texture dimension=5 layers=2 1440x1584 msaa=1
+  Vivify grab texture '_GrabTexture1' at 30s: nothing bound
+  Vivify Auto Effect Resolution: frames at 13.7 ms against a best of 8.9 ms; map effects down to 90%
+  Vivify Auto Effect Resolution: frames at 13.5 ms against a best of 8.9 ms; map effects down to 80%
+  Vivify Auto Effect Resolution: frames at 13.4 ms against a best of 8.9 ms; map effects down to 70%
+  Vivify Auto Effect Resolution: frames at 15.4 ms against a best of 8.9 ms; map effects down to 60%
+  Vivify Auto Effect Resolution: frames at 15.8 ms against a best of 8.9 ms; map effects down to 50%
+  Vivify Auto Effect Resolution: frames at 16.0 ms against a best of 8.9 ms; map effects down to 40%
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-Ego Death-ExpertPlus-Standard-80FD2689CE77BDEE4B31D61DEBF4DC9DE764C1AA-1798060212.bsor (7053 frames, 250 notes, 0 walls, 0 pauses)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.05,1.70,-0.00) fwd=(-0.30,-0.27,0.91)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify level end: level ended (quit or finished)
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=40% sceneDepth=true prepareShaders=false geometryEffects=false
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify: '43a1f (you - Swifter)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify replay recorder: recording this level
+=== end ===
+
+=== Vivify 0.17.0 native crash at 1798061594 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27f100001ecb
+thread 7921 'UnityMain'
+pc 0x7c56cd9e14  lr 0x7c56cd9de8  sp 0x7ae7bf9210  fp 0x7ae7bf92b0
+backtrace:
+  #00 pc 0x7c56cd9e14  libc.so +0xcfe14 (abort +0xa4)
+  #01 lr 0x7c56cd9de8  libc.so +0xcfde8 (abort +0x78)
+  #02 fp 0x7af12fac64  libmetacore.so +0xcdc64
+  #03 fp 0x79770d6710  libtracks.so +0xc2710
+  #04 fp 0x79770b6574  libtracks.so +0xa2574
+  #05 fp 0x79770d7148  libtracks.so +0xc3148
+  #06 fp 0x79770af388  libtracks.so +0x9b388
+  #07 fp 0x79770b65b8  libtracks.so +0xa25b8
+  #08 fp 0x79770b5f64  libtracks.so +0xa1f64
+  #09 fp 0x79770d6cf8  libtracks.so +0xc2cf8
+  #10 fp 0x79770d6c88  libtracks.so +0xc2c88
+  #11 fp 0x79770d7168  libtracks.so +0xc3168
+  #12 fp 0x79770a1874  libtracks.so +0x8d874
+  #13 fp 0x79770a33a8  libtracks.so +0x8f3a8
+  #14 fp 0x79770a3394  libtracks.so +0x8f394
+  #15 fp 0x79770e10d0  libtracks.so +0xcd0d0
+  #16 fp 0x79770f4bd0  libtracks.so +0xe0bd0 (tracks_make_base_point_definition +0x9c)
+  #17 fp 0x797714599c  libtracks.so +0x13199c
+  #18 fp 0x7977144f30  libtracks.so +0x130f30 (_ZN9Animation14ParsePointDataERN8TracksAD21BeatmapAssociatedDataERKN9rapidjson12GenericValueINS3_4UTF8IcEENS3_19MemoryPoolAllocatorINS3_12CrtAllocatorEEEEENSt6__ndk117basic_string_viewIcNSD_11char_traitsIcEEEEN6Tracks3ffi17WrapBaseValueTypeE +0x2e4)
+  #19 fp 0x7929c6f178  libnoodleextensions.so +0x1b4178 (_ZN19AnimationObjectDataC2ERN8TracksAD21BeatmapAssociatedDataERKN9rapidjson12GenericValueINS3_4UTF8IcEENS3_19MemoryPoolAllocatorINS3_12CrtAllocatorEEEEEb +0x6a4)
+  #20 fp 0x7929c78130  libnoodleextensions.so +0x1bd130 (_Z17LoadNoodleObjectsPN14CustomJSONData17CustomBeatmapDataE +0x6f8)
+  #21 fp 0x7929c778a0  libnoodleextensions.so +0x1bc8a0 (_ZN60Hook_BeatmapDataTransformHelper_CreateTransformedBeatmapData60hook_BeatmapDataTransformHelper_CreateTransformedBeatmapDataEPN15GlobalNamespace20IReadonlyBeatmapDataEPNS0_12BeatmapLevelEPNS0_17GameplayModifiersEbNS0_30EnvironmentEffectsFilterPresetEPNS0_36EnvironmentIntensityReductionOptionsE5ByRefIN9BeatSaber8Settings8SettingsEE +0x6c)
+  #22 fp 0x7929c77404  libnoodleextensions.so +0x1bc404
+  #23 fp 0x7ae618fd54  libil2cpp.so +0x3b3ad54
+last Vivify log lines (oldest first):
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasafrasa_/43a25__Lifelike_-_nasafrasa__c8e458d14d3153f1.vivify' grabs _GrabTextureWater
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/43a25__Lifelike_-_nasafrasa_/43a25__Lifelike_-_nasafrasa__c8e458d14d3153f1.vivify' -> needed by Silent/Clear Water
+  Vivify shader translation left some variants on DirectX -- Bytesized/Grass: hull/domain tessellation stages remain DirectX; linked vertex/fragment/geometry programs are partial coverage
+  Vivify shader conversion: 16 of 16 shader(s) linked for multiview GLES, 78 keyword variant(s) linked and 0 left on DirectX (one of their stages did not translate), 0 variant(s) given their single-pass stereo twin's per-eye code, 0 stereo v
+  Vivify shader conversion: 10 variant(s) lost a geometry stage the headset's two-eye pass cannot run; 0 of them (wireframe-style, one triangle in and three corners out) now do that work in the vertex stage on a prepared mesh; 0 keep the sta
+  Vivify conversion marked 13 of 13 block-compressed texture(s) readable (13 keep their pixels in a companion stream). A texture that is not readable loses its pixels at load, and decoding it then produces solid black.
+  Vivify conversion marked 0 mesh(es) readable for lowered geometry; 66 keep their vertices in a companion stream and stay as they are (they draw as the plain mesh).
+  Vivify replay render: single-view conversion ready: translated 16 of 16 shader(s) (150 program(s)) across 1 serialized file(s); 0 already ran here, 0 left as they were; 13 of 13 block-compressed texture(s) marked readable (13 streamed); 1 
+  Vivify optional triangle tessellation: 1 source shader(s) covered in both scene eyes; map-camera and blit stages remain separate
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a25 (Lifelike - nasafrasa)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43
+  Vivify mono donor: tessellation translated for map cameras and rendered replays
+  Vivify renderer coverage: 'Bytesized/Grass' has paired triangle tessellation scene-eye donors; authored-camera/blit tessellation is still untranslated
+  Vivify separate-eye classification: complete=true, 1 geometry/tessellation shader(s)
+  Vivify Projector interface: managedType=false nativeGetMaterial=true nativeSetMaterial=true
+  Vivify separate-eye donor 0 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 1 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 2 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 3 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 4 ready: 16 shader object(s), 47 asset bindings, 0 ambiguous display name(s)
+  Vivify separate-eye donor 5 ready: 0 shader object(s), 0 asset bindings, 0 ambiguous display name(s)
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify renderer preflight complete: 1 source tessellation shader(s), 1 paired scene-eye shader(s), 0 untranslated in scene eyes; authored-camera/blit tessellation and PC parity remain separate
+  Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/25675 (dadada of the bumblebee - Sharkins12)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/26165 (dadada of the bumblebee - Sharkins12)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4d7b0 (DADADADA Of The Bumblebee - eXiStInGbReAd)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4d7b0 (DADADADA Of The Bumblebee - eXiStInGbReAd)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(0.02,1.75,-0.03) fwd=(0.14,0.07,0.99)
+  Vivify replay recorder: quit at 2.4 s; not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.04,1.74,-0.01) fwd=(-0.21,-0.10,0.97)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4e396 (DADADADA Of The Bumblebee - bread_on_the_counter)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4e396 (DADADADA Of The Bumblebee - bread_on_the_counter)' isCustom=true hasDetails=true
+=== end ===
+
+=== Vivify 0.17.0 native crash at 1798061682 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27f100002d50
+thread 11635 'UnityMain'
+pc 0x7c56cd9e14  lr 0x7c56cd9de8  sp 0x7aec5f83c0  fp 0x7aec5f8460
+backtrace:
+  #00 pc 0x7c56cd9e14  libc.so +0xcfe14 (abort +0xa4)
+  #01 lr 0x7c56cd9de8  libc.so +0xcfde8 (abort +0x78)
+  #02 fp 0x7afb14fc64  libmetacore.so +0xcdc64
+  #03 fp 0x7986308710  libtracks.so +0xc2710
+  #04 fp 0x79862e8574  libtracks.so +0xa2574
+  #05 fp 0x7986309148  libtracks.so +0xc3148
+  #06 fp 0x79862e1388  libtracks.so +0x9b388
+  #07 fp 0x79862e85b8  libtracks.so +0xa25b8
+  #08 fp 0x79862e7f64  libtracks.so +0xa1f64
+  #09 fp 0x7986308cf8  libtracks.so +0xc2cf8
+  #10 fp 0x7986308c88  libtracks.so +0xc2c88
+  #11 fp 0x7986309168  libtracks.so +0xc3168
+  #12 fp 0x79862d3874  libtracks.so +0x8d874
+  #13 fp 0x79862d53a8  libtracks.so +0x8f3a8
+  #14 fp 0x79862d5394  libtracks.so +0x8f394
+  #15 fp 0x79863130d0  libtracks.so +0xcd0d0
+  #16 fp 0x7986326bd0  libtracks.so +0xe0bd0 (tracks_make_base_point_definition +0x9c)
+  #17 fp 0x798637799c  libtracks.so +0x13199c
+  #18 fp 0x7986376f30  libtracks.so +0x130f30 (_ZN9Animation14ParsePointDataERN8TracksAD21BeatmapAssociatedDataERKN9rapidjson12GenericValueINS3_4UTF8IcEENS3_19MemoryPoolAllocatorINS3_12CrtAllocatorEEEEENSt6__ndk117basic_string_viewIcNSD_11char_traitsIcEEEEN6Tracks3ffi17WrapBaseValueTypeE +0x2e4)
+  #19 fp 0x7931bea178  libnoodleextensions.so +0x1b4178 (_ZN19AnimationObjectDataC2ERN8TracksAD21BeatmapAssociatedDataERKN9rapidjson12GenericValueINS3_4UTF8IcEENS3_19MemoryPoolAllocatorINS3_12CrtAllocatorEEEEEb +0x6a4)
+  #20 fp 0x7931bf3130  libnoodleextensions.so +0x1bd130 (_Z17LoadNoodleObjectsPN14CustomJSONData17CustomBeatmapDataE +0x6f8)
+  #21 fp 0x7931bf28a0  libnoodleextensions.so +0x1bc8a0 (_ZN60Hook_BeatmapDataTransformHelper_CreateTransformedBeatmapData60hook_BeatmapDataTransformHelper_CreateTransformedBeatmapDataEPN15GlobalNamespace20IReadonlyBeatmapDataEPNS0_12BeatmapLevelEPNS0_17GameplayModifiersEbNS0_30EnvironmentEffectsFilterPresetEPNS0_36EnvironmentIntensityReductionOptionsE5ByRefIN9BeatSaber8Settings8SettingsEE +0x6c)
+  #22 fp 0x7931bf2404  libnoodleextensions.so +0x1bc404
+  #23 fp 0x7aeab9cd54  libil2cpp.so +0x3b3ad54
+last Vivify log lines (oldest first):
+  Installing hook: VRCenterAdjust_Start to offset: 0x7aeab9537c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x7aeab9558c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x7aeab95658
+  Installing hook: VRCenterAdjust_Update to offset: 0x7aeab95560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x7aeab953e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x7aeab954a4
+  Installing hook: PauseController_Pause to offset: 0x7aeac077ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x7aeac11c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x7aeac12734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x7aeac12094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x7aeac11d88
+  Installing hook: GamePause_Resume to offset: 0x7aeac0d178
+  Installing hook: Recorder_InstallBindings to offset: 0x7aeac56294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x7aeac4a8b8
+  Installing hook: Recorder_SpawnNote to offset: 0x7aeab41928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x7aeab40dec
+  Installing hook: Recorder_NoteWasCut to offset: 0x7aeab42de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x7aeac5044c
+  Installing hook: Recorder_ScoreStart to offset: 0x7aeac50038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x7ae9713db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x7ae9714690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x7aeab43ae0
+  Installing hook: Recorder_ShowPause to offset: 0x7aeac11c54
+  Installing hook: Recorder_Resume to offset: 0x7aeac1276c
+  Installing hook: Recorder_Finish to offset: 0x7aeaba11dc
+  Vivify: loaded mods (47): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  .so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libtinyxml2.so 0.0.0, FakeId 0.1.9, BSML 0.4.55, datakeeper 0.2.5, graphicstweaks 0.1.13, MetaCore 1.6.3, Hollywood 1.2.2, imager 0.1.0, Lapiz 0.2.23, menuvisualizers 0.1.0, tricks
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.00,1.71,-0.05) fwd=(0.07,0.18,0.98)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.12,-0.01) fwd=(-0.06,-0.24,0.97)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.66,-0.00) fwd=(-0.01,-0.24,0.97)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; install them from your mod manager
+  Vivify: the game uses STEREO_MULTIVIEW_ON (60 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/310a8 (DADADADA Of the Bumblebee - MrRadio)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/310a8 (DADADADA Of the Bumblebee - MrRadio)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(0.00,1.77,-0.03) fwd=(0.12,0.26,0.96)
+  Vivify replay recorder: quit at 2.2 s; not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.08,1.69,0.01) fwd=(-0.17,-0.32,0.93)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4e396 (DADADADA Of The Bumblebee - bread_on_the_counter)' isCustom=true hasDetails=true
+=== end ===
+
+=== Vivify 0.17.0 native crash at 1798062360 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27f100003ea1
+thread 16077 'UnityMain'
+pc 0x7c56cd9e14  lr 0x7c56cd9de8  sp 0x7af61f9110  fp 0x7af61f91b0
+backtrace:
+  #00 pc 0x7c56cd9e14  libc.so +0xcfe14 (abort +0xa4)
+  #01 lr 0x7c56cd9de8  libc.so +0xcfde8 (abort +0x78)
+  #02 fp 0x7b01943c64  libmetacore.so +0xcdc64
+  #03 fp 0x7af2e7f114  libil2cpp.so +0x2226114 (_ZSt14get_unexpectedv +0x0)
+  #04 fp 0x7af2e7f264  libil2cpp.so +0x2226264
+  #05 fp 0x7b55bb2d48  libsl2.so +0x4fad48
+  #06 fp 0x7b55bb2ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x7b00d01394  liblapiz.so +0xb3394
+  #08 fp 0x7af577ecd8  libil2cpp.so +0x4b25cd8
+last Vivify log lines (oldest first):
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/308ca (DADADADA Of The Bumblebee - Abakarir fan)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/308ca (DADADADA Of The Bumblebee - Abakarir fan)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/274a0 (dadadada of the bumblebee - Sharkins12)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/274a0 (dadadada of the bumblebee - Sharkins12)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(0.01,1.67,-0.03) fwd=(0.12,-0.21,0.97)
+  Vivify replay recorder: quit at 1.1 s; not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.00,1.64,-0.01) fwd=(0.02,-0.45,0.90)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/2645d (DADADADA Of the Bumblebee - beruh)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/2645d (DADADADA Of the Bumblebee - beruh)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(0.02,1.69,-0.05) fwd=(0.07,-0.07,1.00)
+  Vivify replay recorder: quit at 2.8 s; not kept
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.00,1.70,-0.06) fwd=(-0.21,0.07,0.97)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/26165 (dadada of the bumblebee - Sharkins12)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/26165 (dadada of the bumblebee - Sharkins12)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.70,-0.01) fwd=(-0.05,0.01,1.00)
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-dadada of the bumblebee-ExpertPlus-Standard-F643F9F2A9D3313BBD0CF5BC49E1533B36D4A080-1798061799.bsor (505 frames, 3 notes, 0 walls, 0 pa
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.62,-0.01) fwd=(-0.06,-0.56,0.83)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/25675 (dadada of the bumblebee - Sharkins12)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/25675 (dadada of the bumblebee - Sharkins12)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/15ddd (DADADADA Of The Bumblebee - COCOAGALAXY)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/15ddd (DADADADA Of The Bumblebee - COCOAGALAXY)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/15ddd (DADADADA Of The Bumblebee - COCOAGALAXY)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.00,1.68,-0.06) fwd=(0.05,-0.09,1.00)
+  Vivify main camera: name='MainCamera' cullingMask=0x3809ff37 stereoMode=3 multipassSetting=false pos=(-0.04,1.70,-0.03) fwd=(-0.54,-0.13,0.83)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.02,1.62,-0.04) fwd=(0.13,-0.53,0.84)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/15ddd (DADADADA Of The Bumblebee - COCOAGALAXY)' isCustom=true hasDetails=true
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/15ddd (DADADADA Of The Bumblebee - COCOAGALAXY)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.02,1.69,-0.08) fwd=(-0.04,0.01,1.00)
+  Vivify main camera: name='MainCamera' cullingMask=0x3809ff37 stereoMode=3 multipassSetting=false pos=(-0.00,1.64,-0.03) fwd=(-0.06,-0.41,0.91)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.00,1.68,-0.06) fwd=(0.00,-0.13,0.99)
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(0.06,1.68,-0.08) fwd=(0.44,-0.07,0.89)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.03,1.69,-0.08) fwd=(-0.02,-0.25,0.97)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/1a8d6 (Beggin - pepocop)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+=== end ===
+
+=== Vivify 0.17.0 native crash at 1798062799 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27f1000054a2
+thread 21697 'UnityMain'
+pc 0x7c56cd9e14  lr 0x7c56cd9de8  sp 0x7af322c4b0  fp 0x7af322c550
+backtrace:
+  #00 pc 0x7c56cd9e14  libc.so +0xcfe14 (abort +0xa4)
+  #01 lr 0x7c56cd9de8  libc.so +0xcfde8 (abort +0x78)
+  #02 fp 0x7af8359c64  libmetacore.so +0xcdc64
+  #03 fp 0x7ad9a14114  libil2cpp.so +0x2226114 (_ZSt14get_unexpectedv +0x0)
+  #04 fp 0x7ad9a14264  libil2cpp.so +0x2226264
+  #05 fp 0x7b547c8d48  libsl2.so +0x4fad48
+  #06 fp 0x7b547c8ce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x793cc2ab9c  libVivify.so +0x424b9c
+  #08 fp 0x7ad99a8840  libil2cpp.so +0x21ba840
+  #09 fp 0x7ad99a878c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify separate-eye 1 grab '_GrabTextureWater__VivifyEye1' frame 29189: 'Vivify Eye Grab Right' id=-223576 720x792 rt=yes eyeTarget=no eyeImage=720x792
+  Vivify separate-eye 1 grab '_SceneColor__VivifyEye1' frame 29189: 'Vivify Eye Grab Right' id=-223576 720x792 rt=yes eyeTarget=no eyeImage=720x792
+  Vivify separate-eye performance: 300 prepared frames, eye preparation CPU wall time avg=4.81ms max=6.06ms (not GPU frame time)
+  Vivify scene-route counts: native=3950 separate=3600
+  Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+  Vivify mirror: isolated native reflection cache for camera 'MainCamera' (401136)
+  Vivify visual check at 90s: 0 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check: mirror 'Mirror' isEnabled=false scale=(10000.00,0.00,10000.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceReflectionProbeBlurry' shader='Custom/SimpleLit' supported=true queue=2007 block:
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3819ff37
+  Vivify grab texture '_GrabTexture1' at 90s: render texture dimension=2 layers=1 720x792 msaa=1
+  Vivify grab texture '_GrabTextureWater' at 90s: render texture dimension=5 layers=2 1440x1584 msaa=1
+  Vivify grab texture '_SceneColor' at 90s: render texture dimension=2 layers=1 720x792 msaa=1
+  Vivify frame took 171.4ms, over the 50ms budget
+  Vivify frame took 55.7ms, over the 50ms budget
+  Vivify frame took 64.3ms, over the 50ms budget
+  Vivify frame took 60.6ms, over the 50ms budget
+  Vivify frame took 89.9ms, over the 50ms budget
+  Vivify frame took 52.6ms, over the 50ms budget
+  Vivify frame took 62.8ms, over the 50ms budget
+  Vivify frame took 86.5ms, over the 50ms budget
+  Vivify frame took 66.0ms, over the 50ms budget
+  Vivify frame took 120.4ms, over the 50ms budget
+  Vivify frame took 59.6ms, over the 50ms budget
+  Vivify frame took 82.4ms, over the 50ms budget
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-Lifelike-Easy-Standard-CB5470BE988E526C08E1C7E98F2BA9C26EC6FBD0-1798062581.bsor (9231 frames, 129 notes, 0 walls, 4 pauses)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.73,-0.01) fwd=(-0.10,0.31,0.95)
+  Vivify main camera cullingMask is now 0x3818ff37
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify level end: level ended (quit or finished)
+  Vivify level end: camera effects removed
+  Vivify level end: note and saber visuals restored
+  Vivify level end: camera restored
+  Vivify level end: map prefabs destroyed
+  Vivify level end: render textures released
+  Vivify level end: render settings restored
+  Vivify level end: done
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3bbb0 (Paradigm - Elecast)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.68,-0.02) fwd=(-0.04,-0.12,0.99)
+=== end ===
+
+=== Vivify 0.17.0 native crash at 1798069235 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27f100001b68
+thread 7066 'UnityMain'
+pc 0x77c0f54e14  lr 0x77c0f54de8  sp 0x763415d4d0  fp 0x763415d570
+backtrace:
+  #00 pc 0x77c0f54e14  libc.so +0xcfe14 (abort +0xa4)
+  #01 lr 0x77c0f54de8  libc.so +0xcfde8 (abort +0x78)
+  #02 fp 0x764d958c64  libmetacore.so +0xcdc64
+  #03 fp 0x763638a114  libil2cpp.so +0x2226114 (_ZSt14get_unexpectedv +0x0)
+  #04 fp 0x763638a264  libil2cpp.so +0x2226264
+  #05 fp 0x76a4d8ad48  libsl2.so +0x4fad48
+  #06 fp 0x76a4d8ace8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x7484830b9c  libVivify.so +0x424b9c
+  #08 fp 0x763631e840  libil2cpp.so +0x21ba840
+  #09 fp 0x763631e78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify: play button blocked by Vivify ("Downloading assets...")
+  Vivify bundle download: checksum=1563550775 metadataUrl='https://repo.totalbs.dev/api/v1/bundles/1563550775' saving to '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter) (1)/bundleAndroid2021.vivify'
+  Vivify bundle download URL resolved: 'https://cdn.repo.totalbs.dev/1563550775.vivify'
+  Vivify bundle download complete: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter) (1)/bundleAndroid2021.vivify' bytes=1778347 written=true
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter) (1)/bundleAndroid2021.vivify'
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/51674 (you - sdnPLAYS)' isCustom=true hasDetails=true
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter) (1)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter) (1)/bundleAndroid2021.vivify' grabs _GrabTexture1
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter) (1)/bundleAndroid2021.vivify' -> needed by You/AmbientFlare, You/DropWisp
+  Vivify: '43a1f (you - Swifter) (1)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify: '43a1f (you - Swifter)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter) (1)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify: '43a1f (you - Swifter) (1)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43a1f (you - Swifter)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify: '43a1f (you - Swifter)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3bbb0 (Paradigm - Elecast)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.06,1.68,0.11) fwd=(-0.07,-0.51,0.86)
+=== end ===
+
+=== Vivify 0.17.0 native crash at 1798069612 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x7801c4
+thread 16173 'Thread-3'
+pc 0x763fa707b4  lr 0x763fa70768  sp 0x7550221480  fp 0x75502217b0
+backtrace:
+  #00 pc 0x763fa707b4  libunity.so +0x13ee7b4
+  #01 lr 0x763fa70768  libunity.so +0x13ee768
+  #02 fp 0x763fc569f4  libunity.so +0x15d49f4
+  #03 fp 0x77c0f56774  libc.so +0xd1774
+last Vivify log lines (oldest first):
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.06,1.71,-0.10) fwd=(-0.27,-0.25,0.93)
+  Vivify texture decode: scanned 122 material(s), replaced 0 unsupported texture reference(s) in 4ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify material 'StarNova': '_GridSize' is an int in shader 'Swifter/AftershockParticle'; set as integer 4
+  Vivify crash recovery: this map did not end cleanly last time, so it plays in recovery mode: unused assets unloaded, textures at half resolution, effects at 50% or less. 'Forget Crash Recovery' in the advanced settings turns it off for eve
+  Vivify visual check: Crash recovery mode: textures at half resolution
+  Vivify: realtime reflection probes off for this level (crash recovery mode; the game had them off)
+  Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+  Vivify map cameras: texture cameras draw at half size (1920x1080 -> 960x540) on this headset
+  Vivify HUD: 18 object(s) of 'assets/player/ui/outerwildsui.prefab' on layer 17 drawn at 70% of their distance
+  Vivify prefab 'assets/player/ui/outerwildsui.prefab' has objects on headset-only layer(s) 0x00020000; the main camera will draw them, as the PC headset camera does
+  Vivify: this map has its own saber, so 'CustomSaberAPI(Clone)' (CustomModels::CustomSaberAPI) from another saber mod is off for this level; 'Auto Off CustomModels' off in settings keeps it
+  Vivify: this map has its own saber, so 'CustomModelsTrail1' (CustomModels::CustomSaberTrail) from another saber mod is off for this level; 'Auto Off CustomModels' off in settings keeps it
+  Vivify saber trail: 1 map trail(s) created (following the saber)
+  Vivify saber trail: 1 map trail(s) created (following the saber)
+  Vivify desktop HUD: showing 'DesktopUITex' from 'Aeroluna/OverlayUITex' on a panel in front of the head
+  Vivify main camera: now draws layer(s) 0x00020000 for this map's headset-only objects
+  Vivify main camera cullingMask is now 0x381bff37
+  Vivify main camera: scene depth texture enabled for this map
+  Vivify main camera: depth-normals texture enabled for this map (ambient occlusion)
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify Blit check: effect(s) 'Aeroluna/OverlayUITex', 'Chaim/Blink' -- 1 colour(s) among 16 blocks going in, 1 coming out (first rgb=(0,0,0)); screen 1440x1584 slices=2; _ScreenParams before the effects=(1440,1584)
+  Vivify map cameras: 7 cameras render into textures; the newest 4 draw every frame and the rest take turns, 2 a frame (Quest 2: 4 and 2; others: 8 and 4)
+  Vivify saber trail: drawing (180 vertices, layer 12, started, shader 'Aeroluna/DreamTrail')
+  Vivify saber trail: drawing (180 vertices, layer 12, started, shader 'Aeroluna/DreamTrail')
+  Vivify visual check at 5s: 0 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check: 0 light(s) on, 0 with shadows; ambient mode=3 intensity=1.00 sun='<none>'
+  Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check: mirror 'TrackMirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'TrackMirror' enabled=true active=true layer=4 material='GridFakeMirror' shader='Custom/SimpleLit' supported=true queue=1970 block: _Cutout=0.00 _Co
+  Vivify visual check: mirror 'Mirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceReflectionProbeBlurry' shader='Custom/SimpleLit' supported=true queue=2007 block: _Cutout
+  Vivify visual check: cameras that may render the mirror: 'CameraRight' stereo=false eye=0 target=texture mask=0xfffffb37; 'Camera' stereo=false eye=0 target=texture mask=0xfffffb37; 'MainCamera' stereo=true eye=3 target=screen mask=0x381bf
+  Vivify visual check at 5s: 367 active renderer(s), 0 with no runnable shader; most drawn: Custom/Parametric3SliceSprite x106, Custom/OpaqueNeonLight x78, Custom/SimpleLit x54, Custom/TransparentNeonLight x28, Swifter/SimpleMaterialPointLig
+  Vivify grab texture '_Base' at 5s: nothing bound
+  Vivify grab texture '_BlackHoleGrabTex' at 5s: nothing bound
+  Vivify grab texture '_EclipseGrabTex' at 5s: nothing bound
+  Vivify grab texture '_GrabTexture' at 5s: nothing bound
+  Vivify grab texture '_GrabTexture2' at 5s: render texture dimension=5 layers=2 1440x1584 msaa=1
+  Vivify grab texture '_GrabTextureWater' at 5s: nothing bound
+  Vivify visual check: main camera cullingMask=0x381bff37 depthTextureMode=3 clearFlags=2
+  Vivify Auto Effect Resolution: frames at 21.0 ms against a best of 9.8 ms; map effects down to 90%
+=== end ===
+
+=== Vivify 0.17.0 native crash at 1798077595 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x30e48
+thread 8500 'Thread-3'
+pc 0x767161f740  lr 0x767161f6f8  sp 0x7582085480  fp 0x75820857b0
+backtrace:
+  #00 pc 0x767161f740  libunity.so +0x13ee740
+  #01 lr 0x767161f6f8  libunity.so +0x13ee6f8
+  #02 fp 0x76718059f4  libunity.so +0x15d49f4
+  #03 fp 0x77e7cd9774  libc.so +0xd1774
+last Vivify log lines (oldest first):
+  Vivify material 'VidScreen': '_FrameNumber' is an int in shader 'Monitor/SpriteSheetScreen'; set as integer 0
+  Vivify material 'VidScreen': '_Rows' is an int in shader 'Monitor/SpriteSheetScreen'; set as integer 5
+  Vivify material 'VidScreen': '_TotalFrames' is an int in shader 'Monitor/SpriteSheetScreen'; set as integer 50
+  Vivify: material 'WACOWater4' now uses the PC build of 'WACOMalt/WACOWater4'
+  Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+  Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+  Vivify: this map has its own saber, so 'CustomSaberAPI(Clone)' (CustomModels::CustomSaberAPI) from another saber mod is off for this level; 'Auto Off CustomModels' off in settings keeps it
+  Vivify: this map has its own saber, so 'CustomModelsTrail1' (CustomModels::CustomSaberTrail) from another saber mod is off for this level; 'Auto Off CustomModels' off in settings keeps it
+  Vivify saber trail: 1 map trail(s) created (following the saber)
+  Vivify saber trail: 1 map trail(s) created (following the saber)
+  Vivify main camera cullingMask is now 0x3819ff37
+  Vivify main camera: scene depth texture enabled for this map
+  Vivify main camera: depth-normals texture enabled for this map (ambient occlusion)
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify scene route: native multiview; no separate-eye scene renders needed for this frame
+  Vivify mirror: isolated native reflection cache for camera 'MainCamera' (1330130)
+  Vivify saber trail: drawing (180 vertices, layer 12, started, shader 'Saber/SaberTrail')
+  Vivify saber trail: drawing (180 vertices, layer 12, started, shader 'Saber/SaberTrail')
+  Vivify visual check at 5s: 2 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check: a live note has 4 renderer(s):
+  Vivify visual check:   'NoteCube' enabled=true active=true layer=8 material='NoteHD' shader='Custom/NoteHD' supported=true queue=2004 block: _Cutout=0.43 _Color=(0.40,0.40,0.40,1.00)
+  Vivify visual check:   'NoteArrow' enabled=true active=true layer=8 material='NoteArrowHD' shader='Custom/GlowingInstancedHD' supported=true queue=2002 block: _Cutout=0.43 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'NoteArrowGlow' enabled=true active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.40,0.40,0.40,0.58)
+  Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.40,0.40,0.40,0.58)
+  Vivify visual check: 4 light(s) on, 0 with shadows: 'LightRight' type=2 intensity=1.00 shadows=0; 'LightLeft' type=2 intensity=1.00 shadows=0; 'LightFront' type=2 intensity=2.00 shadows=0; 'LightBottom' type=2 intensity=8.00 shadows=0; amb
+  Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check: mirror 'Mirror' isEnabled=false scale=(1.00,1.00,1.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceReflectionProbeBlurry' shader='Custom/SimpleLit' supported=true queue=2007 block: _Cutout
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3819ff37
+  Vivify visual check at 5s: 92 active renderer(s), 2 with no runnable shader; most drawn: Custom/CustomParticles x22, BeatSaber/Unlit Glow x16, Abstract/Debris2 x16, Saber/SaberReflective x6, Custom/NoteHD x3, Custom/SimpleLit x2, Custom/Gl
+  Vivify grab texture '_Base' at 5s: nothing bound
+  Vivify grab texture '_BlackHoleGrabTex' at 5s: nothing bound
+  Vivify grab texture '_EclipseGrabTex' at 5s: nothing bound
+  Vivify grab texture '_GrabTexture' at 5s: nothing bound
+  Vivify grab texture '_GrabTexture1' at 5s: nothing bound
+  Vivify grab texture '_GrabTextureWater' at 5s: nothing bound
+  Vivify grab texture '_MPSGrab' at 5s: nothing bound
+  Vivify grab texture '_SceneColor' at 5s: nothing bound
+  Vivify visual check: main camera cullingMask=0x3819ff37 depthTextureMode=3 clearFlags=2
+  Vivify separate-eye prototype: keeping normal frame: map uses mid-frame effects or secondary cameras
+=== end ===
+
