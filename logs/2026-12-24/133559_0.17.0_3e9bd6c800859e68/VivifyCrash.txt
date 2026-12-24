@@ -1,0 +1,71 @@
+=== Vivify 0.17.0 native crash at 1798114702 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x58
+thread 1207 'UnityMain'
+pc 0x796b718024  lr 0x796b717fe8  sp 0x7b3f5f49a0  fp 0x7b3f5f5ad0
+backtrace:
+  #00 pc 0x796b718024  libnoodleextensions.so +0x260024 (_ZN24Hook_NoteController_Init24hook_NoteController_InitEPN15GlobalNamespace14NoteControllerEPNS0_8NoteDataE5ByRefINS0_13NoteSpawnDataEEffbb +0xbb4)
+  #01 lr 0x796b717fe8  libnoodleextensions.so +0x25ffe8 (_ZN24Hook_NoteController_Init24hook_NoteController_InitEPN15GlobalNamespace14NoteControllerEPNS0_8NoteDataE5ByRefINS0_13NoteSpawnDataEEffbb +0xb78)
+  #02 fp 0x796b717040  libnoodleextensions.so +0x25f040
+  #03 fp 0x796b72f2b0  libnoodleextensions.so +0x2772b0 (_ZN24Hook_ReplaceNoteMovement24hook_ReplaceNoteMovementEPN15GlobalNamespace14NoteControllerEPNS0_8NoteDataE5ByRefINS0_13NoteSpawnDataEEffbb +0x29c)
+  #04 fp 0x796b72ebe4  libnoodleextensions.so +0x276be4
+  #05 fp 0x7b2abb137c  libil2cpp.so +0x3ae937c
+  #06 fp 0x7b2aba1a64  libil2cpp.so +0x3ad9a64
+  #07 fp 0x7b2928278c  libil2cpp.so +0x21ba78c
+  #08 fp 0x79b7be32f0  libcustom-json-data.so +0x1a62f0
+  #09 fp 0x79b7be1ff0  libcustom-json-data.so +0x1a4ff0 (_ZN53Hook_BeatmapCallbacksController_ManualUpdateTranspile53hook_BeatmapCallbacksController_ManualUpdateTranspileEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x238)
+  #10 fp 0x79b7bebf38  libcustom-json-data.so +0x1aef38
+  #11 fp 0x79b7996bc8  libtracks.so +0x14cbc8 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x40)
+  #12 fp 0x79b7996758  libtracks.so +0x14c758
+  #13 fp 0x796feca098  libchroma.so +0x2a4098 (_ZN42Hook_BeatmapObjectCallbackController_Start42hook_BeatmapObjectCallbackController_StartEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x38)
+  #14 fp 0x796fec9c30  libchroma.so +0x2a3c30
+  #15 fp 0x796ff0ef9c  libchroma.so +0x2e8f9c (_ZN44Hook_BeatmapCallbacksController_ManualUpdate44hook_BeatmapCallbacksController_ManualUpdateEPN15GlobalNamespace26BeatmapCallbacksControllerEf +0x2bc)
+  #16 fp 0x796ff0e8b0  libchroma.so +0x2e88b0
+  #17 fp 0x796b680c28  libnoodleextensions.so +0x1c8c28 (_ZN39Hook_BeatmapCallbacksUpdater_LateUpdate39hook_BeatmapCallbacksUpdater_LateUpdateEPN15GlobalNamespace23BeatmapCallbacksUpdaterE +0x21c)
+  #18 fp 0x796b6805dc  libnoodleextensions.so +0x1c85dc
+  #19 fp 0x7b29282840  libil2cpp.so +0x21ba840
+  #20 fp 0x7b2928278c  libil2cpp.so +0x21ba78c
+  #21 fp 0x7c997cc6c3
+  #22 fp 0x7b3f5fa800
+last Vivify log lines (oldest first):
+  Vivify catch-up event: type='SetRenderingSettings' time=0
+  Vivify SetRenderingSettings: ignoring the map's realtimeReflectionProbes; turn on 'Map Reflection Probes' to let maps enable them
+  Vivify SetRenderingSettings: time=0 durationSeconds=0 immediate=true
+  Vivify catch-up event: type='InstantiatePrefab' time=0
+  Vivify InstantiatePrefab: asset='assets/prefabs/thetvplane.prefab' id='tvP' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='tvP' asset='assets/prefabs/thetvplane.prefab' tracks=1 animators=0 offscreenCulled=0
+  Vivify catch-up: replayed 2 event(s) up to time=0
+  Vivify PrepareBeatmap done: assets=43 livePrefabs=1 preloadedPrefabs=133
+  Vivify main camera: no shader in this map reads the scene depth texture; not rendering it
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify main camera: game main effect (bloom) is on; rendering it between the map's effects
+  Vivify custom event: type='SetMaterialProperty' time=0.42857143 songTime=0.43663853
+  Vivify custom event: type='SetMaterialProperty' time=0.42857143 songTime=0.43663853
+  Vivify custom event: type='SetMaterialProperty' time=0.42857143 songTime=0.43663853
+  Vivify custom event: type='InstantiatePrefab' time=0.85714287 songTime=0.8624808
+  Vivify InstantiatePrefab: asset='assets/prefabs/screen1.prefab' id='1' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='1' asset='assets/prefabs/screen1.prefab' tracks=1 animators=0 offscreenCulled=0
+  Vivify custom event: type='InstantiatePrefab' time=0.85714287 songTime=0.8624808
+  Vivify InstantiatePrefab: asset='assets/prefabs/screen2.prefab' id='2' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='2' asset='assets/prefabs/screen2.prefab' tracks=1 animators=0 offscreenCulled=0
+  Vivify mirror: eye pose used for the reflection (right eye): the game's was 0.000 m and 0.00 degrees from the eye's own; rect=(0.50,0.50)
+  Vivify: Reduce Debris player option = false (custom debris enabled)
+  Vivify Send Logs: uploaded 3 file part(s), 153 KB (logs/2026-12-24/121805_0.17.0_d0e001f6096bebd1 c702dfd; stored 3, deduplicated 0; 116820025 bytes saved cumulatively
+  )
+  Vivify visual check at 5s: 9 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check: a live note has 4 renderer(s):
+  Vivify visual check:   'NoteCube' enabled=true active=true layer=8 material='NoteHD' shader='Custom/NoteHD' supported=true queue=2004 block: _Cutout=1.00 _Color=(0.00,0.93,1.00,1.00)
+  Vivify visual check:   'NoteArrow' enabled=true active=true layer=8 material='NoteArrowHD' shader='Custom/GlowingInstancedHD' supported=true queue=2002 block: _Cutout=1.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'NoteArrowGlow' enabled=true active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.00,0.93,1.00,0.00)
+  Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.00,0.93,1.00,0.00)
+  Vivify visual check: 0 light(s) on, 0 with shadows; ambient mode=3 intensity=1.00 sun='<none>'
+  Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check: mirror 'Mirror' isEnabled=true scale=(1.00,1.00,1.00) renderer: 'Mirror' enabled=true active=true layer=4 material='PlayersPlaceMirror' shader='Custom/Mirror' supported=true queue=2005 block: _Cutout=0.00 _Color=(0.00,
+  Vivify visual check: cameras that may render the mirror: 'MainCamera' stereo=true eye=3 target=screen mask=0x3819ff37
+  Vivify visual check at 5s: 69 active renderer(s), 0 with no runnable shader; most drawn: Custom/CustomParticles x30, Custom/NoteHD x12, Custom/GlowingInstancedHD x8, TextMeshPro/Mobile/Distance Field Zero Alpha Write x3, Alasta+/TrailName 
+  Vivify visual check: main camera cullingMask=0x3819ff37 depthTextureMode=1 clearFlags=2
+  Vivify custom event: type='InstantiatePrefab' time=7.071429 songTime=7.0760884
+  Vivify InstantiatePrefab: asset='assets/prefabs/screen3.prefab' id='3' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='3' asset='assets/prefabs/screen3.prefab' tracks=1 animators=0 offscreenCulled=0
+=== end ===
+
