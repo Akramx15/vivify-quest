@@ -1,0 +1,108 @@
+=== Vivify 0.16.12 native crash at 1798100370 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0xae8612b3cc
+thread 12807 'Thread-74'
+pc 0x73834427b4  lr 0x73834427d8  sp 0x7294a85480  fp 0x7294a857b0
+backtrace:
+  #00 pc 0x73834427b4  libunity.so +0x13ee7b4
+  #01 lr 0x73834427d8  libunity.so +0x13ee7d8
+  #02 fp 0x73836289f4  libunity.so +0x15d49f4
+  #03 fp 0x74f0743334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify saber chain initParent: LeftSaber[w=(-0.20,0.78,-0.75) l=(-0.00,0.03,0.05)] <- LeftHand[w=(-0.20,0.75,-0.80) l=(-0.20,0.20,0.00)] <- VRGameCore[w=(0.00,0.55,-0.80) l=(0.00,0.00,0.00)] <- Origin[w=(0.00,0.55,-0.80) l=(0.00,0.55,-0.80
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(-0.13,2.12,-0.86) fwd=(0.08,-0.09,0.99)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=3
+  Vivify PrepareBeatmap: v2=false customEvents=3 triggerTime=0 beatmapAD=true
+  Vivify bundle preloaded, rebuilding asset caches: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/50405 (Amsterdam - RateGyro & MadChase)/bundleAndroid2021.vivify'
+  Vivify texture decode: scanned 5 material(s), replaced 0 unsupported texture reference(s) in 0ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify material 'water7': '_FlowMapUV' is an int in shader 'Mochie/Water'; set as integer 0
+  Vivify material 'water7': '_InvertNormals' is an int in shader 'Mochie/Water'; set as integer 0
+  Vivify material 'water7': '_TexCoordSpace' is an int in shader 'Mochie/Water'; set as integer 0
+  Vivify material 'water7': '_TexCoordSpaceSwizzle' is an int in shader 'Mochie/Water'; set as integer 1
+  Vivify material 'water7': '_VisualizeFlowmap' is an int in shader 'Mochie/Water'; set as integer 0
+  Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+  Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+  Vivify preload prefab: asset='assets/imagine dragons/up9/riverocks.prefab' id='river' instance=true
+  Vivify preload prefab: asset='assets/imagine dragons/up9/env.prefab' id='dance' instance=true
+  Vivify preload prefab: asset='assets/imagine dragons/up9/rocks.prefab' id='rocks' instance=true
+  Vivify PreloadInstantiatePrefabs: 3 prefab event(s) preloaded
+  Vivify catch-up event: type='InstantiatePrefab' time=0
+  Vivify InstantiatePrefab: asset='assets/imagine dragons/up9/riverocks.prefab' id='river' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='river' asset='assets/imagine dragons/up9/riverocks.prefab' tracks=1 animators=0 offscreenCulled=0
+  Vivify catch-up event: type='InstantiatePrefab' time=0
+  Vivify InstantiatePrefab: asset='assets/imagine dragons/up9/env.prefab' id='dance' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='dance' asset='assets/imagine dragons/up9/env.prefab' tracks=1 animators=2 offscreenCulled=0
+  Vivify catch-up event: type='InstantiatePrefab' time=0
+  Vivify InstantiatePrefab: asset='assets/imagine dragons/up9/rocks.prefab' id='rocks' alreadyLive=false
+  Vivify InstantiatePrefab spawned: id='rocks' asset='assets/imagine dragons/up9/rocks.prefab' tracks=1 animators=1 offscreenCulled=0
+  Vivify catch-up: replayed 3 event(s) up to time=0
+  Vivify PrepareBeatmap done: assets=3 livePrefabs=3 preloadedPrefabs=3
+  Vivify main camera cullingMask is now 0x3819fd37
+  Vivify main camera: no shader in this map reads the scene depth texture; not rendering it
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify main camera: game main effect (bloom) is on; rendering it between the map's effects
+  Vivify: switched off a saber light from another mod for this level ('Light.002', intensity 1000, shadows on); 'Saber Lights On Map Objects' in settings keeps them
+  Vivify: switched off a saber light from another mod for this level ('Light.001', intensity 1000, shadows on); 'Saber Lights On Map Objects' in settings keeps them
+  Vivify: switched off a saber light from another mod for this level ('Light', intensity 1000, shadows on); 'Saber Lights On Map Objects' in settings keeps them
+  Vivify: switched off a saber light from another mod for this level ('Light.002', intensity 1000, shadows on); 'Saber Lights On Map Objects' in settings keeps them
+  Vivify: switched off a saber light from another mod for this level ('Light.001', intensity 1000, shadows on); 'Saber Lights On Map Objects' in settings keeps them
+  Vivify: switched off a saber light from another mod for this level ('Light', intensity 1000, shadows on); 'Saber Lights On Map Objects' in settings keeps them
+  Vivify Game Bloom: bloom on for this map (the game had 'PyramidBloomMainEffect', post-processing on)
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1798108739 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x746bf61d08
+thread 21714 'UnityMain'
+pc 0x74f073a714  lr 0x7217f2f0ec  sp 0x738d345a10  fp 0x738d345dd0
+backtrace:
+  #00 pc 0x74f073a714  libc.so +0xc7714
+  #01 lr 0x7217f2f0ec  libMultiplayerCore.so +0x41d0ec
+  #02 fp 0x7217e39f54  libMultiplayerCore.so +0x327f54
+  #03 fp 0x7217f2e5f4  libMultiplayerCore.so +0x41c5f4 (late_load +0xce8)
+  #04 fp 0x73e11b0b9c  libsl2.so +0x543b9c
+  #05 fp 0x7385ab3fb4  libunity.so +0xab1fb4
+  #06 fp 0x74e94dd6c3
+  #07 fp 0x738d346f40
+last Vivify log lines (oldest first):
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=3
+  Vivify crash report:   Vivify PrepareBeatmap: v2=false customEvents=3 triggerTime=0 beatmapAD=true
+  Vivify crash report:   Vivify bundle preloaded, rebuilding asset caches: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/50405 (Amsterdam - RateGyro & MadChase)/bundleAndroid2021.vivify'
+  Vivify crash report:   Vivify texture decode: scanned 5 material(s), replaced 0 unsupported texture reference(s) in 0ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify crash report:   Vivify material 'water7': '_FlowMapUV' is an int in shader 'Mochie/Water'; set as integer 0
+  Vivify crash report:   Vivify material 'water7': '_InvertNormals' is an int in shader 'Mochie/Water'; set as integer 0
+  Vivify crash report:   Vivify material 'water7': '_TexCoordSpace' is an int in shader 'Mochie/Water'; set as integer 0
+  Vivify crash report:   Vivify material 'water7': '_TexCoordSpaceSwizzle' is an int in shader 'Mochie/Water'; set as integer 1
+  Vivify crash report:   Vivify material 'water7': '_VisualizeFlowmap' is an int in shader 'Mochie/Water'; set as integer 0
+  Vivify crash report:   Vivify: maps may turn realtime reflection probes on (reduced: 128 px, one face a frame, no HDR)
+  Vivify crash report:   Vivify: realtime shadows off for this level (the game had shadow quality 0; turn on 'Map Realtime Shadows' to keep them)
+  Vivify crash report:   Vivify preload prefab: asset='assets/imagine dragons/up9/riverocks.prefab' id='river' instance=true
+  Vivify crash report:   Vivify preload prefab: asset='assets/imagine dragons/up9/env.prefab' id='dance' instance=true
+  Vivify crash report:   Vivify preload prefab: asset='assets/imagine dragons/up9/rocks.prefab' id='rocks' instance=true
+  Vivify crash report:   Vivify PreloadInstantiatePrefabs: 3 prefab event(s) preloaded
+  Vivify crash report:   Vivify catch-up event: type='InstantiatePrefab' time=0
+  Vivify crash report:   Vivify InstantiatePrefab: asset='assets/imagine dragons/up9/riverocks.prefab' id='river' alreadyLive=false
+  Vivify crash report:   Vivify InstantiatePrefab spawned: id='river' asset='assets/imagine dragons/up9/riverocks.prefab' tracks=1 animators=0 offscreenCulled=0
+  Vivify crash report:   Vivify catch-up event: type='InstantiatePrefab' time=0
+  Vivify crash report:   Vivify InstantiatePrefab: asset='assets/imagine dragons/up9/env.prefab' id='dance' alreadyLive=false
+  Vivify crash report:   Vivify InstantiatePrefab spawned: id='dance' asset='assets/imagine dragons/up9/env.prefab' tracks=1 animators=2 offscreenCulled=0
+  Vivify crash report:   Vivify catch-up event: type='InstantiatePrefab' time=0
+  Vivify crash report:   Vivify InstantiatePrefab: asset='assets/imagine dragons/up9/rocks.prefab' id='rocks' alreadyLive=false
+  Vivify crash report:   Vivify InstantiatePrefab spawned: id='rocks' asset='assets/imagine dragons/up9/rocks.prefab' tracks=1 animators=1 offscreenCulled=0
+  Vivify crash report:   Vivify catch-up: replayed 3 event(s) up to time=0
+  Vivify crash report:   Vivify PrepareBeatmap done: assets=3 livePrefabs=3 preloadedPrefabs=3
+  Vivify crash report:   Vivify main camera cullingMask is now 0x3819fd37
+  Vivify crash report:   Vivify main camera: no shader in this map reads the scene depth texture; not rendering it
+  Vivify crash report:   Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify crash report:   Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify crash report:   Vivify main camera: game main effect (bloom) is on; rendering it between the map's effects
+  Vivify crash report:   Vivify: switched off a saber light from another mod for this level ('Light.002', intensity 1000, shadows on); 'Saber Lights On Map Objects' in settings keeps them
+  Vivify crash report:   Vivify: switched off a saber light from another mod for this level ('Light.001', intensity 1000, shadows on); 'Saber Lights On Map Objects' in settings keeps them
+  Vivify crash report:   Vivify: switched off a saber light from another mod for this level ('Light', intensity 1000, shadows on); 'Saber Lights On Map Objects' in settings keeps them
+  Vivify crash report:   Vivify: switched off a saber light from another mod for this level ('Light.002', intensity 1000, shadows on); 'Saber Lights On Map Objects' in settings keeps them
+  Vivify crash report:   Vivify: switched off a saber light from another mod for this level ('Light.001', intensity 1000, shadows on); 'Saber Lights On Map Objects' in settings keeps them
+  Vivify crash report:   Vivify: switched off a saber light from another mod for this level ('Light', intensity 1000, shadows on); 'Saber Lights On Map Objects' in settings keeps them
+  Vivify crash report:   Vivify Game Bloom: bloom on for this map (the game had 'PyramidBloomMainEffect', post-processing on)
+  Vivify crash report: === end ===
+  Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+=== end ===
+
