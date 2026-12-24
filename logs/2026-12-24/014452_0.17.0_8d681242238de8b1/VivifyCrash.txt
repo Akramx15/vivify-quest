@@ -1,0 +1,66 @@
+=== Vivify 0.17.0 native crash at 1798076674 (seconds since 1970) ===
+SIGABRT (abort), code -1, fault address 0x27ca000010cb
+thread 8884 'Thread-63'
+pc 0x74c513fe14  lr 0x74c513fde8  sp 0x70d8602620  fp 0x70d86026c0
+backtrace:
+  #00 pc 0x74c513fe14  libc.so +0xcfe14 (abort +0xa4)
+  #01 lr 0x74c513fde8  libc.so +0xcfde8 (abort +0x78)
+  #02 fp 0x7367150c64  libmetacore.so +0xcdc64
+  #03 fp 0x73b7f6e55c  libsl2.so +0x4fb55c
+  #04 fp 0x73b7f6de74  libsl2.so +0x4fae74
+  #05 fp 0x73b7f6dd48  libsl2.so +0x4fad48
+  #06 fp 0x73b7f6dce8  libsl2.so +0x4face8 (_ZSt9terminatev +0x3c)
+  #07 fp 0x71f37f17e0  libsongcore.so +0x3d07e0
+  #08 fp 0x734c428eb8  libil2cpp.so +0x1fa8eb8
+  #09 fp 0x734c63a78c  libil2cpp.so +0x21ba78c
+  #10 fp 0x71f38204c4  libsongcore.so +0x3ff4c4 (_ZN8SongCore10SongLoader11LevelLoader22LoadCustomBeatmapLevelERKNSt6__ndk14__fs10filesystem4pathEbPNS_14CustomJSONData25CustomLevelInfoSaveDataV2ERNS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE +0x4ac)
+  #11 fp 0x71f384ad7c  libsongcore.so +0x429d7c (_ZN8SongCore10SongLoader17RuntimeSongLoader23RefreshSongWorkerThreadEPNSt6__ndk15mutexEPNS2_21__tree_const_iteratorINS1_15LevelPathAndWipEPNS2_11__tree_nodeIS6_PvEElEESC_ +0x3e0)
+  #12 fp 0x71f3852ad8  libsongcore.so +0x431ad8
+  #13 fp 0x71f385290c  libsongcore.so +0x43190c
+  #14 fp 0x71f3853000  libsongcore.so +0x432000
+  #15 fp 0x71f38530d8  libsongcore.so +0x4320d8
+  #16 fp 0x74c51ad970  libc.so +0x13d970
+  #17 fp 0x74c5141774  libc.so +0xd1774
+last Vivify log lines (oldest first):
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x734e504f2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x734e5047f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x734dfb337c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x734dfb358c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x734dfb3658
+  Installing hook: VRCenterAdjust_Update to offset: 0x734dfb3560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x734dfb33e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x734dfb34a4
+  Installing hook: PauseController_Pause to offset: 0x734e0257ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x734e02fc54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x734e030734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x734e030094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x734e02fd88
+  Installing hook: GamePause_Resume to offset: 0x734e02b178
+  Installing hook: Recorder_InstallBindings to offset: 0x734e074294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x734e0688b8
+  Installing hook: Recorder_SpawnNote to offset: 0x734df5f928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x734df5edec
+  Installing hook: Recorder_NoteWasCut to offset: 0x734df60de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x734e06e44c
+  Installing hook: Recorder_ScoreStart to offset: 0x734e06e038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x734cb31db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x734cb32690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x734df61ae0
+  Installing hook: Recorder_ShowPause to offset: 0x734e02fc54
+  Installing hook: Recorder_Resume to offset: 0x734e03076c
+  Installing hook: Recorder_Finish to offset: 0x734dfbf1dc
+  Vivify: loaded mods (22): /data/user/0/com.beatgames.beatsaber/files/libs/libpaper2_scotland2.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libbeatsaber-hook.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libzip.so 0
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.00,1.03,-0.01) fwd=(-0.19,-0.29,0.94)
+  Vivify Send Logs: uploaded 4 file part(s), 521 KB (logs/2026-12-24/014406_0.17.0_146b7c608ce2f090 29ed567; stored 4, deduplicated 0; 116568758 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.04,1.02,-0.02) fwd=(-0.26,-0.35,0.90)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.00,1.03,-0.02) fwd=(-0.20,-0.35,0.92)
+  Vivify Send Logs: relay health check succeeded
+  Vivify Send Logs: uploaded 4 file part(s), 523 KB (logs/2026-12-24/014419_0.17.0_243b2d55175df519 eea129e; stored 2, deduplicated 2; 116630480 bytes saved cumulatively
+  )
+  Vivify: not loaded: NoodleExtensions, custom-json-data. Vivify maps need them; install them from your mod manager
+  Vivify: the game uses STEREO_MULTIVIEW_ON (60 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+=== end ===
+
