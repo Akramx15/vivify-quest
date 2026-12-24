@@ -1,0 +1,161 @@
+=== Vivify 0.16.12 native crash at 1797572375 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x5708808b84
+thread 14611 'Thread-3'
+pc 0x76842637b4  lr 0x76842637d8  sp 0x7594b1b480  fp 0x7594b1b7b0
+backtrace:
+  #00 pc 0x76842637b4  libunity.so +0x13ee7b4
+  #01 lr 0x76842637d8  libunity.so +0x13ee7d8
+  #02 fp 0x76844499f4  libunity.so +0x15d49f4
+  #03 fp 0x7810347334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify material 'CloudySky': '_ImageType' is an int in shader 'Custom/Panoramic'; set as integer 0
+  Vivify material 'CloudySky': '_Layout' is an int in shader 'Custom/Panoramic'; set as integer 0
+  Vivify material 'CloudySky': '_MirrorOnBack' is an int in shader 'Custom/Panoramic'; set as integer 0
+  Vivify: maps may turn realtime reflection probes on (full quality)
+  Vivify: 'Map Realtime Shadows' is on; the game's shadow quality is left as it is
+  Vivify main camera cullingMask is now 0x3819fd37
+  Vivify main camera: scene depth texture enabled for this map
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify visual check at 5s: 2 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check: a live note has 4 renderer(s):
+  Vivify visual check:   'NoteCube' enabled=true active=true layer=8 material='NoteHD' shader='Custom/NoteHD' supported=true queue=2004 block: _Cutout=1.00 _Color=(0.47,0.87,0.94,1.00)
+  Vivify visual check:   'NoteArrow' enabled=true active=true layer=8 material='NoteArrowHD' shader='Custom/GlowingInstancedHD' supported=true queue=2002 block: _Cutout=1.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'NoteArrowGlow' enabled=true active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.47,0.87,0.94,0.00)
+  Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.47,0.87,0.94,0.00)
+  Vivify visual check: 2 light(s) on, 1 with shadows: 'SkyLight' type=0 intensity=0.00 shadows=0; 'TopLight' type=0 intensity=0.95 shadows=1; ambient mode=3 intensity=1.00 sun='<none>'
+  Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check at 5s: 1718 active renderer(s), 0 with no runnable shader; most drawn: Hidden/Locked/.poiyomi/Poiyomi Toon/90550b946a5318f4a8e2147e0d903f27 x607, Hidden/Locked/.poiyomi/Poiyomi Toon/7f3f2616ba970f545bb38bd36e73e2f9 x299
+  Vivify grab texture '_BloodGrab' at 5s: nothing bound
+  Vivify grab texture '_GrabTexture' at 5s: nothing bound
+  Vivify grab texture '_GrabTexture1' at 5s: nothing bound
+  Vivify grab texture '_GrabTexture2' at 5s: nothing bound
+  Vivify visual check: main camera cullingMask=0x3819fd37 depthTextureMode=1 clearFlags=2
+  Vivify visual check at 30s: 2 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check at 30s: 1766 active renderer(s), 0 with no runnable shader; most drawn: Hidden/Locked/.poiyomi/Poiyomi Toon/90550b946a5318f4a8e2147e0d903f27 x607, Hidden/Locked/.poiyomi/Poiyomi Toon/7f3f2616ba970f545bb38bd36e73e2f9 x29
+  Vivify grab texture '_BloodGrab' at 30s: nothing bound
+  Vivify grab texture '_GrabTexture' at 30s: nothing bound
+  Vivify grab texture '_GrabTexture1' at 30s: nothing bound
+  Vivify grab texture '_GrabTexture2' at 30s: nothing bound
+  Vivify visual check at 90s: 2 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify grab texture '_BloodGrab' at 90s: nothing bound
+  Vivify grab texture '_GrabTexture' at 90s: nothing bound
+  Vivify grab texture '_GrabTexture1' at 90s: nothing bound
+  Vivify grab texture '_GrabTexture2' at 90s: nothing bound
+  Vivify frame stall: the game did not draw for 1.7s (songTime 293.73, bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/500ec (Walking Beside a Dragonfly - slabs37)/bundleAndroid2021.vivify')
+  Vivify: this map has its own saber, so 'CustomSaberAPI(Clone)' (CustomModels::CustomSaberAPI) from another saber mod is off for this level; 'Auto Off CustomModels' off in settings keeps it
+  Vivify: this map has its own saber, so 'CustomModelsTrail0' (CustomModels::CustomSaberTrail) from another saber mod is off for this level; 'Auto Off CustomModels' off in settings keeps it
+  Vivify saber trail: 1 map trail(s) created (following the saber)
+  Vivify saber trail: 1 map trail(s) created (following the saber)
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797651727 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x92fd88dcd4
+thread 15446 'Thread-3'
+pc 0x757d1fa7b4  lr 0x757d1fa768  sp 0x7491639480  fp 0x74916397b0
+backtrace:
+  #00 pc 0x757d1fa7b4  libunity.so +0x13ee7b4
+  #01 lr 0x757d1fa768  libunity.so +0x13ee768
+  #02 fp 0x757d3e09f4  libunity.so +0x15d49f4
+  #03 fp 0x76f5b24334  libc.so +0xd0334
+last Vivify log lines (oldest first):
+  Vivify main camera: name='MainCamera' cullingMask=0x3819fd37 stereoMode=3 multipassSetting=false pos=(0.10,1.54,0.02) fwd=(0.73,0.09,0.68)
+  Vivify texture decode: scanned 88 material(s), replaced 0 unsupported texture reference(s) in 6ms, skipped 0 over budget, refused 0 unreadable and 0 blank
+  Vivify material 'CloudySky': '_ImageType' is an int in shader 'Custom/Panoramic'; set as integer 0
+  Vivify material 'CloudySky': '_Layout' is an int in shader 'Custom/Panoramic'; set as integer 0
+  Vivify material 'CloudySky': '_MirrorOnBack' is an int in shader 'Custom/Panoramic'; set as integer 0
+  Vivify crash recovery: this map went down right after its own saber trail was created last time; it plays without that trail (your own trail stays). 'Forget Crash Recovery' in the advanced settings gives it back
+  Vivify visual check: Map saber trail skipped: the game crashed right after it was created last time
+  Vivify crash recovery: this map did not end cleanly last time, so it plays in recovery mode: unused assets unloaded, textures at half resolution, effects at 50% or less. 'Forget Crash Recovery' in the advanced settings turns it off for eve
+  Vivify visual check: Crash recovery mode: textures at half resolution
+  Vivify: realtime reflection probes off for this level (crash recovery mode; the game had them off)
+  Vivify: 'Map Realtime Shadows' is on; the game's shadow quality is left as it is
+  Vivify: watching cameras (reflection probes, the map's HUD)
+  Vivify SetRenderingSettings: ignoring the map's realtimeReflectionProbes; turn on 'Map Reflection Probes' to let maps enable them
+  Vivify main camera cullingMask is now 0x3819fd37
+  Vivify main camera: scene depth texture enabled for this map
+  Vivify main camera: the game's per-layer cull distances: none (along the view direction)
+  Vivify main camera: per-layer cull distances off for this map (Far Culling is 0)
+  Vivify visual check at 5s: 2 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check: a live note has 4 renderer(s):
+  Vivify visual check:   'NoteCube' enabled=true active=true layer=8 material='NoteHD' shader='Custom/NoteHD' supported=true queue=2004 block: _Cutout=1.00 _Color=(0.47,0.87,0.94,1.00)
+  Vivify visual check:   'NoteArrow' enabled=true active=true layer=8 material='NoteArrowHD' shader='Custom/GlowingInstancedHD' supported=true queue=2002 block: _Cutout=1.00 _Color=(0.00,0.00,0.00,0.00)
+  Vivify visual check:   'NoteArrowGlow' enabled=true active=true layer=8 material='NoteArrowGlow' shader='Custom/CustomParticles' supported=true queue=3005 block: _Cutout=0.00 _Color=(0.47,0.87,0.94,0.00)
+  Vivify visual check:   'NoteCircleGlow' enabled=false active=true layer=8 material='NoteCircleGlow' shader='Custom/CustomParticles' supported=true queue=2600 block: _Cutout=0.00 _Color=(0.47,0.87,0.94,0.00)
+  Vivify visual check: 2 light(s) on, 1 with shadows: 'SkyLight' type=0 intensity=0.00 shadows=0; 'TopLight' type=0 intensity=0.96 shadows=1; ambient mode=3 intensity=1.00 sun='<none>'
+  Vivify visual check at 5s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check at 5s: 1718 active renderer(s), 0 with no runnable shader; most drawn: Hidden/Locked/.poiyomi/Poiyomi Toon/90550b946a5318f4a8e2147e0d903f27 x607, Hidden/Locked/.poiyomi/Poiyomi Toon/7f3f2616ba970f545bb38bd36e73e2f9 x299
+  Vivify grab texture '_BloodGrab' at 5s: nothing bound
+  Vivify grab texture '_GrabTexture' at 5s: nothing bound
+  Vivify grab texture '_GrabTexture1' at 5s: nothing bound
+  Vivify visual check: main camera cullingMask=0x3819fd37 depthTextureMode=1 clearFlags=2
+  Vivify visual check at 30s: 2 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify visual check at 30s: 0 reflection probe(s) on; environment reflection mode=0 custom='<none>' intensity=1.00
+  Vivify visual check at 30s: 1766 active renderer(s), 0 with no runnable shader; most drawn: Hidden/Locked/.poiyomi/Poiyomi Toon/90550b946a5318f4a8e2147e0d903f27 x607, Hidden/Locked/.poiyomi/Poiyomi Toon/7f3f2616ba970f545bb38bd36e73e2f9 x29
+  Vivify grab texture '_BloodGrab' at 30s: nothing bound
+  Vivify grab texture '_GrabTexture' at 30s: nothing bound
+  Vivify grab texture '_GrabTexture1' at 30s: nothing bound
+  Vivify visual check at 90s: 2 live note(s), 0 with a map prefab; 0 game note(s) whose body cannot draw; 0 map-prefab note(s) with nothing that can draw
+  Vivify grab texture '_BloodGrab' at 90s: nothing bound
+  Vivify grab texture '_GrabTexture' at 90s: nothing bound
+  Vivify grab texture '_GrabTexture1' at 90s: nothing bound
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1797978094 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x7ad99a4eb4
+thread 12442 'UnityMain'
+pc 0x7b54b3b714  lr 0x781cd00614  sp 0x79e6ff89e0  fp 0x79e6ff8da0
+backtrace:
+  #00 pc 0x7b54b3b714  libc.so +0xc7714
+  #01 lr 0x781cd00614  libnoodleextensions.so +0x2a5614
+  #02 fp 0x781cca6b10  libnoodleextensions.so +0x24bb10 (_Z34InstallMirroredNoteControllerHooksv +0x290)
+  #03 fp 0x781ccfa1ec  libnoodleextensions.so +0x29f1ec (_Z21InstallAndRegisterAllv +0x1b8)
+  #04 fp 0x781ccffe34  libnoodleextensions.so +0x2a4e34 (late_load +0x98)
+  #05 fp 0x7a44bc3b9c  libsl2.so +0x543b9c
+  #06 fp 0x79de321fb4  libunity.so +0xab1fb4
+  #07 fp 0x7b5ca0e6c3
+  #08 fp 0x79e6ff9f40
+last Vivify log lines (oldest first):
+  Installing hook: GameNoteController_Init to offset: 0x79d9b5a1d0
+  Installing hook: BombNoteController_Init to offset: 0x79d9b572d4
+  Installing hook: BurstSliderGameNoteController_Init to offset: 0x79d9b58668
+  Installing hook: NoteCutCoreEffectsSpawner_SpawnNoteCutEffect to offset: 0x79d9bfabb8
+  Installing hook: NoteDebris_Init to offset: 0x79d9b5d2e8
+  Installing hook: CutoutEffect_SetCutout to offset: 0x79d9bf1144
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x79da0f1968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x79d9a4f018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x79da0f4e78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x79da0f49f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x79da0f5bb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x79da0f5f2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x79da0f57f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x79d9ba437c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x79d9ba458c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x79d9ba4658
+  Installing hook: VRCenterAdjust_Update to offset: 0x79d9ba4560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x79d9ba43e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x79d9ba44a4
+  Installing hook: PauseController_Pause to offset: 0x79d9c167ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x79d9c20c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x79d9c21734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x79d9c21094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x79d9c20d88
+  Installing hook: GamePause_Resume to offset: 0x79d9c1c178
+  Installing hook: Recorder_InstallBindings to offset: 0x79d9c65294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x79d9c598b8
+  Installing hook: Recorder_SpawnNote to offset: 0x79d9b50928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x79d9b4fdec
+  Installing hook: Recorder_NoteWasCut to offset: 0x79d9b51de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x79d9c5f44c
+  Installing hook: Recorder_ScoreStart to offset: 0x79d9c5f038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x79d8722db4
+  Installing hook: Recorder_ProcessSwing to offset: 0x79d8723690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x79d9b52ae0
+  Installing hook: Recorder_ShowPause to offset: 0x79d9c20c54
+  Installing hook: Recorder_Resume to offset: 0x79d9c2176c
+  Installing hook: Recorder_Finish to offset: 0x79d9bb01dc
+  Vivify: loaded mods (41): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  .1.13, MetaCore 1.6.3, Hollywood 1.2.2, imagecoverexpander 0.2.4, Lapiz 0.2.23, smoothedcontroller 1.7.4, tricksaberlite 0.1.1, SongCore 1.1.26, MultiplayerCore 1.6.7, BeatTogether 2.2.5, BetterSongSearch 2.2.13, ModifiersCoreQuest 0.1.0, 
+=== end ===
+
