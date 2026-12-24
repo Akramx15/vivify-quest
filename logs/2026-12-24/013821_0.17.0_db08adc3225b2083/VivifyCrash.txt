@@ -1,0 +1,115 @@
+=== Vivify 0.17.0 native crash at 1798076252 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x53
+thread 28215 'UnityMain'
+pc 0x71f635da94  lr 0x71f635dab8  sp 0x720e144640  fp 0x720e144720
+backtrace:
+  #00 pc 0x71f635da94  libunity.so +0x6e7a94
+  #01 lr 0x71f635dab8  libunity.so +0x6e7ab8
+  #02 fp 0x71f26fa78c  libil2cpp.so +0x21ba78c
+  #03 fp 0x7208091d94  libbsml.so +0x237d94
+  #04 fp 0x72080b6a50  libbsml.so +0x25ca50 (_ZN4BSML4Lite11CreateImageERKNS0_16TransformWrapperEPN11UnityEngine6SpriteENS4_7Vector2ES7_ +0x178)
+  #05 fp 0x7027775bf0  libhighsaber.so +0x364bf0
+  #06 fp 0x7027783698  libhighsaber.so +0x372698
+  #07 fp 0x70277825d8  libhighsaber.so +0x3715d8
+  #08 fp 0x7208232040  libbsml.so +0x3d8040 (_ZN4BSML19MainThreadScheduler6UpdateEv +0x1104)
+  #09 fp 0x7208154e08  libbsml.so +0x2fae08
+  #10 fp 0x71f26fa840  libil2cpp.so +0x21ba840
+  #11 fp 0x71f26fa78c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify bundle selection: level='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/56061 (Golden Hour - Rytia_Bucam)' androidBundle=no android2021=0 pcBundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLeve
+  Vivify: play button blocked by Vivify ("Converting PC assets...")
+  Vivify converting PC asset bundle on device: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/56061 (Golden Hour - Rytia_Bucam)/bundleWindows2021.vivify' -> '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedB
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/56061 (Golden Hour - Rytia_Bucam)/bundleWindows2021.vivify' ok (SHA-256 b0934caa91cdef83, 26 ms)
+  Vivify could not record the SHA-256 of '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/56061__Golden_Hour_-_Rytia_Bucam_/56061__Golden_Hour_-_Rytia_Bucam__5d95286de75a3194.vivify'; it is recorded the next time it load
+  Vivify shader conversion: 5 of 5 shader(s) linked for multiview GLES, 10 keyword variant(s) linked and 0 left on DirectX (one of their stages did not translate), 0 variant(s) given their single-pass stereo twin's per-eye code, 12 stereo va
+  Vivify conversion marked 2 of 2 block-compressed texture(s) readable (2 keep their pixels in a companion stream). A texture that is not readable loses its pixels at load, and decoding it then produces solid black.
+  Vivify source bundle shaders: unity=2021.3.16f1 serializedFiles=1 shaders=5 runnableOnQuest=0 platforms=[Direct3D 11(4)] programs=42 glslSource=0 binary=42 shadersWithTessellation=0 programTypes=[unknown, D3D11 vertex sm4.0, D3D11 pixel sm
+  Vivify bundle conversion succeeded: translated 5 of 5 shader(s) (20 program(s)) across 1 serialized file(s); 0 already ran here, 0 left as they were; 2 of 2 block-compressed texture(s) marked readable (2 streamed)
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/56061__Golden_Hour_-_Rytia_Bucam_/56061__Golden_Hour_-_Rytia_Bucam__5d95286de75a3194.vivify' ok (SHA-256 697af42cba5d745a, 75 ms)
+  Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/56061__Golden_Hour_-_Rytia_Bucam_/56061__Golden_Hour_-_Rytia_Bucam__5d95286de75a3194.vivify'
+  Vivify shader asset: path='assets/__vivify_internal__/render/-105963218734209276' shader='Golden/Meadow Field' supported=true subshaders=1
+  Vivify shader asset: path='assets/__vivify_internal__/render/-3097931596970015239' shader='Golden/Painted Landscape' supported=true subshaders=1
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/-5119468114525555738 material='Horizon' shader='Golden/Evening Horizon' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/-5560072545625740796 material='Orchard' shader='Golden/Painted Landscape' supported=true internalError=false
+  Vivify shader asset: path='assets/__vivify_internal__/render/2097124081026333712' shader='Golden/Sun Lens Flare' supported=true subshaders=1
+  Vivify shader asset: path='assets/__vivify_internal__/render/4345692267424307866' shader='Golden/Evening Horizon' supported=true subshaders=1
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/5108241343230960172 material='Lens' shader='Golden/Sun Lens Flare' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/6771139418113777953 material='Gusting meadow' shader='Golden/Meadow Field' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/7264606930601046583 material='GoldenMeadowWind' shader='Golden/Wind Grass' supported=true internalError=false
+  Vivify shader asset: path='assets/__vivify_internal__/render/950903856379183301' shader='Golden/Wind Grass' supported=true subshaders=1
+  Vivify material: context=bundle-load asset=assets/golden/eveningsky/lens.mat material='Lens' shader='Golden/Sun Lens Flare' supported=true internalError=false
+  Vivify shaders: bundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/56061__Golden_Hour_-_Rytia_Bucam_/56061__Golden_Hour_-_Rytia_Bucam__5d95286de75a3194.vivify' converted=true total=5 runnable=5 noAndroidProgram=0 
+  Vivify: play button blocked by Vivify ("Preparing shaders 0/5...")
+  Vivify: preparing the shaders of 5 material(s) before play ('/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/56061__Golden_Hour_-_Rytia_Bucam_/56061__Golden_Hour_-_Rytia_Bucam__5d95286de75a3194.vivify')
+  Vivify: play button blocked by Vivify ("Preparing shaders 0/5..."), VivifyRenderer ("Preparing map effects...")
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/56061__Golden_Hour_-_Rytia_Bucam_/56061__Golden_Hour_-_Rytia_Bucam__5d95286de75a3194.vivify' -> not needed
+  Vivify: shaders of 5 material(s) prepared in 0.1s
+  Vivify shader preparation: 10 pass bind attempt(s), 5 drawn once offscreen, 0 non-binding/exception result(s), including non-draw passes; compilation is not pixel validation
+  Vivify: play button blocked by VivifyRenderer ("Preparing map effects...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=12
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/50250 (FOREVER - Dragonmon)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.01,1.51,-0.09) fwd=(0.01,-0.24,0.97)
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-FOREVER-Normal-Standard-BD0CCE2A6AA4224CC789C2145F7C380E1C127FC4-1798075497.bsor (20269 frames, 392 notes, 0 walls, 0 pauses)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.05,1.49,0.17) fwd=(-0.12,-0.47,0.87)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/552d4 (AMERICAN GIRL - Tranch)' isCustom=true hasDetails=true
+=== end ===
+
+=== Vivify 0.17.0 native crash at 1798076285 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x72e8be1468
+thread 7165 'UnityMain'
+pc 0x7367b4f6fc  lr 0x7204d6cd34  sp 0x72588b7b80  fp 0x72588b7f40
+backtrace:
+  #00 pc 0x7367b4f6fc  libc.so +0xc76fc
+  #01 lr 0x7204d6cd34  libanytext.so +0x112d34
+  #02 fp 0x7204d45e68  libanytext.so +0xebe68 (late_load +0x1e0)
+  #03 fp 0x726056b7a8  libsl2.so +0x5437a8
+  #04 fp 0x71ed2e8fb4  libunity.so +0xab1fb4
+  #05 fp 0x737043a6c3
+  #06 fp 0x72588b8f40
+last Vivify log lines (oldest first):
+  Vivify crash report:   Vivify converting PC asset bundle on device: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/56061 (Golden Hour - Rytia_Bucam)/bundleWindows2021.vivify' -> '/sdcard/ModData/com.beatgames.beatsaber
+  Vivify crash report:   Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/56061 (Golden Hour - Rytia_Bucam)/bundleWindows2021.vivify' ok (SHA-256 b0934caa91cdef83, 26 ms)
+  Vivify crash report:   Vivify could not record the SHA-256 of '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/56061__Golden_Hour_-_Rytia_Bucam_/56061__Golden_Hour_-_Rytia_Bucam__5d95286de75a3194.vivify'; it is recorde
+  Vivify crash report:   Vivify shader conversion: 5 of 5 shader(s) linked for multiview GLES, 10 keyword variant(s) linked and 0 left on DirectX (one of their stages did not translate), 0 variant(s) given their single-pass stereo twin's per
+  Vivify crash report:   Vivify conversion marked 2 of 2 block-compressed texture(s) readable (2 keep their pixels in a companion stream). A texture that is not readable loses its pixels at load, and decoding it then produces solid black.
+  Vivify crash report:   Vivify source bundle shaders: unity=2021.3.16f1 serializedFiles=1 shaders=5 runnableOnQuest=0 platforms=[Direct3D 11(4)] programs=42 glslSource=0 binary=42 shadersWithTessellation=0 programTypes=[unknown, D3D11 verte
+  Vivify crash report:   Vivify bundle conversion succeeded: translated 5 of 5 shader(s) (20 program(s)) across 1 serialized file(s); 0 already ran here, 0 left as they were; 2 of 2 block-compressed texture(s) marked readable (2 streamed)
+  Vivify crash report:   Vivify: play button is enabled (no mod is blocking it)
+  Vivify crash report:   Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/56061__Golden_Hour_-_Rytia_Bucam_/56061__Golden_Hour_-_Rytia_Bucam__5d95286de75a3194.vivify' ok (SHA-256 697af42cba5d745a, 75
+  Vivify crash report:   Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/56061__Golden_Hour_-_Rytia_Bucam_/56061__Golden_Hour_-_Rytia_Bucam__5d95286de75a3194.vivify'
+  Vivify crash report:   Vivify shader asset: path='assets/__vivify_internal__/render/-105963218734209276' shader='Golden/Meadow Field' supported=true subshaders=1
+  Vivify crash report:   Vivify shader asset: path='assets/__vivify_internal__/render/-3097931596970015239' shader='Golden/Painted Landscape' supported=true subshaders=1
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/-5119468114525555738 material='Horizon' shader='Golden/Evening Horizon' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/-5560072545625740796 material='Orchard' shader='Golden/Painted Landscape' supported=true internalError=false
+  Vivify crash report:   Vivify shader asset: path='assets/__vivify_internal__/render/2097124081026333712' shader='Golden/Sun Lens Flare' supported=true subshaders=1
+  Vivify crash report:   Vivify shader asset: path='assets/__vivify_internal__/render/4345692267424307866' shader='Golden/Evening Horizon' supported=true subshaders=1
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/5108241343230960172 material='Lens' shader='Golden/Sun Lens Flare' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/6771139418113777953 material='Gusting meadow' shader='Golden/Meadow Field' supported=true internalError=false
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/__vivify_internal__/render/7264606930601046583 material='GoldenMeadowWind' shader='Golden/Wind Grass' supported=true internalError=false
+  Vivify crash report:   Vivify shader asset: path='assets/__vivify_internal__/render/950903856379183301' shader='Golden/Wind Grass' supported=true subshaders=1
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/golden/eveningsky/lens.mat material='Lens' shader='Golden/Sun Lens Flare' supported=true internalError=false
+  Vivify crash report:   Vivify shaders: bundle='/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/56061__Golden_Hour_-_Rytia_Bucam_/56061__Golden_Hour_-_Rytia_Bucam__5d95286de75a3194.vivify' converted=true total=5 runnabl
+  Vivify crash report:   Vivify: play button blocked by Vivify ("Preparing shaders 0/5...")
+  Vivify crash report:   Vivify: preparing the shaders of 5 material(s) before play ('/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/56061__Golden_Hour_-_Rytia_Bucam_/56061__Golden_Hour_-_Rytia_Bucam__5d95286de75a3194.v
+  Vivify crash report:   Vivify: play button blocked by Vivify ("Preparing shaders 0/5..."), VivifyRenderer ("Preparing map effects...")
+  Vivify crash report:   Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/ConvertedBundles/56061__Golden_Hour_-_Rytia_Bucam_/56061__Golden_Hour_-_Rytia_Bucam__5d95286de75a3194.vivify' -> not needed
+  Vivify crash report:   Vivify: shaders of 5 material(s) prepared in 0.1s
+  Vivify crash report:   Vivify shader preparation: 10 pass bind attempt(s), 5 drawn once offscreen, 0 non-binding/exception result(s), including non-draw passes; compilation is not pixel validation
+  Vivify crash report:   Vivify: play button blocked by VivifyRenderer ("Preparing map effects...")
+  Vivify crash report:   Vivify: play button is enabled (no mod is blocking it)
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=12
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/50250 (FOREVER - Dragonmon)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify replay recorder: recording this level
+  Vivify crash report:   Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.01,1.51,-0.09) fwd=(0.01,-0.24,0.97)
+  Vivify crash report:   Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-FOREVER-Normal-Standard-BD0CCE2A6AA4224CC789C2145F7C380E1C127FC4-1798075497.bsor (20269 frames, 392 notes, 0 wall
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(-0.05,1.49,0.17) fwd=(-0.12,-0.47,0.87)
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/552d4 (AMERICAN GIRL - Tranch)' isCustom=true hasDetails=true
+  Vivify crash report: === end ===
+  Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+=== end ===
+
