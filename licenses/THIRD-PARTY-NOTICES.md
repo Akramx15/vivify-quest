@@ -25,6 +25,8 @@ The text files in this directory are verbatim copies of license or notice files 
 | tinyxml2 | `tinyxml2-Zlib.txt` | `extern/includes/tinyxml2/LICENSE` |
 | Flamingo | `Flamingo-LICENSE.txt` | Upstream `sc2ad/Flamingo`, pinned ref `version/v1_1_2` |
 | BeatLeader replay-format code | `beatleader-qmod-MIT.txt` | Original BeatLeader Quest mod MIT notice |
+| libaom 3.15.3, the AV1 encoder in Replay4Vivify | `libaom-LICENSE.txt`, `libaom-PATENTS.txt` | `LICENSE` and `PATENTS` of aomedia.googlesource.com/aom, tag v3.15.3 |
+| libvpx 1.17.0, the VP9 encoder in Replay4Vivify | `libvpx-LICENSE.txt` | `LICENSE` of chromium.googlesource.com/webm/libvpx, tag v1.17.0 |
 
 ## Dependencies without a standalone license file found
 

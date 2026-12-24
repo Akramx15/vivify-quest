@@ -3,6 +3,7 @@
 #include "BeatSaber/Settings/QualitySettings.hpp"
 #include "BeatSaber/Settings/Settings.hpp"
 #include "CustomTypes/CameraRig.hpp"
+#include "CustomTypes/SoftCapture.hpp"
 #include "GlobalNamespace/IRenderingParamsApplicator.hpp"
 #include "GlobalNamespace/MainCamera.hpp"
 #include "GlobalNamespace/MainCameraCullingMask.hpp"
@@ -34,6 +35,7 @@
 static Vector3 const BaseMovement = {0, 0, 1.5};
 
 static auto const TmpVidPath = "/sdcard/replay-tmp.h264";
+static auto const TmpSoftVidPath = "/sdcard/replay-tmp.mkv";
 static auto const TmpAudPath = "/sdcard/replay-tmp.wav";
 static auto const TmpOutPath = "/sdcard/replay-tmp-mux.mp4";
 
@@ -53,6 +55,9 @@ static bool moving = false;
 
 Hollywood::AudioCapture* audioCapture = nullptr;
 Hollywood::CameraCapture* videoCapture = nullptr;
+// one of the two is used, depending on the encoder
+Replay::SoftCapture* softCapture = nullptr;
+static std::shared_ptr<SoftEncoder::Encoder> softEncoder;
 std::fstream videoOutput;
 
 static void SetGraphicsSettings() {
@@ -156,15 +161,43 @@ static void SetupRecording() {
     if (height <= 0)
         height = Resolutions[getConfig().Resolution.GetValue()].second;
 
-    videoCapture = customCamera->gameObject->AddComponent<Hollywood::CameraCapture*>();
-    videoOutput.open(TmpVidPath, std::ios::out | std::ios::binary);
-    videoCapture->onOutputUnit = [](uint8_t* data, size_t len) {
-        videoOutput.write((char*) data, len);
-    };
-    int bitMult = getConfig().HEVC.GetValue() ? 1000 : 2000;
-    videoCapture->Init(
-        width, height, getConfig().FPS.GetValue(), getConfig().Bitrate.GetValue() * bitMult, getConfig().FOV.GetValue(), getConfig().HEVC.GetValue()
-    );
+    int fps = getConfig().FPS.GetValue();
+    auto encoder = (VideoEncoder) getConfig().Encoder.GetValue();
+
+    // after a restart the previous one may still be writing its last frames to the same file
+    if (softEncoder) {
+        softEncoder->Finish();
+        while (!softEncoder->Finished())
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        softEncoder = nullptr;
+    }
+    if (encoder == VideoEncoder::AV1 || encoder == VideoEncoder::VP9) {
+        // both formats halve the resolution of the colors
+        width &= ~1;
+        height &= ~1;
+        softEncoder = SoftEncoder::Encoder::Start(
+            TmpSoftVidPath,
+            {encoder == VideoEncoder::AV1 ? SoftEncoder::Codec::AV1 : SoftEncoder::Codec::VP9, width, height, fps, getConfig().Bitrate.GetValue() * 1000}
+        );
+        if (!softEncoder) {
+            logger.error("Software encoder did not start, using HEVC");
+            encoder = VideoEncoder::HEVC;
+        }
+    }
+
+    if (softEncoder) {
+        softCapture = customCamera->gameObject->AddComponent<Replay::SoftCapture*>();
+        softCapture->Init(softEncoder, getConfig().FOV.GetValue());
+    } else {
+        videoCapture = customCamera->gameObject->AddComponent<Hollywood::CameraCapture*>();
+        videoOutput.open(TmpVidPath, std::ios::out | std::ios::binary);
+        videoCapture->onOutputUnit = [](uint8_t* data, size_t len) {
+            videoOutput.write((char*) data, len);
+        };
+        bool hevc = encoder == VideoEncoder::HEVC;
+        int bitMult = hevc ? 1000 : 2000;
+        videoCapture->Init(width, height, fps, getConfig().Bitrate.GetValue() * bitMult, getConfig().FOV.GetValue(), hevc);
+    }
 
     UnityEngine::Time::set_captureDeltaTime(1 / (float) getConfig().FPS.GetValue());
 
@@ -301,6 +334,8 @@ static void FinishMux() {
     if (getConfig().CleanFiles.GetValue()) {
         if (fileexists(TmpVidPath))
             std::filesystem::remove(TmpVidPath);
+        if (fileexists(TmpSoftVidPath))
+            std::filesystem::remove(TmpSoftVidPath);
         if (fileexists(TmpAudPath))
             std::filesystem::remove(TmpAudPath);
     }
@@ -313,12 +348,22 @@ static void FinishMux() {
 }
 
 static void DoMux() {
+    // the last frames may still be on their way
+    if (softEncoder && !softEncoder->Finished()) {
+        BSML::MainThreadScheduler::ScheduleAfterTime(0.5, DoMux);
+        return;
+    }
+    if (softEncoder && softEncoder->Failed())
+        logger.error("Software encoder stopped early, the video is incomplete");
+    auto videoPath = softEncoder ? TmpSoftVidPath : TmpVidPath;
+    softEncoder = nullptr;
+
     std::string outputFile = fmt::format("{}/{}.mp4", RendersFolder, fileName);
     int num = 1;
     while (fileexists(outputFile))
         outputFile = fmt::format("{}/{}_{}.mp4", RendersFolder, fileName, num++);
 
-    Hollywood::MuxFilesSync(TmpVidPath, TmpAudPath, TmpOutPath, getConfig().FPS.GetValue());
+    Hollywood::MuxFilesSync(videoPath, TmpAudPath, TmpOutPath, getConfig().FPS.GetValue());
 
     if (fileexists(TmpOutPath)) {
         // idk how but I got a "no such file or directory" error here once
@@ -337,7 +382,7 @@ static void DoMux() {
 }
 
 static void WaitThenMux() {
-    bool vidExists = fileexists(TmpVidPath);
+    bool vidExists = fileexists(softEncoder ? TmpSoftVidPath : TmpVidPath);
     bool audExists = fileexists(TmpAudPath);
 
     if (vidExists && audExists)
@@ -358,6 +403,9 @@ void Camera::FinishReplay() {
     if (videoCapture)
         UnityEngine::Object::DestroyImmediate(videoCapture->gameObject);
     videoCapture = nullptr;
+    if (softCapture)
+        UnityEngine::Object::DestroyImmediate(softCapture->gameObject);
+    softCapture = nullptr;
     if (cameraRig)
         UnityEngine::Object::DestroyImmediate(cameraRig);
     cameraRig = nullptr;
@@ -435,10 +483,10 @@ static void UpdateDSPOffset(GlobalNamespace::AudioTimeSyncController* self) {
 }
 
 bool Camera::UpdateTime(GlobalNamespace::AudioTimeSyncController* controller) {
-    if (!videoCapture || !Manager::Rendering() || Manager::Paused())
+    if ((!videoCapture && !softCapture) || !Manager::Rendering() || Manager::Paused())
         return true;
     UpdateDSPOffset(controller);
-    float time = std::max(controller->_songTime, videoCapture->GetRenderTime() * controller->_timeScale);
+    float time = std::max(controller->_songTime, (softCapture ? softCapture->GetRenderTime() : videoCapture->GetRenderTime()) * controller->_timeScale);
     controller->_lastFrameDeltaSongTime = time - controller->_songTime;
     controller->_songTime = time;
     controller->_isReady = true;
@@ -468,6 +516,8 @@ static void UpdateCameraTransform(GlobalNamespace::PlayerTransforms* player) {
         cameraRig->SetPositionAndRotation(cameraPosition, cameraRotation);
     if (videoCapture)
         videoCapture->transform->SetPositionAndRotation(cameraPosition, cameraRotation);
+    if (softCapture)
+        softCapture->transform->SetPositionAndRotation(cameraPosition, cameraRotation);
 }
 
 void Camera::UpdateCamera(GlobalNamespace::PlayerTransforms* player) {

@@ -2,6 +2,8 @@
 #include "math.hpp"
 #include "metacore/shared/unity.hpp"
 #include "parsing.hpp"
+#include "recorder/bsrp.hpp"
+#include "recorder/recorder.hpp"
 #include "utils.hpp"
 
 // loading code for beatleader's replay format: https://github.com/BeatLeader/BS-Open-Replay
@@ -107,7 +109,7 @@ static Replay::Modifiers ParseModifierString(std::string const& modifiers) {
     return ret;
 }
 
-static BSOR::Info ReadInfo(std::ifstream& input) {
+static BSOR::Info ReadInfo(std::istream& input) {
     BSOR::Info info;
     READ_STRING(info.version);
     READ_STRING(info.gameVersion);
@@ -140,7 +142,7 @@ static BSOR::Info ReadInfo(std::ifstream& input) {
     return info;
 }
 
-static BSOR::Info ParseInfo(std::ifstream& input, Replay::Data& replay, bool practice, bool failed) {
+static BSOR::Info ParseInfo(std::istream& input, Replay::Data& replay, bool practice, bool failed) {
     auto info = ReadInfo(input);
     replay.info.modifiers = ParseModifierString(info.modifiers);
     replay.info.modifiers.leftHanded = info.leftHanded;
@@ -185,7 +187,7 @@ static BSOR::Info ParseInfo(std::ifstream& input, Replay::Data& replay, bool pra
     return info;
 }
 
-static void ParsePoses(std::ifstream& input, Replay::Data& replay, bool hasRotation) {
+static void ParsePoses(std::istream& input, Replay::Data& replay, bool hasRotation) {
     int count;
     READ_TO(count);
 
@@ -227,7 +229,7 @@ static void ParsePoses(std::ifstream& input, Replay::Data& replay, bool hasRotat
     replay.info.averageOffset = Quaternion::Inverse(averageCalc.GetAverage());
 }
 
-static void ParseNotes(std::ifstream& input, Replay::Data& replay) {
+static void ParseNotes(std::istream& input, Replay::Data& replay) {
     int count;
     READ_TO(count);
 
@@ -294,7 +296,7 @@ static void ParseNotes(std::ifstream& input, Replay::Data& replay) {
     }
 }
 
-static void ParseWalls(std::ifstream& input, Replay::Data& replay, BSOR::Info const& info) {
+static void ParseWalls(std::istream& input, Replay::Data& replay, BSOR::Info const& info) {
     int count;
     READ_TO(count);
 
@@ -369,7 +371,7 @@ static void ParseWalls(std::ifstream& input, Replay::Data& replay, BSOR::Info co
     }
 }
 
-static void ParseHeights(std::ifstream& input, Replay::Data& replay) {
+static void ParseHeights(std::istream& input, Replay::Data& replay) {
     int count;
     READ_TO(count);
 
@@ -385,7 +387,7 @@ static void ParseHeights(std::ifstream& input, Replay::Data& replay) {
     replay.info.hasYOffset = true;
 }
 
-static void ParsePauses(std::ifstream& input, Replay::Data& replay) {
+static void ParsePauses(std::istream& input, Replay::Data& replay) {
     int count;
     READ_TO(count);
 
@@ -403,11 +405,11 @@ static void ParsePauses(std::ifstream& input, Replay::Data& replay) {
     }
 }
 
-static void ParseOffsets(std::ifstream& input, Replay::Data& replay) {
+static void ParseOffsets(std::istream& input, Replay::Data& replay) {
     READ_TO(replay.offsets.emplace());
 }
 
-static void ParseCustomData(std::ifstream& input, Replay::Data& replay) {
+static void ParseCustomData(std::istream& input, Replay::Data& replay) {
     int count;
     READ_TO(count);
 
@@ -428,7 +430,7 @@ static void ParseCustomData(std::ifstream& input, Replay::Data& replay) {
     }
 }
 
-static void ParseOptionalSections(std::ifstream& input, Replay::Data& replay) {
+static void ParseOptionalSections(std::istream& input, Replay::Data& replay) {
     while (true) {
         int8_t section;
         try {
@@ -445,8 +447,25 @@ static void ParseOptionalSections(std::ifstream& input, Replay::Data& replay) {
 }
 
 std::shared_ptr<Replay::Data> Parsing::ReadBSOR(std::string const& path) {
-    std::ifstream input(path, std::ios::binary);
-    CheckErrorState(input);
+    std::ifstream file(path, std::ios::binary);
+    CheckErrorState(file);
+
+    // a BSRP file has a BSOR in it
+    std::istringstream unpacked;
+    char magic[4] = {};
+    file.read(magic, sizeof(magic));
+    file.clear();
+    file.seekg(0);
+    bool packed = Recorder::IsBsrp(std::string(magic, sizeof(magic)));
+    if (packed) {
+        std::string bytes{std::istreambuf_iterator<char>(file), {}};
+        try {
+            unpacked.str(Recorder::ReadBsrpSection(bytes, "BSOR"));
+        } catch (std::runtime_error const& e) {
+            throw Exception(e.what());
+        }
+    }
+    std::istream& input = packed ? (std::istream&) unpacked : file;
 
     int header;
     READ_TO(header);
@@ -471,6 +490,13 @@ std::shared_ptr<Replay::Data> Parsing::ReadBSOR(std::string const& path) {
 
     replay->events->hasOldScoringTypes = Utils::LowerVersion(info.gameVersion, "1.40");
     replay->events->hasBombCutInfo = false;
+
+    if (packed) {
+        replay->info.source = "HighSaber";
+        // recordings in our own folder were made on this headset
+        if (path.starts_with(Recorder::Folder()))
+            replay->info.playerOk = true;
+    }
 
     READ_TO(section);
     if (section != 1)

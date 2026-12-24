@@ -9,8 +9,17 @@ Watch back your best scores with vivify support!
 
 
 - How do I record a replay?
-  - For now, the only way to record replays is with [BeatLeader](https://github.com/BeatLeader/beatleader-qmod/releases) or [ScoreSaber](https://scoresaber.com/quest). All you have to do is play any level with either installed. Replay will add a replay button next to the play button for levels that have a replay.
+  - Just play. The mod records every play itself, as a `.bsrp` file in `ModData/com.beatgames.beatsaber/Mods/Replay4Vivify/replays`, and adds a replay button next to the play button. You can turn this off with "Record Replays" in the mod's settings.
+  - Clears are kept. Of failed, quit and practice plays, the newest ten of each map and difficulty are.
+  - Replays by Vivify, [BeatLeader](https://github.com/BeatLeader/beatleader-qmod/releases) and [ScoreSaber](https://scoresaber.com/quest) are shown too. A play that Vivify or BeatLeader recorded as well is listed once.
   - Replays from the old 1.17.1 replay mod are available to view, but cannot be recorded. Recording them will never be added because their format is much worse for viewing and rendering.
+
+- What is a `.bsrp` file?
+  - [HighSaber](https://highsaber.ing)'s replay format: a BeatLeader recording together with the colors you played with, your ReeSabers preset and what your sabers did while a trick mod moved them. The format is described [here](https://github.com/trail-b1az3r/high-saber/blob/main/docs/BSRP.md).
+
+- Which encoder should I pick for videos?
+  - H264 plays everywhere. HEVC looks better at the same size. Both use the headset's video chip and are fast.
+  - AV1 and VP9 are encoded in software, by the processor. Renders take longer, but browsers play the files, and AV1 has the best quality for its size. Lower the resolution if a render takes too long.
 
 - What is the purpose of the Render Video feature?
   - The Render Video feature allows Quest gameplay to look identical to (or even better than) PC recordings. You can set FOV, enable mirrors, bloom, etc all running smoothly at the resolution and framerate you want.

@@ -5,6 +5,7 @@
 inline std::vector<std::pair<int, int>> Resolutions = {{640, 480}, {1280, 720}, {1920, 1080}, {2560, 1440}, {3840, 2160}};
 inline std::vector<std::string_view> CameraModes = {"Normal", "Smooth Camera", "Third Person"};
 
+enum struct VideoEncoder { AVC, HEVC, AV1, VP9 };
 enum struct CameraMode { Headset, Smooth, ThirdPerson };
 enum struct InputButton { None, SideTrigger, FrontTrigger, LowerButton, UpperButton, JoystickUp, JoystickDown, JoystickLeft, JoystickRight };
 enum struct InputController { None, Left, Right };
@@ -36,7 +37,7 @@ DECLARE_JSON_STRUCT(ThirdPerPreset) {
 };
 
 DECLARE_CONFIG(Config) {
-    CONFIG_VALUE(Version, int, "Config Version", 2);
+    CONFIG_VALUE(Version, int, "Config Version", 3);
     CONFIG_VALUE(CamMode, int, "Camera Mode", 0);
     CONFIG_VALUE(RenderQueue, std::vector<LevelSelection>, "Render Queue", {});
     CONFIG_VALUE(LastReplayHash, std::string, "Last Selected Replay Hash", "");
@@ -62,12 +63,15 @@ DECLARE_CONFIG(Config) {
     CONFIG_VALUE(FOV, float, "FOV", 70, "Only applies during renders");
     CONFIG_VALUE(FPS, int, "FPS", 60, "Only applies during renders");
     CONFIG_VALUE(
-        HEVC,
-        bool,
-        "HEVC Encoder",
-        true,
-        "Whether to use the HEVC/H265 encoder, instead of AVC/H264, for better video quality but potentially less support on old devices or platforms"
+        Encoder,
+        int,
+        "Encoder",
+        1,
+        "H264 plays everywhere, HEVC looks better. AV1 and VP9 are encoded in software, which takes longer to render but gives files that browsers play"
     );
+    // replaced by Encoder in version 3
+    CONFIG_VALUE(HEVC, bool, "HEVC Encoder", true);
+    CONFIG_VALUE(RecordReplays, bool, "Record Replays", true, "Whether to save your plays as replays (.bsrp), with your ReeSabers preset if you use one");
 
     CONFIG_VALUE(Pauses, bool, "Allow Pauses", false, "Whether to allow the game to pause while rendering");
     CONFIG_VALUE(Ding, bool, "Ding", false, "Plays a sound when renders are finished");

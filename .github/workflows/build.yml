@@ -506,6 +506,7 @@ jobs:
     - name: Build Replay4Vivify
       run: |
         qpm ndk resolve -d
+        bash scripts/build-encoders.sh
         qpm restore
         qpm s qmod
         version=$(python3 -c "import json; print(json.load(open('qpm.json'))['info']['version'])")
