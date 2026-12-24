@@ -23,6 +23,7 @@
 #include "UnityEngine/MeshRenderer.hpp"
 #include "UnityEngine/PrimitiveType.hpp"
 #include "UnityEngine/Renderer.hpp"
+#include "UnityEngine/Rendering/ShadowCastingMode.hpp"
 #include "UnityEngine/Shader.hpp"
 #include "GlobalNamespace/StandardLevelDetailView.hpp"
 #include "UnityEngine/GameObject.hpp"
