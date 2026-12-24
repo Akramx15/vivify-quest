@@ -1,0 +1,56 @@
+=== Vivify 0.17.0 native crash at 1798134905 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x80000000000010
+thread 29842 'UnityMain'
+pc 0x771ff0a3dc  lr 0x771ff8d0f8  sp 0x78f893a640  fp 0x78f893b720
+backtrace:
+  #00 pc 0x771ff0a3dc  libhitscorevisualizer.so +0xef3dc (_Z5JudgePN15GlobalNamespace14CutScoreBufferEPNS_17FlyingScoreEffectERKNS_11NoteCutInfoE +0x50)
+  #01 lr 0x771ff8d0f8  libhitscorevisualizer.so +0x1720f8 (_ZN58Hook_CutScoreBuffer_HandleSaberSwingRatingCounterDidChange58hook_CutScoreBuffer_HandleSaberSwingRatingCounterDidChangeEPN15GlobalNamespace14CutScoreBufferEPNS0_24ISaberSwingRatingCounterEf +0xb8)
+  #02 fp 0x771ff9dac8  libhitscorevisualizer.so +0x182ac8
+  #03 fp 0x78dbb6bfe0  libil2cpp.so +0x26b2fe0
+  #04 fp 0x772dad6788  libbl.so +0x6ad788
+  #05 fp 0x771e760fec  libnoodleextensions.so +0x295fec (_ZN43Hook_SaberSwingRatingCounter_ProcessNewData43hook_SaberSwingRatingCounter_ProcessNewDataEPN15GlobalNamespace23SaberSwingRatingCounterENS0_24BladeMovementDataElementES3_b +0x214)
+  #06 fp 0x771e7609a8  libnoodleextensions.so +0x2959a8
+  #07 fp 0x78dbb6a8dc  libil2cpp.so +0x26b18dc
+last Vivify log lines (oldest first):
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify source bundle shaders: unity=2019.4.28f1 serializedFiles=1 shaders=22 runnableOnQuest=0 platforms=[Direct3D 11(4)] programs=1108 glslSource=0 binary=1108 shadersWithTessellation=0 programTypes=[D3D11 vertex sm4.0, D3D11 vertex sm5.0
+  Vivify bundle conversion succeeded: translated 22 of 22 shader(s) (554 program(s)) across 1 serialized file(s); 0 already ran here, 0 left as they were; 15 of 15 block-compressed texture(s) marked readable (15 streamed)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/27b53 (login - Nitronik.exe & RealCoda)' isCustom=true hasDetails=true
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.07,1.44,-0.04) fwd=(0.07,0.01,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.08,1.41,-0.06) fwd=(-0.14,-0.30,0.94)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4ee46 ( 覆面調査員 - camellia_fan1345)' isCustom=true hasDetails=true
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.08,1.41,-0.04) fwd=(0.07,-0.28,0.96)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3d3aff37 stereoMode=3 multipassSetting=false pos=(0.08,1.43,-0.02) fwd=(-0.17,0.12,0.98)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/3fc90 (Mr. Brightside - Tranch & VoltageO)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43cb4 (Pandemonium - Jevk)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43cb4 (Pandemonium - Jevk)/bundleAndroid2021.vivify' ok (SHA-256 2ad0192a2a9086dc, 4 ms)
+  Vivify bundle selection: using local Android bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43cb4 (Pandemonium - Jevk)/bundleAndroid2021.vivify'
+  Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43cb4 (Pandemonium - Jevk)/ExpertLawless.dat' at condition 794
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43cb4 (Pandemonium - Jevk)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/43cb4 (Pandemonium - Jevk)/bundleAndroid2021.vivify'
+  Vivify material: context=bundle-load asset=assets/shaders/blur.mat material='blur' shader='Custom/GaussianBlur' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/buildup.mat material='buildup' shader='Custom/Buildup' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/chromaticaberration.mat material='chromaticaberration' shader='Custom/ChromaticAberration_VR' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/glitch.mat material='glitch' shader='Hidden/Glitch_VR' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/grayscale.mat material='grayscale' shader='Custom/Grayscale_VR' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/kickwow.mat material='kickwow' shader='Custom/kickwow' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/offset.mat material='offset' shader='Custom/Distortion_VR' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/pixelate.mat material='pixelate' shader='Custom/pixelate' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/universemesh.mat material='UniverseMesh' shader='Doppels shaders/Models shaders/Best Universe Within 1.02' supported=true internalError=false
+  Vivify material: context=bundle-load asset=assets/shaders/wtfisgoingon.mat material='wtfisgoingon' shader='Custom/AAAAAA' supported=true internalError=false
+  Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=11
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4a687 (W SPEED❤️‍🩹 - Iron)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4a687 (W SPEED❤️‍🩹 - Iron)' isCustom=true hasDetails=true
+  Vivify main camera: name='MainCamera' cullingMask=0x3d3bfd37 stereoMode=3 multipassSetting=false pos=(0.10,1.43,-0.04) fwd=(0.35,0.21,0.91)
+=== end ===
+
