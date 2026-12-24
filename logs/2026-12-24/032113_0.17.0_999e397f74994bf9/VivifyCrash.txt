@@ -1,0 +1,63 @@
+=== Vivify 0.17.0 native crash at 1798082462 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x28
+thread 22324 'UnityMain'
+pc 0x71f6ae7d90  lr 0x71f6aeb794  sp 0x738b72c050  fp 0x738b72c070
+backtrace:
+  #00 pc 0x71f6ae7d90  libnoodleextensions.so +0x13dd90
+  #01 lr 0x71f6aeb794  libnoodleextensions.so +0x141794
+  #02 fp 0x71f6aea744  libnoodleextensions.so +0x140744 (_ZN16NoodleExtensions26NoodleMovementDataProvider10InitObjectEPN15GlobalNamespace17BeatmapObjectDataE +0x140)
+  #03 fp 0x71f6b9cf7c  libnoodleextensions.so +0x1f2f7c
+  #04 fp 0x71f6b9db50  libnoodleextensions.so +0x1f3b50
+  #05 fp 0x73343600d0  libil2cpp.so +0x5d110d0
+  #06 fp 0x7331b22a68  libil2cpp.so +0x34d3a68
+  #07 fp 0x71fa97a11c  libcustom-json-data.so +0x17911c
+  #08 fp 0x71fa9791b4  libcustom-json-data.so +0x1781b4
+  #09 fp 0x71fa988444  libcustom-json-data.so +0x187444
+  #10 fp 0x71f27bd2ac  libtracks.so +0x1602ac
+  #11 fp 0x71fe684b30  libchroma.so +0x227b30
+  #12 fp 0x71fe6bdafc  libchroma.so +0x260afc
+  #13 fp 0x73344561ec  libil2cpp.so +0x5e071ec
+  #14 fp 0x7331b22a68  libil2cpp.so +0x34d3a68
+last Vivify log lines (oldest first):
+  Installing hook: Recorder_SpawnNote to offset: 0x7334366bdc
+  Hook: Recorder_SpawnNote installed with flamingo!
+  Installing hook: Recorder_SpawnObstacle to offset: 0x7334366098
+  Hook: Recorder_SpawnObstacle installed with flamingo!
+  Installing hook: Recorder_NoteWasCut to offset: 0x73343681a8
+  Hook: Recorder_NoteWasCut installed with flamingo!
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x733449cb38
+  Hook: Recorder_ScoreLateUpdate installed with flamingo!
+  Installing hook: Recorder_ScoreStart to offset: 0x733449c6b0
+  Hook: Recorder_ScoreStart installed with flamingo!
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x7332007b3c
+  Hook: Recorder_ComputeSwingRating installed with flamingo!
+  Installing hook: Recorder_ProcessSwing to offset: 0x7332008460
+  Hook: Recorder_ProcessSwing installed with flamingo!
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x7334368e84
+  Hook: Recorder_SpawnControllerStart installed with flamingo!
+  Installing hook: Recorder_ShowPause to offset: 0x733445c07c
+  Hook: Recorder_ShowPause installed with flamingo!
+  Installing hook: Recorder_Resume to offset: 0x733445cddc
+  Hook: Recorder_Resume installed with flamingo!
+  Installing hook: Recorder_Finish to offset: 0x73343b5f1c
+  Hook: Recorder_Finish installed with flamingo!
+  Vivify: loaded mods (38): /data/user/0/com.beatgames.beatsaber/files/libs/libpaper2_scotland2.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libflamingo.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libbeatsaber-hook
+  agecoverexpander 0.2.5, Lapiz 0.3.7, MetaCore 2.0.6, MetaCoreBS 1.0.2, smoothedcontroller 2.0.0, SongCore 1.3.5, BetterSongSearch 2.3.2, ModifiersCoreQuest 0.1.0, Vivify 0.17.0, PlaylistCore 1.7.3, BeatSync 0.1.6, bl 0.9.666, BetterSongLis
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 5 file part(s), 869 KB (logs/2026-12-24/032018_0.17.0_736099ba8070a1c3 3ea24e1; stored 5, deduplicated 0; 116630483 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.02,2.11,-0.87) fwd=(-0.02,-0.20,0.98)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.02,1.57,-0.08) fwd=(-0.02,-0.08,1.00)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x381aff37 stereoMode=3 multipassSetting=false pos=(0.02,2.13,-0.89) fwd=(-0.01,-0.10,1.00)
+  Vivify: not loaded: custom-json-data. Vivify maps need them; for Beat Saber 1.45.3 install the ports from the Vivify Quest release (custom-json-data.qmod, Tracks.qmod, NoodleExtensions.qmod)
+  Vivify: the game uses STEREO_MULTIVIEW_ON (137 global keywords); converted shaders get separate single-view and multiview programs (2021 bundles)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/decf (Try This - Aeroluna)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/41172 (Why So Serious - Kacki)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/cb19 (At DOOMs Gate - CyanSnow)' isCustom=true hasDetails=true
+  Vivify replay recorder: not recording this level (the Replay mod is not installed (Replay or Replay4Vivify))
+  Vivify main camera: name='MainCamera' cullingMask=0x381bfd37 stereoMode=3 multipassSetting=false pos=(0.09,2.08,-0.88) fwd=(0.11,-0.42,0.90)
+=== end ===
+
