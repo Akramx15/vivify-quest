@@ -6,6 +6,7 @@
 #include "custom-types/shared/register.hpp"
 #include "hollywood/shared/hollywood.hpp"
 #include "hooks.hpp"
+#include "recorder/recorder.hpp"
 
 using namespace GlobalNamespace;
 
@@ -37,6 +38,7 @@ extern "C" void late_load() {
     BSML::Register::RegisterSettingsMenu<Replay::ModSettings*>(MOD_ID);
 
     Hooks::Install();
+    Recorder::Install();
 
     if (getConfig().Version.GetValue() == 1) {
         logger.info("Migrating config from v1 to v2");
@@ -44,6 +46,13 @@ extern "C" void late_load() {
         getConfig().Bitrate.SetValue(getConfig().Bitrate.GetValue() / 2);
         getConfig().Version.SetValue(2);
     }
+    if (getConfig().Version.GetValue() == 2) {
+        logger.info("Migrating config from v2 to v3");
+        getConfig().Encoder.SetValue((int) (getConfig().HEVC.GetValue() ? VideoEncoder::HEVC : VideoEncoder::AVC));
+        getConfig().Version.SetValue(3);
+    }
+    if (getConfig().Encoder.GetValue() < 0 || getConfig().Encoder.GetValue() > (int) VideoEncoder::VP9)
+        getConfig().Encoder.SetValue((int) VideoEncoder::HEVC);
 
     if (getConfig().ThirdPerPresets.GetValue().empty()) {
         ThirdPerPreset preset;
@@ -72,7 +81,10 @@ extern "C" void late_load() {
     CModInfo beatleader{.id = "bl"};
     CModInfo scoresaber{.id = "ScoreSaber"};
 
-    if (modloader_require_mod(&vivify, CMatchType::MatchType_IdOnly) == CLoadResultEnum::MatchType_Loaded)
+    // This mod records too (src/recorder), unless that is turned off in its settings.
+    if (getConfig().RecordReplays.GetValue())
+        recorderInstalled = true;
+    else if (modloader_require_mod(&vivify, CMatchType::MatchType_IdOnly) == CLoadResultEnum::MatchType_Loaded)
         recorderInstalled = true;
     else if (modloader_require_mod(&beatleader, CMatchType::MatchType_IdOnly) == CLoadResultEnum::MatchType_Loaded)
         recorderInstalled = true;

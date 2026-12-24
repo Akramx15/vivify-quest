@@ -15,6 +15,13 @@ Not tried on a headset.
 
 ### Added
 
+- **Replay4Vivify 0.6.0 records, and renders AV1 and VP9.** It records every
+  play itself as a BSRP file (HighSaber's format: a BeatLeader recording with
+  the colours, the ReeSabers preset and saber tricks beside it), and reads
+  them back. The recorder is HighSaber's, ported from BeatLeader's (MIT). A
+  play that Vivify or BeatLeader recorded too is listed once. The new Encoder
+  setting replaces HEVC on/off and adds AV1 (libaom) and VP9 (libvpx), encoded
+  on the processor; the game waits for the encoder, so no frames are lost.
 - **VTR in every release.** Each Vivify release now carries VTR (Vivify to
   ReeSabers), built from trail-b1az3r/vivify-to-reesabers the way its own
   release builds it (new build-vtr job). VTR 0.2.7 (on its own repository)

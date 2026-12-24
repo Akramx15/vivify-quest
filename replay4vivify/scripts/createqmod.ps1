@@ -34,6 +34,9 @@ if ((-not ($cover -eq "./")) -and (Test-Path $cover)) {
     $filelist += ,$cover
 }
 
+# The notices that have to come with the encoders and the recorder
+$filelist += ,"./THIRD-PARTY.md"
+
 foreach ($mod in $modJson.modFiles) {
     $path = "./build/" + $mod
     if (-not (Test-Path $path)) {

@@ -9,6 +9,7 @@
 #include "config.hpp"
 #include "md5.hpp"
 #include "metacore/shared/songs.hpp"
+#include "recorder/recorder.hpp"
 #include "utils.hpp"
 
 static std::string ReadLength(std::istream& input, int length) {
@@ -25,7 +26,7 @@ std::string Parsing::GetFullHash(std::istream& input) {
     input.seekg(0, std::ios::beg);
     joyee::MD5 md5;
     size_t read = 0;
-    for (; read < length - READ_BLOCK; read += READ_BLOCK) {
+    for (; read + READ_BLOCK < length; read += READ_BLOCK) {
         md5.update(ReadLength(input, READ_BLOCK));
         Parsing::CheckErrorState(input, "hashing");
     }
@@ -123,7 +124,7 @@ static void GetReqlays(GlobalNamespace::BeatmapKey beatmap, std::vector<std::pai
     }
 }
 
-static void GetBSORs(GlobalNamespace::BeatmapKey beatmap, std::vector<std::pair<std::string, std::shared_ptr<Replay::Data>>>& replays) {
+static void GetBSORs(std::string const& folder, std::string const& suffix, GlobalNamespace::BeatmapKey beatmap, std::vector<std::pair<std::string, std::shared_ptr<Replay::Data>>>& replays) {
     std::string diffName = GlobalNamespace::BeatmapDifficultySerializedMethods::SerializedName(beatmap.difficulty);
     if (diffName == "Unknown")
         diffName = "Error";
@@ -137,10 +138,10 @@ static void GetBSORs(GlobalNamespace::BeatmapKey beatmap, std::vector<std::pair<
     std::string search = fmt::format("{}-{}-{}", diffName, characteristic, hash);
     logger.debug("searching for bl replays with string {}", search);
 
-    for (auto const& entry : std::filesystem::directory_iterator(GetBSORsPath())) {
+    for (auto const& entry : std::filesystem::directory_iterator(folder)) {
         auto path = entry.path();
         try {
-            if (!entry.is_directory() && path.extension() == BSORSuffix && path.stem().string().find(search) != std::string::npos) {
+            if (!entry.is_directory() && path.extension() == suffix && path.stem().string().find(search) != std::string::npos) {
                 replays.emplace_back(path.string(), Parsing::ReadBSOR(path.string()));
                 logger.info("Read bsor from {}", path.string());
             }
@@ -186,8 +187,27 @@ std::vector<std::pair<std::string, std::shared_ptr<Replay::Data>>> Parsing::GetR
     if (std::filesystem::exists(GetReqlaysPath()))
         GetReqlays(beatmap, replays);
 
-    if (std::filesystem::exists(GetBSORsPath()))
-        GetBSORs(beatmap, replays);
+    if (std::filesystem::exists(Recorder::Folder()))
+        GetBSORs(Recorder::Folder(), Recorder::Extension, beatmap, replays);
+
+    if (std::filesystem::exists(GetBSORsPath())) {
+        size_t own = replays.size();
+        GetBSORs(GetBSORsPath(), BSORSuffix, beatmap, replays);
+        // with Vivify or BeatLeader recording as well, every play is there twice. Ours knows more
+        replays.erase(
+            std::remove_if(
+                replays.begin() + own,
+                replays.end(),
+                [&](auto const& other) {
+                    return std::any_of(replays.begin(), replays.begin() + own, [&](auto const& mine) {
+                        return mine.second->info.source == "HighSaber" && mine.second->info.score == other.second->info.score &&
+                               std::abs(mine.second->info.timestamp - other.second->info.timestamp) <= 3;
+                    });
+                }
+            ),
+            replays.end()
+        );
+    }
 
     if (std::filesystem::exists(GetSSReplaysPath()))
         GetSSReplays(beatmap, replays);

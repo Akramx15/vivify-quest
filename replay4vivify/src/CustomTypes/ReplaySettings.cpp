@@ -43,6 +43,7 @@ static std::vector<std::string_view> const ButtonNames = {
 };
 static std::vector<std::string_view> const ControllerNames = {"Left", "Right", "Both"};
 static std::vector<std::string> const ResolutionStrings = {"640 x 480", "1280 x 720", "1920 x 1080", "2560 x 1440", "3840 x 2160"};
+static std::vector<std::string> const EncoderStrings = {"H264", "HEVC", "AV1 (Software)", "VP9 (Software)"};
 static std::vector<std::string> const WallStrings = {"Transparent", "Textured", "Distorted"};
 static std::vector<std::string> const MirrorStrings = {"Off", "Low", "Medium", "High"};
 static std::vector<std::string> const AAStrings = {"0", "2", "4", "8"};
@@ -207,6 +208,8 @@ void MainSettings::DidActivate(bool firstActivation, bool addedToHierarchy, bool
     AddConfigValueIncrementFloat(transform, getConfig().TextHeight, 1, 0.1, 1, 5);
 
     AddConfigValueToggle(transform, getConfig().Avatar);
+
+    AddConfigValueToggle(transform, getConfig().RecordReplays);
 }
 
 MainSettings* MainSettings::GetInstance() {
@@ -258,7 +261,7 @@ void RenderSettings::DidActivate(bool firstActivation, bool addedToHierarchy, bo
 
     AddConfigValueToggle(rendering, getConfig().Ding);
 
-    AddConfigValueToggle(rendering, getConfig().HEVC);
+    AddConfigValueIncrementEnum(rendering, getConfig().Encoder, EncoderStrings);
 
     auto horizontal = BSML::Lite::CreateHorizontalLayoutGroup(rendering);
 
