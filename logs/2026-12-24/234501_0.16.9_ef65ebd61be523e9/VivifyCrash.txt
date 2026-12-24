@@ -1,0 +1,58 @@
+=== Vivify 0.16.9 native crash at 1798155893 (seconds since 1970) ===
+SIGTRAP (trap), code 1, fault address 0x7c5a129560
+thread 32390 'UnityMain'
+pc 0x7c5a129560  lr 0x7c5afdf91c  sp 0x7c51f30cf0  fp 0x7c51f30e40
+backtrace:
+  #00 pc 0x7c5a129560  libunity.so +0xd11560
+  #01 lr 0x7c5afdf91c  libunity.so +0x1bc791c
+  #02 fp 0x7c5afe0828  libunity.so +0x1bc8828
+  #03 fp 0x7c59ae57e4  libunity.so +0x6cd7e4
+  #04 fp 0x7c540f378c  libil2cpp.so +0x21ba78c
+  #05 fp 0x7c61996f08  libgraphicstweaks.so +0x14af08
+  #06 fp 0x7c619fa16c  libgraphicstweaks.so +0x1ae16c
+  #07 fp 0x7c66bc99c4  libcustom-types.so +0x2d49c4
+  #08 fp 0x7c567e34a8  libil2cpp.so +0x48aa4a8
+  #09 fp 0x7c540f378c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Installing hook: CutoutEffect_SetCutout to offset: 0x7c55ab9144
+  Installing hook: AlwaysVisibleQuad_OnEnable to offset: 0x7c55fb9968
+  Installing hook: ImageEffectController_OnRenderImage to offset: 0x7c55917018
+  Installing hook: MirrorRendererSO_RenderMirrorTexture to offset: 0x7c55fbce78
+  Installing hook: MirrorRendererSO_PrepareForNextFrame to offset: 0x7c55fbc9f0
+  Installing hook: MirrorRendererSO_RenderMirror to offset: 0x7c55fbdbb8
+  Installing hook: MirrorRendererSO_OnDisable to offset: 0x7c55fbdf2c
+  Installing hook: MirrorRendererSO_CreateOrUpdateMirrorCamera to offset: 0x7c55fbd7f4
+  Installing hook: VRCenterAdjust_Start to offset: 0x7c55a6c37c
+  Installing hook: VRCenterAdjust_OnEnable to offset: 0x7c55a6c58c
+  Installing hook: VRCenterAdjust_OnDisable to offset: 0x7c55a6c658
+  Installing hook: VRCenterAdjust_Update to offset: 0x7c55a6c560
+  Installing hook: VRCenterAdjust_ResetRoom to offset: 0x7c55a6c3e0
+  Installing hook: VRCenterAdjust_SetRoomTransformOffset to offset: 0x7c55a6c4a4
+  Installing hook: PauseController_Pause to offset: 0x7c55ade7ec
+  Installing hook: PauseMenuManager_ShowMenu to offset: 0x7c55ae8c54
+  Installing hook: PauseMenuManager_MenuButtonPressed to offset: 0x7c55ae9734
+  Installing hook: PauseController_HandlePauseMenuManagerDidPressMenuButton to offset: 0x7c55ae9094
+  Installing hook: PauseController_HandlePauseMenuManagerDidFinishResumeAnimation to offset: 0x7c55ae8d88
+  Installing hook: GamePause_Resume to offset: 0x7c55ae4178
+  Installing hook: Recorder_InstallBindings to offset: 0x7c55b2d294
+  Installing hook: Recorder_HeightLateUpdate to offset: 0x7c55b218b8
+  Installing hook: Recorder_SpawnNote to offset: 0x7c55a18928
+  Installing hook: Recorder_SpawnObstacle to offset: 0x7c55a17dec
+  Installing hook: Recorder_NoteWasCut to offset: 0x7c55a19de4
+  Installing hook: Recorder_ScoreLateUpdate to offset: 0x7c55b2744c
+  Installing hook: Recorder_ScoreStart to offset: 0x7c55b27038
+  Installing hook: Recorder_ComputeSwingRating to offset: 0x7c545eadb4
+  Installing hook: Recorder_ProcessSwing to offset: 0x7c545eb690
+  Installing hook: Recorder_SpawnControllerStart to offset: 0x7c55a1aae0
+  Installing hook: Recorder_ShowPause to offset: 0x7c55ae8c54
+  Installing hook: Recorder_Resume to offset: 0x7c55ae976c
+  Installing hook: Recorder_Finish to offset: 0x7c55a781dc
+  Vivify: loaded mods (61): /data/user/0/com.beatgames.beatsaber/files/libs/libc++_shared.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libavutil.so 0.0.0, /data/user/0/com.beatgames.beatsaber/files/libs/libswresample.so 0.0.0, /
+  .1.13, MetaCore 1.6.3, Hollywood 1.2.2, imagecoverexpander 0.2.4, imager 0.1.0, Lapiz 0.2.23, transparency 0.1.1, SongCore 1.1.26, MultiplayerCore 1.6.7, BeatTogether 2.2.5, BetterHaptics 0.2.2, BetterSongSearch 2.2.13, ClockMod 1.15.0-Dev
+  Vivify AudioLink: running (AudioLink 3.1.2 shader), publishing _AudioTexture
+  Vivify Send Logs: uploaded 3 file part(s), 10 KB (logs/2026-12-24/234444_0.16.9_789d7d02b0e22cc1 772a4ef; stored 3, deduplicated 0; 116822928 bytes saved cumulatively
+  )
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.01,1.01,0.00) fwd=(-0.11,0.29,0.95)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(0.01,0.96,0.05) fwd=(-0.10,-0.16,0.98)
+=== end ===
+
