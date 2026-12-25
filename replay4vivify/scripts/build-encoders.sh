@@ -12,14 +12,16 @@ tools=$(echo "$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/*/bin)
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+# quiet, unless a step fails: then its output is shown
+quiet() { "$@" > "$work/step.log" 2>&1 || { tail -n 60 "$work/step.log"; return 1; }; }
 git clone -q --depth 1 -b $svt https://gitlab.com/AOMediaCodec/SVT-AV1.git "$work/svt" 2> /dev/null
 git clone -q --depth 1 -b $vpx https://chromium.googlesource.com/webm/libvpx "$work/vpx" 2> /dev/null
 
 # MOBILE_BUILD leaves out what phones don't use (10 bit, the slow presets). No LTO, as the mod is linked with another compiler setup
-cmake -G Ninja -S "$work/svt" -B "$work/svt-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$out" \
+quiet cmake -G Ninja -S "$work/svt" -B "$work/svt-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$out" \
     -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 \
-    -DBUILD_SHARED_LIBS=0 -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DBUILD_APPS=0 -DBUILD_DEC=0 -DBUILD_TESTING=0 -DMOBILE_BUILD=1 -DSVT_AV1_LTO=0 > /dev/null
-ninja -C "$work/svt-build" install > /dev/null
+    -DBUILD_SHARED_LIBS=0 -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DBUILD_APPS=0 -DBUILD_TESTING=0 -DMOBILE_BUILD=1 -DSVT_AV1_LTO=0
+quiet ninja -C "$work/svt-build" install
 
 mkdir "$work/vpx-build"
 (
