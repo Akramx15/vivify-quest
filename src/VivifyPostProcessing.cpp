@@ -7,6 +7,7 @@
 #include "UnityEngine/Canvas.hpp"
 #include "VivifyRecovery.hpp"
 #ifdef VIVIFY_GAME_1_45_3
+#include "UnityEngine/Rendering/Blitter.hpp"
 #include "UnityEngine/Rendering/RenderTextureSubElement.hpp"
 #endif
 #include <ctime>
@@ -81,10 +82,12 @@ struct BlitResources {
   ~BlitResources() noexcept {
     // Discard partially recorded work before releasing any texture it names.
     if (!deferred) try { cb->Clear(); } catch (...) { PaperLogger.error("Vivify: clearing failed blit commands failed"); }
-    try {
-      if (!completed) UnityEngine::Shader::SetGlobalVector(ScreenParamsId(), screenParams);
-      UnityEngine::RenderTexture::set_active(active && IsManagedAlive(active.ptr()) ? active.ptr() : nullptr);
-    } catch (...) { PaperLogger.error("Vivify: restoring blit state failed"); }
+    if (!deferred) {
+      try {
+        if (!completed) UnityEngine::Shader::SetGlobalVector(ScreenParamsId(), screenParams);
+        UnityEngine::RenderTexture::set_active(active && IsManagedAlive(active.ptr()) ? active.ptr() : nullptr);
+      } catch (...) { PaperLogger.error("Vivify: restoring blit state failed"); }
+    }
     for (auto* texture : temporaries) {
       if (deferred) { if (IsManagedAlive(texture)) deferred->emplace_back(texture); continue; }
       try { if (IsManagedAlive(texture)) UnityEngine::RenderTexture::ReleaseTemporary(texture); }
@@ -92,12 +95,49 @@ struct BlitResources {
     }
   }
 };
+void SanitizeBlitDescriptor(UnityEngine::RenderTextureDescriptor& desc, bool makeFlat2D = false) {
+  desc.set_msaaSamples(1);
+  desc.set_depthBufferBits(0);
+  desc.set_useDynamicScale(false);
+  desc.set_useDynamicScaleExplicit(false);
+  desc.set_vrUsage(UnityEngine::VRTextureUsage::None);
+  desc.set_memoryless(UnityEngine::RenderTextureMemoryless::None);
+  desc.set_bindMS(false);
+  desc.set_useMipMap(false);
+  desc.set_autoGenerateMips(false);
+  if (makeFlat2D) {
+    desc.set_dimension(UnityEngine::Rendering::TextureDimension::Tex2D);
+    desc.set_volumeDepth(1);
+  }
+}
+
+#ifdef VIVIFY_GAME_1_45_3
+bool CanDirectCopy(UnityEngine::RenderTexture* src, UnityEngine::RenderTexture* dst, bool compareDepth) {
+  if (!IsManagedAlive(src) || !IsManagedAlive(dst)) return false;
+  auto sd = src->get_descriptor();
+  auto dd = dst->get_descriptor();
+  if (sd.get_msaaSamples() != 1 || dd.get_msaaSamples() != 1) return false;
+  if (sd.get_width() != dd.get_width() || sd.get_height() != dd.get_height()) return false;
+  if (sd.get_graphicsFormat().value__ != dd.get_graphicsFormat().value__) return false;
+  if (compareDepth && (sd.get_dimension().value__ != dd.get_dimension().value__ ||
+                       sd.get_volumeDepth() != dd.get_volumeDepth()))
+    return false;
+  return true;
+}
+
+void UrpCopyOrBlit(UnityEngine::Rendering::CommandBuffer* cb, UnityEngine::RenderTexture* src,
+                   UnityEngine::RenderTexture* dst);
+void UrpCopySlice(UnityEngine::Rendering::CommandBuffer* cb, UnityEngine::RenderTexture* src, int srcSlice,
+                  UnityEngine::RenderTexture* dst, int dstSlice);
+#endif
+
 UnityEngine::Rendering::RenderTargetIdentifier ToTargetId(UnityEngine::RenderTexture* texture) {
   auto id = UnityEngine::Rendering::RenderTargetIdentifier::op_Implicit___UnityEngine__Rendering__RenderTargetIdentifier(texture);
   if (IsManagedAlive(texture) && texture->get_descriptor().get_dimension() == UnityEngine::Rendering::TextureDimension::Tex2DArray)
     id.m_DepthSlice = -1;
   return id;
 }
+
 // Unity's convenience CommandBuffer.Blit overload supplies destDepthSlice=0,
 // even for a layered target. Preserve both eye layers explicitly. Ordinary
 // 2D texture-camera blits retain their original path.
@@ -110,6 +150,50 @@ void RecordBlit(UnityEngine::Rendering::CommandBuffer* cb,
   } else if (material) cb->Blit(source, destination, material, pass);
   else cb->Blit(source, destination);
 }
+#ifdef VIVIFY_GAME_1_45_3
+void UrpCopyOrBlit(UnityEngine::Rendering::CommandBuffer* cb, UnityEngine::RenderTexture* src,
+                   UnityEngine::RenderTexture* dst) {
+  if (CanDirectCopy(src, dst, true)) {
+    cb->CopyTexture(ToTargetId(src), ToTargetId(dst));
+    return;
+  }
+  bool const srcArr =
+      IsManagedAlive(src) && src->get_descriptor().get_dimension() == UnityEngine::Rendering::TextureDimension::Tex2DArray;
+  auto* mat = UnityEngine::Rendering::Blitter::GetBlitMaterial(
+                  srcArr ? UnityEngine::Rendering::TextureDimension::Tex2DArray
+                         : UnityEngine::Rendering::TextureDimension::Tex2D,
+                  false)
+                  .unsafe_ptr();
+  if (IsManagedAlive(mat)) {
+    UnityEngine::Rendering::Blitter::BlitTexture(cb, ToTargetId(src), ToTargetId(dst), mat, 1 /* Bilinear */);
+  } else {
+    RecordBlit(cb, ToTargetId(src), ToTargetId(dst));
+  }
+}
+
+void UrpCopySlice(UnityEngine::Rendering::CommandBuffer* cb, UnityEngine::RenderTexture* src, int srcSlice,
+                  UnityEngine::RenderTexture* dst, int dstSlice) {
+  int const sSlice = srcSlice < 0 ? 0 : srcSlice;
+  int const dSlice = dstSlice < 0 ? 0 : dstSlice;
+  if (CanDirectCopy(src, dst, false)) {
+    cb->CopyTexture(ToTargetId(src), sSlice, ToTargetId(dst), dSlice);
+    return;
+  }
+  if (IsManagedAlive(src) && src->get_descriptor().get_dimension() == UnityEngine::Rendering::TextureDimension::Tex2D) {
+    auto dstId = UnityEngine::Rendering::RenderTargetIdentifier::op_Implicit___UnityEngine__Rendering__RenderTargetIdentifier(dst);
+    if (dstSlice >= 0) dstId.m_DepthSlice = dstSlice;
+    auto* mat2d = UnityEngine::Rendering::Blitter::GetBlitMaterial(UnityEngine::Rendering::TextureDimension::Tex2D, false)
+                      .unsafe_ptr();
+    if (IsManagedAlive(mat2d)) {
+      cb->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+      UnityEngine::Rendering::Blitter::BlitTexture(cb, ToTargetId(src), dstId, mat2d, 1 /* Bilinear */);
+      cb->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+      return;
+    }
+  }
+  BlitSlice(cb, ToTargetId(src), srcSlice, ToTargetId(dst), dstSlice);
+}
+#endif
 // An eye-resolution size scaled by the Effect Resolution setting.
 int EffectSize(int size) {
   float const scale = GetEffectResolutionScale();
@@ -255,7 +339,39 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
   if (recording) resources.deferred = &_recordedTemporaries[0];
   auto& selfBlitTemps = resources.temporaries;
 
+#ifdef VIVIFY_GAME_1_45_3
+  if (recording) {
+    static std::string sLastLoggedBlitLevel;
+    std::string const curLevel = SelectedLevelPath();
+    if (curLevel != sLastLoggedBlitLevel) {
+      sLastLoggedBlitLevel = curLevel;
+      auto cd = src->get_descriptor();
+      std::string firstMat = "<none>", firstShader = "<none>";
+      for (auto const* vec : {&_preEffects, &_postEffects}) {
+        for (auto it = vec->rbegin(); it != vec->rend(); ++it) {
+          if (IsManagedAlive(it->data.material)) {
+            firstMat = std::string(it->data.material->get_name());
+            auto* sh = it->data.material->get_shader().unsafe_ptr();
+            if (IsManagedAlive(sh)) firstShader = std::string(sh->get_name());
+            break;
+          }
+        }
+        if (firstMat != "<none>") break;
+      }
+      PaperLogger.info("Vivify URP blit diag: color={}x{}x{} msaa={} fmt={} dynScale={} vrUsage={} memless={} "
+                       "bindMS={} directCopy={} firstMat='{}' shader='{}'",
+                       cd.get_width(), cd.get_height(), cd.get_volumeDepth(), cd.get_msaaSamples(),
+                       cd.get_graphicsFormat().value__, cd.get_useDynamicScale(), cd.get_vrUsage().value__,
+                       cd.get_memoryless().value__, cd.get_bindMS(), CanDirectCopy(src, main, true),
+                       firstMat, firstShader);
+    }
+    UrpCopyOrBlit(cb, src, main);
+  } else {
+    RecordBlit(cb, ToTargetId(src), ToTargetId(main));
+  }
+#else
   RecordBlit(cb, ToTargetId(src), ToTargetId(main));
+#endif
 
   // _ScreenParams for the effects (0.15.8): the size of the picture they work
   // on. It is a built-in that only a camera's own setup writes, so inside
@@ -328,7 +444,15 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
     // into the two-eye texture it draws nothing, and the frame after it is
     // whatever the scratch texture last held. Run it once per eye through
     // single textures instead.
-    if (material != nullptr && NeedsPerEyeBlit(material, dst)) {
+#ifdef VIVIFY_GAME_1_45_3
+    auto dstDescCheck = dst->get_descriptor();
+    bool const forcePerEye = recording &&
+                             dstDescCheck.get_dimension() == UnityEngine::Rendering::TextureDimension::Tex2DArray &&
+                             dstDescCheck.get_volumeDepth() >= 2;
+#else
+    bool const forcePerEye = false;
+#endif
+    if (material != nullptr && (forcePerEye || NeedsPerEyeBlit(material, dst))) {
       auto sourceDesc = sourceTexture->get_descriptor();
       bool const sourceArray = sourceDesc.get_dimension() == UnityEngine::Rendering::TextureDimension::Tex2DArray;
       bool const sourceFlat = sourceDesc.get_dimension() == UnityEngine::Rendering::TextureDimension::Tex2D;
@@ -339,18 +463,11 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
         return;
       }
       auto desc = dst->get_descriptor();
-      desc.set_dimension(UnityEngine::Rendering::TextureDimension::Tex2D);
-      desc.set_volumeDepth(1);
-      desc.set_vrUsage(UnityEngine::VRTextureUsage::None);
-      desc.set_msaaSamples(1);
-      desc.set_depthBufferBits(0);
-      desc.set_memoryless(UnityEngine::RenderTextureMemoryless::None);
+      SanitizeBlitDescriptor(desc, true);
       // A named screen can differ in size and format from the main view.
       // Copy source layers into matching storage; the blit then scales them.
       auto inputDesc = sourceDesc;
-      inputDesc.set_dimension(UnityEngine::Rendering::TextureDimension::Tex2D);
-      inputDesc.set_volumeDepth(1); inputDesc.set_vrUsage(UnityEngine::VRTextureUsage::None);
-      inputDesc.set_depthBufferBits(0); inputDesc.set_memoryless(UnityEngine::RenderTextureMemoryless::None);
+      SanitizeBlitDescriptor(inputDesc, true);
       auto* eyeIn = sourceArray ? ClampWrap(UnityEngine::RenderTexture::GetTemporary(inputDesc).unsafePtr()) : nullptr;
       if (IsManagedAlive(eyeIn)) selfBlitTemps.emplace_back(eyeIn);
       auto* eyeOut = ClampWrap(UnityEngine::RenderTexture::GetTemporary(desc).unsafePtr());
@@ -366,16 +483,21 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
         // so far is run, the keyword goes off for the two eye blits, and
         // comes back on after (0.15.8).
         flush(cb);
+#ifdef VIVIFY_GAME_1_45_3
+        if (recording) {
+          cb->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+          auto* eyeMaterial = BlitMaterialFor(material, eyeOut);
+          for (int eye = 0; eye < 2; eye++) {
+            if (sourceArray) UrpCopySlice(cb, sourceTexture, eye, eyeIn, 0);
+            cb->Blit(eyeInId, eyeOutId, eyeMaterial, pass >= 0 ? pass : -1);
+            UrpCopySlice(cb, eyeOut, 0, dst, eye);
+          }
+          cb->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+          return;
+        }
+#endif
         bool const stereoWasOn = UnityEngine::Shader::IsKeywordEnabled(StringW("STEREO_MULTIVIEW_ON"));
         BlitPolicy::DrawSingleView(stereoWasOn, [&](bool enabled) {
-          // Recorded, the keyword has to change at that point in the buffer.
-#ifdef VIVIFY_GAME_1_45_3
-          if (recording) {
-            if (enabled) cb->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
-            else cb->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
-            return;
-          }
-#endif
           if (enabled) UnityEngine::Shader::EnableKeyword(StringW("STEREO_MULTIVIEW_ON"));
           else UnityEngine::Shader::DisableKeyword(StringW("STEREO_MULTIVIEW_ON"));
         }, [&] {
@@ -398,7 +520,12 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
       }
     }
     if (material == nullptr) {
+#ifdef VIVIFY_GAME_1_45_3
+      if (recording) UrpCopyOrBlit(cb, sourceTexture, dst);
+      else RecordBlit(cb, srcId, dstId);
+#else
       RecordBlit(cb, srcId, dstId);
+#endif
     } else if (pass >= 0) {
       RecordBlit(cb, srcId, dstId, material, pass);
     } else {
@@ -442,7 +569,12 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
             if (!IsManagedAlive(tempPtr)) continue;
             selfBlitTemps.emplace_back(tempPtr);
             emitBlit(blitSrc, tempPtr, data.material, data.pass);
+#ifdef VIVIFY_GAME_1_45_3
+            if (recording) UrpCopyOrBlit(cb, tempPtr, target);
+            else RecordBlit(cb, ToTargetId(tempPtr), ToTargetId(target));
+#else
             RecordBlit(cb, ToTargetId(tempPtr), ToTargetId(target));
+#endif
           } else {
             emitBlit(blitSrc, target, data.material, data.pass);
           }
@@ -459,7 +591,12 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
 
   if (guardProbe) emitProbe(mainCurrent, _blitGuardOut);
   setScreenParams(src);
+#ifdef VIVIFY_GAME_1_45_3
+  if (recording && dest != nullptr) UrpCopyOrBlit(cb, mainCurrent, dest);
+  else RecordBlit(cb, ToTargetId(mainCurrent), destId);
+#else
   RecordBlit(cb, ToTargetId(mainCurrent), destId);
+#endif
   flush(cb);
   if (guardProbe) BlitGuardEvaluate(guardMaterials, src);
   resources.completed = true;
@@ -467,11 +604,26 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
 
 void RecordEyeIntoLayer(UnityEngine::Rendering::CommandBuffer* commands, UnityEngine::RenderTexture* image,
                         UnityEngine::RenderTexture* target, int layer) {
+#ifdef VIVIFY_GAME_1_45_3
+  UrpCopySlice(commands, image, 0, target, layer);
+#else
   BlitSlice(commands, ToTargetId(image), -1, ToTargetId(target), layer);
+#endif
 }
 
 void RecordEyeIntoLayer(UnityEngine::Rendering::CommandBuffer* commands, UnityEngine::RenderTexture* image,
                         UnityEngine::Rendering::RenderTargetIdentifier targetId, int layer) {
+#ifdef VIVIFY_GAME_1_45_3
+  targetId.m_DepthSlice = layer;
+  auto* mat2d = UnityEngine::Rendering::Blitter::GetBlitMaterial(UnityEngine::Rendering::TextureDimension::Tex2D, false)
+                    .unsafe_ptr();
+  if (IsManagedAlive(mat2d)) {
+    commands->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+    UnityEngine::Rendering::Blitter::BlitTexture(commands, ToTargetId(image), targetId, mat2d, 1 /* Bilinear */);
+    commands->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+    return;
+  }
+#endif
   BlitSlice(commands, ToTargetId(image), -1, targetId, layer);
 }
 
@@ -522,12 +674,7 @@ void Runtime::RecordScreenEffectsTarget(UnityEngine::Rendering::CommandBuffer* c
   UnityEngine::RenderTextureDescriptor stagingDesc = desc;
   if (commands == nullptr || !HasScreenEffects(phase) || stagingDesc.get_width() <= 0 || stagingDesc.get_height() <= 0) return;
   int const volumeDepth = stagingDesc.get_volumeDepth();
-  stagingDesc.set_msaaSamples(1);
-  stagingDesc.set_depthBufferBits(0);
-  stagingDesc.set_useMipMap(false);
-  stagingDesc.set_autoGenerateMips(false);
-  stagingDesc.set_memoryless(UnityEngine::RenderTextureMemoryless::None);
-  stagingDesc.set_vrUsage(UnityEngine::VRTextureUsage::None);
+  SanitizeBlitDescriptor(stagingDesc, false);
   auto* staging = ClampWrap(UnityEngine::RenderTexture::GetTemporary(stagingDesc).unsafePtr());
   if (!IsManagedAlive(staging)) return;
   _recordedTemporaries[0].emplace_back(staging);
@@ -879,8 +1026,7 @@ UnityEngine::RenderTexture* Runtime::EnsureCachedBlitTexture(UnityEngine::Render
                                                              std::optional<RenderTexturePolicy::Descriptor>& allocation,
                                                              UnityEngine::RenderTexture* src) {
   auto desc = src->get_descriptor();
-  desc.set_msaaSamples(1);
-  desc.set_depthBufferBits(0);
+  SanitizeBlitDescriptor(desc, false);
   desc.set_width(EffectSize(desc.get_width()));
   desc.set_height(EffectSize(desc.get_height()));
   auto const requested = RenderTexturePolicy::Describe(desc);
@@ -2166,7 +2312,7 @@ void Runtime::RefreshCameraComponents(bool allowCameraApplier) {
   if (IsAlive(mainCamPtr) && _currentBeatmapData != nullptr && !_isResetting && _mapHeadsetLayers != 0) {
     uint32_t const current = static_cast<uint32_t>(mainCamPtr->get_cullingMask());
     uint32_t const missing = _mapHeadsetLayers & ~current;
-    if (missing != 0) {
+    if (current != 0 && missing != 0) {
       mainCamPtr->set_cullingMask(static_cast<int>(current | missing));
       _addedMainCamLayers |= missing;
       PaperLogger.info("Vivify main camera: now draws layer(s) 0x{:08x} for this map's headset-only objects",

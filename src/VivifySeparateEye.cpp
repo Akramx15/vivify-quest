@@ -28,6 +28,10 @@
 #include "VivifyTessellationCache.hpp"
 #include "UnityEngine/Vector4.hpp"
 #include "UnityEngine/Time.hpp"
+#ifdef VIVIFY_GAME_1_45_3
+#include "UnityEngine/Rendering/Universal/UniversalRenderPipeline.hpp"
+#include "UnityEngine/Rendering/Universal/UniversalRenderPipelineAsset.hpp"
+#endif
 #include "UnityEngine/XR/XRSettings.hpp"
 #include "GlobalNamespace/BloomPrePass.hpp"
 #include "GlobalNamespace/BloomPrePassRendererSO.hpp"
@@ -480,12 +484,35 @@ std::vector<SafePtr<UnityEngine::Renderer>> pausedGeometryRenderers;
 bool pausedGeometryLogged = false;
 std::vector<std::vector<Swap>> freeTextureSwaps;
 bool ShadowsDisabled() {
+#ifdef VIVIFY_GAME_1_45_3
+  static bool loggedUrpShadows = false;
+  try {
+    auto* asset = UnityEngine::Rendering::Universal::UniversalRenderPipeline::get_asset().unsafe_ptr();
+    bool const alive = IsManagedAlive(asset);
+    bool const mainLightShadows = alive ? asset->get_supportsMainLightShadows() : false;
+    float const shadowDist = alive ? asset->get_shadowDistance() : 0.0f;
+    bool const disabled = !alive || !mainLightShadows || shadowDist <= 0.0f;
+    if (!loggedUrpShadows) {
+      loggedUrpShadows = true;
+      PaperLogger.info("Vivify URP shadowsDisabled={} (asset={} mainLightShadows={} shadowDist={:.1f})",
+                       disabled, alive, mainLightShadows, shadowDist);
+    }
+    return disabled;
+  } catch (...) {
+    if (!loggedUrpShadows) {
+      loggedUrpShadows = true;
+      PaperLogger.warn("Vivify URP shadowsDisabled=true (exception querying UniversalRenderPipeline asset)");
+    }
+    return true;
+  }
+#else
   // Getters are stripped from the generated managed API. The Unity 2021.3
   // native bindings return scalar values. Missing bindings mean unknown.
   using Shadows = int (*)(); using Distance = float (*)();
   static auto shadows = reinterpret_cast<Shadows>(il2cpp_functions::resolve_icall("UnityEngine.QualitySettings::get_shadows"));
   static auto distance = reinterpret_cast<Distance>(il2cpp_functions::resolve_icall("UnityEngine.QualitySettings::get_shadowDistance"));
   return (shadows && shadows() == 0) || (distance && distance() <= 0);
+#endif
 }
 void PrepareEyeMaterials(std::vector<Swap>& swaps, bool mono, bool bumpEpoch = true) {
   if (bumpEpoch) ++materialEpoch;
@@ -983,15 +1010,6 @@ bool BeginTextureCamera(void const* owner, UnityEngine::Camera* camera) {
     // All renderers on this camera are handled persistently; no per-frame swap/restore needed.
     return true;
   }
-  if (sceneRoute != SceneRoute::Separate) {
-    std::string const camName = std::string(camera->get_name());
-    if (loggedSkippedOverlapCameras.insert(camName).second) {
-      PaperLogger.info("Vivify separate-eye (URP): skipping per-frame sharedMaterials swap for '{}' "
-                       "(overlaps mainMask=0x{:08x} while scene route is not SeparateEye)",
-                       camName, mainMask);
-    }
-    return true;
-  }
 #endif
   if (std::any_of(textureScopes.begin(), textureScopes.end(), [owner](auto const& scope) { return scope.owner == owner; })) return true;
   textureScopes.emplace_back(TextureCameraScope{owner, {}});
@@ -1014,10 +1032,21 @@ bool BeginTextureCamera(void const* owner, UnityEngine::Camera* camera) {
     PrepareEyeMaterials(scope.swaps, true);
 #endif
     phase = "install mono materials";
+    int installedCount = 0;
     for (auto& swap : scope.swaps) if (swap.active && OwnerAlive(swap)) {
       swap.installed = true;
       SetMaterials(swap, ArrayW<UnityEngine::Material*>(swap.eye[0].ptr()));
+      installedCount++;
     }
+#ifdef VIVIFY_GAME_1_45_3
+    {
+      std::string const camName = Alive(camera) ? std::string(camera->get_name()) : "<destroyed>";
+      if (loggedSkippedOverlapCameras.insert(camName).second) {
+        PaperLogger.info("Vivify separate-eye (URP): installed {} scoped mono swap(s) for texture camera '{}'",
+                         installedCount, camName);
+      }
+    }
+#endif
     return true;
   } catch (Vivify::CSharpException const& ex) {
     reportFailure(Vivify::ExceptionText(ex));
