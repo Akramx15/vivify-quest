@@ -2544,7 +2544,11 @@ void GlslEmitter::WriteDest(Instruction const& instruction, Operand const& dest,
   if (instruction.saturate) value = "clamp(" + value + ", 0.0, 1.0)";
 
   if (name == "gl_FragDepth") {
-    Line(name + " = " + value + ";");
+    if (_options.invertReversedZDepthOutput) {
+      Line(name + " = 1.0 - (" + value + ");");
+    } else {
+      Line(name + " = " + value + ";");
+    }
     return;
   }
   // gl_Layer and the coverage mask are ints in GLSL and typeless registers in

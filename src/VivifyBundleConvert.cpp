@@ -1913,7 +1913,7 @@ LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
   auto indexOf = [&](ParsedProgramRef const& ref) { return static_cast<size_t>(&ref - refs.data()); };
   // Keyed by entry and mode: one entry can be translated both ways when a
   // plain and a stereo variant share it.
-  std::map<std::tuple<uint32_t, bool, bool, bool>, Vivify::Dxbc::GlslResult> translated;
+  std::map<std::tuple<uint32_t, bool, bool, bool, bool>, Vivify::Dxbc::GlslResult> translated;
   // Grab textures of an isolated donor get names of their own (0.15.35). A
   // named GrabPass copies the screen once per frame for the first object
   // that uses the name, whatever camera draws it. The separate-eye cameras
@@ -1967,7 +1967,8 @@ LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
     options.stereoInstancedProgram = spi;
     options.geometryRightEyeCopy = conversionOptions.geometryRightEyeCopy;
     options.flipScreenCopyY = grabPasses.contains({ref.subShader, ref.pass});
-    auto cached = translated.find({blob, multiview, spi, options.flipScreenCopyY});
+    options.invertReversedZDepthOutput = (shader.name == "AreaLit/LightMeshClear");
+    auto cached = translated.find({blob, multiview, spi, options.flipScreenCopyY, options.invertReversedZDepthOutput});
     if (cached == translated.end()) {
       Vivify::Dxbc::GlslResult result;
       auto at = entryAt.find(blob);
@@ -1991,7 +1992,7 @@ LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
           }
         }
       }
-      cached = translated.emplace(std::make_tuple(blob, multiview, spi, options.flipScreenCopyY), std::move(result)).first;
+      cached = translated.emplace(std::make_tuple(blob, multiview, spi, options.flipScreenCopyY, options.invertReversedZDepthOutput), std::move(result)).first;
     }
     return cached->second.ok ? &cached->second : nullptr;
   };

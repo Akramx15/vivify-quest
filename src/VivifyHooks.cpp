@@ -18,10 +18,14 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <unordered_set>
+#include <vector>
 #include "GlobalNamespace/MainEffectPostRenderPass.hpp"
 #include "GlobalNamespace/MainEffectRendererFeature.hpp"
 #include "UnityEngine/Color.hpp"
 #include "UnityEngine/ColorSpace.hpp"
+#include "UnityEngine/Experimental/Rendering/GraphicsFormat.hpp"
+#include "UnityEngine/Experimental/Rendering/GraphicsFormatUsage.hpp"
 #include "UnityEngine/Light.hpp"
 #include "UnityEngine/LightType.hpp"
 #include "UnityEngine/Mathf.hpp"
@@ -31,6 +35,8 @@
 #include "UnityEngine/RenderSettings.hpp"
 #include "UnityEngine/RenderTexture.hpp"
 #include "UnityEngine/RenderTextureDescriptor.hpp"
+#include "UnityEngine/Renderer.hpp"
+#include "UnityEngine/RenderingPath.hpp"
 #include "UnityEngine/Rendering/AmbientMode.hpp"
 #include "UnityEngine/Rendering/BaseCommandBuffer.hpp"
 #include "UnityEngine/Rendering/CommandBuffer.hpp"
@@ -45,6 +51,7 @@
 #include "UnityEngine/Rendering/RenderGraphModule/TextureHandle.hpp"
 #include "UnityEngine/Rendering/RenderGraphModule/UnsafeGraphContext.hpp"
 #include "UnityEngine/Rendering/RenderTargetIdentifier.hpp"
+#include "UnityEngine/Rendering/RendererList.hpp"
 #include "UnityEngine/Rendering/SHCoefficients.hpp"
 #include "UnityEngine/Rendering/ScriptableRenderContext.hpp"
 #include "UnityEngine/Rendering/ShaderTagId.hpp"
@@ -63,6 +70,7 @@
 #include "UnityEngine/Rendering/Universal/UniversalRenderer.hpp"
 #include "UnityEngine/Rendering/UnsafeCommandBuffer.hpp"
 #include "UnityEngine/Shader.hpp"
+#include "UnityEngine/SystemInfo.hpp"
 #include "UnityEngine/Texture.hpp"
 #include "UnityEngine/Time.hpp"
 #include "UnityEngine/Transform.hpp"
@@ -140,6 +148,21 @@ bool gUrpNonUniversalLogged = false;
 int32_t gForwardBaseTagId = 0;
 int32_t gAlwaysTagId = 0;
 int32_t gVertexTagId = 0;
+int32_t gLightModeTagId = 0;
+bool gUrpVertexLitCamera = false;
+std::string gUrpVertexLitCamName;
+bool gLoggedVertexLitTagSwap = false;
+bool gLoggedLightMeshClearMultiPass = false;
+struct VertexLitClearEntry {
+  UnityEngine::Renderer* renderer = nullptr;
+  UnityEngine::Material* material = nullptr;
+  int origLayer = 0;
+  bool hidLayer = false;
+  int vertexPassCount = 0;
+  std::string name;
+};
+std::vector<VertexLitClearEntry> gVertexLitMultiPassClear;
+
 UnityEngine::Rendering::ShaderTagId MakeShaderTagId(StringW name) {
   UnityEngine::Rendering::ShaderTagId tag;
   tag._ctor(name);
@@ -149,6 +172,7 @@ void EnsureUrpTagIds() {
   if (gForwardBaseTagId == 0) gForwardBaseTagId = MakeShaderTagId(u"ForwardBase").m_Id;
   if (gAlwaysTagId == 0) gAlwaysTagId = MakeShaderTagId(u"Always").m_Id;
   if (gVertexTagId == 0) gVertexTagId = MakeShaderTagId(u"Vertex").m_Id;
+  if (gLightModeTagId == 0) gLightModeTagId = MakeShaderTagId(u"LightMode").m_Id;
 }
 bool ListContainsShaderTag(System::Collections::Generic::List_1<UnityEngine::Rendering::ShaderTagId>* list, int32_t id) {
   int32_t const count = list->get_Count();
@@ -164,6 +188,7 @@ void RemoveShaderTag(System::Collections::Generic::List_1<UnityEngine::Rendering
 }
 void SyncUrpBuiltInShaderTags(UnityEngine::Rendering::Universal::ScriptableRenderer* renderer, bool wantVivifyTags) {
   if (renderer == nullptr) return;
+  if (gUrpVertexLitCamera) return;
   auto universalOpt = il2cpp_utils::try_cast<UnityEngine::Rendering::Universal::UniversalRenderer>(renderer);
   if (!universalOpt.has_value() || *universalOpt == nullptr) {
     if (!gUrpNonUniversalLogged) {
@@ -263,8 +288,8 @@ bool gStereoIdsReady = false;
 int32_t gIdStereoW2C = 0, gIdStereoC2W = 0, gIdStereoCProj = 0, gIdStereoScaleOff = 0;
 SafePtr<Array<UnityEngine::Matrix4x4>> gStereoW2C, gStereoC2W, gStereoCProj;
 SafePtr<Array<UnityEngine::Vector4>> gStereoSOff;
-std::set<uintptr_t> gForcedLightMeshRTs;
-std::set<std::string> gLoggedLightMeshCameras;
+std::unordered_set<uintptr_t> gSanitizedPrefabRTs;
+std::unordered_set<std::string> gLoggedPrefabTextureCams;
 
 void EnsureBuiltInLightingIds() {
   if (gBuiltInIdsReady) return;
@@ -315,8 +340,10 @@ void ClearUrpMapDiagnostics() {
   gLastCopyColorDestHandle = UnityEngine::Rendering::RenderGraphModule::TextureHandle{};
   gLastCopyColorDestFrame = -1;
   gLoggedStereoGlobals = false;
-  gForcedLightMeshRTs.clear();
-  gLoggedLightMeshCameras.clear();
+  gSanitizedPrefabRTs.clear();
+  gLoggedPrefabTextureCams.clear();
+  gLoggedVertexLitTagSwap = false;
+  gLoggedLightMeshClearMultiPass = false;
   gMapHasGrabs = false;
   gLastGrabCheckFrame = -1000;
   gLastNormalMainMask = 0;
@@ -392,6 +419,9 @@ void ResetBuiltInLightingGlobals() {
   gDirLightLastScanFrame = -1000;
   gUrpCamera = nullptr;
   gUrpCameraName.clear();
+  gUrpVertexLitCamera = false;
+  gUrpVertexLitCamName.clear();
+  gVertexLitMultiPassClear.clear();
   ClearUrpMapDiagnostics();
 }
 
@@ -567,30 +597,58 @@ void SyncBuiltInLightingGlobals(Runtime& runtime, int frame) {
   }
 }
 
-void CheckLightMeshRenderTarget(UnityEngine::Camera* cam) {
+void SanitizePrefabRenderTarget(UnityEngine::Camera* cam) {
   auto* target = cam->get_targetTexture().unsafe_ptr();
   if (!IsManagedAlive(target)) return;
+  uintptr_t const rtKey = reinterpret_cast<uintptr_t>(target);
+  bool const firstForRt = gSanitizedPrefabRTs.insert(rtKey).second;
   auto go = cam->get_gameObject().unsafe_ptr();
   std::string const camName = IsManagedAlive(go) ? std::string(go->get_name()) : std::string("?");
   std::string const rtName = std::string(target->get_name());
-  if (!ContainsIgnoreCase(camName, "lightmesh") && !ContainsIgnoreCase(rtName, "lightmesh")) return;
-  int const aaBefore = target->get_antiAliasing();
-  if (aaBefore > 1) {
-    uintptr_t const key = reinterpret_cast<uintptr_t>(target);
-    if (target->IsCreated()) target->Release();
-    target->set_antiAliasing(1);
-    target->Create();
-    if (gForcedLightMeshRTs.insert(key).second) {
-      PaperLogger.info("Vivify URP: forced LightMesh RT '{}' on '{}' antiAliasing {} -> 1 ({}x{}, fmt={})",
-                       rtName, camName, aaBefore, target->get_width(), target->get_height(),
-                       static_cast<int>(target->get_format().value__));
+  std::string const logKey = camName + "|" + rtName;
+  bool const shouldLog = gLoggedPrefabTextureCams.insert(logKey).second;
+  if (!firstForRt && !shouldLog) return;
+
+  using GF = UnityEngine::Experimental::Rendering::GraphicsFormat;
+  using GFU = UnityEngine::Experimental::Rendering::GraphicsFormatUsage;
+  GF const gfBefore = target->get_graphicsFormat();
+  int32_t const gfVal = gfBefore.value__;
+  bool const renderSupported = UnityEngine::SystemInfo::IsFormatSupported(gfBefore, GFU::Render);
+  bool const isSNorm = (gfVal >= 9 && gfVal <= 12) || (gfVal >= 25 && gfVal <= 28) || (gfVal == 60 || gfVal == 61);
+  GF gfAfter = gfBefore;
+  if (!renderSupported || isSNorm) {
+    if (gfVal >= 21 && gfVal <= 52) {
+      gfAfter = UnityEngine::SystemInfo::IsFormatSupported(GF::R16G16B16A16_SFloat, GFU::Render)
+                    ? GF::R16G16B16A16_SFloat
+                    : GF::R8G8B8A8_UNorm;
+    } else {
+      gfAfter = target->get_sRGB() ? GF::R8G8B8A8_SRGB : GF::R8G8B8A8_UNorm;
     }
   }
-  if (gLoggedLightMeshCameras.insert(camName).second) {
-    PaperLogger.info("Vivify URP: LightMesh camera '{}' -> RT '{}' ({}x{}, aa={}, fmt={}, cull=0x{:08x}, mainMask=0x{:08x})",
-                     camName, rtName, target->get_width(), target->get_height(), target->get_antiAliasing(),
-                     static_cast<int>(target->get_format().value__),
-                     static_cast<uint32_t>(cam->get_cullingMask()), static_cast<uint32_t>(gLastNormalMainMask));
+  bool const isLightMesh = ContainsIgnoreCase(camName, "lightmesh") || ContainsIgnoreCase(rtName, "lightmesh");
+  int const aaBefore = target->get_antiAliasing();
+  int aaAfter = aaBefore;
+  if (aaBefore > 1 && (isLightMesh || !UnityEngine::SystemInfo::IsFormatSupported(gfAfter, GFU::MSAA2x))) {
+    aaAfter = 1;
+  }
+  if (firstForRt && (gfAfter.value__ != gfBefore.value__ || aaAfter != aaBefore)) {
+    GF const ds = target->get_depthStencilFormat();
+    if (target->IsCreated()) target->Release();
+    target->set_graphicsFormat(gfAfter);
+    target->set_antiAliasing(aaAfter);
+    if (ds.value__ != GF::None.value__) target->set_depthStencilFormat(ds);
+    target->Create();
+  }
+  if (shouldLog) {
+    GF const finalGf = target->get_graphicsFormat();
+    PaperLogger.info("Vivify URP prefab RT: cam='{}' rt='{}' ({}x{}, gf {}->{}, ds={}, aa {}->{}, rp={}, mask=0x{:08x}, created={}, renderOk={})",
+                     camName, rtName, target->get_width(), target->get_height(),
+                     gfBefore.value__, finalGf.value__, target->get_depthStencilFormat().value__,
+                     aaBefore, target->get_antiAliasing(),
+                     static_cast<int>(cam->get_renderingPath().value__),
+                     static_cast<uint32_t>(cam->get_cullingMask()),
+                     target->IsCreated(),
+                     UnityEngine::SystemInfo::IsFormatSupported(finalGf, GFU::Render));
   }
 }
 
@@ -935,6 +993,33 @@ MAKE_HOOK_MATCH(CopyColorPass_ExecutePass,
   });
 }
 
+MAKE_HOOK_MATCH(DrawObjectsPass_ExecutePass,
+                &UnityEngine::Rendering::Universal::Internal::DrawObjectsPass::ExecutePass,
+                void,
+                UnityEngine::Rendering::RasterCommandBuffer* cmd,
+                UnityEngine::Rendering::Universal::Internal::DrawObjectsPass_PassData* data,
+                UnityEngine::Rendering::RendererList rendererList,
+                UnityEngine::Rendering::RendererList objectsWithErrorRendererList,
+                bool yFlip) {
+  VivifyPart("DrawObjectsPass.ExecutePass", [&] {
+    if (!gUrpVertexLitCamera || cmd == nullptr || data == nullptr || data->___isOpaque || gVertexLitMultiPassClear.empty()) {
+      return;
+    }
+    for (auto const& entry : gVertexLitMultiPassClear) {
+      if (!IsManagedAlive(entry.renderer) || !IsManagedAlive(entry.material)) continue;
+      for (int p = 0; p < entry.vertexPassCount; ++p) {
+        cmd->DrawRenderer(entry.renderer, entry.material, 0, p);
+      }
+      if (!gLoggedLightMeshClearMultiPass) {
+        gLoggedLightMeshClearMultiPass = true;
+        PaperLogger.info("Vivify URP: drew LightMeshClear '{}' passes 0..{} on VertexLit camera '{}'",
+                         entry.name, entry.vertexPassCount - 1, gUrpVertexLitCamName);
+      }
+    }
+  });
+  DrawObjectsPass_ExecutePass(cmd, data, rendererList, objectsWithErrorRendererList, yFlip);
+}
+
 MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
                 static_cast<void(*)(UnityEngine::Rendering::ScriptableRenderContext,
                                     UnityEngine::Rendering::Universal::UniversalCameraData*)>(
@@ -949,6 +1034,15 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
   bool restoreUrpCamera = false;
   UnityEngine::Camera* prevUrpCamera = gUrpCamera;
   std::string prevUrpCameraName;
+  bool restoreVertexLit = false;
+  bool prevVertexLit = false;
+  std::string prevVertexLitCamName;
+  struct SavedTagList {
+    System::Collections::Generic::List_1<UnityEngine::Rendering::ShaderTagId>* list = nullptr;
+    std::vector<UnityEngine::Rendering::ShaderTagId> tags;
+  };
+  std::vector<SavedTagList> savedTagLists;
+  std::vector<VertexLitClearEntry> prevClearEntries;
   bool const nestedRender = (gUrpRenderDepth > 0);
   ++gUrpRenderDepth;
   VivifyPart("UniversalRenderPipeline.RenderSingleCamera.Pre", [&] {
@@ -1026,7 +1120,90 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
       SyncMissingUrpStereoGlobals(cam);
       LogStereoGlobalsDiagnosticsOnce(cam, frame);
     } else if (hasTargetTex) {
-      CheckLightMeshRenderTarget(cam);
+      SanitizePrefabRenderTarget(cam);
+      if (cam->get_renderingPath().value__ == UnityEngine::RenderingPath::VertexLit.value__) {
+        EnsureUrpTagIds();
+        restoreVertexLit = true;
+        prevVertexLit = gUrpVertexLitCamera;
+        prevVertexLitCamName = gUrpVertexLitCamName;
+        prevClearEntries = std::move(gVertexLitMultiPassClear);
+        gVertexLitMultiPassClear.clear();
+        gUrpVertexLitCamera = true;
+        auto camGo = cam->get_gameObject().unsafe_ptr();
+        gUrpVertexLitCamName = IsManagedAlive(camGo) ? std::string(camGo->get_name()) : std::string("?");
+
+        auto universalOpt = il2cpp_utils::try_cast<UnityEngine::Rendering::Universal::UniversalRenderer>(cameraData->___renderer);
+        if (universalOpt.has_value() && *universalOpt != nullptr) {
+          auto* universal = *universalOpt;
+          UnityEngine::Rendering::Universal::Internal::DrawObjectsPass* passes[3] = {
+              universal->___m_RenderOpaqueForwardPass,
+              universal->___m_RenderOpaqueForwardOnlyPass,
+              universal->___m_RenderTransparentForwardPass,
+          };
+          for (auto* pass : passes) {
+            if (pass == nullptr) continue;
+            auto* list = pass->___m_ShaderTagIdList;
+            if (list == nullptr) continue;
+            SavedTagList saved;
+            saved.list = list;
+            int32_t const count = list->get_Count();
+            saved.tags.reserve(static_cast<size_t>(std::max(0, count)));
+            for (int32_t i = 0; i < count; ++i) saved.tags.push_back(list->get_Item(i));
+            savedTagLists.push_back(std::move(saved));
+            list->Clear();
+            list->Add(UnityEngine::Rendering::ShaderTagId(gVertexTagId));
+          }
+          if (!gLoggedVertexLitTagSwap && !savedTagLists.empty()) {
+            gLoggedVertexLitTagSwap = true;
+            PaperLogger.info("Vivify URP: VertexLit camera '{}' restricted {} DrawObjectsPass(es) to Vertex tag only",
+                             gUrpVertexLitCamName, savedTagLists.size());
+          }
+        }
+
+        uint32_t const camMask = static_cast<uint32_t>(cam->get_cullingMask());
+        bool const canHideOnLayer31 = (camMask & (1u << 31)) == 0;
+        auto renderers = cam->GetComponentsInChildren<UnityEngine::Renderer*>(true);
+        if (!renderers || renderers.size() == 0) {
+          auto tr = cam->get_transform().unsafe_ptr();
+          auto root = IsManagedAlive(tr) ? tr->get_root().unsafe_ptr() : nullptr;
+          if (IsManagedAlive(root)) renderers = root->GetComponentsInChildren<UnityEngine::Renderer*>(true);
+        }
+        for (int i = 0; renderers && i < renderers.size(); ++i) {
+          auto* r = renderers[i];
+          if (!IsManagedAlive(r) || !r->get_enabled()) continue;
+          auto* rGo = r->get_gameObject().unsafe_ptr();
+          if (!IsManagedAlive(rGo) || !rGo->get_activeInHierarchy()) continue;
+          int const origLayer = rGo->get_layer();
+          if (origLayer < 0 || origLayer >= 32 || (camMask & (1u << static_cast<uint32_t>(origLayer))) == 0) continue;
+          auto* mat = r->get_sharedMaterial().unsafe_ptr();
+          if (!IsManagedAlive(mat)) continue;
+          int const passCount = mat->get_passCount();
+          if (passCount < 2) continue;
+          auto* sh = mat->get_shader().unsafe_ptr();
+          if (!IsManagedAlive(sh)) continue;
+          std::string const shName = std::string(sh->get_name());
+          bool const isLightMeshClear = ContainsIgnoreCase(shName, "lightmeshclear");
+          if (!isLightMeshClear && passCount < 7) continue;
+          int leadingVertex = 0;
+          UnityEngine::Rendering::ShaderTagId const lmTag(gLightModeTagId);
+          for (int p = 0; p < passCount; ++p) {
+            if (sh->FindPassTagValue(p, lmTag).m_Id == gVertexTagId) leadingVertex++;
+            else break;
+          }
+          int vertexPassCount = leadingVertex;
+          if (isLightMeshClear && vertexPassCount < 2) {
+            vertexPassCount = std::min(passCount - 1, 7);
+          }
+          if (vertexPassCount < 2) continue;
+          bool hidLayer = false;
+          if (canHideOnLayer31 && origLayer != 31) {
+            rGo->set_layer(31);
+            hidLayer = true;
+          }
+          gVertexLitMultiPassClear.push_back(VertexLitClearEntry{
+              r, mat, origLayer, hidLayer, vertexPassCount, std::string(rGo->get_name())});
+        }
+      }
     }
     sv = cam->GetComponent<SingleViewCameraShaders*>();
     if (IsManagedAlive(sv) && sv->get_enabled()) {
@@ -1057,10 +1234,30 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
     bool restoreUrpCamera;
     UnityEngine::Camera* prevUrpCamera;
     std::string const& prevUrpCameraName;
+    bool restoreVertexLit;
+    bool prevVertexLit;
+    std::string const& prevVertexLitCamName;
+    std::vector<SavedTagList> const& savedTagLists;
+    std::vector<VertexLitClearEntry> const& prevClearEntries;
     ~PostGuard() {
       VivifyPart("UniversalRenderPipeline.RenderSingleCamera.Post", [&] {
         if (ranSv && IsManagedAlive(sv)) sv->OnPostRender();
         else if (ranCull && IsManagedAlive(cull)) cull->CullingPostRender();
+        if (restoreVertexLit) {
+          for (auto const& entry : gVertexLitMultiPassClear) {
+            if (!entry.hidLayer || !IsManagedAlive(entry.renderer)) continue;
+            auto* rGo = entry.renderer->get_gameObject().unsafe_ptr();
+            if (IsManagedAlive(rGo)) rGo->set_layer(entry.origLayer);
+          }
+          for (auto const& saved : savedTagLists) {
+            if (saved.list == nullptr) continue;
+            saved.list->Clear();
+            for (auto const& tag : saved.tags) saved.list->Add(tag);
+          }
+          gVertexLitMultiPassClear = prevClearEntries;
+          gUrpVertexLitCamera = prevVertexLit;
+          try { gUrpVertexLitCamName = prevVertexLitCamName; } catch (...) { gUrpVertexLitCamName.clear(); }
+        }
       });
       if (restoreUrpCamera) {
         gUrpCamera = prevUrpCamera;
@@ -1068,7 +1265,8 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
       }
       if (gUrpRenderDepth > 0) --gUrpRenderDepth;
     }
-  } guard{sv, cull, ranSv, ranCull, restoreUrpCamera, prevUrpCamera, prevUrpCameraName};
+  } guard{sv, cull, ranSv, ranCull, restoreUrpCamera, prevUrpCamera, prevUrpCameraName,
+          restoreVertexLit, prevVertexLit, prevVertexLitCamName, savedTagLists, prevClearEntries};
   UniversalRenderPipeline_RenderSingleCamera(context, cameraData);
 }
 
@@ -1534,6 +1732,7 @@ void LateLoad() {
   INSTALL_HOOK(PaperLogger, MainEffectPostRenderPass_ExecuteNoPostProcessPass);
   INSTALL_HOOK(PaperLogger, CopyColorPass_AddDownsampleAndCopyColorRenderPass);
   INSTALL_HOOK(PaperLogger, CopyColorPass_ExecutePass);
+  INSTALL_HOOK(PaperLogger, DrawObjectsPass_ExecutePass);
   INSTALL_HOOK(PaperLogger, UniversalRenderPipeline_RenderSingleCamera);
 #endif
   INSTALL_HOOK(PaperLogger, GameNoteController_Init);

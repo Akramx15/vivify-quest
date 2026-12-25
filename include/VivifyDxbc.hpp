@@ -390,6 +390,9 @@ struct GlslOptions {
   // from the left eye's clip space into the right eye's and emits it into
   // layer 1.
   bool geometryRightEyeCopy = false;
+  // D3D11 Reversed-Z SV_Depth (1=near, 0=far) -> OpenGLES3 standard-Z (1 - depth)
+  // for constant-depth shaders like AreaLit/LightMeshClear.
+  bool invertReversedZDepthOutput = false;
   // Used only when the program has no RDEF of its own.
   ExternalReflection const* reflection = nullptr;
 };
