@@ -226,7 +226,7 @@ void const* gCurrentUrpMap = nullptr;
 int gMapFirstFrame = -1;
 int gLastBuiltInLightingFrame = -1;
 int gDirLightLastScanFrame = -1000;
-UnityEngine::Light* gCachedDirLight = nullptr;
+SafePtr<UnityEngine::Light> gCachedDirLight;
 bool gMapHasGrabs = false;
 int gLastGrabCheckFrame = -1000;
 bool gLoggedStereoGlobals = false;
@@ -236,7 +236,7 @@ bool gSavedRequiresColor = false;
 SafePtr<UnityEngine::Camera> gSavedRequiresColorCam;
 UnityEngine::Rendering::Universal::CameraOverrideOption gSavedRequiresColorOption =
     UnityEngine::Rendering::Universal::CameraOverrideOption::UsePipelineSettings;
-UnityEngine::Texture* gLastOpaqueAliasTex = nullptr;
+SafePtr<UnityEngine::Texture> gLastOpaqueAliasTex;
 bool gAliasedGrabTextures = false;
 std::set<uintptr_t> gForcedLightMeshRTs;
 std::set<std::string> gLoggedLightMeshCameras;
@@ -301,7 +301,7 @@ void AliasOpaqueTextureForGrabs() {
   int32_t const aliasIds[3] = {gIdGrabTexture, gIdMpsGrab, gIdSceneColor};
   for (int32_t aliasId : aliasIds) {
     auto* existing = UnityEngine::Shader::GetGlobalTexture(aliasId).unsafe_ptr();
-    if (!IsManagedAlive(existing) || existing == gLastOpaqueAliasTex) {
+    if (!IsManagedAlive(existing) || (gLastOpaqueAliasTex && existing == gLastOpaqueAliasTex.ptr())) {
       UnityEngine::Shader::SetGlobalTexture(aliasId, opaque);
       gAliasedGrabTextures = true;
     }
@@ -331,7 +331,7 @@ void ResetBuiltInLightingGlobals() {
     int32_t const aliasIds[3] = {gIdGrabTexture, gIdMpsGrab, gIdSceneColor};
     for (int32_t aliasId : aliasIds) {
       auto* existing = UnityEngine::Shader::GetGlobalTexture(aliasId).unsafe_ptr();
-      if (existing != nullptr && existing == gLastOpaqueAliasTex) {
+      if (existing != nullptr && gLastOpaqueAliasTex && existing == gLastOpaqueAliasTex.ptr()) {
         UnityEngine::Shader::SetGlobalTexture(aliasId, static_cast<UnityEngine::Texture*>(nullptr));
       }
     }
@@ -363,10 +363,11 @@ UnityEngine::Light* FindActiveDirectionalLight(int frame) {
     gCachedDirLight = sun;
     return sun;
   }
-  if (IsManagedAlive(gCachedDirLight) && gCachedDirLight->get_isActiveAndEnabled() &&
-      gCachedDirLight->get_type().value__ == UnityEngine::LightType::Directional.value__ &&
+  auto* cachedLight = gCachedDirLight ? gCachedDirLight.ptr() : nullptr;
+  if (IsManagedAlive(cachedLight) && cachedLight->get_isActiveAndEnabled() &&
+      cachedLight->get_type().value__ == UnityEngine::LightType::Directional.value__ &&
       frame >= gDirLightLastScanFrame && frame - gDirLightLastScanFrame < 30) {
-    return gCachedDirLight;
+    return cachedLight;
   }
   gDirLightLastScanFrame = frame;
   UnityEngine::Light* best = nullptr;
@@ -430,8 +431,8 @@ void SyncBuiltInLightingGlobals(Runtime& runtime, int frame) {
     UnityEngine::Color col = dirLight->get_color();
     if (isLinear) col = col.get_linear();
     if (dirLight->get_useColorTemperature()) {
+      // Mathf.CorrelatedColorTemperatureToRGB already returns linear RGB.
       UnityEngine::Color tc = UnityEngine::Mathf::CorrelatedColorTemperatureToRGB(dirLight->get_colorTemperature());
-      if (isLinear) tc = tc.get_linear();
       col.r *= tc.r;
       col.g *= tc.g;
       col.b *= tc.b;
