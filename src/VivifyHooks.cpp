@@ -30,16 +30,22 @@
 #include "UnityEngine/QualitySettings.hpp"
 #include "UnityEngine/RenderSettings.hpp"
 #include "UnityEngine/RenderTexture.hpp"
+#include "UnityEngine/RenderTextureDescriptor.hpp"
 #include "UnityEngine/Rendering/AmbientMode.hpp"
 #include "UnityEngine/Rendering/CommandBufferHelpers.hpp"
 #include "UnityEngine/Rendering/RTHandle.hpp"
 #include "UnityEngine/Rendering/RenderGraphModule/RasterGraphContext.hpp"
+#include "UnityEngine/Rendering/RenderGraphModule/RenderGraphResourceRegistry.hpp"
+#include "UnityEngine/Rendering/RenderGraphModule/RenderTargetInfo.hpp"
+#include "UnityEngine/Rendering/RenderGraphModule/ResourceHandle.hpp"
 #include "UnityEngine/Rendering/RenderGraphModule/TextureHandle.hpp"
 #include "UnityEngine/Rendering/RenderGraphModule/UnsafeGraphContext.hpp"
+#include "UnityEngine/Rendering/RenderTargetIdentifier.hpp"
 #include "UnityEngine/Rendering/SHCoefficients.hpp"
 #include "UnityEngine/Rendering/ScriptableRenderContext.hpp"
 #include "UnityEngine/Rendering/ShaderTagId.hpp"
 #include "UnityEngine/Rendering/SphericalHarmonicsL2.hpp"
+#include "UnityEngine/Rendering/TextureDimension.hpp"
 #include "UnityEngine/Rendering/Universal/CameraData.hpp"
 #include "UnityEngine/Rendering/Universal/CameraExtensions.hpp"
 #include "UnityEngine/Rendering/Universal/CameraOverrideOption.hpp"
@@ -118,6 +124,7 @@ bool gReportedUrpEffects = false;
 bool gReportedNoPostProcess = false;
 bool gLoggedUrpMainMismatch = false;
 bool gLoggedUrpNullColor = false;
+bool gLoggedUrpActiveColorDiag = false;
 bool IsUrpMainCamera() {
   auto* main = VivifyMainCamera();
   return gUrpCamera != nullptr && main != nullptr && gUrpCamera == main;
@@ -285,6 +292,7 @@ void ClearUrpMapDiagnostics() {
   gReportedNoPostProcess = false;
   gLoggedUrpMainMismatch = false;
   gLoggedUrpNullColor = false;
+  gLoggedUrpActiveColorDiag = false;
   gLoggedStereoGlobals = false;
   gForcedLightMeshRTs.clear();
   gLoggedLightMeshCameras.clear();
@@ -598,6 +606,92 @@ MAKE_HOOK_MATCH(MainEffectRendererFeature_AddRenderPasses, &GlobalNamespace::Mai
   MainEffectRendererFeature_AddRenderPasses(self, renderer, renderingData);
 }
 
+namespace {
+struct UrpResolvedTexture {
+  UnityEngine::RenderTexture* rt = nullptr;
+  UnityEngine::Rendering::RenderTargetIdentifier targetId{};
+  bool hasTargetId = false;
+  UnityEngine::RenderTextureDescriptor desc{};
+  bool hasDesc = false;
+  bool validHandle = false;
+  bool isBuiltin = false;
+  bool gotRegistry = false;
+  bool gotRtHandle = false;
+  bool gotRt = false;
+  bool gotExt = false;
+  int32_t nameIdType = 0;
+  int32_t nameIdInstance = 0;
+  int rtW = 0, rtH = 0, rtDepth = 0, rtMsaa = 0, rtFmt = 0;
+};
+
+// Resolve RenderGraph TextureHandle safely via RenderGraphResourceRegistry.
+// Never use TextureHandle implicit casts: bs-cordl 4503 omits return-type
+// matching in find_method, so all op_Implicit overloads return RenderTargetIdentifier.
+UrpResolvedTexture ResolveUrpTextureHandle(UnityEngine::Rendering::RenderGraphModule::TextureHandle handle) {
+  UrpResolvedTexture res{};
+  res.validHandle = handle.IsValid();
+  res.isBuiltin = handle.IsBuiltin();
+  if (!res.validHandle) return res;
+  auto* registry = UnityEngine::Rendering::RenderGraphModule::RenderGraphResourceRegistry::get_current();
+  if (registry == nullptr) return res;
+  res.gotRegistry = true;
+  try {
+    auto* rtHandle = registry->GetTexture(
+        by_ref<UnityEngine::Rendering::RenderGraphModule::TextureHandle const>(handle));
+    if (rtHandle != nullptr) {
+      res.gotRtHandle = true;
+      res.targetId = rtHandle->get_nameID();
+      res.hasTargetId = true;
+      res.nameIdType = res.targetId.m_Type.value__;
+      res.nameIdInstance = res.targetId.m_InstanceID;
+      auto* rawRt = rtHandle->get_rt().unsafe_ptr();
+      auto* castRt = rawRt ? il2cpp_utils::try_cast<UnityEngine::RenderTexture>(rawRt).value_or(nullptr) : nullptr;
+      if (IsManagedAlive(castRt)) {
+        res.rt = castRt;
+        res.gotRt = true;
+        res.desc = castRt->get_descriptor();
+        res.hasDesc = true;
+      } else {
+        auto* ext = rtHandle->___m_ExternalTexture.unsafe_ptr();
+        auto* castExt = ext ? il2cpp_utils::try_cast<UnityEngine::RenderTexture>(ext).value_or(nullptr) : nullptr;
+        if (IsManagedAlive(castExt)) {
+          res.rt = castExt;
+          res.gotExt = true;
+          res.desc = castExt->get_descriptor();
+          res.hasDesc = true;
+        }
+      }
+    }
+  } catch (...) {
+  }
+  if (!res.hasDesc) {
+    try {
+      UnityEngine::Rendering::RenderGraphModule::RenderTargetInfo rtInfo{};
+      registry->GetRenderTargetInfo(
+          by_ref<UnityEngine::Rendering::RenderGraphModule::ResourceHandle const>(handle.handle),
+          by_ref<UnityEngine::Rendering::RenderGraphModule::RenderTargetInfo>(rtInfo));
+      res.rtW = rtInfo.width;
+      res.rtH = rtInfo.height;
+      res.rtDepth = rtInfo.volumeDepth;
+      res.rtMsaa = rtInfo.msaaSamples;
+      res.rtFmt = rtInfo.format.value__;
+      if (rtInfo.width > 0 && rtInfo.height > 0) {
+        UnityEngine::RenderTextureDescriptor d{};
+        d._ctor(rtInfo.width, rtInfo.height, rtInfo.format, 0);
+        d.set_volumeDepth(std::max(1, rtInfo.volumeDepth));
+        d.set_msaaSamples(std::max(1, rtInfo.msaaSamples));
+        d.set_dimension(rtInfo.volumeDepth > 1 ? UnityEngine::Rendering::TextureDimension::Tex2DArray
+                                               : UnityEngine::Rendering::TextureDimension::Tex2D);
+        res.desc = d;
+        res.hasDesc = true;
+      }
+    } catch (...) {
+    }
+  }
+  return res;
+}
+}  // namespace
+
 MAKE_HOOK_MATCH(MainEffectPostRenderPass_ExecutePyramidBloomPass, &GlobalNamespace::MainEffectPostRenderPass::ExecutePyramidBloomPass,
                 void, GlobalNamespace::MainEffectPostRenderPass_PassData* data,
                 UnityEngine::Rendering::RenderGraphModule::UnsafeGraphContext* context) {
@@ -616,51 +710,38 @@ MAKE_HOOK_MATCH(MainEffectPostRenderPass_ExecutePyramidBloomPass, &GlobalNamespa
       return;
     }
     auto* commands = UnityEngine::Rendering::CommandBufferHelpers::GetNativeCommandBuffer(context->cmd);
-    UnityEngine::RenderTexture* color = nullptr;
-    bool const validHandle = data->activeColorTexture.IsValid();
-    bool gotRtHandle = false;
-    bool gotRt = false;
-    bool gotExt = false;
-    std::string extName;
-    if (validHandle) {
-      try {
-        color = UnityEngine::Rendering::RenderGraphModule::TextureHandle::op_Implicit___UnityW___UnityEngine__RenderTexture_(
-                    data->activeColorTexture).unsafe_ptr();
-      } catch (...) {
-      }
-      if (!IsManagedAlive(color)) {
-        try {
-          auto* rtHandle = UnityEngine::Rendering::RenderGraphModule::TextureHandle::op_Implicit___UnityEngine__Rendering__RTHandle_(
-                               data->activeColorTexture);
-          if (rtHandle != nullptr) {
-            gotRtHandle = true;
-            auto* rt = rtHandle->get_rt().unsafe_ptr();
-            if (IsManagedAlive(rt)) {
-              gotRt = true;
-              color = rt;
-            } else {
-              auto* ext = rtHandle->___m_ExternalTexture.unsafe_ptr();
-              if (IsManagedAlive(ext)) {
-                gotExt = true;
-                extName = std::string(ext->get_name());
-                color = il2cpp_utils::try_cast<UnityEngine::RenderTexture>(ext).value_or(nullptr);
-              }
-            }
-          }
-        } catch (...) {
-        }
-      }
+    auto active = ResolveUrpTextureHandle(data->activeColorTexture);
+    if (!gLoggedUrpActiveColorDiag && runtime.GetCurrentBeatmapData() != nullptr) {
+      gLoggedUrpActiveColorDiag = true;
+      auto copy = ResolveUrpTextureHandle(data->copyColor);
+      PaperLogger.info("Vivify URP activeColorTexture: valid={} builtin={} reg={} rtHandle={} rt={} ext={} "
+                       "nameIdType={} inst={} info={}x{}x{} msaa={} fmt={}; copyColor valid={} rt={}",
+                       active.validHandle, active.isBuiltin, active.gotRegistry, active.gotRtHandle,
+                       active.gotRt, active.gotExt, active.nameIdType, active.nameIdInstance,
+                       active.rtW, active.rtH, active.rtDepth, active.rtMsaa, active.rtFmt,
+                       copy.validHandle, copy.gotRt);
     }
-    if (!IsManagedAlive(color) && runtime.GetCurrentBeatmapData() != nullptr && !gLoggedUrpNullColor) {
+    if (!IsManagedAlive(active.rt) && !(active.hasTargetId && active.hasDesc) &&
+        runtime.GetCurrentBeatmapData() != nullptr && !gLoggedUrpNullColor) {
       gLoggedUrpNullColor = true;
-      PaperLogger.warn("Vivify URP: activeColorTexture resolved to null (valid={} rtHandle={} get_rt={} ext={} '{}')",
-                       validHandle, gotRtHandle, gotRt, gotExt, extName);
+      PaperLogger.warn("Vivify URP: activeColorTexture resolved to neither RenderTexture nor target/desc "
+                       "(valid={} builtin={} reg={} rtHandle={} rt={} ext={} nameIdType={} inst={} info={}x{}x{})",
+                       active.validHandle, active.isBuiltin, active.gotRegistry, active.gotRtHandle,
+                       active.gotRt, active.gotExt, active.nameIdType, active.nameIdInstance,
+                       active.rtW, active.rtH, active.rtDepth);
     }
     AliasOpaqueTextureForGrabs();
     // The Separate-Eye Renderer's two eye images, drawn before the frame
     // (UrpPrepareFrame), go into the main image first.
-    SeparateEye::NoteUrpPostPass(gUrpCamera, color);
-    SeparateEye::UrpPresent(commands, color);
+    if (IsManagedAlive(active.rt)) {
+      SeparateEye::NoteUrpPostPass(gUrpCamera, active.rt);
+      SeparateEye::UrpPresent(commands, active.rt);
+    } else if (active.hasDesc && active.hasTargetId) {
+      SeparateEye::NoteUrpPostPassDescriptor(gUrpCamera, active.desc);
+      SeparateEye::UrpPresentTarget(commands, active.targetId, "CameraTarget");
+    } else {
+      SeparateEye::NoteUrpPostPass(gUrpCamera, nullptr);
+    }
     // All of the map's effects go before the game's bloom: where the game
     // writes its result is not known here, and effects drawn into a texture
     // it no longer reads would be lost. A post-bloom effect gets bloom over
@@ -669,11 +750,19 @@ MAKE_HOOK_MATCH(MainEffectPostRenderPass_ExecutePyramidBloomPass, &GlobalNamespa
       runtime.RecordScreenEffects(nullptr, nullptr, 0);
       return;
     }
-    runtime.RecordScreenEffects(commands, color, 0);
+    if (IsManagedAlive(active.rt)) {
+      runtime.RecordScreenEffects(commands, active.rt, 0);
+    } else if (active.hasTargetId && active.hasDesc) {
+      runtime.RecordScreenEffectsTarget(commands, active.targetId, active.desc, 0);
+    } else {
+      runtime.RecordScreenEffects(nullptr, nullptr, 0);
+    }
     if (!gReportedUrpEffects) {
       gReportedUrpEffects = true;
       PaperLogger.info("Vivify screen effects (URP): recorded into the game's post-processing pass on '{}'",
-                       IsManagedAlive(color) ? std::string(color->get_name()) : std::string("<no colour texture>"));
+                       IsManagedAlive(active.rt) ? std::string(active.rt->get_name())
+                                                 : (active.hasTargetId ? std::string("<CameraTarget>")
+                                                                       : std::string("<no colour texture>")));
     }
   });
   MainEffectPostRenderPass_ExecutePyramidBloomPass(data, context);

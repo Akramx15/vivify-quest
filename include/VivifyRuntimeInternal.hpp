@@ -14,7 +14,9 @@
 #include <algorithm>
 #include "UnityEngine/ReflectionProbe.hpp"
 #include "UnityEngine/Rendering/CommandBuffer.hpp"
+#include "UnityEngine/Rendering/RenderTargetIdentifier.hpp"
 #include "UnityEngine/RenderTexture.hpp"
+#include "UnityEngine/RenderTextureDescriptor.hpp"
 #include "UnityEngine/TextureWrapMode.hpp"
 #include "UnityEngine/AssetBundleCreateRequest.hpp"
 #include "UnityEngine/AssetBundleRequest.hpp"
@@ -31,6 +33,8 @@ UnityEngine::Camera* VivifyMainCamera();
 // two-layer eye texture array, scaling to fit.
 void RecordEyeIntoLayer(UnityEngine::Rendering::CommandBuffer* commands, UnityEngine::RenderTexture* image,
                         UnityEngine::RenderTexture* target, int layer);
+void RecordEyeIntoLayer(UnityEngine::Rendering::CommandBuffer* commands, UnityEngine::RenderTexture* image,
+                        UnityEngine::Rendering::RenderTargetIdentifier targetId, int layer);
 
 // Vivify's own effect and blit textures clamp (0.15.30). A new RenderTexture
 // or a pooled RenderTexture.GetTemporary one keeps whatever wrap mode it was
@@ -196,6 +200,9 @@ public:
   // runs later in the frame -- on the camera's colour texture, in place.
   // phase as ApplyBlits (1 before the game's bloom, 2 after).
   void RecordScreenEffects(UnityEngine::Rendering::CommandBuffer* commands, UnityEngine::RenderTexture* color, int phase);
+  void RecordScreenEffectsTarget(UnityEngine::Rendering::CommandBuffer* commands,
+                                 UnityEngine::Rendering::RenderTargetIdentifier targetId,
+                                 UnityEngine::RenderTextureDescriptor const& desc, int phase);
   bool HasScreenEffects(int phase) const;
 
 #ifndef VIVIFY_GAME_1_45_3

@@ -2,6 +2,10 @@
 #include <string>
 #include <string_view>
 #include <vector>
+#ifdef VIVIFY_GAME_1_45_3
+#include "UnityEngine/RenderTextureDescriptor.hpp"
+#include "UnityEngine/Rendering/RenderTargetIdentifier.hpp"
+#endif
 namespace UnityEngine { class Camera; class RenderTexture; class Material; class GameObject; class Shader; class Object; }
 namespace UnityEngine::Rendering { class CommandBuffer; }
 namespace GlobalNamespace { class MirrorRendererSO; }
@@ -73,6 +77,9 @@ bool TryRender(UnityEngine::Camera* main, UnityEngine::RenderTexture* src, Camer
 // The game's post-processing pass ran for the main camera this frame, on this
 // colour texture (learns the image layout; presentation needs that pass).
 void NoteUrpPostPass(UnityEngine::Camera* main, UnityEngine::RenderTexture* color);
+#ifdef VIVIFY_GAME_1_45_3
+void NoteUrpPostPassDescriptor(UnityEngine::Camera* main, UnityEngine::RenderTextureDescriptor const& desc);
+#endif
 // From LateUpdate, before URP renders: draws both eye images (camera renders
 // are not allowed inside URP's render loop) and, unless Keep Scene Depth is
 // on, takes the main camera's scene draw away.
@@ -80,4 +87,8 @@ void UrpPrepareFrame(UnityEngine::Camera* main);
 // In the game's post-processing pass: records copies of this frame's eye
 // images into the main colour texture's two layers. False when there are none.
 bool UrpPresent(UnityEngine::Rendering::CommandBuffer* commands, UnityEngine::RenderTexture* color);
+#ifdef VIVIFY_GAME_1_45_3
+bool UrpPresentTarget(UnityEngine::Rendering::CommandBuffer* commands,
+                      UnityEngine::Rendering::RenderTargetIdentifier targetId, char const* label = nullptr);
+#endif
 }

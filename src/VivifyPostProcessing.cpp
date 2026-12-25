@@ -470,6 +470,11 @@ void RecordEyeIntoLayer(UnityEngine::Rendering::CommandBuffer* commands, UnityEn
   BlitSlice(commands, ToTargetId(image), -1, ToTargetId(target), layer);
 }
 
+void RecordEyeIntoLayer(UnityEngine::Rendering::CommandBuffer* commands, UnityEngine::RenderTexture* image,
+                        UnityEngine::Rendering::RenderTargetIdentifier targetId, int layer) {
+  BlitSlice(commands, ToTargetId(image), -1, targetId, layer);
+}
+
 bool Runtime::HasScreenEffects(int phase) const {
   if (GetDisableAllBlits() || _blitGuardAllOff || _isResetting || _pauseMenuActive || _currentBeatmapData == nullptr)
     return false;
@@ -499,6 +504,44 @@ void Runtime::RecordScreenEffects(UnityEngine::Rendering::CommandBuffer* command
     ~Recording() { slot = nullptr; }
   } const recording(_recordingCommands, commands);
   ApplyBlits(color, color, std::string(kMainCameraId), phase);
+}
+
+void Runtime::RecordScreenEffectsTarget(UnityEngine::Rendering::CommandBuffer* commands,
+                                        UnityEngine::Rendering::RenderTargetIdentifier targetId,
+                                        UnityEngine::RenderTextureDescriptor const& desc, int phase) {
+  int const frame = UnityEngine::Time::get_frameCount();
+  if (frame != _recordedTemporariesFrame) {
+    for (auto& texture : _recordedTemporaries[1]) {
+      try { if (texture && IsManagedAlive(texture.ptr())) UnityEngine::RenderTexture::ReleaseTemporary(texture.ptr()); }
+      catch (...) {}
+    }
+    _recordedTemporaries[1] = std::move(_recordedTemporaries[0]);
+    _recordedTemporaries[0].clear();
+    _recordedTemporariesFrame = frame;
+  }
+  if (commands == nullptr || !HasScreenEffects(phase) || desc.get_width() <= 0 || desc.get_height() <= 0) return;
+  UnityEngine::RenderTextureDescriptor stagingDesc = desc;
+  stagingDesc.set_msaaSamples(1);
+  stagingDesc.set_depthBufferBits(0);
+  stagingDesc.set_useMipMap(false);
+  stagingDesc.set_autoGenerateMips(false);
+  stagingDesc.set_memoryless(UnityEngine::RenderTextureMemoryless::None);
+  stagingDesc.set_vrUsage(UnityEngine::VRTextureUsage::None);
+  auto* staging = ClampWrap(UnityEngine::RenderTexture::GetTemporary(stagingDesc).unsafePtr());
+  if (!IsManagedAlive(staging)) return;
+  _recordedTemporaries[0].emplace_back(staging);
+  auto fullTarget = targetId;
+  if (desc.get_volumeDepth() > 1) fullTarget.m_DepthSlice = -1;
+  RecordBlit(commands, fullTarget, ToTargetId(staging));
+  {
+    struct Recording {
+      UnityEngine::Rendering::CommandBuffer*& slot;
+      Recording(UnityEngine::Rendering::CommandBuffer*& s, UnityEngine::Rendering::CommandBuffer* c) : slot(s) { slot = c; }
+      ~Recording() { slot = nullptr; }
+    } const recording(_recordingCommands, commands);
+    ApplyBlits(staging, staging, std::string(kMainCameraId), phase);
+  }
+  RecordBlit(commands, ToTargetId(staging), fullTarget);
 }
 
 // Flat-screen guard (0.15.7). Reported: a map's screen effect turns the whole
