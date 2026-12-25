@@ -2786,11 +2786,19 @@ void ReportGameplayFrame(float seconds) {
   if (s.elapsed < 2.0) return;  // let the average settle after the level starts
   if (s.best == 0.0 || s.average < s.best) s.best = s.average;
   int percent = gAutoEffectPercent.load();
+#ifdef VIVIFY_GAME_1_45_3
+  if (s.average > s.best * 1.45) {
+    s.slowFor += seconds;
+    s.fastFor = 0.0;
+    if (s.slowFor >= 3.0 && percent > 75) {
+      percent = std::max(75, percent - 10);
+#else
   if (s.average > s.best * 1.35) {
     s.slowFor += seconds;
     s.fastFor = 0.0;
     if (s.slowFor >= 1.5 && percent > 40) {
       percent = std::max(40, percent - 10);
+#endif
       gAutoEffectPercent.store(percent);
       s.slowFor = 0.0;
       PaperLogger.info("Vivify Auto Effect Resolution: frames at {:.1f} ms against a best of {:.1f} ms; map "

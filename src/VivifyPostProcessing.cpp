@@ -128,7 +128,7 @@ bool CanDirectCopy(UnityEngine::RenderTexture* src, UnityEngine::RenderTexture* 
 void UrpCopyOrBlit(UnityEngine::Rendering::CommandBuffer* cb, UnityEngine::RenderTexture* src,
                    UnityEngine::RenderTexture* dst);
 void UrpCopySlice(UnityEngine::Rendering::CommandBuffer* cb, UnityEngine::RenderTexture* src, int srcSlice,
-                  UnityEngine::RenderTexture* dst, int dstSlice);
+                  UnityEngine::RenderTexture* dst, int dstSlice, bool toggleStereo = true);
 #endif
 
 UnityEngine::Rendering::RenderTargetIdentifier ToTargetId(UnityEngine::RenderTexture* texture) {
@@ -172,7 +172,7 @@ void UrpCopyOrBlit(UnityEngine::Rendering::CommandBuffer* cb, UnityEngine::Rende
 }
 
 void UrpCopySlice(UnityEngine::Rendering::CommandBuffer* cb, UnityEngine::RenderTexture* src, int srcSlice,
-                  UnityEngine::RenderTexture* dst, int dstSlice) {
+                  UnityEngine::RenderTexture* dst, int dstSlice, bool toggleStereo) {
   int const sSlice = srcSlice < 0 ? 0 : srcSlice;
   int const dSlice = dstSlice < 0 ? 0 : dstSlice;
   if (CanDirectCopy(src, dst, false)) {
@@ -185,9 +185,9 @@ void UrpCopySlice(UnityEngine::Rendering::CommandBuffer* cb, UnityEngine::Render
     auto* mat2d = UnityEngine::Rendering::Blitter::GetBlitMaterial(UnityEngine::Rendering::TextureDimension::Tex2D, false)
                       .unsafe_ptr();
     if (IsManagedAlive(mat2d)) {
-      cb->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+      if (toggleStereo) cb->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
       UnityEngine::Rendering::Blitter::BlitTexture(cb, ToTargetId(src), dstId, mat2d, 1 /* Bilinear */);
-      cb->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+      if (toggleStereo) cb->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
       return;
     }
   }
@@ -317,6 +317,67 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
     return;
   }
   if (!recording && TryApplyStereoBlits(src, dest, cameraName, phase)) return;
+#ifdef VIVIFY_GAME_1_45_3
+  if (recording && dest != nullptr && src == dest) {
+    auto srcDesc = src->get_descriptor();
+    if (srcDesc.get_dimension() == UnityEngine::Rendering::TextureDimension::Tex2DArray &&
+        srcDesc.get_volumeDepth() >= 2) {
+      ActiveBlitEffect const* single = nullptr;
+      int usableCount = 0;
+      auto scan = [&](std::vector<ActiveBlitEffect> const& vec) {
+        for (auto it = vec.rbegin(); it != vec.rend(); ++it) {
+          auto const& d = it->data;
+          if (d.material != nullptr && !CanUseBlitMaterial(d.material, d.pass)) continue;
+          usableCount++;
+          single = &(*it);
+        }
+      };
+      if (phase == 0 || phase == 1) scan(_preEffects);
+      if (phase == 0 || phase == 2) scan(_postEffects);
+      if (usableCount == 1 && single != nullptr && single->data.material != nullptr &&
+          single->data.source == kMainCameraId &&
+          single->data.targets.size() == 1 && single->data.targets[0] == kMainCameraId) {
+        auto* eyeIn = EnsureCachedEyeBlitTexture(_eyeInBlitTexture, _eyeInBlitAllocation, src, false);
+        auto* eyeOut = EnsureCachedEyeBlitTexture(_eyeOutBlitTexture, _eyeOutBlitAllocation, src, true);
+        if (IsAlive(eyeIn) && static_cast<UnityEngine::Object*>(eyeIn) != _blitTextureRooted[2]) {
+          _blitTextureRoots[2] = static_cast<UnityEngine::Object*>(eyeIn);
+          _blitTextureRooted[2] = static_cast<UnityEngine::Object*>(eyeIn);
+        }
+        if (IsAlive(eyeOut) && static_cast<UnityEngine::Object*>(eyeOut) != _blitTextureRooted[3]) {
+          _blitTextureRoots[3] = static_cast<UnityEngine::Object*>(eyeOut);
+          _blitTextureRooted[3] = static_cast<UnityEngine::Object*>(eyeOut);
+        }
+        if (IsAlive(eyeIn) && IsAlive(eyeOut)) {
+          static std::string sLastFastPathLevel;
+          std::string const curLevel = SelectedLevelPath();
+          if (curLevel != sLastFastPathLevel) {
+            sLastFastPathLevel = curLevel;
+            auto* sh = single->data.material->get_shader().unsafe_ptr();
+            PaperLogger.info("Vivify URP blit fast-path: color={}x{}x{} fmt={} -> eyeIn={}x{} eyeOut={}x{} mat='{}' shader='{}'",
+                             srcDesc.get_width(), srcDesc.get_height(), srcDesc.get_volumeDepth(),
+                             srcDesc.get_graphicsFormat().value__,
+                             eyeIn->get_width(), eyeIn->get_height(), eyeOut->get_width(), eyeOut->get_height(),
+                             std::string(single->data.material->get_name()),
+                             IsManagedAlive(sh) ? std::string(sh->get_name()) : std::string("<none>"));
+          }
+          auto* cb = ImmediateCommandBuffer();
+          RecordScreenParams(cb, eyeOut);
+          cb->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+          auto* eyeMaterial = BlitMaterialFor(single->data.material, eyeOut);
+          int const pass = single->data.pass >= 0 ? single->data.pass : -1;
+          for (int eye = 0; eye < 2; eye++) {
+            UrpCopySlice(cb, src, eye, eyeIn, 0, false);
+            cb->Blit(ToTargetId(eyeIn), ToTargetId(eyeOut), eyeMaterial, pass);
+            UrpCopySlice(cb, eyeOut, 0, dest, eye, false);
+          }
+          cb->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+          RecordScreenParams(cb, src);
+          return;
+        }
+      }
+    }
+  }
+#endif
   auto* main = EnsureCachedBlitTexture(_mainBlitTexture, _mainBlitAllocation, src);
   auto* scratch = EnsureCachedBlitTexture(_scratchBlitTexture, _scratchBlitAllocation, src);
   for (int i = 0; i < 2; i++) {
@@ -468,10 +529,37 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
       // Copy source layers into matching storage; the blit then scales them.
       auto inputDesc = sourceDesc;
       SanitizeBlitDescriptor(inputDesc, true);
-      auto* eyeIn = sourceArray ? ClampWrap(UnityEngine::RenderTexture::GetTemporary(inputDesc).unsafePtr()) : nullptr;
-      if (IsManagedAlive(eyeIn)) selfBlitTemps.emplace_back(eyeIn);
-      auto* eyeOut = ClampWrap(UnityEngine::RenderTexture::GetTemporary(desc).unsafePtr());
-      if (IsManagedAlive(eyeOut)) selfBlitTemps.emplace_back(eyeOut);
+      UnityEngine::RenderTexture* eyeIn = nullptr;
+      UnityEngine::RenderTexture* eyeOut = nullptr;
+#ifdef VIVIFY_GAME_1_45_3
+      auto mainDescForReuse = src->get_descriptor();
+      bool const reuseCachedEye =
+          recording && sourceArray &&
+          sourceDesc.get_width() == mainDescForReuse.get_width() &&
+          sourceDesc.get_height() == mainDescForReuse.get_height() &&
+          sourceDesc.get_graphicsFormat().value__ == mainDescForReuse.get_graphicsFormat().value__ &&
+          desc.get_width() == EffectSize(mainDescForReuse.get_width()) &&
+          desc.get_height() == EffectSize(mainDescForReuse.get_height()) &&
+          desc.get_graphicsFormat().value__ == mainDescForReuse.get_graphicsFormat().value__;
+      if (reuseCachedEye) {
+        eyeIn = EnsureCachedEyeBlitTexture(_eyeInBlitTexture, _eyeInBlitAllocation, sourceTexture, false);
+        eyeOut = EnsureCachedEyeBlitTexture(_eyeOutBlitTexture, _eyeOutBlitAllocation, src, true);
+        if (IsAlive(eyeIn) && static_cast<UnityEngine::Object*>(eyeIn) != _blitTextureRooted[2]) {
+          _blitTextureRoots[2] = static_cast<UnityEngine::Object*>(eyeIn);
+          _blitTextureRooted[2] = static_cast<UnityEngine::Object*>(eyeIn);
+        }
+        if (IsAlive(eyeOut) && static_cast<UnityEngine::Object*>(eyeOut) != _blitTextureRooted[3]) {
+          _blitTextureRoots[3] = static_cast<UnityEngine::Object*>(eyeOut);
+          _blitTextureRooted[3] = static_cast<UnityEngine::Object*>(eyeOut);
+        }
+      } else
+#endif
+      {
+        eyeIn = sourceArray ? ClampWrap(UnityEngine::RenderTexture::GetTemporary(inputDesc).unsafePtr()) : nullptr;
+        if (IsManagedAlive(eyeIn)) selfBlitTemps.emplace_back(eyeIn);
+        eyeOut = ClampWrap(UnityEngine::RenderTexture::GetTemporary(desc).unsafePtr());
+        if (IsManagedAlive(eyeOut)) selfBlitTemps.emplace_back(eyeOut);
+      }
       if ((!sourceArray || IsManagedAlive(eyeIn)) && IsManagedAlive(eyeOut)) {
         auto eyeInId = sourceArray ? ToTargetId(eyeIn) : srcId;
         auto eyeOutId = ToTargetId(eyeOut);
@@ -488,9 +576,9 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
           cb->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
           auto* eyeMaterial = BlitMaterialFor(material, eyeOut);
           for (int eye = 0; eye < 2; eye++) {
-            if (sourceArray) UrpCopySlice(cb, sourceTexture, eye, eyeIn, 0);
+            if (sourceArray) UrpCopySlice(cb, sourceTexture, eye, eyeIn, 0, false);
             cb->Blit(eyeInId, eyeOutId, eyeMaterial, pass >= 0 ? pass : -1);
-            UrpCopySlice(cb, eyeOut, 0, dst, eye);
+            UrpCopySlice(cb, eyeOut, 0, dst, eye, false);
           }
           cb->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
           return;
@@ -1050,13 +1138,44 @@ void Runtime::ReleaseRenderTexture(UnityEngine::RenderTexture*& texture) {
   texture = nullptr;
 }
 
+UnityEngine::RenderTexture* Runtime::EnsureCachedEyeBlitTexture(
+    UnityEngine::RenderTexture*& texture,
+    std::optional<RenderTexturePolicy::Descriptor>& allocation,
+    UnityEngine::RenderTexture* src, bool scaleByEffectRes) {
+  auto desc = src->get_descriptor();
+  SanitizeBlitDescriptor(desc, true);
+  if (scaleByEffectRes) {
+    desc.set_width(EffectSize(desc.get_width()));
+    desc.set_height(EffectSize(desc.get_height()));
+  }
+  auto const requested = RenderTexturePolicy::Describe(desc);
+  bool const alive = IsAlive(texture);
+  if (!RenderTexturePolicy::NeedsAllocation(allocation, requested, alive, alive && texture->IsCreated())) return texture;
+  ReleaseRenderTexture(texture);
+  allocation.reset();
+  texture = ClampWrap(UnityEngine::RenderTexture::New_ctor(desc));
+  if (!IsAlive(texture)) { texture = nullptr; return nullptr; }
+  if (!texture->Create()) { ReleaseRenderTexture(texture); return nullptr; }
+  allocation = requested;
+  ClearRenderTexture(texture);
+  return texture;
+}
+
 void Runtime::ReleaseCachedBlitTextures() {
   ReleaseRenderTexture(_mainBlitTexture);
   ReleaseRenderTexture(_scratchBlitTexture);
+  ReleaseRenderTexture(_eyeInBlitTexture);
+  ReleaseRenderTexture(_eyeOutBlitTexture);
   ReleaseRenderTexture(_blitGuardIn);
   ReleaseRenderTexture(_blitGuardOut);
   _mainBlitAllocation.reset();
   _scratchBlitAllocation.reset();
+  _eyeInBlitAllocation.reset();
+  _eyeOutBlitAllocation.reset();
+  for (int i = 0; i < 4; ++i) {
+    _blitTextureRoots[i] = nullptr;
+    _blitTextureRooted[i] = nullptr;
+  }
 }
 
 bool Runtime::CanUseBlitMaterial(UnityEngine::Material* material, int pass) const {

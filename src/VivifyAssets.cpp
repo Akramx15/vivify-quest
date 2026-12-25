@@ -1646,8 +1646,27 @@ void Runtime::PrepareBlitCompanion(std::string const& levelPath, std::string con
   std::error_code ec;
   bool const forBlits = GetBlitScreenTextureFix();
   bool const singleViewCameras = GetSingleViewMapCameras();
-  bool const camerasMarked = singleViewCameras && !pcBundlePath.empty() &&
-      std::filesystem::exists(TextureCameraMarkerPath(pcBundlePath), ec);
+  bool camerasMarked = false;
+  if (singleViewCameras && !pcBundlePath.empty()) {
+    camerasMarked = std::filesystem::exists(TextureCameraMarkerPath(pcBundlePath), ec);
+    if (!camerasMarked && !_selectedBundlePath.empty()) {
+      camerasMarked = std::filesystem::exists(_selectedBundlePath + ".cameras", ec);
+    }
+    if (!camerasMarked) {
+      std::error_code dirEc;
+      auto const dir = std::filesystem::path(ConvertedBundlePath(pcBundlePath)).parent_path();
+      if (!dir.empty() && std::filesystem::is_directory(dir, dirEc)) {
+        for (auto const& entry : std::filesystem::directory_iterator(dir, dirEc)) {
+          if (dirEc) break;
+          std::error_code fileEc;
+          if (entry.is_regular_file(fileEc) && entry.path().extension() == ".cameras") {
+            camerasMarked = true;
+            break;
+          }
+        }
+      }
+    }
+  }
   if (ReplayVariantWanted() || !GetTranslateShadersOnConversion() || pcBundlePath.empty()) return;
   if (_blitCompanionLevel == levelPath && !_singleViewShaders.empty()) return;
   auto const generation = _blitCompanionGeneration;
@@ -1659,7 +1678,12 @@ void Runtime::PrepareBlitCompanion(std::string const& levelPath, std::string con
       // before a prefab has revealed its camera during the first level run.
       bool const ownTextures = singleViewCameras && LevelUsesEvents(levelPath,
           {"\"CreateScreenTexture\"", "\"DeclareRenderTexture\"", "\"CreateCamera\"", "\"DeclareCullingTexture\""});
+#ifdef VIVIFY_GAME_1_45_3
+      bool const urpNeedsSingleView = singleViewCameras && LevelUsesBlits(levelPath);
+      bool const forCameras = camerasMarked || ownTextures || urpNeedsSingleView;
+#else
       bool const forCameras = camerasMarked || ownTextures;
+#endif
       if (!forCameras && !(forBlits && LevelUsesBlits(levelPath))) return;
       std::string const companion = BlitCompanionPath(pcBundlePath);
       // Reselection can overlap work for one cache path. Keep conversion and
@@ -1818,6 +1842,14 @@ void Runtime::FinishBlitCompanion(bool current) {
                    _singleViewShaders.size(), _blitCompanionWantsPrefabs ? " and the map's texture cameras" : "",
                    _blitCompanionLoadingPath);
   RegisterLiveSingleViewMaterials();
+  if (!_blitCompanionWantsPrefabs && !_singleViewShaders.empty() && GetSingleViewMapCameras()) {
+    size_t const before = _singleViewSwaps.size();
+    for (auto const& [id, prefab] : _livePrefabs) RegisterSingleViewMaterials(prefab.gameObject);
+    if (_singleViewSwaps.size() != before) {
+      PaperLogger.info("Vivify texture cameras: {} material(s) of live prefabs registered for single-view shaders",
+                       _singleViewSwaps.size() - before);
+    }
+  }
 }
 
 // Prefabs that were spawned before the single-view shaders finished loading
@@ -1883,11 +1915,32 @@ void Runtime::NoteTextureCameras(int count) {
   if (count > 0) SeparateEye::NoteTextureCameras();
   if (count <= 0 || _companionPcBundlePath.empty()) return;
   std::error_code ec;
-  std::string const marker = TextureCameraMarkerPath(_companionPcBundlePath);
-  if (std::filesystem::exists(marker, ec)) return;
-  std::ofstream(marker) << count << "\n";
-  PaperLogger.info("Vivify texture cameras: this map's prefabs render into textures; from the next time it is "
-                   "selected, those cameras get single-view shaders ('Single-View Map Cameras')");
+  bool wroteAny = false;
+  std::string const marker1 = TextureCameraMarkerPath(_companionPcBundlePath);
+  if (!std::filesystem::exists(marker1, ec)) {
+    std::ofstream(marker1) << count << "\n";
+    wroteAny = true;
+  }
+  if (!_selectedBundlePath.empty() && _selectedBundlePath.find("ConvertedBundles") != std::string::npos) {
+    std::string const marker2 = _selectedBundlePath + ".cameras";
+    std::error_code ec2;
+    if (marker2 != marker1 && !std::filesystem::exists(marker2, ec2)) {
+      std::ofstream(marker2) << count << "\n";
+      wroteAny = true;
+    }
+  }
+  if (wroteAny) {
+    PaperLogger.info("Vivify texture cameras: this map's prefabs render into textures; from the next time it is "
+                     "selected, those cameras get single-view shaders ('Single-View Map Cameras')");
+  }
+  static std::string sLastLazyCompanionLevel;
+  if (GetSingleViewMapCameras() && _singleViewShaders.empty() && !_selectedLevelPath.empty() &&
+      sLastLazyCompanionLevel != _selectedLevelPath) {
+    sLastLazyCompanionLevel = _selectedLevelPath;
+    PaperLogger.info("Vivify texture cameras: discovered {} prefab camera(s) without single-view shaders; preparing companion now",
+                     count);
+    PrepareBlitCompanion(_selectedLevelPath, _companionPcBundlePath);
+  }
 }
 
 void Runtime::RegisterSingleViewMaterials(UnityEngine::GameObject* root) {
@@ -1918,11 +1971,23 @@ void Runtime::RegisterSingleViewMaterials(UnityEngine::GameObject* root) {
 // multiview program draws nothing into a single texture: Through The Screen's
 // TV showed no sabers, its floor's area light (drawn by such a camera) left
 // the floor flat white, and its finale screen stayed black (#102).
+namespace {
+bool gSingleViewSwapLogged = false;
+}  // namespace
+
 void Runtime::BeginSingleViewCamera() {
   if (_singleViewSwapped || _singleViewSwaps.empty()) return;
   _singleViewSwapped = true;
+  int swapped = 0;
   for (auto& [material, shaders] : _singleViewSwaps) {
-    if (IsAlive(material) && IsAlive(shaders.second)) material->set_shader(shaders.second);
+    if (IsAlive(material) && IsAlive(shaders.second)) {
+      material->set_shader(shaders.second);
+      swapped++;
+    }
+  }
+  if (!gSingleViewSwapLogged) {
+    gSingleViewSwapLogged = true;
+    PaperLogger.info("Vivify single-view camera: swapped {} material(s) to single-view shaders", swapped);
   }
 }
 
@@ -1945,6 +2010,7 @@ void Runtime::ClearBlitCompanion(bool resetSeparateEye) {
     _companionPcBundlePath.clear();
   }
   EndSingleViewCamera();
+  gSingleViewSwapLogged = false;
   _singleViewSwaps.clear();
   _blitCompanionWantsPrefabs = false;
   for (auto const& [original, copy] : _singleViewBlitMaterials) {

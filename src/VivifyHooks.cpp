@@ -38,6 +38,7 @@
 #include "UnityEngine/Rendering/RasterCommandBuffer.hpp"
 #include "UnityEngine/Rendering/RTHandle.hpp"
 #include "UnityEngine/Rendering/RenderGraphModule/RasterGraphContext.hpp"
+#include "UnityEngine/Rendering/RenderGraphModule/RenderGraph.hpp"
 #include "UnityEngine/Rendering/RenderGraphModule/RenderGraphResourceRegistry.hpp"
 #include "UnityEngine/Rendering/RenderGraphModule/RenderTargetInfo.hpp"
 #include "UnityEngine/Rendering/RenderGraphModule/ResourceHandle.hpp"
@@ -253,8 +254,15 @@ SafePtr<UnityEngine::Camera> gSavedRequiresDepthCam;
 UnityEngine::Rendering::Universal::CameraOverrideOption gSavedRequiresDepthOption =
     UnityEngine::Rendering::Universal::CameraOverrideOption::UsePipelineSettings;
 bool gLoggedCopyColorAlias = false;
+bool gLoggedCopyColorMiss = false;
+UnityEngine::Rendering::RenderGraphModule::TextureHandle gLastCopyColorDestHandle{};
+int gLastCopyColorDestFrame = -1;
 SafePtr<UnityEngine::Texture> gLastOpaqueAliasTex;
 bool gAliasedGrabTextures = false;
+bool gStereoIdsReady = false;
+int32_t gIdStereoW2C = 0, gIdStereoC2W = 0, gIdStereoCProj = 0, gIdStereoScaleOff = 0;
+SafePtr<Array<UnityEngine::Matrix4x4>> gStereoW2C, gStereoC2W, gStereoCProj;
+SafePtr<Array<UnityEngine::Vector4>> gStereoSOff;
 std::set<uintptr_t> gForcedLightMeshRTs;
 std::set<std::string> gLoggedLightMeshCameras;
 
@@ -303,6 +311,9 @@ void ClearUrpMapDiagnostics() {
   gLoggedUrpNullColor = false;
   gLoggedUrpActiveColorDiag = false;
   gLoggedCopyColorAlias = false;
+  gLoggedCopyColorMiss = false;
+  gLastCopyColorDestHandle = UnityEngine::Rendering::RenderGraphModule::TextureHandle{};
+  gLastCopyColorDestFrame = -1;
   gLoggedStereoGlobals = false;
   gForcedLightMeshRTs.clear();
   gLoggedLightMeshCameras.clear();
@@ -596,6 +607,41 @@ std::string DescribeGlobalTex(StringW name) {
   return std::string(tex->get_name()) + "(dim=" + std::to_string(tex->get_dimension().value__) + ")";
 }
 
+void SyncMissingUrpStereoGlobals(UnityEngine::Camera* main) {
+  if (!IsManagedAlive(main)) return;
+  try {
+    if (!gStereoIdsReady) {
+      gStereoIdsReady = true;
+      gIdStereoW2C = UnityEngine::Shader::PropertyToID(u"unity_StereoWorldToCamera");
+      gIdStereoC2W = UnityEngine::Shader::PropertyToID(u"unity_StereoCameraToWorld");
+      gIdStereoCProj = UnityEngine::Shader::PropertyToID(u"unity_StereoCameraProjection");
+      gIdStereoScaleOff = UnityEngine::Shader::PropertyToID(u"unity_StereoScaleOffset");
+    }
+    if (!gStereoW2C) gStereoW2C = static_cast<Array<UnityEngine::Matrix4x4>*>(ArrayW<UnityEngine::Matrix4x4>(static_cast<il2cpp_array_size_t>(2)));
+    if (!gStereoC2W) gStereoC2W = static_cast<Array<UnityEngine::Matrix4x4>*>(ArrayW<UnityEngine::Matrix4x4>(static_cast<il2cpp_array_size_t>(2)));
+    if (!gStereoCProj) gStereoCProj = static_cast<Array<UnityEngine::Matrix4x4>*>(ArrayW<UnityEngine::Matrix4x4>(static_cast<il2cpp_array_size_t>(2)));
+    if (!gStereoSOff) gStereoSOff = static_cast<Array<UnityEngine::Vector4>*>(ArrayW<UnityEngine::Vector4>(static_cast<il2cpp_array_size_t>(2)));
+    auto w2c = ArrayW<UnityEngine::Matrix4x4>(gStereoW2C.ptr());
+    auto c2w = ArrayW<UnityEngine::Matrix4x4>(gStereoC2W.ptr());
+    auto cproj = ArrayW<UnityEngine::Matrix4x4>(gStereoCProj.ptr());
+    auto soff = ArrayW<UnityEngine::Vector4>(gStereoSOff.ptr());
+    for (int eye = 0; eye < 2; ++eye) {
+      auto const e = eye == 0 ? UnityEngine::Camera_StereoscopicEye::Left : UnityEngine::Camera_StereoscopicEye::Right;
+      UnityEngine::Matrix4x4 const view = main->GetStereoViewMatrix(e);
+      UnityEngine::Matrix4x4 const proj = main->GetStereoProjectionMatrix(e);
+      w2c[eye] = view;
+      c2w[eye] = UnityEngine::Matrix4x4::Inverse(view);
+      cproj[eye] = proj;
+      soff[eye] = UnityEngine::Vector4(1.0f, 1.0f, 0.0f, 0.0f);
+    }
+    UnityEngine::Shader::SetGlobalMatrixArray(gIdStereoW2C, w2c);
+    UnityEngine::Shader::SetGlobalMatrixArray(gIdStereoC2W, c2w);
+    UnityEngine::Shader::SetGlobalMatrixArray(gIdStereoCProj, cproj);
+    UnityEngine::Shader::SetGlobalVectorArray(gIdStereoScaleOff, soff);
+  } catch (...) {
+  }
+}
+
 void LogStereoGlobalsDiagnosticsOnce(UnityEngine::Camera* main, int frame) {
   if (gLoggedStereoGlobals || gMapFirstFrame < 0 || frame < gMapFirstFrame + 5) return;
   gLoggedStereoGlobals = true;
@@ -826,6 +872,24 @@ MAKE_HOOK_MATCH(MainEffectPostRenderPass_ExecutePyramidBloomPass, &GlobalNamespa
   MainEffectPostRenderPass_ExecutePyramidBloomPass(data, context);
 }
 
+MAKE_HOOK_MATCH(CopyColorPass_AddDownsampleAndCopyColorRenderPass,
+                &UnityEngine::Rendering::Universal::Internal::CopyColorPass::AddDownsampleAndCopyColorRenderPass,
+                void,
+                UnityEngine::Rendering::Universal::Internal::CopyColorPass* self,
+                UnityEngine::Rendering::RenderGraphModule::RenderGraph* renderGraph,
+                by_ref<UnityEngine::Rendering::RenderGraphModule::TextureHandle const> destination,
+                by_ref<UnityEngine::Rendering::RenderGraphModule::TextureHandle const> source,
+                bool useProceduralBlit,
+                StringW passName) {
+  VivifyPart("CopyColorPass.AddDownsampleAndCopyColorRenderPass", [&] {
+    if (IsUrpMainCamera() && gMapHasGrabs) {
+      gLastCopyColorDestHandle = *destination;
+      gLastCopyColorDestFrame = UnityEngine::Time::get_frameCount();
+    }
+  });
+  CopyColorPass_AddDownsampleAndCopyColorRenderPass(self, renderGraph, destination, source, useProceduralBlit, passName);
+}
+
 MAKE_HOOK_MATCH(CopyColorPass_ExecutePass,
                 &UnityEngine::Rendering::Universal::Internal::CopyColorPass::ExecutePass,
                 void,
@@ -838,7 +902,19 @@ MAKE_HOOK_MATCH(CopyColorPass_ExecutePass,
     if (!IsUrpMainCamera() || !gMapHasGrabs || cmd == nullptr || passData == nullptr) return;
     EnsureBuiltInLightingIds();
     auto dest = ResolveUrpTextureHandle(passData->___destination);
-    if (!IsManagedAlive(dest.rt)) return;
+    int const frame = UnityEngine::Time::get_frameCount();
+    if (!IsManagedAlive(dest.rt) && gLastCopyColorDestFrame >= frame - 1) {
+      dest = ResolveUrpTextureHandle(gLastCopyColorDestHandle);
+    }
+    if (!IsManagedAlive(dest.rt)) {
+      if (!gLoggedCopyColorMiss) {
+        gLoggedCopyColorMiss = true;
+        auto cached = ResolveUrpTextureHandle(gLastCopyColorDestHandle);
+        PaperLogger.warn("Vivify URP CopyColorPass: destination unresolved (cached valid={} rtHandle={} rt={} nameIdType={} hasTargetId={})",
+                         cached.validHandle, cached.gotRtHandle, cached.gotRt, cached.nameIdType, cached.hasTargetId);
+      }
+      return;
+    }
     auto destId = UnityEngine::Rendering::RenderTargetIdentifier::op_Implicit___UnityEngine__Rendering__RenderTargetIdentifier(dest.rt);
     auto d = dest.rt->get_descriptor();
     if (d.get_dimension() == UnityEngine::Rendering::TextureDimension::Tex2DArray) destId.m_DepthSlice = -1;
@@ -852,9 +928,9 @@ MAKE_HOOK_MATCH(CopyColorPass_ExecutePass,
     gAliasedGrabTextures = true;
     if (!gLoggedCopyColorAlias) {
       gLoggedCopyColorAlias = true;
-      PaperLogger.info("Vivify URP CopyColorPass: aliased '{}' ({}x{}x{}, dim={}, msaa={}) -> _GrabTexture/_MPSGrab/_SceneColor",
+      PaperLogger.info("Vivify URP CopyColorPass: aliased '{}' ({}x{}x{}, dim={}, msaa={}) -> _GrabTexture/_MPSGrab/_SceneColor; _CameraDepthTexture={}",
                        std::string(dest.rt->get_name()), d.get_width(), d.get_height(), d.get_volumeDepth(),
-                       d.get_dimension().value__, d.get_msaaSamples());
+                       d.get_dimension().value__, d.get_msaaSamples(), DescribeGlobalTex(u"_CameraDepthTexture"));
     }
   });
 }
@@ -947,6 +1023,7 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
           PaperLogger.info("Vivify URP: enabled requiresDepthOption=On on MainCamera for map scene depth");
         }
       }
+      SyncMissingUrpStereoGlobals(cam);
       LogStereoGlobalsDiagnosticsOnce(cam, frame);
     } else if (hasTargetTex) {
       CheckLightMeshRenderTarget(cam);
@@ -1455,6 +1532,7 @@ void LateLoad() {
   INSTALL_HOOK(PaperLogger, MainEffectRendererFeature_AddRenderPasses);
   INSTALL_HOOK(PaperLogger, MainEffectPostRenderPass_ExecutePyramidBloomPass);
   INSTALL_HOOK(PaperLogger, MainEffectPostRenderPass_ExecuteNoPostProcessPass);
+  INSTALL_HOOK(PaperLogger, CopyColorPass_AddDownsampleAndCopyColorRenderPass);
   INSTALL_HOOK(PaperLogger, CopyColorPass_ExecutePass);
   INSTALL_HOOK(PaperLogger, UniversalRenderPipeline_RenderSingleCamera);
 #endif

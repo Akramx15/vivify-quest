@@ -429,6 +429,9 @@ private:
   UnityEngine::RenderTexture* EnsureCachedBlitTexture(UnityEngine::RenderTexture*& texture,
                                                       std::optional<RenderTexturePolicy::Descriptor>& allocation,
                                                       UnityEngine::RenderTexture* src);
+  UnityEngine::RenderTexture* EnsureCachedEyeBlitTexture(UnityEngine::RenderTexture*& texture,
+                                                         std::optional<RenderTexturePolicy::Descriptor>& allocation,
+                                                         UnityEngine::RenderTexture* src, bool scaleByEffectRes);
   void ReleaseRenderTexture(UnityEngine::RenderTexture*& texture);
   void ReleaseCachedBlitTextures();
   void RefreshCameraComponents(bool allowCameraApplier);
@@ -741,6 +744,8 @@ private:
   int _appliedFarCulling = 0;
   UnityEngine::RenderTexture* _mainBlitTexture = nullptr;
   UnityEngine::RenderTexture* _scratchBlitTexture = nullptr;
+  UnityEngine::RenderTexture* _eyeInBlitTexture = nullptr;
+  UnityEngine::RenderTexture* _eyeOutBlitTexture = nullptr;
   // Flat-screen guard: 16x16 samples of the picture before and after a
   // call's effects, and per-effect bookkeeping.
   struct BlitGuardWatch {
@@ -758,13 +763,13 @@ private:
   // first frame reading back the guard's sample (SIGSEGV, fault 0x1cc,
   // BlitGuardEvaluate), as the stereo check did in 0.15.33.
   SafePtr<UnityEngine::Object> _blitGuardRoots[3];
-  // The same for the cached main/scratch effect textures (0.15.43).
-  SafePtr<UnityEngine::Object> _blitTextureRoots[2];
+  // The same for the cached main/scratch/eyeIn/eyeOut effect textures (0.15.43).
+  SafePtr<UnityEngine::Object> _blitTextureRoots[4];
   // What each root above holds. SafePtr::ptr() throws on an empty handle, so
   // these are compared instead (0.15.44: 0.15.43 called ptr() on the first
   // frame, and the exception left OnRenderImage and aborted the game the
   // moment any screen effect ran).
-  UnityEngine::Object* _blitTextureRooted[2] = {nullptr, nullptr};
+  UnityEngine::Object* _blitTextureRooted[4] = {nullptr, nullptr, nullptr, nullptr};
   std::unordered_map<UnityEngine::Material*, BlitGuardWatch> _blitGuardWatches;
   std::set<UnityEngine::Material*> _blitGuardKilled;
   bool _blitGuardAllOff = false;
@@ -779,6 +784,7 @@ private:
   bool _replayCameraScoped = false;
   bool _replayCameraLogged = false;
   std::optional<RenderTexturePolicy::Descriptor> _mainBlitAllocation, _scratchBlitAllocation;
+  std::optional<RenderTexturePolicy::Descriptor> _eyeInBlitAllocation, _eyeOutBlitAllocation;
   struct BlitMaterialValidity {
     SafePtr<UnityEngine::Material> material;
     SafePtr<UnityEngine::Shader> shader;
