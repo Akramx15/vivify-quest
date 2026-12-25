@@ -13,6 +13,19 @@ conversion cache version, and cached conversions are redone automatically.
 
 Not tried on a headset.
 
+### Changed
+
+- **Replay4Vivify 0.6.1 renders AV1 with SVT-AV1.** Renders took about a
+  minute for each 1% of a v3 Chroma map on a Quest 3S. SVT-AV1 4.3.0 (preset
+  10, fast decode on, built for phones) replaces libaom: on a computer it
+  encoded 1080p60 2.4 times as fast as libaom at its realtime speed, and it
+  has Arm Neon code for the headset. VP9 still uses
+  libvpx. During a software render the log now says every 10 seconds how many
+  frames a second are made and how much of the time the game waited for the
+  encoder, so a slow render shows whether the encoder or the game holds it
+  back. Third-person renders already show avatars: the game's own, or a
+  custom avatar through HighSaber's AvatarExtender. Not tried on a headset.
+
 ### Added
 
 - **Replay4Vivify 0.6.0 records, and renders AV1 and VP9.** It records every

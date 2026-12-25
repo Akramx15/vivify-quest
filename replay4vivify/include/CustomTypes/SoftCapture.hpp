@@ -1,5 +1,7 @@
 #pragma once
 
+#include <chrono>
+
 #include "UnityEngine/Camera.hpp"
 #include "UnityEngine/MonoBehaviour.hpp"
 #include "UnityEngine/RenderTexture.hpp"
@@ -30,4 +32,8 @@ DECLARE_CLASS_CODEGEN(Replay, SoftCapture, UnityEngine::MonoBehaviour) {
     long startClock = 0;
     int sampleRate = 0;
     int frames = 0;
+    // for the log: how fast frames go, and how long the game waited for the encoder
+    std::chrono::steady_clock::time_point reportClock;
+    int reportFrames = 0;
+    double waitedSeconds = 0;
 };

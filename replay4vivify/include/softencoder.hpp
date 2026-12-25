@@ -10,7 +10,7 @@
 #include <thread>
 #include <vector>
 
-// Encodes video on the processor instead of the headset's video chip, as AV1 (libaom) or VP9 (libvpx).
+// Encodes video on the processor instead of the headset's video chip, as AV1 (SVT-AV1) or VP9 (libvpx).
 // Needs nothing from the game, so tests/encoder.cpp runs it on a computer.
 namespace SoftEncoder {
     enum struct Codec { AV1, VP9 };
