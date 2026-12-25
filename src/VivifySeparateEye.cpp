@@ -1928,8 +1928,9 @@ bool TryRender(UnityEngine::Camera* main, UnityEngine::RenderTexture* source, Ca
 #ifdef VIVIFY_GAME_1_45_3
 void NoteUrpPostPassDescriptor(UnityEngine::Camera* main, UnityEngine::RenderTextureDescriptor const& desc) {
   urpPostPassFrame = UnityEngine::Time::get_frameCount();
-  if (!Alive(main) || desc.get_width() <= 0 || desc.get_height() <= 0) return;
-  mainDescriptor = desc; descriptorCamera = main; descriptorHdr = main->get_allowHDR();
+  UnityEngine::RenderTextureDescriptor d = desc;
+  if (!Alive(main) || d.get_width() <= 0 || d.get_height() <= 0) return;
+  mainDescriptor = d; descriptorCamera = main; descriptorHdr = main->get_allowHDR();
   xrWidth = UnityEngine::XR::XRSettings::get_eyeTextureWidth(); xrHeight = UnityEngine::XR::XRSettings::get_eyeTextureHeight();
   xrScale = UnityEngine::XR::XRSettings::get_renderViewportScale();
 }

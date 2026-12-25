@@ -519,8 +519,9 @@ void Runtime::RecordScreenEffectsTarget(UnityEngine::Rendering::CommandBuffer* c
     _recordedTemporaries[0].clear();
     _recordedTemporariesFrame = frame;
   }
-  if (commands == nullptr || !HasScreenEffects(phase) || desc.get_width() <= 0 || desc.get_height() <= 0) return;
   UnityEngine::RenderTextureDescriptor stagingDesc = desc;
+  if (commands == nullptr || !HasScreenEffects(phase) || stagingDesc.get_width() <= 0 || stagingDesc.get_height() <= 0) return;
+  int const volumeDepth = stagingDesc.get_volumeDepth();
   stagingDesc.set_msaaSamples(1);
   stagingDesc.set_depthBufferBits(0);
   stagingDesc.set_useMipMap(false);
@@ -531,7 +532,7 @@ void Runtime::RecordScreenEffectsTarget(UnityEngine::Rendering::CommandBuffer* c
   if (!IsManagedAlive(staging)) return;
   _recordedTemporaries[0].emplace_back(staging);
   auto fullTarget = targetId;
-  if (desc.get_volumeDepth() > 1) fullTarget.m_DepthSlice = -1;
+  if (volumeDepth > 1) fullTarget.m_DepthSlice = -1;
   RecordBlit(commands, fullTarget, ToTargetId(staging));
   {
     struct Recording {
