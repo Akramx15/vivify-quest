@@ -727,12 +727,14 @@ void RuntimeBehaviour::OnDestroy() {
 }
 
 void SingleViewCameraShaders::OnPreCull() {
+  if (Runtime::Instance().IsPauseMenuActive()) return;
   if (auto* culling = GetComponent<CullingCameraController*>(); IsManagedAlive(culling)) culling->CullingPreCull();
   Runtime::Instance().ValidateFixedMaterialFeatures();
   if (!_separateEyeScope) _separateEyeScope = SeparateEye::BeginTextureCamera(this, GetComponent<UnityEngine::Camera*>());
 }
 
 void SingleViewCameraShaders::OnPreRender() {
+  if (Runtime::Instance().IsPauseMenuActive()) return;
   if (!_separateEyeScope && !_legacyScope && GetSingleViewMapCameras()) {
     Runtime::Instance().BeginSingleViewCamera();
     _legacyScope = true;

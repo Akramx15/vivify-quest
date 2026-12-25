@@ -52,6 +52,7 @@ constexpr long kLowMemoryMb = 450;
 std::chrono::steady_clock::time_point gNextMemoryCheck{};
 long gLastLoggedRssMb = 0;
 bool gReleasedForMemory = false;
+bool gLoggedZeroRelease = false;
 
 long ReadKb(char const* path, char const* key) {
   FILE* file = std::fopen(path, "r");
@@ -117,7 +118,6 @@ void CheckMemory(std::vector<Entry>& cameras, std::vector<size_t> const& on, siz
                      rssMb, cameras.size());
   }
   if (availableMb >= kLowMemoryMb || gReleasedForMemory) return;
-  gReleasedForMemory = true;
   int released = 0;
   // The cameras that no longer take turns (the oldest), never the drawing ones.
   for (size_t k = 0; k < frozen && k < on.size(); k++) {
@@ -127,8 +127,15 @@ void CheckMemory(std::vector<Entry>& cameras, std::vector<size_t> const& on, siz
     texture->Release();
     released++;
   }
-  PaperLogger.warn("Vivify memory: only {} MB left; gave up the textures of {} stopped map camera(s)", availableMb,
-                   released);
+  if (released > 0) {
+    gReleasedForMemory = true;
+    PaperLogger.warn("Vivify memory: only {} MB left; gave up the textures of {} stopped map camera(s)", availableMb,
+                     released);
+  } else if (!gLoggedZeroRelease) {
+    gLoggedZeroRelease = true;
+    PaperLogger.warn("Vivify memory: only {} MB left; no stopped map cameras to release yet (will retry when available)",
+                     availableMb);
+  }
 }
 
 void Tick() {
@@ -189,6 +196,7 @@ void Reset() {
   gNextMemoryCheck = {};
   gLastLoggedRssMb = 0;
   gReleasedForMemory = false;
+  gLoggedZeroRelease = false;
   gReported = false;
   gHalfReported = false;
   gHalved = 0;

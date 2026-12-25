@@ -156,6 +156,11 @@ SafePtr<UnityEngine::Camera> nativeMaterialCamera;
 int xrWidth = 0, xrHeight = 0;
 float xrScale = 1;
 uint64_t materialEpoch = 1;
+#ifdef VIVIFY_GAME_1_45_3
+int urpPostPassFrame = -1;
+int urpPresentValidColorFrame = -1;
+int urpLevelStartFrame = -1;
+#endif
 int timingFrames = 0;
 double preparationMs = 0, peakPreparationMs = 0;
 std::mutex conversionMutex;
@@ -482,8 +487,8 @@ bool ShadowsDisabled() {
   static auto distance = reinterpret_cast<Distance>(il2cpp_functions::resolve_icall("UnityEngine.QualitySettings::get_shadowDistance"));
   return (shadows && shadows() == 0) || (distance && distance() <= 0);
 }
-void PrepareEyeMaterials(std::vector<Swap>& swaps, bool mono) {
-  ++materialEpoch;
+void PrepareEyeMaterials(std::vector<Swap>& swaps, bool mono, bool bumpEpoch = true) {
+  if (bumpEpoch) ++materialEpoch;
   for (auto& swap : swaps) {
     if (!swap.active) continue;
     auto saved = ArrayW<UnityEngine::Material*>(swap.original.ptr());
@@ -803,11 +808,180 @@ void RememberFallback(UnityEngine::Material* material) {
 }
 void NoteTextureCameras() {} // Authored cameras now use their own scoped mono donors.
 
+#ifdef VIVIFY_GAME_1_45_3
+namespace {
+struct PersistentMonoSwap {
+  SafePtr<UnityEngine::Renderer> renderer;
+  SafePtr<Array<UnityEngine::Material*>> original;
+  SafePtr<Array<UnityEngine::Material*>> mono;
+};
+std::vector<PersistentMonoSwap> persistentMonoSwaps;
+std::unordered_set<UnityEngine::Renderer*> persistentMonoIndex;
+std::vector<SafePtr<UnityEngine::Material>> persistentMonoSources;
+std::unordered_set<UnityEngine::Material*> persistentMonoSourceIndex;
+int lastTextureEpochFrame = -1;
+int lastPersistentMonoScanFrame = -100;
+int lastPersistentMonoRefreshFrame = -1;
+int cachedNormalMainMask = 0;
+std::unordered_set<std::string> loggedSkippedOverlapCameras;
+std::unordered_set<std::string> loggedPersistentCameras;
+
+void RestorePersistentMonoSwaps() noexcept {
+  for (auto& swap : persistentMonoSwaps) {
+    try {
+      if (swap.renderer && Alive(swap.renderer.ptr()) && swap.original) {
+        swap.renderer->set_sharedMaterials(ArrayW<UnityEngine::Material*>(swap.original.ptr()));
+      }
+    } catch (...) {
+      PaperLogger.error("Vivify separate-eye (URP): restoring persistent mono materials failed");
+    }
+  }
+  persistentMonoSwaps.clear();
+  persistentMonoIndex.clear();
+  persistentMonoSources.clear();
+  persistentMonoSourceIndex.clear();
+  lastPersistentMonoScanFrame = -100;
+  lastPersistentMonoRefreshFrame = -1;
+}
+
+void UpdateCachedMainMask() {
+  if (suppressed && suppressedMask != 0) {
+    cachedNormalMainMask = suppressedMask;
+    return;
+  }
+  auto* main = VivifyMainCamera();
+  if (!Alive(main)) return;
+  int const mask = main->get_cullingMask();
+  if (mask != 0) cachedNormalMainMask = mask;
+}
+
+void MaintainPersistentMonoForExclusiveLayers(UnityEngine::Camera* camera, uint32_t exclusiveMask, int frame) {
+  bool const bumpThisFrame = (lastTextureEpochFrame != frame);
+  if (bumpThisFrame) {
+    lastTextureEpochFrame = frame;
+    ++materialEpoch;
+  }
+  bool const shouldScan =
+      persistentMonoSwaps.empty() || frame < lastPersistentMonoScanFrame || frame - lastPersistentMonoScanFrame >= 15;
+  int installedNow = 0;
+  if (shouldScan) {
+    lastPersistentMonoScanFrame = frame;
+    if (!materialList) materialList = MaterialList::New_ctor();
+    for (auto it = sceneRenderers.begin(); it != sceneRenderers.end();) {
+      auto* renderer = it->ptr();
+      if (!Alive(renderer)) {
+        rendererIndex.erase(renderer);
+        it = sceneRenderers.erase(it);
+        continue;
+      }
+      ++it;
+      if (persistentMonoIndex.contains(renderer)) continue;
+      auto* go = renderer->get_gameObject().unsafe_ptr();
+      if (!Alive(go)) continue;
+      uint32_t const layerBit = 1u << static_cast<uint32_t>(go->get_layer());
+      if ((exclusiveMask & layerBit) == 0) continue;
+      renderer->GetSharedMaterials(materialList.ptr());
+      int const count = materialList->get_Count();
+      if (count == 0) continue;
+      SafePtr<Array<UnityEngine::Material*>> originalArr =
+          static_cast<Array<UnityEngine::Material*>*>(ArrayW<UnityEngine::Material*>(static_cast<il2cpp_array_size_t>(count)));
+      SafePtr<Array<UnityEngine::Material*>> monoArr =
+          static_cast<Array<UnityEngine::Material*>*>(ArrayW<UnityEngine::Material*>(static_cast<il2cpp_array_size_t>(count)));
+      auto origView = ArrayW<UnityEngine::Material*>(originalArr.ptr());
+      auto monoView = ArrayW<UnityEngine::Material*>(monoArr.ptr());
+      bool anyChanged = false;
+      std::vector<UnityEngine::Material*> newSources;
+      for (int i = 0; i < count; ++i) {
+        auto* src = materialList->get_Item(i).unsafe_ptr();
+        origView[i] = src;
+        monoView[i] = src;
+        if (!Alive(src)) continue;
+        try {
+          auto* clone = CopyMaterial(src, 2);
+          if (Alive(clone) && clone != src) {
+            monoView[i] = clone;
+            anyChanged = true;
+            newSources.push_back(src);
+          }
+        } catch (...) {
+          // Keep original slot if this material has no mono donor; never fail the whole map.
+        }
+      }
+      if (!anyChanged) continue;
+      try {
+        renderer->set_sharedMaterials(monoView);
+        persistentMonoSwaps.push_back(PersistentMonoSwap{renderer, std::move(originalArr), std::move(monoArr)});
+        persistentMonoIndex.insert(renderer);
+        for (auto* src : newSources) {
+          if (persistentMonoSourceIndex.insert(src).second) persistentMonoSources.emplace_back(src);
+        }
+        installedNow++;
+      } catch (...) {
+        PaperLogger.error("Vivify separate-eye (URP): installing persistent mono materials failed on a renderer");
+      }
+    }
+    if (installedNow > 0 && Alive(camera)) {
+      std::string const camName = std::string(camera->get_name());
+      if (loggedPersistentCameras.insert(camName).second) {
+        PaperLogger.info("Vivify separate-eye (URP): installed persistent mono shaders on {} layer-exclusive renderer(s) "
+                         "for '{}' (camMask=0x{:08x}, mainMask=0x{:08x}); immune to deferred Submit()",
+                         installedNow, camName, static_cast<uint32_t>(camera->get_cullingMask()),
+                         static_cast<uint32_t>(cachedNormalMainMask));
+      }
+    }
+  }
+  if (lastPersistentMonoRefreshFrame != frame) {
+    lastPersistentMonoRefreshFrame = frame;
+    for (auto it = persistentMonoSources.begin(); it != persistentMonoSources.end();) {
+      auto* src = it->ptr();
+      if (!Alive(src)) {
+        persistentMonoSourceIndex.erase(src);
+        it = persistentMonoSources.erase(it);
+        continue;
+      }
+      ++it;
+      try {
+        (void)CopyMaterial(src, 2);
+      } catch (...) {
+      }
+    }
+  }
+}
+}  // namespace
+#endif
+
 bool BeginTextureCamera(void const* owner, UnityEngine::Camera* camera) {
   auto& runtime = Runtime::Instance();
   if (!GetExperimentalSeparateEye() || failed || !preflightComplete || !ready[2] ||
       preparedLevel != runtime.SelectedLevelPath() || runtime.IsResetting() ||
       runtime.IsPauseMenuActive() || GetRecoveryModeActive() || runtime.IsMultiplayerGameplayForEyeRenderer()) return false;
+#ifdef VIVIFY_GAME_1_45_3
+  int const frame = UnityEngine::Time::get_frameCount();
+  UpdateCachedMainMask();
+  if (!Alive(camera) || cachedNormalMainMask == 0) {
+    return true;  // avoid thrashing before MainCamera establishes its normal culling mask
+  }
+  uint32_t const camMask = static_cast<uint32_t>(camera->get_cullingMask());
+  uint32_t const mainMask = static_cast<uint32_t>(cachedNormalMainMask);
+  uint32_t const exclusiveMask = camMask & ~mainMask;
+  if (exclusiveMask != 0) {
+    MaintainPersistentMonoForExclusiveLayers(camera, exclusiveMask, frame);
+  }
+  bool const overlapsMain = (camMask & mainMask) != 0;
+  if (!overlapsMain) {
+    // All renderers on this camera are handled persistently; no per-frame swap/restore needed.
+    return true;
+  }
+  if (sceneRoute != SceneRoute::Separate) {
+    std::string const camName = std::string(camera->get_name());
+    if (loggedSkippedOverlapCameras.insert(camName).second) {
+      PaperLogger.info("Vivify separate-eye (URP): skipping per-frame sharedMaterials swap for '{}' "
+                       "(overlaps mainMask=0x{:08x} while scene route is not SeparateEye)",
+                       camName, mainMask);
+    }
+    return true;
+  }
+#endif
   if (std::any_of(textureScopes.begin(), textureScopes.end(), [owner](auto const& scope) { return scope.owner == owner; })) return true;
   textureScopes.emplace_back(TextureCameraScope{owner, {}});
   auto& scope = textureScopes.back();
@@ -821,7 +995,13 @@ bool BeginTextureCamera(void const* owner, UnityEngine::Camera* camera) {
   try {
     CaptureMaterials(scope.swaps, camera);
     phase = "prepare mono materials";
+#ifdef VIVIFY_GAME_1_45_3
+    bool const bumpEpoch = (lastTextureEpochFrame != frame);
+    if (bumpEpoch) lastTextureEpochFrame = frame;
+    PrepareEyeMaterials(scope.swaps, true, bumpEpoch);
+#else
     PrepareEyeMaterials(scope.swaps, true);
+#endif
     phase = "install mono materials";
     for (auto& swap : scope.swaps) if (swap.active && OwnerAlive(swap)) {
       swap.installed = true;
@@ -957,6 +1137,16 @@ void Reset(bool unloadDonors) {
   while (!mirrorSources.empty()) ForgetMirrorCopies(mirrorSources.begin()->first);
   mainDescriptor.reset(); descriptorCamera = nullptr;
   UnwindTextureCameras();
+#ifdef VIVIFY_GAME_1_45_3
+  RestorePersistentMonoSwaps();
+  cachedNormalMainMask = 0;
+  lastTextureEpochFrame = -1;
+  urpPostPassFrame = -1;
+  urpPresentValidColorFrame = -1;
+  urpLevelStartFrame = -1;
+  loggedSkippedOverlapCameras.clear();
+  loggedPersistentCameras.clear();
+#endif
   RestoreMaterials(sceneSwaps);
   sceneSwaps.clear(); freeTextureSwaps.clear();
   for (auto& renderer : suspendedGeometryRenderers)
@@ -1663,6 +1853,9 @@ void PrepareFrame(UnityEngine::Camera* main, CameraApplier* effects) {
 #ifdef VIVIFY_GAME_1_45_3
   // Keep Scene Depth: the main camera still draws, for _CameraDepthTexture.
   if (GetSeparateEyeKeepSceneDepth()) return;
+  // Never black out MainCamera unless the post-processing pass ran AND UrpPresent
+  // observed a valid non-null color target on the previous frame.
+  if (urpPostPassFrame != frame - 1 || urpPresentValidColorFrame != frame - 1) return;
 #endif
   try {
     suppressedCamera = main;
@@ -1721,9 +1914,6 @@ bool TryRender(UnityEngine::Camera* main, UnityEngine::RenderTexture* source, Ca
   }
 }
 #ifdef VIVIFY_GAME_1_45_3
-namespace {
-int urpPostPassFrame = -1;
-}
 void NoteUrpPostPass(UnityEngine::Camera* main, UnityEngine::RenderTexture* color) {
   urpPostPassFrame = UnityEngine::Time::get_frameCount();
   if (!Alive(main) || !Alive(color)) return;
@@ -1734,11 +1924,21 @@ void NoteUrpPostPass(UnityEngine::Camera* main, UnityEngine::RenderTexture* colo
 void UrpPrepareFrame(UnityEngine::Camera* main) {
   RestoreMainCamera(); // last frame's suppression and native materials
   completedFrame.Clear();
+  auto& runtime = Runtime::Instance();
+  if (runtime.GetCurrentBeatmapData() == nullptr) {
+    urpLevelStartFrame = -1;
+    return;
+  }
   if (!GetExperimentalSeparateEye() || !Alive(main)) return;
-  // Only the game's post-processing pass can show the eye images. Without it
-  // (bloom off), a main camera with its scene taken away would show black.
-  if (urpPostPassFrame < UnityEngine::Time::get_frameCount() - 1) {
-    LogRejection("the game's post-processing pass is not running (bloom/post-processing off)");
+  int const frame = UnityEngine::Time::get_frameCount();
+  if (urpLevelStartFrame < 0) urpLevelStartFrame = frame;
+  // Only the game's post-processing pass can show the eye images. Wait until
+  // at least 5 frames into the level (after ApplyForcedBloom()) before
+  // latching "post-processing off".
+  if (urpPostPassFrame < frame - 1) {
+    if (frame >= urpLevelStartFrame + 5) {
+      LogRejection("the game's post-processing pass is not running (bloom/post-processing off)");
+    }
     return;
   }
   auto* effects = main->GetComponent<CameraApplier*>();
@@ -1747,10 +1947,12 @@ void UrpPrepareFrame(UnityEngine::Camera* main) {
 }
 bool UrpPresent(UnityEngine::Rendering::CommandBuffer* commands, UnityEngine::RenderTexture* color) {
   auto* main = descriptorCamera ? descriptorCamera.ptr() : nullptr;
-  bool const current = Alive(main) && completedFrame.Ready(UnityEngine::Time::get_frameCount(), reinterpret_cast<uintptr_t>(main));
+  int const frame = UnityEngine::Time::get_frameCount();
+  bool const current = Alive(main) && completedFrame.Ready(frame, reinterpret_cast<uintptr_t>(main));
   if (!current || !commands || !Alive(color) || !colors[0] || !colors[1]) return false;
   try {
     for (int eye = 0; eye != 2; ++eye) RecordEyeIntoLayer(commands, colors[eye].ptr(), color, eye);
+    urpPresentValidColorFrame = frame;
     static bool presentedOnce = false;
     if (!presentedOnce) {
       presentedOnce = true;

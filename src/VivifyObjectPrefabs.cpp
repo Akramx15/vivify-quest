@@ -1572,6 +1572,7 @@ void Runtime::NoteHeadsetLayers(UnityEngine::GameObject* root, std::string const
 // Objects" is on, and come back when the level ends.
 void Runtime::HideForeignSaberLights() {
   if (_currentBeatmapData != nullptr && !_isResetting) ApplyVivifyFoveation();
+  if (_pauseMenuActive) return;
   SweepSaberMods();
   if (_currentBeatmapData == nullptr || _isResetting || GetSaberLightsOnMapObjects()) return;
   float const now = UnityEngine::Time::get_unscaledTime();
@@ -2012,8 +2013,8 @@ bool Runtime::SuppressSaberMods(GlobalNamespace::SaberModelController* smc, Glob
 // ReeSabers' blades and trails draw with its own "Ree/..." shaders: those
 // renderers are switched off (0.15.52; its trails stayed with 0.15.51).
 void Runtime::SweepSaberMods() {
-  if (_currentBeatmapData == nullptr || _isResetting || !GetMapSabers() || !GetTurnOffSaberModsForMapSabers() ||
-      !_mapSaberReplacesSaber)
+  if (_currentBeatmapData == nullptr || _isResetting || _pauseMenuActive || !GetMapSabers() ||
+      !GetTurnOffSaberModsForMapSabers() || !_mapSaberReplacesSaber)
     return;
   bool const mapSaber = std::any_of(_saberReplacements.begin(), _saberReplacements.end(), [](auto const& entry) {
     return !entry.second.spawnedObjects.empty() || !entry.second.followedTrails.empty();
@@ -2030,9 +2031,9 @@ void Runtime::SweepSaberMods() {
     for (auto* renderer : _suppressedSaberModRenderers)
       if (IsAlive(renderer) && renderer->get_enabled()) renderer->set_enabled(false);
   }
-  // Every second for the first five, then every three (ten before 0.16.12,
-  // which left a ReeSabers saber made later in the level on for seconds).
-  float const interval = _saberModSweeps < 5 ? 1.0f : 3.0f;
+  // Every second for the first five, every three until 15s into the level,
+  // then back off to every ten seconds to avoid FindObjectsOfType churn.
+  float const interval = _saberModSweeps < 5 ? 1.0f : ((_saberModSweeps < 10 && CurrentSongTime() < 15.0f) ? 3.0f : 10.0f);
   if (now >= _lastSaberModSweep && now - _lastSaberModSweep < interval) return;
   _lastSaberModSweep = now;
   _saberModSweeps++;
