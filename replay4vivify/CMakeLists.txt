@@ -46,11 +46,11 @@ target_link_libraries(${COMPILE_ID} PRIVATE -llog -landroid -lz GLESv3)
 
 # the software video encoders, made by scripts/build-encoders.sh. Kept to ourselves, so they never mix with the ones in Hollywood's ffmpeg
 set(ENCODERS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/encoders)
-if(NOT EXISTS ${ENCODERS_DIR}/lib/libaom.a OR NOT EXISTS ${ENCODERS_DIR}/lib/libvpx.a)
+if(NOT EXISTS ${ENCODERS_DIR}/lib/libSvtAv1Enc.a OR NOT EXISTS ${ENCODERS_DIR}/lib/libvpx.a)
     message(FATAL_ERROR "The video encoders are missing. Run scripts/build-encoders.sh first")
 endif()
 target_include_directories(${COMPILE_ID} SYSTEM PRIVATE ${ENCODERS_DIR}/include)
-target_link_libraries(${COMPILE_ID} PRIVATE ${ENCODERS_DIR}/lib/libaom.a ${ENCODERS_DIR}/lib/libvpx.a)
+target_link_libraries(${COMPILE_ID} PRIVATE ${ENCODERS_DIR}/lib/libSvtAv1Enc.a ${ENCODERS_DIR}/lib/libvpx.a -lm)
 target_link_options(${COMPILE_ID} PRIVATE -Wl,--exclude-libs,ALL)
 
 # add extern stuff like libs and other includes

@@ -3,8 +3,7 @@
 #include <algorithm>
 #include <cstring>
 
-#include "aom/aom_encoder.h"
-#include "aom/aomcx.h"
+#include "svt-av1/EbSvtAv1Enc.h"
 #include "vpx/vp8cx.h"
 #include "vpx/vpx_encoder.h"
 
@@ -65,58 +64,116 @@ namespace {
         return columns;
     }
 
+    // SVT-AV1's speed, from 0 (slowest). On a computer 10 was 2.4 times as fast as libaom at its realtime speed 7, with as many threads
+    // less, and 11 only an eighth faster than 10 (9 halves it). 12 and 13 are only for live video, where get_packet waits for every picture
+    constexpr int Preset = 10;
+
+    // SVT-AV1's level of parallelism (1 to 6), which sets how many threads and pictures it uses
+    int Parallelism() {
+        return std::clamp((int) std::thread::hardware_concurrency() - 2, 1, 6);
+    }
+
+    // SVT-AV1: faster than libaom on the headset's processor, as it works on several pictures at once on its own threads, and has fast
+    // Arm (Neon) code. The picture is copied when it is sent, so this thread only converts the colours and goes on.
     struct AV1 : Library {
-        aom_codec_ctx_t context{};
-        aom_image_t* image = nullptr;
+        EbComponentType* handle = nullptr;
+        EbSvtAv1EncConfiguration config{};
+        std::vector<uint8_t> yuv;
+        EbSvtIOFormat planes{};
+        // an alternative reference picture comes in a packet of its own, and is written with the next shown one, as one temporal unit
+        std::string pending;
+        bool pendingKey = false;
         bool open = false;
+        bool ended = false;
+
+        bool Set(char const* name, std::string const& value) {
+            return svt_av1_enc_parse_parameter(&config, name, value.c_str()) == EB_ErrorNone;
+        }
 
         bool Start() {
-            aom_codec_enc_cfg_t config;
-            if (aom_codec_enc_config_default(aom_codec_av1_cx(), &config, AOM_USAGE_REALTIME) != AOM_CODEC_OK)
+            if (svt_av1_enc_init_handle(&handle, &config) != EB_ErrorNone)
                 return false;
-            config.g_w = settings.width;
-            config.g_h = settings.height;
-            config.g_timebase = {1, settings.fps};
-            config.g_threads = Threads();
-            config.g_lag_in_frames = 0;
-            config.rc_end_usage = AOM_VBR;
-            config.rc_target_bitrate = std::max(settings.bitrate / 1000, 1);
-            config.rc_min_quantizer = 2;
-            config.rc_max_quantizer = 56;
-            config.kf_max_dist = settings.fps * 4;
-            if (aom_codec_enc_init(&context, aom_codec_av1_cx(), &config, 0) != AOM_CODEC_OK)
+            bool good = Set("width", std::to_string(settings.width)) && Set("height", std::to_string(settings.height)) &&
+                        Set("fps-num", std::to_string(settings.fps)) && Set("fps-denom", "1") && Set("input-depth", "8") &&
+                        Set("preset", std::to_string(Preset)) && Set("lp", std::to_string(Parallelism())) &&
+                        // VBR at the chosen bitrate, as the other encoders use it
+                        Set("rc", "1") && Set("tbr", std::to_string(std::max(settings.bitrate / 1000, 1))) &&
+                        // a keyframe every 4 seconds, for seeking
+                        Set("keyint", std::to_string(settings.fps * 4)) &&
+                        // easier to play back on phones and the headset, for little encoding time (the setting BlueSwordM's guide names for
+                        // SVT-AV1). SVT-AV1 made it for its default tune, so that stays
+                        Set("fast-decode", "1") &&
+                        Set("color-primaries", "bt709") && Set("transfer-characteristics", "bt709") && Set("matrix-coefficients", "bt709") &&
+                        Set("color-range", "studio");
+            if (!good || svt_av1_enc_set_parameter(handle, &config) != EB_ErrorNone || svt_av1_enc_init(handle) != EB_ErrorNone)
                 return false;
             open = true;
-            aom_codec_control(&context, AOME_SET_CPUUSED, 7);
-            aom_codec_control(&context, AV1E_SET_ROW_MT, 1);
-            aom_codec_control(&context, AV1E_SET_TILE_COLUMNS, Columns(settings.width));
-            aom_codec_control(&context, AV1E_SET_AQ_MODE, 3);
-            aom_codec_control(&context, AV1E_SET_COLOR_PRIMARIES, AOM_CICP_CP_BT_709);
-            aom_codec_control(&context, AV1E_SET_TRANSFER_CHARACTERISTICS, AOM_CICP_TC_BT_709);
-            aom_codec_control(&context, AV1E_SET_MATRIX_COEFFICIENTS, AOM_CICP_MC_BT_709);
-            aom_codec_control(&context, AV1E_SET_COLOR_RANGE, AOM_CR_STUDIO_RANGE);
-            image = aom_img_alloc(nullptr, AOM_IMG_FMT_I420, settings.width, settings.height, 32);
-            return image != nullptr;
+            size_t luma = (size_t) settings.width * settings.height;
+            yuv.resize(luma + luma / 2);
+            planes.luma = yuv.data();
+            planes.cb = yuv.data() + luma;
+            planes.cr = yuv.data() + luma + luma / 4;
+            planes.y_stride = settings.width;
+            planes.cb_stride = planes.cr_stride = settings.width / 2;
+            return true;
         }
 
         ~AV1() override {
-            if (image)
-                aom_img_free(image);
             if (open)
-                aom_codec_destroy(&context);
+                svt_av1_enc_deinit(handle);
+            if (handle)
+                svt_av1_enc_deinit_handle(handle);
+        }
+
+        // Writes what is ready. With done, waits for the rest.
+        bool Drain(bool done) {
+            while (!ended) {
+                EbBufferHeaderType* packet = nullptr;
+                EbErrorType status = svt_av1_enc_get_packet(handle, &packet, done);
+                if (status == EB_NoErrorEmptyQueue)
+                    return true;
+                if (status != EB_ErrorNone || !packet)
+                    return false;
+                uint32_t flags = packet->flags;
+                if (flags & EB_BUFFERFLAG_EOS)
+                    ended = true;
+                bool key = packet->pic_type == EB_AV1_KEY_PICTURE || packet->pic_type == EB_AV1_INTRA_ONLY_PICTURE;
+                if (packet->n_filled_len > 0) {
+                    pending.append((char const*) packet->p_buffer, packet->n_filled_len);
+                    pendingKey = pendingKey || key;
+                    if (!(flags & EB_BUFFERFLAG_IS_ALT_REF)) {
+                        WriteFrame(output, settings, pending.data(), pending.size(), packet->pts, pendingKey);
+                        pending.clear();
+                        pendingKey = false;
+                    }
+                }
+                svt_av1_enc_release_out_buffer(&packet);
+                if (!output.good())
+                    return false;
+            }
+            return true;
         }
 
         bool Encode(std::vector<uint8_t> const* rgba, int64_t index) override {
-            if (rgba)
-                ToYuv(rgba->data(), image->d_w, image->d_w, image->d_h, image->planes, image->stride);
-            if (aom_codec_encode(&context, rgba ? image : nullptr, index, 1, 0) != AOM_CODEC_OK)
-                return false;
-            aom_codec_iter_t iter = nullptr;
-            while (auto packet = aom_codec_get_cx_data(&context, &iter)) {
-                if (packet->kind == AOM_CODEC_CX_FRAME_PKT)
-                    WriteFrame(output, settings, packet->data.frame.buf, packet->data.frame.sz, packet->data.frame.pts, packet->data.frame.flags & AOM_FRAME_IS_KEY);
+            EbBufferHeaderType header{};
+            header.size = sizeof(header);
+            if (rgba) {
+                uint8_t* const out[3] = {planes.luma, planes.cb, planes.cr};
+                int const strides[3] = {(int) planes.y_stride, (int) planes.cb_stride, (int) planes.cr_stride};
+                ToYuv(rgba->data(), settings.width, settings.width, settings.height, out, strides);
+                header.p_buffer = (uint8_t*) &planes;
+                header.n_filled_len = header.n_alloc_len = (uint32_t) yuv.size();
+                header.pts = index;
+                header.pic_type = EB_AV1_INVALID_PICTURE;
+                if (svt_av1_enc_send_picture(handle, &header) != EB_ErrorNone)
+                    return false;
+                return Drain(false);
             }
-            return output.good();
+            header.flags = EB_BUFFERFLAG_EOS;
+            header.pic_type = EB_AV1_INVALID_PICTURE;
+            if (svt_av1_enc_send_picture(handle, &header) != EB_ErrorNone)
+                return false;
+            return Drain(true);
         }
     };
 

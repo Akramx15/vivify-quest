@@ -295,6 +295,9 @@ void SoftCapture::Init(std::shared_ptr<SoftEncoder::Encoder> newEncoder, float f
     startClock = Hollywood::GetDSPClock();
     sampleRate = UnityEngine::AudioSettings::get_outputSampleRate();
     frames = 0;
+    reportClock = std::chrono::steady_clock::now();
+    reportFrames = 0;
+    waitedSeconds = 0;
 }
 
 void SoftCapture::Update() {
@@ -306,9 +309,24 @@ void SoftCapture::Update() {
     camera->enabled = capture;
     if (capture) {
         frames++;
+        auto waitStart = std::chrono::steady_clock::now();
         while (encoder->Waiting() >= MaxWaiting && !encoder->Failed())
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        waitedSeconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - waitStart).count();
         OnRenderThread(&CopyFrame, session);
+    }
+
+    // Whether the encoder or the game holds a render back: when the game waits most of the time, the encoder is the slower
+    auto now = std::chrono::steady_clock::now();
+    double elapsed = std::chrono::duration<double>(now - reportClock).count();
+    if (elapsed >= 10) {
+        logger.info(
+            "Software encoding: {:.1f} frames a second, the game waited for the encoder {:.0f}% of the time", (frames - reportFrames) / elapsed,
+            100 * waitedSeconds / elapsed
+        );
+        reportClock = now;
+        reportFrames = frames;
+        waitedSeconds = 0;
     }
 
     // Hollywood keeps the sound from getting ahead of the game, and this the game from getting ahead of the sound

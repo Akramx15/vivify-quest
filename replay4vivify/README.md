@@ -19,7 +19,8 @@ Watch back your best scores with vivify support!
 
 - Which encoder should I pick for videos?
   - H264 plays everywhere. HEVC looks better at the same size. Both use the headset's video chip and are fast.
-  - AV1 and VP9 are encoded in software, by the processor. Renders take longer, but browsers play the files, and AV1 has the best quality for its size. Lower the resolution if a render takes too long.
+  - AV1 and VP9 are encoded in software, by the processor. Renders take longer, but browsers play the files, and AV1 has the best quality for its size. Since 0.6.1, AV1 uses SVT-AV1, which is much faster than VP9 and than 0.6.0's AV1. Lower the resolution if a render takes too long.
+  - The log says during a render how many frames a second are made, and how often the game waited for the encoder. When it hardly waits, the game itself is the slower part, and a lower resolution, fewer mirrors or no bloom help more than another encoder.
 
 - What is the purpose of the Render Video feature?
   - The Render Video feature allows Quest gameplay to look identical to (or even better than) PC recordings. You can set FOV, enable mirrors, bloom, etc all running smoothly at the resolution and framerate you want.
