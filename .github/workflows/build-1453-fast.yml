@@ -1,0 +1,238 @@
+name: Build 1.45.3 Fast (Cloud)
+
+# Streamlined cloud build for Beat Saber 1.45.3_30054:
+# - Full libVivify.so + Vivify-v0.17.0-bs1.45.3.qmod only (skips Lite, Noodle, Chroma)
+# - Caches Android NDK, trail-b1az3r/ports- local QPM packages (CustomJSONData, Tracks)
+#   keyed on the ports- commit SHA, general QPM download cache, and ccache
+# - Verifies DT_NEEDED entries with scripts/check-so-dependencies.py
+# - Uploads both build/libVivify.so and the .qmod artifact
+#
+# Trigger manually via:
+#   gh workflow run build-1453-fast.yml --ref akram-1.45.3-urp-fix
+# (Optional push trigger on akram-1.45.3-urp-fix can be added below if desired.)
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: build-1453-fast-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  VIVIFY_GAME_TARGET: '1.45.3'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Resolve trail-b1az3r/ports- HEAD commit
+      id: ports_sha
+      run: |
+        sha=$(git ls-remote https://github.com/trail-b1az3r/ports-.git HEAD | awk '{print $1}')
+        if [ -z "$sha" ]; then
+          echo "::error::failed to resolve trail-b1az3r/ports- HEAD commit"
+          exit 1
+        fi
+        echo "sha=$sha" >> "$GITHUB_OUTPUT"
+        echo "ports- HEAD: $sha"
+
+    - name: Install Ninja and ccache
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends ccache
+        ccache --version
+      # Ninja is installed via gha-setup-ninja below for version parity with upstream.
+
+    - name: Install Ninja
+      uses: seanmiddleditch/gha-setup-ninja@v3
+
+    - name: Prepare QPM cache and NDK directories
+      run: |
+        mkdir -p "$HOME/.local/share/QPM-RS/cache" "$HOME/.local/share/QPM-RS/ndk" "$HOME/.cache/ccache"
+        touch "$HOME/.local/share/QPM-RS/cache/.keep"
+
+    - name: Install qpm
+      uses: Fernthedev/qpm-action@v1
+      with:
+        workflow_token: ${{ secrets.GITHUB_TOKEN }}
+        restore: false
+        cache: false
+
+    - name: Configure QPM paths
+      run: |
+        qpm config cache path "$HOME/.local/share/QPM-RS/cache"
+        qpm config ndk-path "$HOME/.local/share/QPM-RS/ndk"
+        qpm config location
+        qpm config cache path
+        qpm config ndk-path
+
+    - name: Cache Android NDK (1.45.3)
+      uses: actions/cache@v4
+      with:
+        path: ~/.local/share/QPM-RS/ndk
+        key: qpm-ndk-29.0.14206865
+
+    - name: Cache QPM download cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.local/share/QPM-RS/cache
+          !~/.local/share/QPM-RS/cache/custom-json-data/0.24.6
+          !~/.local/share/QPM-RS/cache/tracks/2.5.5
+        key: qpm-cache-1453-${{ steps.ports_sha.outputs.sha }}-${{ hashFiles('targets/1.45.3.json', 'qpm.json') }}
+        restore-keys: |
+          qpm-cache-1453-${{ steps.ports_sha.outputs.sha }}-
+          qpm-cache-1453-
+
+    - name: Cache built 1.45.3 port packages (CustomJSONData, Tracks)
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.local/share/QPM-RS/cache/custom-json-data/0.24.6
+          ~/.local/share/QPM-RS/cache/tracks/2.5.5
+        key: qpm-ports-1453-${{ steps.ports_sha.outputs.sha }}
+
+    - name: Verify local ports cache
+      id: check_ports_cache
+      run: |
+        if [ -f "$HOME/.local/share/QPM-RS/cache/custom-json-data/0.24.6/lib/libcustom-json-data.so" ] && \
+           [ -f "$HOME/.local/share/QPM-RS/cache/tracks/2.5.5/lib/libtracks.so" ]; then
+          echo "hit=true" >> "$GITHUB_OUTPUT"
+          echo "Ports cache HIT for ${{ steps.ports_sha.outputs.sha }} (skipping Rust, CustomJSONData, Tracks)"
+        else
+          echo "hit=false" >> "$GITHUB_OUTPUT"
+          echo "Ports cache MISS for ${{ steps.ports_sha.outputs.sha }} (will build CustomJSONData & Tracks)"
+        fi
+
+    - name: Check out trail-b1az3r/ports- (CustomJSONData, Tracks)
+      if: steps.check_ports_cache.outputs.hit != 'true'
+      uses: actions/checkout@v4
+      with:
+        repository: trail-b1az3r/ports-
+        ref: ${{ steps.ports_sha.outputs.sha }}
+        path: ports
+
+    - name: Install Rust for Tracks (nightly, aarch64-linux-android, cargo-ndk)
+      if: steps.check_ports_cache.outputs.hit != 'true'
+      run: |
+        rustup toolchain install nightly --profile minimal
+        rustup target add aarch64-linux-android --toolchain nightly
+        cargo install --locked cargo-ndk
+
+    - name: Build and install CustomJSONData (port)
+      if: steps.check_ports_cache.outputs.hit != 'true'
+      working-directory: ports/CustomJSONData
+      run: |
+        python3 - <<'PY'
+        import json
+        q = json.load(open('qpm.json'))
+        q['workspace']['outBinaries'] = ['./build/libcustom-json-data.so']
+        json.dump(q, open('qpm.json', 'w'), indent=2)
+        PY
+        qpm ndk resolve -d
+        qpm restore
+        qpm s build
+        qpm install
+
+    - name: Build and install Tracks (port)
+      if: steps.check_ports_cache.outputs.hit != 'true'
+      working-directory: ports/Tracks
+      run: |
+        python3 - <<'PY'
+        import json
+        q = json.load(open('qpm.json'))
+        q['workspace']['outBinaries'] = ['./build/libtracks.so']
+        json.dump(q, open('qpm.json', 'w'), indent=2)
+        PY
+        qpm ndk resolve -d
+        export ANDROID_NDK_HOME="$(cat ndkpath.txt)"
+        qpm restore
+        qpm s build
+        qpm install
+
+    - name: Restore ccache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ccache
+        key: ccache-1453-${{ steps.ports_sha.outputs.sha }}-${{ hashFiles('targets/1.45.3.json', 'CMakeLists.txt', 'assets/**') }}-${{ github.sha }}
+        restore-keys: |
+          ccache-1453-${{ steps.ports_sha.outputs.sha }}-${{ hashFiles('targets/1.45.3.json', 'CMakeLists.txt', 'assets/**') }}-
+          ccache-1453-${{ steps.ports_sha.outputs.sha }}-
+          ccache-1453-
+
+    - name: Point qpm.json and mod.json at 1.45.3
+      run: |
+        python3 scripts/use-game-target.py 1.45.3 --local custom-json-data=0.24.6 --local tracks=2.5.5
+        # The vendored extern/ is 1.40.8's; qpm restores 1.45.3's instead.
+        rm -rf extern extern.cmake qpm.shared.json
+
+    - name: Restore Vivify's 1.45.3 dependencies
+      run: |
+        qpm ndk resolve -d
+        qpm restore
+
+    - name: Build full libVivify.so (1.45.3) with ccache
+      run: |
+        export CCACHE_DIR="$HOME/.cache/ccache"
+        export CCACHE_BASEDIR="$GITHUB_WORKSPACE"
+        export CCACHE_NOHASHDIR=true
+        export CCACHE_COMPILERCHECK=content
+        export CCACHE_SLOPPINESS="time_macros,include_file_mtime,include_file_ctime"
+        export CCACHE_COMPRESS=true
+        export CCACHE_MAXSIZE=2G
+        ccache -z
+        cmake -G "Ninja" \
+          -DCMAKE_BUILD_TYPE="RelWithDebInfo" \
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+          -B build
+        cmake --build ./build --parallel
+        ccache -s
+
+    - name: Check libVivify.so dependencies for Quest
+      run: |
+        if [ ! -f build/libVivify.so ]; then
+          so=$(find build -name 'libVivify.so' -print -quit)
+          if [ -z "$so" ]; then
+            echo "::error::no libVivify.so was produced"
+            exit 1
+          fi
+          cp "$so" build/libVivify.so
+        fi
+        ls -lh build/libVivify.so
+        python3 scripts/check-so-dependencies.py build/libVivify.so
+
+    - name: Create full QMOD
+      run: |
+        export CCACHE_DIR="$HOME/.cache/ccache"
+        qpm s qmod
+
+    - name: Read mod version
+      id: mod_version
+      run: echo "version=$(python3 -c "import json; print(json.load(open('mod.json'))['version'])")" >> "$GITHUB_OUTPUT"
+
+    - name: Name the full QMOD
+      run: |
+        shopt -s nullglob
+        built=(./*.qmod)
+        if [ ${#built[@]} -ne 1 ]; then
+          echo "::error::expected one .qmod, found ${#built[@]}"
+          exit 1
+        fi
+        mv "${built[0]}" "./Vivify-v${{ steps.mod_version.outputs.version }}-bs1.45.3.qmod"
+        ls -lh "./Vivify-v${{ steps.mod_version.outputs.version }}-bs1.45.3.qmod"
+
+    - name: Upload Artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: Vivify-v${{ steps.mod_version.outputs.version }}-bs1.45.3
+        if-no-files-found: error
+        path: |
+          build/libVivify.so
+          ./Vivify-v${{ steps.mod_version.outputs.version }}-bs1.45.3.qmod
