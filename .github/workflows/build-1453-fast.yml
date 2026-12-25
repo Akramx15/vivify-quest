@@ -96,13 +96,16 @@ jobs:
         path: |
           ~/.local/share/QPM-RS/cache/custom-json-data/0.24.6
           ~/.local/share/QPM-RS/cache/tracks/2.5.5
-        key: qpm-ports-1453-${{ steps.ports_sha.outputs.sha }}
+          ~/.config/QPM-RS/qpm.repository.json
+        key: qpm-ports-v2-1453-${{ steps.ports_sha.outputs.sha }}
 
     - name: Verify local ports cache
       id: check_ports_cache
       run: |
         if [ -f "$HOME/.local/share/QPM-RS/cache/custom-json-data/0.24.6/lib/libcustom-json-data.so" ] && \
-           [ -f "$HOME/.local/share/QPM-RS/cache/tracks/2.5.5/lib/libtracks.so" ]; then
+           [ -f "$HOME/.local/share/QPM-RS/cache/tracks/2.5.5/lib/libtracks.so" ] && \
+           [ -f "$HOME/.config/QPM-RS/qpm.repository.json" ] && \
+           python3 -c "import json, os; d = json.load(open(os.path.expanduser('~/.config/QPM-RS/qpm.repository.json'), encoding='utf-8-sig')); a = d.get('artifacts', {}); assert '0.24.6' in a.get('custom-json-data', {}) and '2.5.5' in a.get('tracks', {})"; then
           echo "hit=true" >> "$GITHUB_OUTPUT"
           echo "Ports cache HIT for ${{ steps.ports_sha.outputs.sha }} (skipping Rust, CustomJSONData, Tracks)"
         else
