@@ -993,14 +993,19 @@ MAKE_HOOK_MATCH(CopyColorPass_ExecutePass,
   });
 }
 
-MAKE_HOOK_MATCH(DrawObjectsPass_ExecutePass,
-                &UnityEngine::Rendering::Universal::Internal::DrawObjectsPass::ExecutePass,
-                void,
-                UnityEngine::Rendering::RasterCommandBuffer* cmd,
-                UnityEngine::Rendering::Universal::Internal::DrawObjectsPass_PassData* data,
-                UnityEngine::Rendering::RendererList rendererList,
-                UnityEngine::Rendering::RendererList objectsWithErrorRendererList,
-                bool yFlip) {
+// IL2CPP 1.45.3 dead-arg-eliminated objectsWithErrorRendererList (x3 is null at
+// the call site). Forward both indirect ARM64 RendererList pointers verbatim
+// instead of copying RendererList by value.
+MAKE_HOOK_FIND_VERBOSE(
+    DrawObjectsPass_ExecutePass,
+    ::il2cpp_utils::il2cpp_type_check::MetadataGetter<
+        &UnityEngine::Rendering::Universal::Internal::DrawObjectsPass::ExecutePass>::methodInfo(),
+    void,
+    UnityEngine::Rendering::RasterCommandBuffer* cmd,
+    UnityEngine::Rendering::Universal::Internal::DrawObjectsPass_PassData* data,
+    void* rendererListPtr,
+    void* objectsWithErrorRendererListPtr,
+    bool yFlip) {
   VivifyPart("DrawObjectsPass.ExecutePass", [&] {
     if (!gUrpVertexLitCamera || cmd == nullptr || data == nullptr || data->___isOpaque || gVertexLitMultiPassClear.empty()) {
       return;
@@ -1017,7 +1022,7 @@ MAKE_HOOK_MATCH(DrawObjectsPass_ExecutePass,
       }
     }
   });
-  DrawObjectsPass_ExecutePass(cmd, data, rendererList, objectsWithErrorRendererList, yFlip);
+  DrawObjectsPass_ExecutePass(cmd, data, rendererListPtr, objectsWithErrorRendererListPtr, yFlip);
 }
 
 MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
