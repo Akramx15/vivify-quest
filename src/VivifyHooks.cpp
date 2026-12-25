@@ -113,6 +113,7 @@ namespace {
 // ExecutePyramidBloomPass runs). Only compared, never dereferenced.
 UnityEngine::Camera* gUrpCamera = nullptr;
 std::string gUrpCameraName;
+int gUrpRenderDepth = 0;
 bool gReportedUrpEffects = false;
 bool gReportedNoPostProcess = false;
 bool gLoggedUrpMainMismatch = false;
@@ -589,12 +590,9 @@ MAKE_HOOK_MATCH(MainEffectRendererFeature_AddRenderPasses, &GlobalNamespace::Mai
                 GlobalNamespace::MainEffectRendererFeature* self, UnityEngine::Rendering::Universal::ScriptableRenderer* renderer,
                 by_ref<UnityEngine::Rendering::Universal::RenderingData> renderingData) {
   VivifyPart("MainEffectRendererFeature.AddRenderPasses", [&] {
-    auto* cam = (*renderingData->cameraData.get_camera()).unsafe_ptr();
-    if (IsManagedAlive(cam) && !IsManagedAlive(cam->get_targetTexture().unsafe_ptr())) {
-      gUrpCamera = cam;
-      auto go = cam->get_gameObject().unsafe_ptr();
-      gUrpCameraName = IsManagedAlive(go) ? std::string(go->get_name()) : std::string("?");
-    }
+    // Do NOT read renderingData->cameraData.get_camera(): under IL2CPP in 1.45.3
+    // it returns a corrupt pointer (SIGSEGV reading "rClipPla"). gUrpCamera is
+    // recorded from UniversalCameraData in RenderSingleCamera instead.
     SyncUrpBuiltInShaderTags(renderer, Runtime::Instance().GetCurrentBeatmapData() != nullptr);
   });
   MainEffectRendererFeature_AddRenderPasses(self, renderer, renderingData);
@@ -692,22 +690,51 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
   CullingCameraController* cull = nullptr;
   bool ranSv = false;
   bool ranCull = false;
+  bool restoreUrpCamera = false;
+  UnityEngine::Camera* prevUrpCamera = gUrpCamera;
+  std::string prevUrpCameraName;
+  bool const nestedRender = (gUrpRenderDepth > 0);
+  ++gUrpRenderDepth;
   VivifyPart("UniversalRenderPipeline.RenderSingleCamera.Pre", [&] {
     auto& runtime = Runtime::Instance();
     if (runtime.GetCurrentBeatmapData() == nullptr) {
       if (gBuiltInLightingSet || gSavedRequiresColor || gAliasedGrabTextures || gCurrentUrpMap != nullptr) {
         ResetBuiltInLightingGlobals();
+        prevUrpCamera = nullptr;
+      }
+      if (cameraData != nullptr) {
+        auto* cam = cameraData->camera.unsafe_ptr();
+        if (IsManagedAlive(cam) && !IsManagedAlive(cameraData->targetTexture.unsafe_ptr()) && gUrpCamera != cam) {
+          if (nestedRender) {
+            prevUrpCamera = gUrpCamera;
+            prevUrpCameraName = gUrpCameraName;
+            restoreUrpCamera = true;
+          }
+          gUrpCamera = cam;
+          if (cam == VivifyMainCamera()) {
+            auto go = cam->get_gameObject().unsafe_ptr();
+            gUrpCameraName = IsManagedAlive(go) ? std::string(go->get_name()) : std::string("?");
+          } else {
+            gUrpCameraName.clear();
+          }
+        }
       }
       return;
     }
     if (cameraData == nullptr) return;
     auto* cam = cameraData->camera.unsafe_ptr();
     if (!IsManagedAlive(cam)) return;
+    bool const hasTargetTex = IsManagedAlive(cameraData->targetTexture.unsafe_ptr());
     int const frame = UnityEngine::Time::get_frameCount();
     // Do NOT clear these in PostGuard: URP submits GPU draws after RenderSingleCamera returns.
     SyncBuiltInLightingGlobals(runtime, frame);
     bool const isMain = (cam == VivifyMainCamera());
-    if (isMain && !IsManagedAlive(cam->get_targetTexture().unsafe_ptr())) {
+    if (isMain && !hasTargetTex) {
+      if (nestedRender) {
+        prevUrpCamera = gUrpCamera;
+        prevUrpCameraName = gUrpCameraName;
+        restoreUrpCamera = true;
+      }
       gUrpCamera = cam;
       auto go = cam->get_gameObject().unsafe_ptr();
       gUrpCameraName = IsManagedAlive(go) ? std::string(go->get_name()) : std::string("?");
@@ -728,7 +755,7 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
         AliasOpaqueTextureForGrabs();
       }
       LogStereoGlobalsDiagnosticsOnce(cam, frame);
-    } else if (IsManagedAlive(cam->get_targetTexture().unsafe_ptr())) {
+    } else if (hasTargetTex) {
       CheckLightMeshRenderTarget(cam);
     }
     sv = cam->GetComponent<SingleViewCameraShaders*>();
@@ -757,13 +784,21 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
     CullingCameraController* cull;
     bool ranSv;
     bool ranCull;
+    bool restoreUrpCamera;
+    UnityEngine::Camera* prevUrpCamera;
+    std::string const& prevUrpCameraName;
     ~PostGuard() {
       VivifyPart("UniversalRenderPipeline.RenderSingleCamera.Post", [&] {
         if (ranSv && IsManagedAlive(sv)) sv->OnPostRender();
         else if (ranCull && IsManagedAlive(cull)) cull->CullingPostRender();
       });
+      if (restoreUrpCamera) {
+        gUrpCamera = prevUrpCamera;
+        try { gUrpCameraName = prevUrpCameraName; } catch (...) { gUrpCameraName.clear(); }
+      }
+      if (gUrpRenderDepth > 0) --gUrpRenderDepth;
     }
-  } guard{sv, cull, ranSv, ranCull};
+  } guard{sv, cull, ranSv, ranCull, restoreUrpCamera, prevUrpCamera, prevUrpCameraName};
   UniversalRenderPipeline_RenderSingleCamera(context, cameraData);
 }
 
