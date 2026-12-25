@@ -1,0 +1,112 @@
+=== Vivify 0.16.12 native crash at 1798158449 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 1, fault address 0x3174616c786025
+thread 10638 'UnityMain'
+pc 0x78957741a4  lr 0x7895305ea0  sp 0x7894c297c0  fp 0x7894c29860
+backtrace:
+  #00 pc 0x78957741a4  libunity.so +0xb411a4
+  #01 lr 0x7895305ea0  libunity.so +0x6d2ea0
+  #02 fp 0x7879f5478c  libil2cpp.so +0x21ba78c
+  #03 fp 0x76d688a958  libchroma.so +0x278958 (_ZN6Chroma29EnvironmentEnhancementManager17GetAllGameObjectsEv +0x154)
+  #04 fp 0x76d688fe18  libchroma.so +0x27de18 (_ZN6Chroma29EnvironmentEnhancementManager4InitEPN14CustomJSONData17CustomBeatmapDataEPN7Zenject11DiContainerE +0x470)
+  #05 fp 0x76d6825454  libchroma.so +0x213454
+  #06 fp 0x78a89879c4  libcustom-types.so +0x2d49c4
+  #07 fp 0x787c6444a8  libil2cpp.so +0x48aa4a8
+  #08 fp 0x7879f5478c  libil2cpp.so +0x21ba78c
+last Vivify log lines (oldest first):
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-fail-fall damage-ExpertPlus-Standard-C36E248D3271619820B9C751108C1907F175C371-1798158230.bsor (3727 frames, 248 notes, 0 walls, 0 pauses)
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-i'm all dressed up for u-ExpertPlus-Standard-7634AE6841C200CB32736464C55C947439CCF847-1798158293.bsor (402 frames, 10 notes, 0 walls, 0 
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.07,1.12,-0.34) fwd=(-0.17,-0.29,0.94)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4661a (As The World Caves In - OxygenElement)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/46b9 (GRRRLS - AViVA)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4661a (As The World Caves In - OxygenElement)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4662f (Transmission 3406-12 - Nugget)' isCustom=true hasDetails=true
+  Vivify score submission: enabled for this Vivify map
+  Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=false geometryEffects=fals
+  Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4662f (Transmission 3406-12 - Nugget)/bundleAndroid2021.vivify' recorded (SHA-256 40f38086deb2aa24, 62 ms)
+  Vivify bundle selection: using local Android bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4662f (Transmission 3406-12 - Nugget)/bundleAndroid2021.vivify'
+  Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4662f (Transmission 3406-12 - Nugget)/HardStandard.dat' at condition 760
+  Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4662f (Transmission 3406-12 - Nugget)/bundleAndroid2021.vivify'
+  Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify: play button is enabled (no mod is blocking it)
+  Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4662f (Transmission 3406-12 - Nugget)/bundleAndroid2021.vivify'
+  Vivify material: context=bundle-load asset=assets/material.mat material='material' shader='Custom/VHS' supported=true internalError=false
+  Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4662f (Transmission 3406-12 - Nugget)/bundleAndroid2021.vivify' grabs _GrabTexture1
+  Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4662f (Transmission 3406-12 - Nugget)/bundleAndroid2021.vivify' -> not needed
+  Vivify: '4662f (Transmission 3406-12 - Nugget)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=2
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/464f2 (___AKAGE [______]___(feat. Hatsune Miku) - Dailyy)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/461d9 (Play My Way (feat Blair Greene-Osako & _Meelz)___Official Amanda The Adventurer 2 Music Video___ - Julia)' isCustom=true hasDetails=true
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4646 (Furry Cannon - Scrappy)' isCustom=true hasDetails=true
+  Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-i'm all dressed up for u-ExpertPlus-Standard-7634AE6841C200CB32736464C55C947439CCF847-1798158301.bsor (2808 frames, 191 notes, 0 walls, 
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/210e3 (As The World Caves In - Mawntee & Fatalution)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+  Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.05,1.56,0.01) fwd=(-0.05,-0.14,0.99)
+  Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.10,1.56,-0.06) fwd=(-0.13,-0.20,0.97)
+  Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/210e3 (As The World Caves In - Mawntee & Fatalution)' isCustom=true hasDetails=true
+  Vivify replay recorder: recording this level
+=== end ===
+
+=== Vivify 0.16.12 native crash at 1798158531 (seconds since 1970) ===
+SIGSEGV (bad memory access), code 2, fault address 0x7986405e34
+thread 17164 'UnityMain'
+pc 0x7a0cf067a4  lr 0x7723fb5c18  sp 0x788e5f89e0  fp 0x788e5f8da0
+backtrace:
+  #00 pc 0x7a0cf067a4  libc.so +0xc87a4
+  #01 lr 0x7723fb5c18  libClockMod.so +0x13ec18
+  #02 fp 0x7723fa5814  libClockMod.so +0x12e814 (late_load +0x1580)
+  #03 fp 0x78f3fd5b9c  libsl2.so +0x543b9c
+  #04 fp 0x788bb15fb4  libunity.so +0xab1fb4
+  #05 fp 0x7a01a1c6c3
+  #06 fp 0x788e5f9ea0
+last Vivify log lines (oldest first):
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.07,1.12,-0.34) fwd=(-0.17,-0.29,0.94)
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4661a (As The World Caves In - OxygenElement)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/46b9 (GRRRLS - AViVA)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4661a (As The World Caves In - OxygenElement)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4662f (Transmission 3406-12 - Nugget)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify score submission: enabled for this Vivify map
+  Vivify crash report:   Vivify settings for this level: standInShading=true convertPcBundlesOnDevice=true disableCustomNoteVisuals=false disableAllBlits=false multipassRendering=false effectResolution=100% sceneDepth=true prepareShaders=fal
+  Vivify crash report:   Vivify bundle check: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4662f (Transmission 3406-12 - Nugget)/bundleAndroid2021.vivify' recorded (SHA-256 40f38086deb2aa24, 62 ms)
+  Vivify crash report:   Vivify bundle selection: using local Android bundle '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4662f (Transmission 3406-12 - Nugget)/bundleAndroid2021.vivify'
+  Vivify crash report:   Vivify fixed material: chart proof declined '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4662f (Transmission 3406-12 - Nugget)/HardStandard.dat' at condition 760
+  Vivify crash report:   Vivify fixed material: chart eligibility=false for '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4662f (Transmission 3406-12 - Nugget)/bundleAndroid2021.vivify'
+  Vivify crash report:   Vivify: play button blocked by Vivify ("Checking shaders...")
+  Vivify crash report:   Vivify: play button is enabled (no mod is blocking it)
+  Vivify crash report:   Vivify bundle preloaded: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4662f (Transmission 3406-12 - Nugget)/bundleAndroid2021.vivify'
+  Vivify crash report:   Vivify material: context=bundle-load asset=assets/material.mat material='material' shader='Custom/VHS' supported=true internalError=false
+  Vivify crash report:   Vivify: the Replay mod's button is clickable again now that the map is ready
+  Vivify crash report:   Vivify grab passes: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4662f (Transmission 3406-12 - Nugget)/bundleAndroid2021.vivify' grabs _GrabTexture1
+  Vivify crash report:   Vivify scene depth scan: '/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4662f (Transmission 3406-12 - Nugget)/bundleAndroid2021.vivify' -> not needed
+  Vivify crash report:   Vivify: '4662f (Transmission 3406-12 - Nugget)' reads a screen grab; the Separate-Eye Renderer gives each eye its own copy
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=2
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/464f2 (___AKAGE [______]___(feat. Hatsune Miku) - Dailyy)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/461d9 (Play My Way (feat Blair Greene-Osako & _Meelz)___Official Amanda The Adventurer 2 Music Video___ - Julia)' isCust
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/4646 (Furry Cannon - Scrappy)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify replay recorder: saved /sdcard/ModData/com.beatgames.beatsaber/Mods/bl/replays/VivifyLocal-quit-i'm all dressed up for u-ExpertPlus-Standard-7634AE6841C200CB32736464C55C947439CCF847-1798158301.bsor (2808 frame
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/210e3 (As The World Caves In - Mawntee & Fatalution)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify replay recorder: recording this level
+  Vivify crash report:   Vivify main camera: name='MainCamera' cullingMask=0x3819ff37 stereoMode=3 multipassSetting=false pos=(-0.05,1.56,0.01) fwd=(-0.05,-0.14,0.99)
+  Vivify crash report:   Vivify main camera: name='MenuMainCamera' cullingMask=0x3818ff37 stereoMode=3 multipassSetting=false pos=(-0.10,1.56,-0.06) fwd=(-0.13,-0.20,0.97)
+  Vivify crash report:   Vivify ResetRuntime: livePrefabs=0 preloaded=0 synced=0 secondaryCameras=0 declaredTextures=0 assets=0
+  Vivify crash report:   Vivify level selected: path='/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/210e3 (As The World Caves In - Mawntee & Fatalution)' isCustom=true hasDetails=true
+  Vivify crash report:   Vivify replay recorder: recording this level
+  Vivify crash report: === end ===
+  Vivify file logging active -> /sdcard/ModData/com.beatgames.beatsaber/Mods/Vivify/VivifySession.txt
+=== end ===
+
