@@ -521,6 +521,7 @@ BundleConversionOutcome RunBundleConversionUnclaimed(std::string const& source, 
     return {BundleConvert::Status::Corrupt,
             "the source bundle is damaged (its SHA-256 does not match the one recorded for it)"};
   }
+  Vivify::BundleIntegrity::Forget(dest);
   if (GetTranslateShadersOnConversion() && TranslationCrashedBefore(dest)) {
     auto const result = BundleConvert::ConvertToAndroid(source, dest);
     // Marked current, unlike the setting's retarget-only path: this is the

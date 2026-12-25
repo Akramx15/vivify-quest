@@ -2675,15 +2675,25 @@ void Runtime::ApplySaberTrailVisuals(GlobalNamespace::SaberModelController* smc,
       UnityEngine::Object::Destroy(trailObject);
       continue;
     }
-    if (hasOwnTrail) {
-      followedTrail->InitFollowed(sourceTrail, parent, material, top, bottom, duration, samplingFrequency,
-                                  granularity);
-      followedTrail->SetColorSource(saber, smc);
-    } else {
-      followedTrail->InitFromSaber(saber, smc, fallbackPrefab, parent, material, GetSaberColor(smc, saber), top,
-                                   bottom, duration, samplingFrequency, granularity);
+    bool initOk = true;
+    try {
+      if (hasOwnTrail) {
+        followedTrail->InitFollowed(sourceTrail, parent, material, top, bottom, duration, samplingFrequency,
+                                    granularity);
+        followedTrail->SetColorSource(saber, smc);
+      } else {
+        followedTrail->InitFromSaber(saber, smc, fallbackPrefab, parent, material, GetSaberColor(smc, saber), top,
+                                     bottom, duration, samplingFrequency, granularity);
+      }
+    } catch (std::exception const& ex) {
+      PaperLogger.error("Vivify saber trail init threw: {}", ex.what());
+      initOk = false;
+    } catch (...) {
+      PaperLogger.error("Vivify saber trail init threw");
+      initOk = false;
     }
-    if (!IsAlive(followedTrail->____trailRenderer.unsafePtr())) {
+    if (!initOk || !IsAlive(followedTrail->____trailRenderer.unsafePtr()) || !followedTrail->____inited) {
+      followedTrail->Cleanup();
       UnityEngine::Object::Destroy(trailObject);
       continue;
     }

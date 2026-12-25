@@ -159,11 +159,22 @@ bool WriteRecord(std::string const& bundlePath, std::string const& hash, FileSta
       return false;
     }
   }
+  std::error_code rmEc;
+  std::filesystem::remove(path, rmEc);
   std::error_code ec;
   std::filesystem::rename(part, path, ec);
   if (ec) {
-    std::filesystem::remove(part, ec);
-    return false;
+    // Android 14 FUSE (/sdcard) can refuse rename over an entry; write directly.
+    std::ofstream direct(path, std::ios::out | std::ios::trunc);
+    bool ok = false;
+    if (direct) {
+      direct << "sha256 " << hash << " " << stamp.size << " " << stamp.mtimeNs << "\n";
+      direct.close();
+      ok = direct.good();
+    }
+    std::error_code cleanupEc;
+    std::filesystem::remove(part, cleanupEc);
+    return ok;
   }
   return true;
 }

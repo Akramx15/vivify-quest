@@ -24,6 +24,13 @@
 #include "UnityEngine/Rendering/Universal/CameraData.hpp"
 #include "UnityEngine/Rendering/Universal/RenderingData.hpp"
 #include "UnityEngine/Rendering/Universal/ScriptableRenderer.hpp"
+#include "UnityEngine/Rendering/Universal/UniversalRenderer.hpp"
+#include "UnityEngine/Rendering/Universal/UniversalRenderPipeline.hpp"
+#include "UnityEngine/Rendering/Universal/UniversalCameraData.hpp"
+#include "UnityEngine/Rendering/Universal/Internal/DrawObjectsPass.hpp"
+#include "UnityEngine/Rendering/ShaderTagId.hpp"
+#include "UnityEngine/Rendering/ScriptableRenderContext.hpp"
+#include "System/Collections/Generic/List_1.hpp"
 #include "UnityEngine/Rendering/UnsafeCommandBuffer.hpp"
 #endif
 
@@ -85,6 +92,84 @@ bool IsUrpMainCamera() {
   auto* main = VivifyMainCamera();
   return gUrpCamera != nullptr && main != nullptr && gUrpCamera == main;
 }
+bool gUrpTagsAdded = false;
+bool gUrpTagsLogged = false;
+bool gUrpNonUniversalLogged = false;
+int32_t gForwardBaseTagId = 0;
+int32_t gAlwaysTagId = 0;
+UnityEngine::Rendering::ShaderTagId MakeShaderTagId(StringW name) {
+  UnityEngine::Rendering::ShaderTagId tag;
+  tag._ctor(name);
+  return tag;
+}
+void EnsureUrpTagIds() {
+  if (gForwardBaseTagId == 0) gForwardBaseTagId = MakeShaderTagId(u"ForwardBase").m_Id;
+  if (gAlwaysTagId == 0) gAlwaysTagId = MakeShaderTagId(u"Always").m_Id;
+}
+bool ListContainsShaderTag(System::Collections::Generic::List_1<UnityEngine::Rendering::ShaderTagId>* list, int32_t id) {
+  int32_t const count = list->get_Count();
+  for (int32_t i = 0; i < count; ++i) {
+    if (list->get_Item(i).m_Id == id) return true;
+  }
+  return false;
+}
+void RemoveShaderTag(System::Collections::Generic::List_1<UnityEngine::Rendering::ShaderTagId>* list, int32_t id) {
+  for (int32_t i = list->get_Count() - 1; i >= 0; --i) {
+    if (list->get_Item(i).m_Id == id) list->RemoveAt(i);
+  }
+}
+void SyncUrpBuiltInShaderTags(UnityEngine::Rendering::Universal::ScriptableRenderer* renderer, bool wantVivifyTags) {
+  if (renderer == nullptr) return;
+  auto universalOpt = il2cpp_utils::try_cast<UnityEngine::Rendering::Universal::UniversalRenderer>(renderer);
+  if (!universalOpt.has_value() || *universalOpt == nullptr) {
+    if (!gUrpNonUniversalLogged) {
+      gUrpNonUniversalLogged = true;
+      PaperLogger.warn("Vivify URP: active ScriptableRenderer is not UniversalRenderer; ForwardBase/Always tags not injected");
+    }
+    return;
+  }
+  if (!wantVivifyTags && !gUrpTagsAdded) return;
+  EnsureUrpTagIds();
+  auto* universal = *universalOpt;
+  UnityEngine::Rendering::Universal::Internal::DrawObjectsPass* passes[3] = {
+      universal->___m_RenderOpaqueForwardPass,
+      universal->___m_RenderOpaqueForwardOnlyPass,
+      universal->___m_RenderTransparentForwardPass,
+  };
+  int touched = 0;
+  for (auto* pass : passes) {
+    if (pass == nullptr) continue;
+    auto* list = pass->___m_ShaderTagIdList;
+    if (list == nullptr) continue;
+    if (wantVivifyTags) {
+      bool changed = false;
+      if (!ListContainsShaderTag(list, gForwardBaseTagId)) {
+        list->Add(UnityEngine::Rendering::ShaderTagId(gForwardBaseTagId));
+        changed = true;
+      }
+      if (!ListContainsShaderTag(list, gAlwaysTagId)) {
+        list->Add(UnityEngine::Rendering::ShaderTagId(gAlwaysTagId));
+        changed = true;
+      }
+      if (changed) touched++;
+    } else {
+      RemoveShaderTag(list, gForwardBaseTagId);
+      RemoveShaderTag(list, gAlwaysTagId);
+      touched++;
+    }
+  }
+  if (wantVivifyTags) {
+    if (touched > 0 || !gUrpTagsAdded) {
+      gUrpTagsAdded = true;
+      if (!gUrpTagsLogged) {
+        gUrpTagsLogged = true;
+        PaperLogger.info("Vivify URP: added ForwardBase/Always shader tags to {} DrawObjectsPass(es)", touched);
+      }
+    }
+  } else {
+    gUrpTagsAdded = false;
+  }
+}
 }  // namespace
 
 MAKE_HOOK_MATCH(MainEffectRendererFeature_AddRenderPasses, &GlobalNamespace::MainEffectRendererFeature::AddRenderPasses, void,
@@ -93,6 +178,7 @@ MAKE_HOOK_MATCH(MainEffectRendererFeature_AddRenderPasses, &GlobalNamespace::Mai
   VivifyPart("MainEffectRendererFeature.AddRenderPasses", [&] {
     auto camera = renderingData->cameraData.get_camera();
     gUrpCamera = (*camera).unsafe_ptr();
+    SyncUrpBuiltInShaderTags(renderer, Runtime::Instance().GetCurrentBeatmapData() != nullptr);
   });
   MainEffectRendererFeature_AddRenderPasses(self, renderer, renderingData);
 }
@@ -129,6 +215,56 @@ MAKE_HOOK_MATCH(MainEffectPostRenderPass_ExecutePyramidBloomPass, &GlobalNamespa
     }
   });
   MainEffectPostRenderPass_ExecutePyramidBloomPass(data, context);
+}
+
+MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
+                static_cast<void(*)(UnityEngine::Rendering::ScriptableRenderContext,
+                                    UnityEngine::Rendering::Universal::UniversalCameraData*)>(
+                    &UnityEngine::Rendering::Universal::UniversalRenderPipeline::RenderSingleCamera),
+                void,
+                UnityEngine::Rendering::ScriptableRenderContext context,
+                UnityEngine::Rendering::Universal::UniversalCameraData* cameraData) {
+  SingleViewCameraShaders* sv = nullptr;
+  CullingCameraController* cull = nullptr;
+  bool ranSv = false;
+  bool ranCull = false;
+  VivifyPart("UniversalRenderPipeline.RenderSingleCamera.Pre", [&] {
+    auto& runtime = Runtime::Instance();
+    if (runtime.GetCurrentBeatmapData() == nullptr || cameraData == nullptr) return;
+    auto* cam = cameraData->camera.unsafe_ptr();
+    if (!IsManagedAlive(cam)) return;
+    sv = cam->GetComponent<SingleViewCameraShaders*>();
+    if (IsManagedAlive(sv) && sv->get_enabled()) {
+      sv->OnPreCull();
+      sv->OnPreRender();
+      ranSv = true;
+    } else {
+      cull = cam->GetComponent<CullingCameraController*>();
+      if (IsManagedAlive(cull) && cull->get_enabled()) {
+        cull->CullingPreCull();
+        ranCull = true;
+      }
+    }
+    if (cam == VivifyMainCamera()) {
+      runtime.RestoreSecondaryCullingLayers();
+      runtime.BindSecondaryCameraTextures();
+      runtime.FieldOfViewPreCull(cam);
+      runtime.FollowReeSabersTricks();
+    }
+  });
+  struct PostGuard {
+    SingleViewCameraShaders* sv;
+    CullingCameraController* cull;
+    bool ranSv;
+    bool ranCull;
+    ~PostGuard() {
+      VivifyPart("UniversalRenderPipeline.RenderSingleCamera.Post", [&] {
+        if (ranSv && IsManagedAlive(sv)) sv->OnPostRender();
+        else if (ranCull && IsManagedAlive(cull)) cull->CullingPostRender();
+      });
+    }
+  } guard{sv, cull, ranSv, ranCull};
+  UniversalRenderPipeline_RenderSingleCamera(context, cameraData);
 }
 
 MAKE_HOOK_MATCH(MainEffectPostRenderPass_ExecuteNoPostProcessPass, &GlobalNamespace::MainEffectPostRenderPass::ExecuteNoPostProcessPass,
@@ -591,6 +727,7 @@ void LateLoad() {
   INSTALL_HOOK(PaperLogger, MainEffectRendererFeature_AddRenderPasses);
   INSTALL_HOOK(PaperLogger, MainEffectPostRenderPass_ExecutePyramidBloomPass);
   INSTALL_HOOK(PaperLogger, MainEffectPostRenderPass_ExecuteNoPostProcessPass);
+  INSTALL_HOOK(PaperLogger, UniversalRenderPipeline_RenderSingleCamera);
 #endif
   INSTALL_HOOK(PaperLogger, GameNoteController_Init);
   INSTALL_HOOK(PaperLogger, BombNoteController_Init);
