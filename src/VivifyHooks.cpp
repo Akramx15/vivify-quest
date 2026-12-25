@@ -994,12 +994,15 @@ MAKE_HOOK_MATCH(CopyColorPass_ExecutePass,
 }
 
 // IL2CPP 1.45.3 dead-arg-eliminated objectsWithErrorRendererList (x3 is null at
-// the call site). Forward both indirect ARM64 RendererList pointers verbatim
-// instead of copying RendererList by value.
-MAKE_HOOK_FIND_VERBOSE(
+// the call site). Because RendererList is 0x18 bytes (> 16, non-HFA), ARM64
+// AAPCS64 passes both args as indirect pointers; forward them verbatim instead
+// of copying RendererList by value.
+static_assert(sizeof(UnityEngine::Rendering::RendererList) > 16,
+              "RendererList must be passed indirectly on ARM64 AAPCS64");
+MAKE_HOOK(
     DrawObjectsPass_ExecutePass,
-    ::il2cpp_utils::il2cpp_type_check::MetadataGetter<
-        &UnityEngine::Rendering::Universal::Internal::DrawObjectsPass::ExecutePass>::methodInfo(),
+    (::i2c::metadata_getter<
+        &UnityEngine::Rendering::Universal::Internal::DrawObjectsPass::ExecutePass>::method_info()),
     void,
     UnityEngine::Rendering::RasterCommandBuffer* cmd,
     UnityEngine::Rendering::Universal::Internal::DrawObjectsPass_PassData* data,
