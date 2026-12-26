@@ -1242,10 +1242,11 @@ bool Runtime::ReleaseReplacement(UnityEngine::GameObject* spawned) {
     _pooledReplacements.erase(it);
     return false;
   }
-  if (!IsManagedAlive(_replacementPoolRoot.unsafePtr())) {
-    auto* root = UnityEngine::GameObject::New_ctor(u"VivifyReplacementPool");
-    root->SetActive(false);
-    _replacementPoolRoot = root;
+  UnityEngine::GameObject* poolRoot = _replacementPoolRoot ? _replacementPoolRoot.ptr() : nullptr;
+  if (!IsManagedAlive(poolRoot)) {
+    poolRoot = UnityEngine::GameObject::New_ctor(u"VivifyReplacementPool");
+    poolRoot->SetActive(false);
+    _replacementPoolRoot = poolRoot;
   }
   auto& record = it->second;
   for (auto* renderer : record.renderers) {
@@ -1257,7 +1258,7 @@ bool Runtime::ReleaseReplacement(UnityEngine::GameObject* spawned) {
     }
   }
   spawned->SetActive(false);
-  spawned->get_transform()->SetParent(_replacementPoolRoot->get_transform(), false);
+  spawned->get_transform()->SetParent(poolRoot->get_transform(), false);
   record.inPool = true;
   stack.push_back(spawned);
   return true;
@@ -1273,8 +1274,11 @@ void Runtime::ClearReplacementPool() {
   _pooledReplacements.clear();
   _replacementPool.clear();
   _unpoolableAssets.clear();
-  if (IsManagedAlive(_replacementPoolRoot.unsafePtr())) {
-    UnityEngine::Object::Destroy(_replacementPoolRoot.unsafePtr());
+  if (_replacementPoolRoot) {
+    auto* poolRoot = _replacementPoolRoot.ptr();
+    if (IsManagedAlive(poolRoot)) {
+      UnityEngine::Object::Destroy(poolRoot);
+    }
   }
   _replacementPoolRoot = nullptr;
   _replacementsCreated = 0;
