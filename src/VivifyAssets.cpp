@@ -3180,7 +3180,7 @@ void Runtime::PollShaderWarmup() {
         if (GlobalKeywordName(keyword) == "STEREO_MULTIVIEW_ON") {
           sWarmupMultiviewKeyword = keyword;
           StringW name = const_cast<UnityEngine::Rendering::GlobalKeyword&>(keyword).get_name();
-          if (name) sWarmupMultiviewName.emplace(static_cast<Il2CppString*>(name));
+          if (name) sWarmupMultiviewName.emplace(reinterpret_cast<Il2CppString*>(name.convert()));
           break;
         }
       }
@@ -3193,7 +3193,7 @@ void Runtime::PollShaderWarmup() {
       for (auto const& keyword : keywords) {
         if (GlobalKeywordName(keyword) == "STEREO_MULTIVIEW_ON") {
           sWarmupMultiviewIndex = keyword.m_Index;
-          sWarmupMultiviewName.emplace(static_cast<Il2CppString*>(keyword.m_Name));
+          sWarmupMultiviewName.emplace(reinterpret_cast<Il2CppString*>(keyword.m_Name.convert()));
           break;
         }
       }
