@@ -15,16 +15,16 @@ void Check(char const* name, bool ok, std::string const& detail = "") {
   if (!ok) gFailures++;
 }
 
-uint32_t gNext = 1;
-std::map<uint32_t, void*> gLive;  // handle -> object
-uint32_t FakeNew(void* object) {
+Vivify::ObjectPins::Handle gNext = 0x1'0000'0001ULL;
+std::map<Vivify::ObjectPins::Handle, void*> gLive;  // handle -> object
+Vivify::ObjectPins::Handle FakeNew(void* object) {
   gLive[gNext] = object;
   return gNext++;
 }
-void FakeFree(uint32_t handle) {
+void FakeFree(Vivify::ObjectPins::Handle handle) {
   gLive.erase(handle);
 }
-uint32_t RefusingNew(void*) {
+Vivify::ObjectPins::Handle RefusingNew(void*) {
   return 0;
 }
 

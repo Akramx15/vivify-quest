@@ -11,8 +11,10 @@ namespace Vivify {
 // instead of reading freed managed memory.
 class ObjectPins {
  public:
-  using NewHandle = uint32_t (*)(void* object);
-  using FreeHandle = void (*)(uint32_t handle);
+  // Wide enough for both Unity 2021's uint32_t handle and Unity 6's void* Il2CppGCHandle.
+  using Handle = uintptr_t;
+  using NewHandle = Handle (*)(void* object);
+  using FreeHandle = void (*)(Handle handle);
 
   // Default functions use il2cpp gchandle_new (strong, non-pinning) and gchandle_free.
   ObjectPins();
@@ -29,7 +31,7 @@ class ObjectPins {
  private:
   NewHandle _new;
   FreeHandle _free;
-  std::unordered_map<void const*, uint32_t> _handles;
+  std::unordered_map<void const*, Handle> _handles;
 };
 
 }  // namespace Vivify
