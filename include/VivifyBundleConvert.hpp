@@ -52,7 +52,10 @@ namespace Vivify::BundleConvert {
 // 43 (0.17.1): Geometry Patch V4 lowers loops, packed corner streams and
 // primitive numbers, and a shader's variants share one mesh layout.
 // 44 (1.45.3): invert Reversed-Z gl_FragDepth for AreaLit/LightMeshClear on OpenGLES3.
-inline constexpr int kShaderConversionVersion = 44;
+// 45 (1.45.3): packed SV_RenderTargetArrayIndex + SV_IsFrontFace input splitting,
+//     structured buffer element stride + unity_ParticleInstanceData stride-56 ABI,
+//     AreaLit _LightMesh texelFetch bounds check, and counted for-loops.
+inline constexpr int kShaderConversionVersion = 45;
 inline constexpr std::string_view kRenderDependencyCacheProof = "render-dependencies-v5-unique-asset-identity";
 inline constexpr std::string_view kRenderDependencyAssetPrefix = "assets/__vivify_internal__/render/";
 // Main, companion and explicit-eye caches must agree on translator changes.

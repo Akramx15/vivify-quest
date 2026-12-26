@@ -732,6 +732,7 @@ std::string ResolvePcBundlePath(std::string const& levelPath) {
     int score = 1;
     if (lower.find("windows") != std::string::npos) score = 3;
     else if (lower.find("bundle") != std::string::npos || path.extension() == ".vivify") score = 2;
+    if (score == 3 && lower.find("2021") != std::string::npos) score = 4;
     if (score <= bestScore) continue;
     if (!BundleConvert::IsUnityBundleFile(path.string())) continue;
     best = path.string();
@@ -1654,12 +1655,22 @@ void Runtime::PrepareBlitCompanion(std::string const& levelPath, std::string con
     }
     if (!camerasMarked) {
       std::error_code dirEc;
-      auto const dir = std::filesystem::path(ConvertedBundlePath(pcBundlePath)).parent_path();
-      if (!dir.empty() && std::filesystem::is_directory(dir, dirEc)) {
+      auto const convertedPath = std::filesystem::path(ConvertedBundlePath(pcBundlePath));
+      auto const dir = convertedPath.parent_path();
+      std::string const expectedFile = convertedPath.filename().string();
+      auto const dotVivify = expectedFile.rfind(".vivify");
+      std::string baseStem = dotVivify != std::string::npos ? expectedFile.substr(0, dotVivify) : expectedFile;
+      if (baseStem.ends_with("_replay")) baseStem.resize(baseStem.size() - 7);
+      // Match only this map's bundle stem/hash (never match unrelated *.cameras
+      // files in flat ConvertedBundles/ or shared prefix folders).
+      if (!dir.empty() && !baseStem.empty() && std::filesystem::is_directory(dir, dirEc)) {
         for (auto const& entry : std::filesystem::directory_iterator(dir, dirEc)) {
           if (dirEc) break;
           std::error_code fileEc;
-          if (entry.is_regular_file(fileEc) && entry.path().extension() == ".cameras") {
+          if (!entry.is_regular_file(fileEc) || entry.path().extension() != ".cameras") continue;
+          std::string const entryName = entry.path().filename().string();
+          if (entryName.size() > baseStem.size() && entryName.rfind(baseStem, 0) == 0 &&
+              (entryName[baseStem.size()] == '.' || entryName[baseStem.size()] == '_')) {
             camerasMarked = true;
             break;
           }
@@ -1842,14 +1853,6 @@ void Runtime::FinishBlitCompanion(bool current) {
                    _singleViewShaders.size(), _blitCompanionWantsPrefabs ? " and the map's texture cameras" : "",
                    _blitCompanionLoadingPath);
   RegisterLiveSingleViewMaterials();
-  if (!_blitCompanionWantsPrefabs && !_singleViewShaders.empty() && GetSingleViewMapCameras()) {
-    size_t const before = _singleViewSwaps.size();
-    for (auto const& [id, prefab] : _livePrefabs) RegisterSingleViewMaterials(prefab.gameObject);
-    if (_singleViewSwaps.size() != before) {
-      PaperLogger.info("Vivify texture cameras: {} material(s) of live prefabs registered for single-view shaders",
-                       _singleViewSwaps.size() - before);
-    }
-  }
 }
 
 // Prefabs that were spawned before the single-view shaders finished loading
@@ -3140,12 +3143,62 @@ void Runtime::PollShaderWarmup() {
   }
   // The stereo keyword the eye cameras turn on, so the variants they use are
   // compiled too (a split 2021 shader keeps its two-eye program under it).
+  // Looked up until found, then kept for the rest of this preparation: the
+  // keyword list is a fresh managed array each call, and a global keyword's
+  // index does not change once it exists.
+  static std::string sWarmupKeywordLevel;
+  static float sWarmupKeywordStarted = -1.0f;
+#ifdef VIVIFY_GAME_1_45_3
+  static std::optional<UnityEngine::Rendering::GlobalKeyword> sWarmupMultiviewKeyword;
+  static SafePtr<Il2CppString> sWarmupMultiviewName;
+#else
+  static std::optional<uint32_t> sWarmupMultiviewIndex;
+  static SafePtr<Il2CppString> sWarmupMultiviewName;
+#endif
+  if (sWarmupKeywordLevel != _warmupLevel || sWarmupKeywordStarted != _warmupStarted) {
+    sWarmupKeywordLevel = _warmupLevel;
+    sWarmupKeywordStarted = _warmupStarted;
+#ifdef VIVIFY_GAME_1_45_3
+    sWarmupMultiviewKeyword.reset();
+#else
+    sWarmupMultiviewIndex.reset();
+#endif
+    sWarmupMultiviewName.clear();
+  }
   std::optional<UnityEngine::Rendering::GlobalKeyword> multiview;
-  if (auto keywords = UnityEngine::Shader::GetAllGlobalKeywords()) {
-    for (auto const& keyword : keywords) {
-      if (GlobalKeywordName(keyword) == "STEREO_MULTIVIEW_ON") multiview = keyword;
+#ifdef VIVIFY_GAME_1_45_3
+  if (!sWarmupMultiviewKeyword.has_value()) {
+    if (auto keywords = UnityEngine::Shader::GetAllGlobalKeywords()) {
+      for (auto const& keyword : keywords) {
+        if (GlobalKeywordName(keyword) == "STEREO_MULTIVIEW_ON") {
+          sWarmupMultiviewKeyword = keyword;
+          StringW name = const_cast<UnityEngine::Rendering::GlobalKeyword&>(keyword).get_name();
+          if (name) sWarmupMultiviewName.emplace(static_cast<Il2CppString*>(name));
+          break;
+        }
+      }
     }
   }
+  multiview = sWarmupMultiviewKeyword;
+#else
+  if (!sWarmupMultiviewIndex.has_value()) {
+    if (auto keywords = UnityEngine::Shader::GetAllGlobalKeywords()) {
+      for (auto const& keyword : keywords) {
+        if (GlobalKeywordName(keyword) == "STEREO_MULTIVIEW_ON") {
+          sWarmupMultiviewIndex = keyword.m_Index;
+          sWarmupMultiviewName.emplace(static_cast<Il2CppString*>(keyword.m_Name));
+          break;
+        }
+      }
+    }
+  }
+  if (sWarmupMultiviewIndex.has_value()) {
+    UnityEngine::Rendering::GlobalKeyword keyword;
+    keyword.m_Name = StringW(sWarmupMultiviewName.ptr());
+    keyword.m_Index = *sWarmupMultiviewIndex;
+    multiview = keyword;
+  }
+#endif
   // Slowly: two materials a frame, so the menu keeps drawing.
   constexpr size_t kPerFrame = 2;
   // SetPass alone only binds a program. The headset's GLES driver finishes
@@ -4317,7 +4370,7 @@ UnityEngine::Texture* Runtime::ResolveUsableTexture(UnityEngine::Texture* textur
   auto managed = ArrayW<uint8_t>(static_cast<il2cpp_array_size_t>(decoded.size()));
   std::memcpy(managed.begin(), decoded.data(), decoded.size());
   replacement->LoadRawTextureData(managed);
-  replacement->Apply();
+  replacement->Apply(false, true);
   replacement->set_wrapMode(source->get_wrapMode());
   replacement->set_filterMode(source->get_filterMode());
   replacement->set_name(StringW(name + " (decoded)"));

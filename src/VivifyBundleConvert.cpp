@@ -18,12 +18,42 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <regex>
 #include <string>
 #include <vector>
 
 namespace Vivify::BundleConvert {
 
 namespace {
+
+// AreaLit's _LightMesh scan has a 64-row ceiling and an empty-row sentinel.
+// On Quest the authored/runtime light mesh can be shorter; never fetch past it.
+// Match only the row-index + first two fetch sequence (leaves AreaLit/LightMeshClear
+// Reversed-Z 1.0 - depth untouched).
+unsigned ApplyAreaLitLightMeshBounds(std::string_view shader, std::string& code) {
+  if (shader != "AreaLit/Standard" && shader != "AreaLit/Projector" && shader != "AreaLit/LightMesh") return 0;
+  static const std::regex scan(
+      R"((r[0-9]+\.[xyzw]) = \(uint\((r[0-9]+\.[xyzw])\) >= 64u\) \? -1 : 0;\n    if \(\1 != 0\) break;\n    (r[0-9]+)\.y = \2;\n    r[0-9]+\.xyzw = floatBitsToInt\(texelFetch\(_LightMesh, ivec2\(\3\.wy\), \3\.w\)\.xyzw\);\n    r[0-9]+\.xyzw = floatBitsToInt\(texelFetchOffset\(_LightMesh, ivec2\(\3\.wy\), \3\.w, ivec2\(1, 0\)\)\.xyzw\);)");
+  std::string result;
+  size_t cursor = 0;
+  unsigned count = 0;
+  for (std::sregex_iterator it(code.begin(), code.end(), scan), end; it != end; ++it) {
+    auto const& m = *it;
+    size_t pos = static_cast<size_t>(m.position());
+    auto match = m.str();
+    auto offset = match.find(">= 64u");
+    if (offset == std::string::npos) continue;
+    result.append(code, cursor, pos + offset - cursor);
+    result += ">= min(64u, uint(max(textureSize(_LightMesh, 0).y, 0)))";
+    cursor = pos + offset + 6;
+    ++count;
+  }
+  if (count) {
+    result.append(code, cursor, std::string::npos);
+    code.swap(result);
+  }
+  return count;
+}
 
 // ---------------------------------------------------------------------------
 // Small endian-aware readers over an in-memory buffer.
@@ -1986,6 +2016,7 @@ LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
                                                      program.code.size(), withReflection);
           if (result.ok) {
             out.programsTranslated++;
+            ApplyAreaLitLightMeshBounds(shader.name, result.source);
             renameGrabTextures(result);
           } else {
             out.variantReasons.insert(result.error);
