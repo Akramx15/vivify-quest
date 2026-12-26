@@ -8,6 +8,7 @@
 #include <variant>
 #include <optional>
 #include <mutex>
+#include "VivifyPins.hpp"
 #include "VivifyTypes.hpp"
 #include "UnityEngine/Matrix4x4.hpp"
 #include "GlobalNamespace/Mirror.hpp"
@@ -997,6 +998,22 @@ private:
   // Materials whose original shader could not run here and were given the
   // generic stand-in. Fine for geometry, never valid for a full-screen blit.
   std::unordered_set<UnityEngine::Material*> _fallbackShadedMaterials;
+  // Replacement pool (VivifyObjectPrefabs.cpp).
+  UnityEngine::GameObject* AcquireReplacement(AssignedPrefabInfo const& info, UnityEngine::Transform* parent,
+                                              bool inheritParentLayer);
+  bool ReleaseReplacement(UnityEngine::GameObject* spawned);
+  void ClearReplacementPool();
+  std::unordered_map<std::string, std::vector<UnityEngine::GameObject*>> _replacementPool;
+  std::unordered_map<UnityEngine::GameObject*, PooledReplacement> _pooledReplacements;
+  std::unordered_set<std::string> _unpoolableAssets;
+  SafePtrUnity<UnityEngine::GameObject> _replacementPoolRoot;
+  int _replacementsCreated = 0;
+  int _replacementsReused = 0;
+  // Strong GC handles on Unity objects stored in Vivify's C++ containers.
+  // _levelPins is released at the end of ResetRuntime; _bundlePins in ReleaseMainBundle.
+  ObjectPins _levelPins;
+  ObjectPins _bundlePins;
+  void PinReplacement(void const* key, VisualReplacement const& replacement);
   // Original (undecodable) texture -> decoded RGBA32 replacement. nullptr value
   // means it was tried and could not be decoded, so it is not retried.
   std::unordered_map<UnityEngine::Texture*, UnityEngine::Texture*> _decodedTextures;

@@ -1151,8 +1151,10 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
                 UnityEngine::Rendering::Universal::UniversalCameraData* cameraData) {
   SingleViewCameraShaders* sv = nullptr;
   CullingCameraController* cull = nullptr;
+  MultipassKeywordController* mp = nullptr;
   bool ranSv = false;
   bool ranCull = false;
+  bool ranMp = false;
   bool restoreUrpCamera = false;
   UnityEngine::Camera* prevUrpCamera = gUrpCamera;
   std::string prevUrpCameraName;
@@ -1342,6 +1344,12 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
         ranCull = true;
       }
     }
+    // Unity 6 URP never calls MonoBehaviour::OnPreRender; drive MultipassKeywordController explicitly.
+    mp = cam->GetComponent<MultipassKeywordController*>();
+    if (IsManagedAlive(mp) && mp->get_enabled()) {
+      mp->OnPreRender();
+      ranMp = true;
+    }
     if (isMain) {
       runtime.RestoreSecondaryCullingLayers();
       runtime.BindSecondaryCameraTextures();
@@ -1354,6 +1362,7 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
     CullingCameraController* cull;
     bool ranSv;
     bool ranCull;
+    bool ranMp;
     bool restoreUrpCamera;
     UnityEngine::Camera* prevUrpCamera;
     std::string const& prevUrpCameraName;
@@ -1364,6 +1373,10 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
     std::vector<VertexLitClearEntry>& prevClearEntries;
     ~PostGuard() {
       VivifyPart("UniversalRenderPipeline.RenderSingleCamera.Post", [&] {
+        if (ranMp) {
+          if (restoreUrpCamera && IsManagedAlive(prevUrpCamera)) SetMultipassShaderStateForCamera(prevUrpCamera);
+          else SetMultipassShaderState(false);
+        }
         if (ranSv && IsManagedAlive(sv)) sv->OnPostRender();
         else if (ranCull && IsManagedAlive(cull)) cull->CullingPostRender();
         if (restoreVertexLit) {
@@ -1390,7 +1403,7 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
       }
       if (gUrpRenderDepth > 0) --gUrpRenderDepth;
     }
-  } guard{sv, cull, ranSv, ranCull, restoreUrpCamera, prevUrpCamera, prevUrpCameraName,
+  } guard{sv, cull, ranSv, ranCull, ranMp, restoreUrpCamera, prevUrpCamera, prevUrpCameraName,
           restoreVertexLit, prevVertexLit, prevVertexLitCamName, savedTagLists, prevClearEntries};
   UniversalRenderPipeline_RenderSingleCamera(context, cameraData);
 }
@@ -1781,13 +1794,29 @@ MAKE_HOOK_MATCH(GamePause_Resume, &GlobalNamespace::GamePause::Resume, void, Glo
 // via the "Disable VR Center Adjust Handling" settings toggle) keeps that from
 // happening; skipped calls just fall through to Beat Saber's stock behavior on
 // the next legitimate call once the fields are populated.
+struct DeferredVRCenterAdjust {
+  bool onEnable = false;
+  bool start = false;
+};
+std::unordered_map<GlobalNamespace::VRCenterAdjust*, DeferredVRCenterAdjust> gDeferredVRCenterAdjust;
+void const* gDeferredVRCenterAdjustMap = nullptr;
+
 bool ShouldSkipVRCenterAdjust(GlobalNamespace::VRCenterAdjust* self, std::string_view method) {
   if (!IsManagedAlive(self)) return true;
   // Only while a Vivify map plays (0.14.25). Everywhere else -- the menu,
   // ordinary maps -- the game's recentering runs exactly as without Vivify;
   // until now it was skipped there too, whenever its fields were not yet set,
   // which they are not in the menu.
-  if (Runtime::Instance().GetCurrentBeatmapData() == nullptr) return false;
+  auto* map = Runtime::Instance().GetCurrentBeatmapData();
+  if (map == nullptr) {
+    gDeferredVRCenterAdjust.clear();
+    gDeferredVRCenterAdjustMap = nullptr;
+    return false;
+  }
+  if (gDeferredVRCenterAdjustMap != map) {
+    gDeferredVRCenterAdjust.clear();
+    gDeferredVRCenterAdjustMap = map;
+  }
   bool const missingSettingsManager = self->____settingsManager == nullptr;
   bool const missingSettingsApplicator = !IsManagedAlive(self->____settingsApplicator.unsafePtr());
   if (GetDisableVRCenterAdjust()) {
@@ -1807,9 +1836,34 @@ bool ShouldSkipVRCenterAdjust(GlobalNamespace::VRCenterAdjust* self, std::string
       PaperLogger.warn("VRCenterAdjust.{} skipped: missing _settingsManager={} _settingsApplicator={}",
                        method, BoolText(missingSettingsManager), BoolText(missingSettingsApplicator));
     }
+    if (method == "OnEnable") {
+      gDeferredVRCenterAdjust[self].onEnable = true;
+    } else if (method == "Start") {
+      gDeferredVRCenterAdjust[self].start = true;
+    } else if (method == "OnDisable") {
+      if (auto it = gDeferredVRCenterAdjust.find(self); it != gDeferredVRCenterAdjust.end()) it->second.onEnable = false;
+    }
     return true;
   }
+  if (method == "OnEnable" || method == "OnDisable") {
+    if (auto it = gDeferredVRCenterAdjust.find(self); it != gDeferredVRCenterAdjust.end()) it->second.onEnable = false;
+  }
   return false;
+}
+
+void RunDeferredVRCenterAdjust(GlobalNamespace::VRCenterAdjust* self) {
+  auto it = gDeferredVRCenterAdjust.find(self);
+  if (it == gDeferredVRCenterAdjust.end()) return;
+  DeferredVRCenterAdjust const deferred = it->second;
+  gDeferredVRCenterAdjust.erase(it);
+  if (!deferred.onEnable && !deferred.start) return;
+  PaperLogger.info("VRCenterAdjust: replaying skipped{}{} now that settings fields are populated",
+                   deferred.onEnable ? " OnEnable" : "", deferred.start ? " Start" : "");
+  VivifyPart("VRCenterAdjust deferred OnEnable/Start", [&] {
+    if (!IsManagedAlive(self)) return;
+    if (deferred.onEnable) self->OnEnable();
+    if (deferred.start) self->Start();
+  });
 }
 
 MAKE_HOOK_MATCH(VRCenterAdjust_Start, &GlobalNamespace::VRCenterAdjust::Start, void, GlobalNamespace::VRCenterAdjust* self) {
@@ -1829,6 +1883,7 @@ MAKE_HOOK_MATCH(VRCenterAdjust_OnDisable, &GlobalNamespace::VRCenterAdjust::OnDi
 
 MAKE_HOOK_MATCH(VRCenterAdjust_Update, &GlobalNamespace::VRCenterAdjust::Update, void, GlobalNamespace::VRCenterAdjust* self) {
   if (ShouldSkipVRCenterAdjust(self, "Update")) return;
+  if (!gDeferredVRCenterAdjust.empty()) RunDeferredVRCenterAdjust(self);
   VRCenterAdjust_Update(self);
 }
 
