@@ -16,8 +16,8 @@
 namespace Vivify::TextureCameraBudget {
 namespace {
 struct Entry {
-  UnityEngine::Camera* camera = nullptr;
-  bool offByUs = false;  // turned off by the budget last frame
+  SafePtrUnity<UnityEngine::Camera> camera;
+  bool offByUs = false;  // turned off by the budget
 };
 std::vector<Entry> gCameras;  // oldest first
 size_t gRotation = 0;
@@ -70,38 +70,75 @@ long ReadKb(char const* path, char const* key) {
   return value;
 }
 
+bool IsOverlayCamera(UnityEngine::Camera* camera) {
+  if (!IsManagedAlive(camera)) return false;
+  auto go = camera->get_gameObject().unsafe_ptr();
+  if (IsManagedAlive(go)) {
+    std::string const name = ToStdString(go->get_name());
+    if (name.find("DesktopUI") != std::string::npos || name.find("OverlayUI") != std::string::npos ||
+        name.find("DesktopHUD") != std::string::npos) {
+      return true;
+    }
+  }
+  auto* texture = camera->get_targetTexture().unsafePtr();
+  if (IsManagedAlive(texture)) {
+    std::string const rtName = ToStdString(texture->get_name());
+    if (rtName.find("DesktopUI") != std::string::npos || rtName.find("OverlayUI") != std::string::npos ||
+        rtName.find("DesktopHUD") != std::string::npos) {
+      return true;
+    }
+  }
+  return false;
+}
+
 void HalveTexture(UnityEngine::Camera* camera) {
+  if (IsOverlayCamera(camera)) return;
   auto* texture = camera->get_targetTexture().unsafePtr();
   if (!IsManagedAlive(texture)) return;
+  // Never Release() or resize already-created, in-flight RenderTextures:
+  // Unity worker threads may still reference them (crashed libunity +0xefbe08).
+  if (texture->IsCreated()) return;
   int const width = texture->get_width(), height = texture->get_height();
   // Small textures (and already halved ones) stay as they are.
   if (width * height <= 512 * 512) return;
-  if (texture->IsCreated()) texture->Release();
   texture->set_width(std::max(1, width / 2));
   texture->set_height(std::max(1, height / 2));
   gHalved++;
   if (!gHalfReported) {
     gHalfReported = true;
-    PaperLogger.info("Vivify map cameras: texture cameras draw at half size ({}x{} -> {}x{}){}", width, height,
+    PaperLogger.info("Vivify map cameras: new texture cameras draw at half size ({}x{} -> {}x{}){}", width, height,
                      width / 2, height / 2, Quest2OrOlder() ? " on this headset" : ": more than 16 of them");
   }
 }
 }  // namespace
 
 void Register(UnityEngine::Camera* camera) {
-  if (!IsManagedAlive(camera)) return;
-  for (auto const& entry : gCameras)
-    if (entry.camera == camera) return;
-  gCameras.push_back({camera, false});
-  int live = 0;
-  for (auto const& entry : gCameras) live += IsManagedAlive(entry.camera) ? 1 : 0;
-  if (Quest2OrOlder() || live > kHalfSizeAbove) {
-    HalveTexture(camera);
-    // Past the threshold, the ones already there too.
-    if (live == kHalfSizeAbove + 1)
-      for (auto const& entry : gCameras)
-        if (IsManagedAlive(entry.camera)) HalveTexture(entry.camera);
+  if (!IsManagedAlive(camera) || IsOverlayCamera(camera)) return;
+  for (auto const& entry : gCameras) {
+    auto* existing = entry.camera ? entry.camera.ptr() : nullptr;
+    if (existing == camera) return;
   }
+  int live = 0;
+  int active = 0;
+  for (auto const& entry : gCameras) {
+    auto* existing = entry.camera ? entry.camera.ptr() : nullptr;
+    if (!IsManagedAlive(existing)) continue;
+    live++;
+    if (entry.offByUs || existing->get_enabled()) active++;
+  }
+  Entry next;
+  next.camera = camera;
+  if (Quest2OrOlder() || live + 1 > kHalfSizeAbove) {
+    HalveTexture(camera);
+  }
+  int const budget = Newest() + Rotating();
+  if (camera->get_enabled()) {
+    if (active >= budget) {
+      camera->set_enabled(false);
+      next.offByUs = true;
+    }
+  }
+  gCameras.push_back(std::move(next));
 }
 
 void CheckMemory(std::vector<Entry>& cameras, std::vector<size_t> const& on, size_t frozen) {
@@ -118,77 +155,50 @@ void CheckMemory(std::vector<Entry>& cameras, std::vector<size_t> const& on, siz
                      rssMb, cameras.size());
   }
   if (availableMb >= kLowMemoryMb || gReleasedForMemory) return;
-  int released = 0;
-  // The cameras that no longer take turns (the oldest), never the drawing ones.
-  for (size_t k = 0; k < frozen && k < on.size(); k++) {
-    auto* camera = cameras[on[k]].camera;
-    auto* texture = camera->get_targetTexture().unsafePtr();
-    if (!IsManagedAlive(texture) || !texture->IsCreated()) continue;
-    texture->Release();
-    released++;
-  }
-  if (released > 0) {
-    gReleasedForMemory = true;
-    PaperLogger.warn("Vivify memory: only {} MB left; gave up the textures of {} stopped map camera(s)", availableMb,
-                     released);
-    return;
-  }
-  // Safe fallback when memory is critically low and few/no cameras are frozen:
-  // shrink oversized rotating cameras (> 512x512) without killing active newest cameras.
-  size_t const newest = static_cast<size_t>(Newest());
-  size_t const budget = static_cast<size_t>(Newest() + Rotating());
-  if (on.size() > budget && on.size() > newest) {
-    int shrunk = 0;
-    size_t const end = on.size() - newest;
-    for (size_t k = frozen; k < end; k++) {
-      auto* camera = cameras[on[k]].camera;
-      if (!IsManagedAlive(camera)) continue;
-      auto* texture = camera->get_targetTexture().unsafePtr();
-      if (!IsManagedAlive(texture) || !texture->IsCreated()) continue;
-      if (texture->get_width() * texture->get_height() <= 512 * 512) continue;
-      int const before = gHalved;
-      HalveTexture(camera);
-      if (gHalved > before) shrunk++;
-    }
-    if (shrunk > 0) {
-      PaperLogger.warn("Vivify memory: only {} MB left with {} live camera(s) (budget={}, frozen={}); "
-                       "halved {} oversized rotating camera texture(s) while preserving newest {}",
-                       availableMb, on.size(), budget, frozen, shrunk, newest);
-      return;
-    }
-  }
+  // Do NOT Release() or HalveTexture() already-created RenderTextures here:
+  // in-flight URP worker threads may still reference them (End Times SIGSEGV).
+  // Newly registered cameras beyond kHalfSizeAbove are already halved before Create().
   if (!gLoggedZeroRelease) {
     gLoggedZeroRelease = true;
-    PaperLogger.warn("Vivify memory: only {} MB left; no stopped or oversized rotating map cameras to release "
-                     "(on={}, budget={}, frozen={}; active cameras preserved)",
-                     availableMb, on.size(), budget, frozen);
+    PaperLogger.warn("Vivify memory: only {} MB left; skipping live RenderTexture Release/resize to keep worker "
+                     "threads safe (on={}, budget={}, frozen={})",
+                     availableMb, on.size(), Newest() + Rotating(), frozen);
   }
 }
 
 void Tick() {
   if (gCameras.empty()) return;
-  // Give back last frame's, and forget destroyed cameras.
+  // Drop destroyed cameras without churning enabled state on surviving ones.
   std::vector<Entry> alive;
   alive.reserve(gCameras.size());
   for (auto& entry : gCameras) {
-    if (!IsManagedAlive(entry.camera)) continue;
-    if (entry.offByUs) {
-      entry.camera->set_enabled(true);
-      entry.offByUs = false;
-    }
-    alive.push_back(entry);
+    auto* cam = entry.camera ? entry.camera.ptr() : nullptr;
+    if (!IsManagedAlive(cam)) continue;
+    alive.push_back(std::move(entry));
   }
   gCameras.swap(alive);
-  // Only the cameras the map has on take part.
+  // Cameras the map wants on include those we temporarily turned off last tick.
   std::vector<size_t> on;
-  for (size_t i = 0; i < gCameras.size(); i++)
-    if (gCameras[i].camera->get_enabled()) on.push_back(i);
+  for (size_t i = 0; i < gCameras.size(); i++) {
+    auto* cam = gCameras[i].camera ? gCameras[i].camera.ptr() : nullptr;
+    if (!IsManagedAlive(cam)) continue;
+    if (gCameras[i].offByUs || cam->get_enabled()) on.push_back(i);
+  }
   int const newest = Newest(), rotating = Rotating();
   // The oldest past the participating limit stay off for good this frame.
   size_t const frozen = on.size() > static_cast<size_t>(Participating())
                             ? on.size() - static_cast<size_t>(Participating()) : 0;
   CheckMemory(gCameras, on, frozen);
-  if (static_cast<int>(on.size()) <= newest + rotating) return;
+  if (static_cast<int>(on.size()) <= newest + rotating) {
+    for (size_t idx : on) {
+      auto& entry = gCameras[idx];
+      if (!entry.offByUs) continue;
+      auto* cam = entry.camera ? entry.camera.ptr() : nullptr;
+      if (IsManagedAlive(cam)) cam->set_enabled(true);
+      entry.offByUs = false;
+    }
+    return;
+  }
   size_t const older = on.size() - static_cast<size_t>(newest) - frozen;
   // The newest keep drawing; of the older ones, `rotating` take this frame.
   std::vector<bool> keep(on.size(), false);
@@ -198,10 +208,18 @@ void Tick() {
     gRotation = (gRotation + static_cast<size_t>(rotating)) % older;
   }
   for (size_t k = 0; k < on.size(); k++) {
-    if (keep[k]) continue;
     auto& entry = gCameras[on[k]];
-    entry.camera->set_enabled(false);
-    entry.offByUs = true;
+    auto* cam = entry.camera ? entry.camera.ptr() : nullptr;
+    if (!IsManagedAlive(cam)) continue;
+    if (keep[k]) {
+      if (entry.offByUs) {
+        cam->set_enabled(true);
+        entry.offByUs = false;
+      }
+    } else if (!entry.offByUs) {
+      cam->set_enabled(false);
+      entry.offByUs = true;
+    }
   }
   if (!gReported) {
     gReported = true;
@@ -213,8 +231,10 @@ void Tick() {
 }
 
 void Reset() {
-  for (auto& entry : gCameras)
-    if (entry.offByUs && IsManagedAlive(entry.camera)) entry.camera->set_enabled(true);
+  for (auto& entry : gCameras) {
+    auto* cam = entry.camera ? entry.camera.ptr() : nullptr;
+    if (entry.offByUs && IsManagedAlive(cam)) cam->set_enabled(true);
+  }
   if (!gCameras.empty() || gHalved > 0)
     PaperLogger.info("Vivify map cameras: level end; {} texture camera(s) were budgeted, {} texture(s) halved",
                      gCameras.size(), gHalved);
