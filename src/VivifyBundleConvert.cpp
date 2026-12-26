@@ -13,6 +13,9 @@
 #include "VivifyTriangleTessellation.hpp"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
 #include <map>
 #include <set>
 #include <tuple>
