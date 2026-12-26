@@ -215,7 +215,9 @@ thread_local int tRenderDependenciesOverride = -1;
 namespace {
 std::mutex gRenderDepsSnapshotMutex;
 std::unordered_map<std::string, bool> gRenderDepsSnapshotByLevel;
+#ifndef VIVIFY_GAME_1_45_3
 std::unordered_map<std::string, std::map<std::string, std::set<std::string>>> gIntUniformsByBundle;
+#endif
 
 std::string NormalizeLevelSnapshotKey(std::string const& levelPath) {
   if (levelPath.empty()) return {};
@@ -2173,16 +2175,27 @@ void Runtime::BeginAndroidBundleLoad(std::string const& levelPath, std::string c
                                          scan.singleViewOnlyShaderNames.end());
     std::set<std::string> dropsTexture(scan.stereoDropsTextureShaderNames.begin(),
                                        scan.stereoDropsTextureShaderNames.end());
+#ifndef VIVIFY_GAME_1_45_3
     auto intUniforms = scan.intUniformNames;
     BSML::MainThreadScheduler::Schedule([this, generation, levelPath, androidBundlePath, empty, preferred,
                                          preferredFound, fallback, wantBuild, otherBuild, other,
                                          singleViewOnly = std::move(singleViewOnly),
                                          dropsTexture = std::move(dropsTexture),
                                          intUniforms = std::move(intUniforms)]() {
+#else
+    BSML::MainThreadScheduler::Schedule([this, generation, levelPath, androidBundlePath, empty, preferred,
+                                         preferredFound, fallback, wantBuild, otherBuild, other,
+                                         singleViewOnly = std::move(singleViewOnly),
+                                         dropsTexture = std::move(dropsTexture)]() {
+#endif
       if (generation != _graftGeneration || levelPath != _selectedLevelPath) return;
       _singleViewOnlyNativeShaders = singleViewOnly;
       _stereoDropsTextureShaders.insert(dropsTexture.begin(), dropsTexture.end());
+#ifndef VIVIFY_GAME_1_45_3
       _intUniformsByShader = intUniforms;
+#else
+      _intUniformsByShader.clear();
+#endif
       _intFixedMaterials.clear();
       _perEyeBlitLogged.clear();
       if (!singleViewOnly.empty()) {
@@ -3002,7 +3015,9 @@ void Runtime::ScanBundleForSceneDepth(std::string const& bundlePath) {
   bool cached = false, cachedGrabs = false;
   std::string cachedTessellation;
   std::vector<std::string> cachedGeometryShaders;
+#ifndef VIVIFY_GAME_1_45_3
   std::map<std::string, std::set<std::string>> cachedIntUniforms;
+#endif
   {
     std::lock_guard lock(_depthScanMutex);
     cached = _depthScanResults.contains(key);
@@ -3012,8 +3027,10 @@ void Runtime::ScanBundleForSceneDepth(std::string const& bundlePath) {
       cachedGrabs = false;
     }
     if (cached) {
+#ifndef VIVIFY_GAME_1_45_3
       if (auto found = gIntUniformsByBundle.find(key); found != gIntUniformsByBundle.end())
         cachedIntUniforms = found->second;
+#endif
       if (auto found = _tessellationBundles.find(key); found != _tessellationBundles.end())
         cachedTessellation = found->second;
       if (auto found = _geometryBundles.find(key); found != _geometryBundles.end())
@@ -3021,6 +3038,7 @@ void Runtime::ScanBundleForSceneDepth(std::string const& bundlePath) {
     }
     if (!cached && !_depthScansRunning.insert(key).second) return;
   }
+#ifndef VIVIFY_GAME_1_45_3
   auto scheduleIntUniforms = [this, levelPath, bundlePath](std::map<std::string, std::set<std::string>> intUniforms) {
     if (intUniforms.empty()) return;
     BSML::MainThreadScheduler::Schedule([this, levelPath, bundlePath, intUniforms = std::move(intUniforms)]() {
@@ -3053,10 +3071,13 @@ void Runtime::ScanBundleForSceneDepth(std::string const& bundlePath) {
       }
     });
   };
+#endif
   if (cached) {
     // On the main thread, like the scan's own result.
     LoweredGeometry::NoteGeometryShaders(levelPath, cachedGeometryShaders);
+#ifndef VIVIFY_GAME_1_45_3
     scheduleIntUniforms(std::move(cachedIntUniforms));
+#endif
     if (cachedGrabs) BSML::MainThreadScheduler::Schedule([levelPath]() { NoteMapGrabsScreenInMenu(levelPath); });
     if (!cachedTessellation.empty())
       BSML::MainThreadScheduler::Schedule(
@@ -3065,7 +3086,11 @@ void Runtime::ScanBundleForSceneDepth(std::string const& bundlePath) {
       BSML::MainThreadScheduler::Schedule([levelPath]() { NoteMapNeedsGeometrySeparateEyeInMenu(levelPath); });
     return;
   }
+#ifndef VIVIFY_GAME_1_45_3
   std::thread([this, bundlePath, key, levelPath, scheduleIntUniforms]() {
+#else
+  std::thread([this, bundlePath, key, levelPath]() {
+#endif
     setpriority(PRIO_PROCESS, static_cast<id_t>(gettid()), 10);
     bool needed = true;
     bool known = false;
@@ -3130,6 +3155,7 @@ void Runtime::ScanBundleForSceneDepth(std::string const& bundlePath) {
         }
         LoweredGeometry::NoteGeometryShaders(levelPath, loweredNames);
       }
+#ifndef VIVIFY_GAME_1_45_3
       if (!scan.intUniformNames.empty()) {
         PaperLogger.info("Vivify int uniforms: '{}' has {} shader(s) with int uniforms",
                          bundlePath, scan.intUniformNames.size());
@@ -3139,6 +3165,7 @@ void Runtime::ScanBundleForSceneDepth(std::string const& bundlePath) {
         }
         scheduleIntUniforms(scan.intUniformNames);
       }
+#endif
       if (!scan.grabTextureNames.empty()) {
         std::string grabs;
         std::set<std::string> grabSet(scan.grabTextureNames.begin(), scan.grabTextureNames.end());
@@ -4093,11 +4120,19 @@ void Runtime::RepairMaterialShader(UnityEngine::Material* material, std::string_
     material->set_enableInstancing(false);
     _instancingDisabledMaterials++;
   }
+#ifndef VIVIFY_GAME_1_45_3
   // A Quest-built shader that declares a uniform as `int` (0.15.9). The
   // material holds the property as a float, and on OpenGL ES a float is not
   // loaded into an int uniform: it stays 0. Heartbeat's tunnel raymarches
   // `_Steps` times, so with 0 steps it is black. The value is set as an
   // integer as well, which is the form that uniform takes.
+  // Disabled on Unity 6 (Beat Saber 1.45.3): calling Material::SetInteger
+  // without removing the float entry causes GpuProgramParameters::PrepareValues
+  // to emit both float and int records (16 B instead of 8 B), overflowing
+  // GfxDeviceClient::SetShaders' ring-buffer allocation (m_MaxParamsBufferSize)
+  // and truncating paramsBuffer -> GfxDeviceWorker SIGSEGV in
+  // GlslGpuProgramGLES::ApplyGpuProgram. Unity 6 natively converts m_Floats to
+  // signed int via fcvtzs for both standalone and CB int uniforms.
   if (!_intUniformsByShader.empty() && _intFixedMaterials.insert(material).second) {
     auto* intShader = material->get_shader().unsafePtr();
     if (IsAlive(intShader)) {
@@ -4114,6 +4149,7 @@ void Runtime::RepairMaterialShader(UnityEngine::Material* material, std::string_
       }
     }
   }
+#endif
   if (_repairedMaterials.contains(material)) return;
   // A shader the level's Quest bundle shipped empty, with a PC build standing
   // in for it (BeginAndroidBundleLoad).
