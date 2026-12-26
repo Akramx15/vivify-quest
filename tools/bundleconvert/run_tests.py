@@ -2099,5 +2099,232 @@ dependency_case("dependency lookup preserves duplicate authored sub-asset keys",
 dependency_case("dependency lookup refuses reserved-key collisions",roots=[("assets/__vivify_internal__/authored",0,1,0,1)],rejected=True)
 dependency_case("dependency lookup refuses truncated container record",malformed=True,rejected=True)
 
+# Multi-pass LightMode tagging for URP outlines (VivifyPass1 / VivifyPass2).
+def _build_tagged_shader(name, pass_specs):
+    vs_dx = _vs(spi=False)
+    ps_dx = _ps(spi=False)
+    entries = []
+    pass_node = mkshader2021.ROOT.child("m_ParsedForm").child("m_SubShaders").children[0].child("data") \
+        .child("m_Passes").children[0].child("data")
+    pass_values = []
+    for tags, ptype, use_name, tex_name in pass_specs:
+        vblob = len(entries)
+        entries.append((mkshader.sub_program(DX11_VERTEX_SM50, vs_dx), 0))
+        vparam = len(entries)
+        entries.append((b"\x00\x00\x00\x00PARAMS-VS" + bytes([vparam]), 0))
+        pblob = len(entries)
+        entries.append((mkshader.sub_program(DX11_PIXEL_SM50, ps_dx), 1))
+        pparam = len(entries)
+        entries.append((b"\x00\x00\x00\x00PARAMS-PS" + bytes([pparam]), 1))
+        entry = mkshader2021.default(pass_node)
+        entry["progVertex"]["m_PlayerSubPrograms"] = [[mkshader2021.player_sub_program(vblob, DX11_VERTEX_SM50, [])]]
+        entry["progVertex"]["m_ParameterBlobIndices"] = [[vparam]]
+        entry["progFragment"]["m_PlayerSubPrograms"] = [[mkshader2021.player_sub_program(pblob, DX11_PIXEL_SM50, [])]]
+        entry["progFragment"]["m_ParameterBlobIndices"] = [[pparam]]
+        entry["m_Type"] = ptype
+        entry["m_UseName"] = use_name
+        entry["m_TextureName"] = tex_name
+        entry["m_State"]["m_Tags"]["tags"] = [{"first": k, "second": v} for k, v in tags.items()]
+        pass_values.append(entry)
+    store = mkshader.build_program_store([mkshader.segmented_chunks(entries)])
+    value = mkshader2021.default(mkshader2021.ROOT)
+    value["m_Name"] = name
+    value["m_ParsedForm"]["m_Name"] = name
+    sub = mkshader2021.default(mkshader2021.ROOT.child("m_ParsedForm").child("m_SubShaders").children[0].child("data"))
+    sub["m_Passes"] = pass_values
+    value["m_ParsedForm"]["m_SubShaders"] = [sub]
+    offsets, compressed, decompressed, blob = store
+    value["platforms"] = [4]
+    value["offsets"] = offsets
+    value["compressedLengths"] = compressed
+    value["decompressedLengths"] = decompressed
+    value["compressedBlob"] = list(blob)
+    out = bytearray()
+    mkshader2021.write(mkshader2021.ROOT, value, out)
+    return bytes(out)
+
+def _read_shader_pass_tags(sf_bytes):
+    def read_str(buf, pos):
+        n = struct.unpack_from("<I", buf, pos)[0]
+        pos += 4
+        s = buf[pos:pos + n].decode("utf-8")
+        pos = (pos + n + 3) & ~3
+        return s, pos
+    # Locate the single Shader body via SerializedFile header (v22).
+    meta_size, file_size, data_offset = struct.unpack_from(">IQQ", sf_bytes, 20)
+    p = 48
+    p = sf_bytes.index(b"\0", p) + 1 + 5
+    tc = struct.unpack_from("<i", sf_bytes, p)[0]; p += 4
+    for _ in range(tc):
+        cid = struct.unpack_from("<i", sf_bytes, p)[0]; p += 4 + 3 + 16
+        if cid == 114: p += 16
+        nc, sbs = struct.unpack_from("<ii", sf_bytes, p); p += 8 + nc * 32 + sbs
+        rc = struct.unpack_from("<i", sf_bytes, p)[0]; p += 4 + rc * 4
+    oc = struct.unpack_from("<i", sf_bytes, p)[0]; p += 4
+    p = (p + 3) & ~3
+    _, bstart, bsz, _ = struct.unpack_from("<qQIi", sf_bytes, p)
+    body = sf_bytes[data_offset + bstart:data_offset + bstart + bsz]
+    pos = 0
+    passes = []
+    def walk(node, in_pass=False, in_state=False):
+        nonlocal pos
+        if node.type == "SerializedTagMap":
+            n = struct.unpack_from("<I", body, pos)[0]; pos += 4
+            tags = {}
+            for _ in range(n):
+                k, pos = read_str(body, pos)
+                v, pos = read_str(body, pos)
+                tags[k] = v
+            if in_state and node.name == "m_Tags":
+                passes[-1]["tags"] = tags
+            if node.meta & mkshader2021.ALIGN: pos = (pos + 3) & ~3
+            return
+        if node.type == "string":
+            s, pos = read_str(body, pos)
+            if in_pass and not in_state and node.name in ("m_UseName", "m_TextureName"):
+                passes[-1][node.name] = s
+            if node.meta & mkshader2021.ALIGN: pos = (pos + 3) & ~3
+            return
+        if node.is_array:
+            n = struct.unpack_from("<I", body, pos)[0]; pos += 4
+            dn = node.children[1]
+            if dn.size > 0 and not dn.children:
+                pos += n * dn.size
+            else:
+                for _ in range(n):
+                    if dn.type == "SerializedPass": passes.append({})
+                    walk(dn, in_pass or dn.type == "SerializedPass", in_state)
+        elif not node.children:
+            if in_pass and not in_state and node.name == "m_Type":
+                passes[-1]["type"] = struct.unpack_from("<i", body, pos)[0]
+            pos += node.size
+        else:
+            for c in node.children:
+                walk(c, in_pass, in_state or (in_pass and c.name == "m_State"))
+        if node.meta & mkshader2021.ALIGN: pos = (pos + 3) & ~3
+    walk(mkshader2021.ROOT)
+    assert pos == len(body), f"tag walk consumed {pos}/{len(body)}"
+    return passes
+
+def multipass_tag_case(label, shader_name, pass_specs, expected_lightmodes):
+    global cases, fails
+    cases += 1
+    body = _build_tagged_shader(shader_name, pass_specs)
+    sf = mkshader.serialized_file_with_shaders([body], sf_version=22, shader_tree=mkshader2021.RealTypeTree())
+    src = os.path.join(TMP, "mptag-src.vivify"); dst = os.path.join(TMP, "mptag-dst.vivify")
+    if os.path.exists(dst): os.remove(dst)
+    build(src, sf_bytes=[sf], with_resource=False)
+    p = subprocess.run([CONV, "--shaders", src, dst], text=True, capture_output=True)
+    if p.returncode or "status=converted" not in p.stdout:
+        print(f"FAIL {label}: {p.stdout}{p.stderr}"); fails += 1; return
+    _, _, _, nodes, data = read_converted(dst)
+    off, size, _, _ = nodes[0]
+    try:
+        parsed = _read_shader_pass_tags(data[off:off + size])
+    except Exception as ex:
+        print(f"FAIL {label}: re-parse failed: {ex}"); fails += 1; return
+    got = [ps.get("tags", {}).get("LIGHTMODE") for ps in parsed]
+    if got != expected_lightmodes:
+        print(f"FAIL {label}: expected LIGHTMODE={expected_lightmodes}, got {got}"); fails += 1
+    else:
+        print(f"ok   {label}")
+
+multipass_tag_case(
+    "multi-pass outline tags Pass 1 with VivifyPass1",
+    "Test/MultiPassOutline",
+    [({"QUEUE": "Geometry", "RenderType": "Opaque"}, 0, "", ""),
+     ({"QUEUE": "Geometry", "RenderType": "Opaque"}, 0, "", "")],
+    [None, "VivifyPass1"],
+)
+multipass_tag_case(
+    "multi-pass unlit caps injected tags at VivifyPass2",
+    "Test/ThreePassUnlit",
+    [({"LIGHTMODE": "SRPDefaultUnlit"}, 0, "", ""),
+     ({"LIGHTMODE": ""}, 0, "", ""),
+     ({"QUEUE": "Geometry"}, 0, "", ""),
+     ({"QUEUE": "Geometry"}, 0, "", "")],
+    ["SRPDefaultUnlit", "VivifyPass1", "VivifyPass2", None],
+)
+multipass_tag_case(
+    "multi-pass tagging strictly skips AreaLit/LightMeshClear",
+    "AreaLit/LightMeshClear",
+    [({"QUEUE": "Overlay"}, 0, "", ""),
+     ({"QUEUE": "Overlay"}, 0, "", ""),
+     ({"QUEUE": "Overlay"}, 0, "", "")],
+    [None, None, None],
+)
+multipass_tag_case(
+    "multi-pass tagging skips GrabPass/ForwardBase/ShadowCaster/Vertex/Always",
+    "Test/MixedPasses",
+    [({"QUEUE": "Geometry"}, 0, "", ""),
+     ({"QUEUE": "Geometry"}, 2, "", ""),
+     ({"LIGHTMODE": "FORWARDBASE"}, 0, "", ""),
+     ({"LIGHTMODE": "SHADOWCASTER"}, 0, "", ""),
+     ({"LIGHTMODE": "Vertex"}, 0, "", ""),
+     ({"LIGHTMODE": "Always"}, 0, "", ""),
+     ({"QUEUE": "Geometry"}, 0, "", "")],
+    [None, None, "FORWARDBASE", "SHADOWCASTER", "Vertex", "Always", "VivifyPass1"],
+)
+
+# Untransformed tessellation vertex passthrough (Bytesized/Grass) is clipped
+# outside NDC when hull/domain stages are untranslated, while ordinary shaders
+# without hull/domain are left alone.
+def _passthrough_vs():
+    code = []
+    code += dx.insn(DCL_INPUT, dx.dest(dx.OPERAND_INPUT, 0))
+    code += dx.insn(DCL_OUTPUT_SIV, dx.dest(dx.OPERAND_OUTPUT, 0), extra=[1])
+    code += dx.insn(MOV, dx.dest(dx.OPERAND_OUTPUT, 0), dx.src(dx.OPERAND_INPUT, 0))
+    code += dx.insn(RET)
+    return dx.unity_program([
+        dx.signature_chunk([{"name": "POSITION", "index": 0, "register": 0}], b"ISGN"),
+        dx.signature_chunk([{"name": "SV_POSITION", "index": 0, "register": 0, "sv": 1}], b"OSGN"),
+        dx.shex_chunk([code], stage=1),
+    ])
+
+def _tess_passthrough_shader(with_hull_domain):
+    vs_dx = _passthrough_vs()
+    ps_dx = _ps(spi=False)
+    entries = []
+    vblob = len(entries); entries.append((mkshader.sub_program(DX11_VERTEX_SM50, vs_dx), 0))
+    vparam = len(entries); entries.append((b"\x00\x00\x00\x00PARAMS-VS1", 0))
+    pblob = len(entries); entries.append((mkshader.sub_program(DX11_PIXEL_SM50, ps_dx), 1))
+    pparam = len(entries); entries.append((b"\x00\x00\x00\x00PARAMS-PS3", 1))
+    stages = {
+        mkshader2021.VERTEX: {"player": [[mkshader2021.player_sub_program(vblob, DX11_VERTEX_SM50, [])]], "params": [[vparam]]},
+        mkshader2021.FRAGMENT: {"player": [[mkshader2021.player_sub_program(pblob, DX11_PIXEL_SM50, [])]], "params": [[pparam]]},
+    }
+    if with_hull_domain:
+        hblob = len(entries); entries.append((mkshader.sub_program(21, b"DXBC-hull"), 1))
+        hparam = len(entries); entries.append((b"\x00\x00\x00\x00PARAMS-HS", 1))
+        dblob = len(entries); entries.append((mkshader.sub_program(22, b"DXBC-domain"), 1))
+        dparam = len(entries); entries.append((b"\x00\x00\x00\x00PARAMS-DS", 1))
+        stages["progHull"] = {"player": [[mkshader2021.player_sub_program(hblob, 21, [])]], "params": [[hparam]]}
+        stages["progDomain"] = {"player": [[mkshader2021.player_sub_program(dblob, 22, [])]], "params": [[dparam]]}
+    store = mkshader.build_program_store([mkshader.segmented_chunks(entries)])
+    return mkshader2021.shader_body("Test/TessPassthrough", [4], store, [stages], keyword_names=())
+
+def _check_tess_clipped(proc, fields, refusals, dst):
+    if fields.get("status") != "converted":
+        return f"status={fields.get('status')} refusals={refusals}"
+    _, refs, entries = inspect_converted(dst)
+    code = entries[int(refs[0]["blob"])]["code"]
+    if "gl_Position = vec4(0.0, 0.0, -2.0, 1.0);" not in code:
+        return "expected clipped gl_Position, got: " + code
+    if "gl_Position.xyzw = in_POSITION0.xyzw;" in code:
+        return "raw untransformed passthrough survived: " + code
+
+def _check_non_tess_untouched(proc, fields, refusals, dst):
+    if fields.get("status") != "converted":
+        return f"status={fields.get('status')} refusals={refusals}"
+    _, refs, entries = inspect_converted(dst)
+    code = entries[int(refs[0]["blob"])]["code"]
+    if "vivify:clipped-untransformed-tessellation" in code:
+        return "ordinary non-tessellation shader was clipped: " + code
+
+pc_shader_case("untransformed tessellation fallback is clipped outside clip space",
+               _tess_passthrough_shader(True), _check_tess_clipped)
+pc_shader_case("non-tessellation passthrough vertex shader is untouched",
+               _tess_passthrough_shader(False), _check_non_tess_untouched)
+
 print(f"\n{cases - fails}/{cases} passed")
 sys.exit(1 if fails else 0)

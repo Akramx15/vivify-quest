@@ -1661,10 +1661,383 @@ std::string VariantName(SerializedFileParse::ParsedProgramRef const& ref) {
   return name;
 }
 
+// A tessellation shader whose hull/domain stages remain untranslated can carry
+// a control-point passthrough vertex shader that writes object-space position
+// directly to gl_Position without any MVP transform. When rasterized directly
+// (e.g., on Quest without tessellation or multiview geometry), that floods clip
+// space with untransformed geometry (Bytesized/Grass in Lifelike). Clip that
+// output outside NDC instead of perturbing transformed shaders.
+void ClipUntransformedTessellationVertex(std::string& vs) {
+  if (vs.find("hlslcc_mtx4x4unity_ObjectToWorld") != std::string::npos ||
+      vs.find("hlslcc_mtx4x4unity_MatrixVP") != std::string::npos ||
+      vs.find("UnityStereoGlobals") != std::string::npos ||
+      vs.find("glstate_matrix_mvp") != std::string::npos ||
+      vs.find("unity_MatrixVP") != std::string::npos ||
+      vs.find("unity_ObjectToWorld") != std::string::npos) {
+    return;
+  }
+  static constexpr std::string_view kPatterns[] = {
+      "gl_Position.xyzw = in_POSITION0.xyzw;",
+      "gl_Position = in_POSITION0;",
+  };
+  for (std::string_view pattern : kPatterns) {
+    size_t const at = vs.find(pattern);
+    if (at != std::string::npos) {
+      vs.replace(at, pattern.size(),
+                 "gl_Position = vec4(0.0, 0.0, -2.0, 1.0); // vivify:clipped-untransformed-tessellation");
+      return;
+    }
+  }
+}
+
+namespace {
+constexpr char kTagCommonStrings[] =
+    "AABB\0AnimationClip\0AnimationCurve\0AnimationState\0Array\0Base\0BitField\0bitset\0bool\0char\0"
+    "ColorRGBA\0Component\0data\0deque\0double\0dynamic_array\0FastPropertyName\0first\0float\0Font\0"
+    "GameObject\0Generic Mono\0GradientNEW\0GUID\0GUIStyle\0int\0list\0long long\0map\0Matrix4x4f\0"
+    "MdFour\0MonoBehaviour\0MonoScript\0m_ByteSize\0m_Curve\0m_EditorClassIdentifier\0m_EditorHideFlags\0"
+    "m_Enabled\0m_ExtensionPtr\0m_GameObject\0m_Index\0m_IsArray\0m_IsStatic\0m_MetaFlag\0m_Name\0"
+    "m_ObjectHideFlags\0m_PrefabInternal\0m_PrefabParentObject\0m_Script\0m_StaticEditorFlags\0m_Type\0"
+    "m_Version\0Object\0pair\0PPtr<Component>\0PPtr<GameObject>\0PPtr<Material>\0PPtr<MonoBehaviour>\0"
+    "PPtr<MonoScript>\0PPtr<Object>\0PPtr<Prefab>\0PPtr<Sprite>\0PPtr<TextAsset>\0PPtr<Transform>\0"
+    "Prefab\0Quaternionf\0Rectf\0RectInt\0RectOffset\0second\0set\0short\0size\0SInt16\0SInt32\0SInt64\0"
+    "SInt8\0staticvector\0string\0TextAsset\0TextMesh\0Texture\0Texture2D\0Transform\0TypelessData\0"
+    "UInt16\0UInt32\0UInt64\0UInt8\0unsigned int\0unsigned long long\0unsigned short\0vector\0"
+    "Vector2f\0Vector3f\0Vector4f\0m_ScriptingClassIdentifier\0Gradient\0Type*\0int2_storage\0"
+    "int3_storage\0BoundsInt\0m_CorrespondingSourceObject\0m_PrefabInstance\0m_PrefabAsset\0"
+    "FileSize\0Hash128\0RenderingLayerMask\0fixed_array\0EntityId\0LoadableObjectId\0LoadableSceneId\0";
+
+struct TagTypeNode {
+  uint8_t level = 0;
+  uint8_t typeFlags = 0;
+  uint32_t typeStrOffset = 0;
+  uint32_t nameStrOffset = 0;
+  int32_t byteSize = 0;
+  uint32_t metaFlag = 0;
+};
+
+struct SerializedShaderTagLayout {
+  bool valid = false;
+  bool bigEndian = false;
+  std::vector<TagTypeNode> nodes;
+  std::vector<std::vector<size_t>> children;
+  std::string stringBuf;
+
+  std::string_view LookupString(uint32_t offset) const {
+    if ((offset & 0x80000000u) != 0u) {
+      size_t const idx = offset & 0x7fffffffu;
+      constexpr size_t kSize = sizeof(kTagCommonStrings) - 1;
+      if (idx >= kSize) return {};
+      char const* base = kTagCommonStrings + idx;
+      return std::string_view(base, std::strlen(base));
+    }
+    if (offset >= stringBuf.size()) return {};
+    size_t const end = stringBuf.find('\0', offset);
+    if (end == std::string::npos) return {};
+    return std::string_view(stringBuf.data() + offset, end - offset);
+  }
+  std::string_view TypeName(size_t i) const { return LookupString(nodes[i].typeStrOffset); }
+  std::string_view FieldName(size_t i) const { return LookupString(nodes[i].nameStrOffset); }
+};
+
+uint32_t TagReadU32(uint8_t const* data, size_t at, bool be) {
+  if (be) {
+    return (uint32_t(data[at]) << 24) | (uint32_t(data[at + 1]) << 16) |
+           (uint32_t(data[at + 2]) << 8) | uint32_t(data[at + 3]);
+  }
+  return uint32_t(data[at]) | (uint32_t(data[at + 1]) << 8) |
+         (uint32_t(data[at + 2]) << 16) | (uint32_t(data[at + 3]) << 24);
+}
+
+int32_t TagReadI32(uint8_t const* data, size_t at, bool be) {
+  return static_cast<int32_t>(TagReadU32(data, at, be));
+}
+
+void TagWriteU32(std::vector<uint8_t>& out, uint32_t v, bool be) {
+  if (be) {
+    out.push_back(static_cast<uint8_t>((v >> 24) & 0xff));
+    out.push_back(static_cast<uint8_t>((v >> 16) & 0xff));
+    out.push_back(static_cast<uint8_t>((v >> 8) & 0xff));
+    out.push_back(static_cast<uint8_t>(v & 0xff));
+  } else {
+    out.push_back(static_cast<uint8_t>(v & 0xff));
+    out.push_back(static_cast<uint8_t>((v >> 8) & 0xff));
+    out.push_back(static_cast<uint8_t>((v >> 16) & 0xff));
+    out.push_back(static_cast<uint8_t>((v >> 24) & 0xff));
+  }
+}
+
+SerializedShaderTagLayout ParseSerializedShaderTagLayout(uint8_t const* sfData, size_t sfSize) {
+  SerializedShaderTagLayout layout;
+  if (sfData == nullptr || sfSize < 20) return layout;
+  uint32_t const sfVersion = TagReadU32(sfData, 8, true);
+  bool const be = sfData[16] != 0;
+  size_t p = sfVersion >= 22 ? 48 : 20;
+  if (p >= sfSize) return layout;
+  while (p < sfSize && sfData[p] != 0) ++p;
+  if (p + 1 + 5 > sfSize) return layout;
+  p += 1 + 4;  // NUL + targetPlatform
+  bool const enableTypeTree = sfData[p++] != 0;
+  if (!enableTypeTree || p + 4 > sfSize) return layout;
+  int32_t const typeCount = TagReadI32(sfData, p, be);
+  p += 4;
+  if (typeCount <= 0 || typeCount > 100000) return layout;
+  for (int32_t t = 0; t < typeCount; ++t) {
+    if (p + 4 + 1 + 2 > sfSize) return layout;
+    int32_t const classID = TagReadI32(sfData, p, be);
+    p += 4 + 1 + 2;  // classID, isStrippedType, scriptTypeIndex
+    if (classID == 114) {
+      if (p + 16 > sfSize) return layout;
+      p += 16;  // scriptID
+    }
+    if (p + 16 + 8 > sfSize) return layout;
+    p += 16;  // oldTypeHash
+    int32_t const nodeCount = TagReadI32(sfData, p, be);
+    int32_t const stringBufSize = TagReadI32(sfData, p + 4, be);
+    p += 8;
+    if (nodeCount < 0 || nodeCount > 100000 || stringBufSize < 0 || stringBufSize > 16 * 1024 * 1024) return layout;
+    size_t const nodeBytes = sfVersion >= 19 ? 32 : 24;
+    size_t const totalNodesBytes = static_cast<size_t>(nodeCount) * nodeBytes;
+    if (totalNodesBytes > sfSize - p) return layout;
+    std::vector<TagTypeNode> nodes;
+    if (classID == 48) nodes.reserve(static_cast<size_t>(nodeCount));
+    for (int32_t i = 0; i < nodeCount; ++i) {
+      if (classID == 48) {
+        TagTypeNode n;
+        n.level = sfData[p + 2];
+        n.typeFlags = sfData[p + 3];
+        n.typeStrOffset = TagReadU32(sfData, p + 4, be);
+        n.nameStrOffset = TagReadU32(sfData, p + 8, be);
+        n.byteSize = TagReadI32(sfData, p + 12, be);
+        n.metaFlag = TagReadU32(sfData, p + 20, be);
+        nodes.push_back(n);
+      }
+      p += nodeBytes;
+    }
+    if (static_cast<size_t>(stringBufSize) > sfSize - p) return layout;
+    std::string stringBuf;
+    if (classID == 48) stringBuf.assign(reinterpret_cast<char const*>(sfData + p), static_cast<size_t>(stringBufSize));
+    p += static_cast<size_t>(stringBufSize);
+    if (sfVersion >= 21) {
+      if (p + 4 > sfSize) return layout;
+      int32_t const depCount = TagReadI32(sfData, p, be);
+      p += 4;
+      if (depCount < 0 || static_cast<size_t>(depCount) > (sfSize - p) / 4) return layout;
+      p += static_cast<size_t>(depCount) * 4;
+    }
+    if (classID == 48 && !nodes.empty()) {
+      layout.valid = true;
+      layout.bigEndian = be;
+      layout.nodes = std::move(nodes);
+      layout.stringBuf = std::move(stringBuf);
+      layout.children.assign(layout.nodes.size(), {});
+      std::vector<size_t> stack;
+      for (size_t i = 0; i < layout.nodes.size(); ++i) {
+        while (!stack.empty() && layout.nodes[stack.back()].level >= layout.nodes[i].level) stack.pop_back();
+        if (!stack.empty()) layout.children[stack.back()].push_back(i);
+        stack.push_back(i);
+      }
+      return layout;
+    }
+  }
+  return layout;
+}
+
+std::string TagToLower(std::string_view s) {
+  std::string out(s);
+  for (char& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+  return out;
+}
+
+// Rebuilds SerializedTagMap (map<string, string>) bytes sorted by key and
+// splices VivifyPass1/VivifyPass2 LIGHTMODE tags onto extra passes that share
+// the default missing/empty/SRPDefaultUnlit LightMode tag so URP draws both
+// core and inverted-hull outline passes (e.g. nasafrasa/Unlit Outline Black/White).
+void InjectMultiPassLightModeTags(SerializedShaderTagLayout const* layout,
+                                  std::string const& shaderName,
+                                  std::vector<uint8_t>& body) {
+  if (layout == nullptr || !layout->valid || body.empty()) return;
+  if (shaderName == "AreaLit/LightMeshClear") return;
+
+  struct PassTagInfo {
+    int32_t type = -1;
+    std::string useName;
+    std::string textureName;
+    bool hasStateTags = false;
+    size_t tagStart = 0;
+    size_t tagEnd = 0;
+    std::vector<std::pair<std::string, std::string>> tags;
+  };
+
+  bool const be = layout->bigEndian;
+  size_t pos = 0;
+  bool ok = true;
+  std::vector<std::vector<PassTagInfo>> subShaders;
+
+  auto align4 = [&]() { pos = (pos + 3u) & ~size_t(3u); };
+  auto readStr = [&](std::string& out) -> bool {
+    if (body.size() - pos < 4) return false;
+    uint32_t const len = TagReadU32(body.data(), pos, be);
+    pos += 4;
+    if (len > 65536 || len > body.size() - pos) return false;
+    out.assign(reinterpret_cast<char const*>(body.data() + pos), len);
+    pos += len;
+    align4();
+    return pos <= body.size();
+  };
+
+  std::function<void(size_t, int, bool, bool, bool, bool)> walk =
+      [&](size_t idx, int depth, bool inParsedForm, bool inSubShader, bool inPass, bool inPassState) {
+        if (!ok || depth > 64 || idx >= layout->nodes.size()) { ok = false; return; }
+        auto const& node = layout->nodes[idx];
+        auto const& kids = layout->children[idx];
+        std::string_view const tn = layout->TypeName(idx);
+        std::string_view const fn = layout->FieldName(idx);
+
+        if (tn == "SerializedTagMap") {
+          size_t const start = pos;
+          if (body.size() - pos < 4) { ok = false; return; }
+          uint32_t const count = TagReadU32(body.data(), pos, be);
+          pos += 4;
+          if (count > 256) { ok = false; return; }
+          std::vector<std::pair<std::string, std::string>> tags;
+          tags.reserve(count);
+          for (uint32_t k = 0; k < count; ++k) {
+            std::string key, val;
+            if (!readStr(key) || !readStr(val)) { ok = false; return; }
+            tags.emplace_back(std::move(key), std::move(val));
+          }
+          size_t const end = pos;
+          if (inPassState && fn == "m_Tags" && !subShaders.empty() && !subShaders.back().empty()) {
+            auto& pinfo = subShaders.back().back();
+            pinfo.hasStateTags = true;
+            pinfo.tagStart = start;
+            pinfo.tagEnd = end;
+            pinfo.tags = std::move(tags);
+          }
+          if ((node.metaFlag & 0x4000u) != 0u) align4();
+          if (pos > body.size()) ok = false;
+          return;
+        }
+        if (tn == "string") {
+          std::string s;
+          if (!readStr(s)) { ok = false; return; }
+          if (inPass && !inPassState && !subShaders.empty() && !subShaders.back().empty()) {
+            if (fn == "m_UseName") subShaders.back().back().useName = std::move(s);
+            else if (fn == "m_TextureName") subShaders.back().back().textureName = std::move(s);
+          }
+          if ((node.metaFlag & 0x4000u) != 0u) align4();
+          if (pos > body.size()) ok = false;
+          return;
+        }
+        if ((node.typeFlags & 1u) != 0u) {
+          if (kids.size() < 2 || body.size() - pos < 4) { ok = false; return; }
+          uint32_t const count = TagReadU32(body.data(), pos, be);
+          pos += 4;
+          size_t const dataNode = kids[1];
+          auto const& dn = layout->nodes[dataNode];
+          if (dn.byteSize > 0 && layout->children[dataNode].empty()) {
+            uint64_t const bytes = uint64_t(count) * uint64_t(dn.byteSize);
+            if (bytes > body.size() - pos) { ok = false; return; }
+            pos += static_cast<size_t>(bytes);
+          } else {
+            if (count > body.size() - pos) { ok = false; return; }
+            for (uint32_t i = 0; i < count && ok; ++i) {
+              if (inParsedForm && inSubShader && !inPass && layout->TypeName(dataNode) == "SerializedSubShader") {
+                subShaders.emplace_back();
+                walk(dataNode, depth + 1, true, true, false, false);
+              } else if (inSubShader && inPass && !inPassState && layout->TypeName(dataNode) == "SerializedPass") {
+                if (!subShaders.empty()) subShaders.back().emplace_back();
+                walk(dataNode, depth + 1, true, true, true, false);
+              } else {
+                walk(dataNode, depth + 1, inParsedForm, inSubShader, inPass, inPassState);
+              }
+            }
+          }
+        } else if (kids.empty()) {
+          if (node.byteSize < 0 || static_cast<size_t>(node.byteSize) > body.size() - pos) { ok = false; return; }
+          if (inPass && !inPassState && fn == "m_Type" && node.byteSize == 4 &&
+              !subShaders.empty() && !subShaders.back().empty()) {
+            subShaders.back().back().type = TagReadI32(body.data(), pos, be);
+          }
+          pos += static_cast<size_t>(node.byteSize);
+        } else {
+          bool const childParsed = inParsedForm || (depth == 1 && fn == "m_ParsedForm");
+          bool const childSubs = childParsed && (inSubShader || fn == "m_SubShaders");
+          bool const childPasses = childSubs && (inPass || fn == "m_Passes");
+          bool const childState = childPasses && (inPassState || (inPass && fn == "m_State"));
+          for (size_t c : kids) {
+            if (!ok) break;
+            walk(c, depth + 1, childParsed, childSubs, childPasses, childState);
+          }
+        }
+        if ((node.metaFlag & 0x4000u) != 0u) align4();
+        if (pos > body.size()) ok = false;
+      };
+
+  walk(0, 0, false, false, false, false);
+  if (!ok || pos != body.size()) return;
+
+  struct TagEdit {
+    size_t start = 0;
+    size_t end = 0;
+    std::vector<uint8_t> bytes;
+  };
+  std::vector<TagEdit> edits;
+
+  for (auto const& passes : subShaders) {
+    std::vector<size_t> eligible;
+    for (size_t i = 0; i < passes.size(); ++i) {
+      auto const& pinfo = passes[i];
+      if (!pinfo.hasStateTags || pinfo.type != 0 || !pinfo.useName.empty() || !pinfo.textureName.empty()) continue;
+      bool allow = true;
+      for (auto const& [k, v] : pinfo.tags) {
+        if (TagToLower(k) != "lightmode") continue;
+        std::string const lv = TagToLower(v);
+        if (!lv.empty() && lv != "srpdefaultunlit") { allow = false; break; }
+      }
+      if (allow) eligible.push_back(i);
+    }
+    if (eligible.size() < 2) continue;
+    size_t const maxExtra = std::min<size_t>(eligible.size() - 1, 2);
+    for (size_t slot = 1; slot <= maxExtra; ++slot) {
+      auto const& pinfo = passes[eligible[slot]];
+      std::map<std::string, std::string> updated;
+      for (auto const& [k, v] : pinfo.tags) {
+        if (TagToLower(k) == "lightmode") continue;
+        updated[k] = v;
+      }
+      updated["LIGHTMODE"] = (slot == 1) ? "VivifyPass1" : "VivifyPass2";
+      std::vector<uint8_t> encoded;
+      TagWriteU32(encoded, static_cast<uint32_t>(updated.size()), be);
+      for (auto const& [k, v] : updated) {
+        TagWriteU32(encoded, static_cast<uint32_t>(k.size()), be);
+        encoded.insert(encoded.end(), k.begin(), k.end());
+        while (encoded.size() % 4 != 0) encoded.push_back(0);
+        TagWriteU32(encoded, static_cast<uint32_t>(v.size()), be);
+        encoded.insert(encoded.end(), v.begin(), v.end());
+        while (encoded.size() % 4 != 0) encoded.push_back(0);
+      }
+      edits.push_back({pinfo.tagStart, pinfo.tagEnd, std::move(encoded)});
+    }
+  }
+  if (edits.empty()) return;
+  std::sort(edits.begin(), edits.end(), [](TagEdit const& a, TagEdit const& b) { return a.start > b.start; });
+  for (auto const& edit : edits) {
+    if (edit.start > edit.end || edit.end > body.size()) return;
+    body.erase(body.begin() + static_cast<std::ptrdiff_t>(edit.start),
+               body.begin() + static_cast<std::ptrdiff_t>(edit.end));
+    body.insert(body.begin() + static_cast<std::ptrdiff_t>(edit.start),
+                edit.bytes.begin(), edit.bytes.end());
+  }
+}
+}  // namespace
+
 LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
                                       SerializedFileParse::ShaderObject const& shader,
                                       ShaderConversionOptions const& conversionOptions,
-                                      std::set<std::string> const& bundleShaderNames = {}) {
+                                      std::set<std::string> const& bundleShaderNames = {},
+                                      SerializedShaderTagLayout const* tagLayout = nullptr) {
   using SerializedFileParse::ParsedProgramRef;
   bool const v4 = conversionOptions.geometryPatchVersion >= 4;
   int const patchVersion = v4 ? 4 : 3;
@@ -2352,7 +2725,15 @@ LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
       if (vs == nullptr || (fragment != nullptr && fs == nullptr) || (geometry != nullptr && gs == nullptr)) {
         return false;
       }
-      source = LinkStages(*vs, fs, gs, version);
+      bool const multiview = perspectiveEmpty || multiviewRef[indexOf(vertex)];
+      if (tessellatedPasses.contains(key) && !conversionOptions.uniformTriangleTessellation &&
+          (gs == nullptr || multiview)) {
+        Vivify::Dxbc::GlslResult clipped = *vs;
+        ClipUntransformedTessellationVertex(clipped.source);
+        source = LinkStages(clipped, fs, gs, version);
+      } else {
+        source = LinkStages(*vs, fs, gs, version);
+      }
       return true;
     };
 
@@ -2468,6 +2849,9 @@ LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
           ++out.geometryGated;
           decision.route = GR::Route::FlatGated;
         }
+      }
+      if (tessellatedPasses.contains(key) && !conversionOptions.uniformTriangleTessellation) {
+        ClipUntransformedTessellationVertex(projected.source);
       }
       source = LinkStages(projected, fs, nullptr, version, nullptr, true);
       dropped = true;
@@ -2660,6 +3044,7 @@ LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
       rebuilt.body.insert(rebuilt.body.begin() + at, replacement.begin(), replacement.end());
     }
   }
+  InjectMultiPassLightModeTags(tagLayout, shader.name, rebuilt.body);
   out.converted = true;
   out.body = std::move(rebuilt.body);
   return out;
@@ -2821,6 +3206,7 @@ ShaderConversion ConvertShadersToGles(std::string const& sourcePath,
 
     if (file.shaders.empty()) continue;
 
+    auto const tagLayout = ParseSerializedShaderTagLayout(nodeData, nodeSize);
     std::set<std::string> bundleShaderNames;
     for (auto const& shader : file.shaders) if (!shader.name.empty()) bundleShaderNames.insert(shader.name);
     std::vector<SerializedFileParse::ObjectEdit> edits;
@@ -2861,7 +3247,8 @@ ShaderConversion ConvertShadersToGles(std::string const& sourcePath,
           bool const lost = !mesh.readable && (mesh.streamed || !mesh.streamChecked);
           shaderOptions.largestPointMesh = std::max(shaderOptions.largestPointMesh, lost ? ~0u : mesh.largestPointSubmesh);
         }
-        auto linked = ConvertThroughParsedForm(nodeData, nodeSize, shader, shaderOptions, bundleShaderNames);
+        auto linked = ConvertThroughParsedForm(nodeData, nodeSize, shader, shaderOptions, bundleShaderNames,
+                                               tagLayout.valid ? &tagLayout : nullptr);
         conversion.variantsLinked += linked.variantsLinked;
         conversion.variantsRefused += linked.variantsRefused;
         conversion.stereoVariantsRemapped += linked.stereoRemapped;

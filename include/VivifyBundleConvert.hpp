@@ -55,7 +55,9 @@ namespace Vivify::BundleConvert {
 // 45 (1.45.3): packed SV_RenderTargetArrayIndex + SV_IsFrontFace input splitting,
 //     structured buffer element stride + unity_ParticleInstanceData stride-56 ABI,
 //     AreaLit _LightMesh texelFetch bounds check, and counted for-loops.
-inline constexpr int kShaderConversionVersion = 45;
+// 46 (1.45.3): multi-pass LightMode tagging (VivifyPass1/VivifyPass2) for URP
+//     outlines, and clip untransformed tessellation vertex passthrough fallback.
+inline constexpr int kShaderConversionVersion = 46;
 inline constexpr std::string_view kRenderDependencyCacheProof = "render-dependencies-v5-unique-asset-identity";
 inline constexpr std::string_view kRenderDependencyAssetPrefix = "assets/__vivify_internal__/render/";
 // Main, companion and explicit-eye caches must agree on translator changes.
