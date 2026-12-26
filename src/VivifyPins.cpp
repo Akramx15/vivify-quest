@@ -1,9 +1,9 @@
 #include "VivifyPins.hpp"
 
 #ifndef VIVIFY_HOST_TEST
-// Ahead of beatsaber-hook, which reaches paper2's backtrace.hpp (see main.hpp).
+// Ahead of beatsaber-hook / VivifyCompat, which reaches paper2's backtrace.hpp (see main.hpp).
 #include <fstream>
-#include "beatsaber-hook/shared/utils/il2cpp-functions.hpp"
+#include "VivifyCompat.hpp"
 #endif
 
 namespace Vivify {
