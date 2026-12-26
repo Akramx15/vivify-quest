@@ -185,9 +185,10 @@ void UrpCopySlice(UnityEngine::Rendering::CommandBuffer* cb, UnityEngine::Render
     auto* mat2d = UnityEngine::Rendering::Blitter::GetBlitMaterial(UnityEngine::Rendering::TextureDimension::Tex2D, false)
                       .unsafe_ptr();
     if (IsManagedAlive(mat2d)) {
-      if (toggleStereo) cb->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+      bool const restoreStereo = toggleStereo && UnityEngine::Shader::IsKeywordEnabled(StringW("STEREO_MULTIVIEW_ON"));
+      if (restoreStereo) cb->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
       UnityEngine::Rendering::Blitter::BlitTexture(cb, ToTargetId(src), dstId, mat2d, 1 /* Bilinear */);
-      if (toggleStereo) cb->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+      if (restoreStereo) cb->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
       return;
     }
   }
@@ -362,7 +363,8 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
           }
           auto* cb = ImmediateCommandBuffer();
           RecordScreenParams(cb, eyeOut);
-          cb->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+          bool const stereoWasOn = UnityEngine::Shader::IsKeywordEnabled(StringW("STEREO_MULTIVIEW_ON"));
+          if (stereoWasOn) cb->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
           auto* eyeMaterial = BlitMaterialFor(single->data.material, eyeOut);
           int const pass = single->data.pass >= 0 ? single->data.pass : -1;
           for (int eye = 0; eye < 2; eye++) {
@@ -370,7 +372,7 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
             cb->Blit(ToTargetId(eyeIn), ToTargetId(eyeOut), eyeMaterial, pass);
             UrpCopySlice(cb, eyeOut, 0, dest, eye, false);
           }
-          cb->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+          if (stereoWasOn) cb->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
           RecordScreenParams(cb, src);
           return;
         }
@@ -573,14 +575,15 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
         flush(cb);
 #ifdef VIVIFY_GAME_1_45_3
         if (recording) {
-          cb->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+          bool const stereoWasOn = UnityEngine::Shader::IsKeywordEnabled(StringW("STEREO_MULTIVIEW_ON"));
+          if (stereoWasOn) cb->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
           auto* eyeMaterial = BlitMaterialFor(material, eyeOut);
           for (int eye = 0; eye < 2; eye++) {
             if (sourceArray) UrpCopySlice(cb, sourceTexture, eye, eyeIn, 0, false);
             cb->Blit(eyeInId, eyeOutId, eyeMaterial, pass >= 0 ? pass : -1);
             UrpCopySlice(cb, eyeOut, 0, dst, eye, false);
           }
-          cb->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+          if (stereoWasOn) cb->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
           return;
         }
 #endif
@@ -706,9 +709,10 @@ void RecordEyeIntoLayer(UnityEngine::Rendering::CommandBuffer* commands, UnityEn
   auto* mat2d = UnityEngine::Rendering::Blitter::GetBlitMaterial(UnityEngine::Rendering::TextureDimension::Tex2D, false)
                     .unsafe_ptr();
   if (IsManagedAlive(mat2d)) {
-    commands->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+    bool const stereoWasOn = UnityEngine::Shader::IsKeywordEnabled(StringW("STEREO_MULTIVIEW_ON"));
+    if (stereoWasOn) commands->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
     UnityEngine::Rendering::Blitter::BlitTexture(commands, ToTargetId(image), targetId, mat2d, 1 /* Bilinear */);
-    commands->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+    if (stereoWasOn) commands->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
     return;
   }
 #endif
@@ -723,6 +727,27 @@ bool Runtime::HasScreenEffects(int phase) const {
   return !_preEffects.empty() || !_postEffects.empty();
 }
 
+void Runtime::ReleaseRecordedTemporaries() {
+  for (int i = 0; i < 2; ++i) {
+    for (auto& texture : _recordedTemporaries[i]) {
+      try {
+        if (texture && IsManagedAlive(texture.ptr())) UnityEngine::RenderTexture::ReleaseTemporary(texture.ptr());
+      } catch (...) {}
+    }
+    _recordedTemporaries[i].clear();
+    for (auto& texture : _retiredEyeBlitTextures[i]) {
+      try {
+        if (texture && IsManagedAlive(texture.ptr())) {
+          texture->Release();
+          UnityEngine::Object::Destroy(texture.ptr());
+        }
+      } catch (...) {}
+    }
+    _retiredEyeBlitTextures[i].clear();
+  }
+  _recordedTemporariesFrame = -1;
+}
+
 void Runtime::RecordScreenEffects(UnityEngine::Rendering::CommandBuffer* commands, UnityEngine::RenderTexture* color,
                                   int phase) {
   // Temporaries recorded last frame have been submitted with it by now.
@@ -734,6 +759,16 @@ void Runtime::RecordScreenEffects(UnityEngine::Rendering::CommandBuffer* command
     }
     _recordedTemporaries[1] = std::move(_recordedTemporaries[0]);
     _recordedTemporaries[0].clear();
+    for (auto& texture : _retiredEyeBlitTextures[1]) {
+      try {
+        if (texture && IsManagedAlive(texture.ptr())) {
+          texture->Release();
+          UnityEngine::Object::Destroy(texture.ptr());
+        }
+      } catch (...) {}
+    }
+    _retiredEyeBlitTextures[1] = std::move(_retiredEyeBlitTextures[0]);
+    _retiredEyeBlitTextures[0].clear();
     _recordedTemporariesFrame = frame;
   }
   if (commands == nullptr || !IsAlive(color) || !HasScreenEffects(phase)) return;
@@ -757,6 +792,16 @@ void Runtime::RecordScreenEffectsTarget(UnityEngine::Rendering::CommandBuffer* c
     }
     _recordedTemporaries[1] = std::move(_recordedTemporaries[0]);
     _recordedTemporaries[0].clear();
+    for (auto& texture : _retiredEyeBlitTextures[1]) {
+      try {
+        if (texture && IsManagedAlive(texture.ptr())) {
+          texture->Release();
+          UnityEngine::Object::Destroy(texture.ptr());
+        }
+      } catch (...) {}
+    }
+    _retiredEyeBlitTextures[1] = std::move(_retiredEyeBlitTextures[0]);
+    _retiredEyeBlitTextures[0].clear();
     _recordedTemporariesFrame = frame;
   }
   UnityEngine::RenderTextureDescriptor stagingDesc = desc;
@@ -1151,7 +1196,13 @@ UnityEngine::RenderTexture* Runtime::EnsureCachedEyeBlitTexture(
   auto const requested = RenderTexturePolicy::Describe(desc);
   bool const alive = IsAlive(texture);
   if (!RenderTexturePolicy::NeedsAllocation(allocation, requested, alive, alive && texture->IsCreated())) return texture;
-  ReleaseRenderTexture(texture);
+  if (_recordingCommands != nullptr && alive) {
+    // Defer destruction until the previous frame's URP command buffer has submitted.
+    _retiredEyeBlitTextures[0].emplace_back(texture);
+    texture = nullptr;
+  } else {
+    ReleaseRenderTexture(texture);
+  }
   allocation.reset();
   texture = ClampWrap(UnityEngine::RenderTexture::New_ctor(desc));
   if (!IsAlive(texture)) { texture = nullptr; return nullptr; }
@@ -1162,6 +1213,7 @@ UnityEngine::RenderTexture* Runtime::EnsureCachedEyeBlitTexture(
 }
 
 void Runtime::ReleaseCachedBlitTextures() {
+  ReleaseRecordedTemporaries();
   ReleaseRenderTexture(_mainBlitTexture);
   ReleaseRenderTexture(_scratchBlitTexture);
   ReleaseRenderTexture(_eyeInBlitTexture);

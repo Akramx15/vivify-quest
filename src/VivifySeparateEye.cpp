@@ -29,6 +29,9 @@
 #include "UnityEngine/Vector4.hpp"
 #include "UnityEngine/Time.hpp"
 #ifdef VIVIFY_GAME_1_45_3
+#include "UnityEngine/Rendering/Universal/CameraExtensions.hpp"
+#include "UnityEngine/Rendering/Universal/CameraOverrideOption.hpp"
+#include "UnityEngine/Rendering/Universal/UniversalAdditionalCameraData.hpp"
 #include "UnityEngine/Rendering/Universal/UniversalRenderPipeline.hpp"
 #include "UnityEngine/Rendering/Universal/UniversalRenderPipelineAsset.hpp"
 #endif
@@ -603,15 +606,23 @@ void LogEyeGrabs(int eye) {
   auto const now = std::chrono::steady_clock::now();
   if (eye < 0 || eye > 1 || now - lastGrabLog[eye] < std::chrono::seconds(2)) return;
   lastGrabLog[eye] = now;
-  auto names = Runtime::Instance().GrabTextureNames();
+  std::vector<std::string> grabNamesList;
+  auto grabNames = Runtime::Instance().GrabTextureNames();
+  grabNamesList.reserve(grabNames.size() + 3);
+  for (auto const& base : grabNames) grabNamesList.push_back(base);
+  for (char const* fallback : {"_GrabTexture", "_MPSGrab", "_SceneColor"}) {
+    if (!grabNames.contains(fallback)) grabNamesList.emplace_back(fallback);
+  }
   int logged = 0;
-  for (auto const& base : names) {
-    if (++logged > 4) break;
+  for (auto const& base : grabNamesList) {
+    if (++logged > 6) break;
     std::string const name = base + "__VivifyEye" + std::to_string(eye);
     auto* texture = UnityEngine::Shader::GetGlobalTexture(StringW(name)).unsafePtr();
     if (!Alive(texture)) {
-      PaperLogger.info("Vivify separate-eye {} grab '{}' frame {}: nothing bound", eye, name,
-                       UnityEngine::Time::get_frameCount());
+      if (grabNames.contains(base)) {
+        PaperLogger.info("Vivify separate-eye {} grab '{}' frame {}: nothing bound", eye, name,
+                         UnityEngine::Time::get_frameCount());
+      }
       continue;
     }
     auto* rt = il2cpp_utils::try_cast<UnityEngine::RenderTexture>(texture).value_or(nullptr);
@@ -1733,27 +1744,46 @@ bool RenderEyes(UnityEngine::Camera* main, UnityEngine::RenderTextureDescriptor 
     if (runtime.GetPreEffectsEmpty() && runtime.GetPostEffectsEmpty() &&
         std::none_of(swaps.begin(), swaps.end(), [](auto const& swap) { return swap.active; })) return false;
     imageEffects = effects; captureNeedsDepth = needsDepth;
-#ifndef VIVIFY_GAME_1_45_3
     // Each eye's grab copy is also published under the map's plain grab
     // name, for that eye's scene. Left there, the two-eye shaders drawn in
     // later normal frames read a one-eye 2D texture under a name they sample
     // as a two-layer array: Aether's glass and shockwaves showed a frozen,
     // wrong picture (0.16.6). What was bound before is put back afterwards.
+    auto const activeGrabNames = Runtime::Instance().GrabTextureNames();
+#ifdef VIVIFY_GAME_1_45_3
+    bool const hasUrpGrabs = !activeGrabNames.empty();
+#endif
     struct GrabNameRestore {
       std::vector<std::pair<std::string, SafePtr<UnityEngine::Texture>>> saved;
-      GrabNameRestore() {
+      explicit GrabNameRestore(std::set<std::string> const& grabNames) {
+#ifndef VIVIFY_GAME_1_45_3
         if (!SelectedMapGrabsScreen()) return;
-        for (auto const& name : Runtime::Instance().GrabTextureNames()) {
+#else
+        if (grabNames.empty()) return;
+#endif
+        std::set<std::string> names = grabNames;
+#ifdef VIVIFY_GAME_1_45_3
+        names.insert("_GrabTexture");
+        names.insert("_MPSGrab");
+        names.insert("_SceneColor");
+#endif
+        for (auto const& name : names) {
           auto* texture = UnityEngine::Shader::GetGlobalTexture(StringW(name)).unsafePtr();
           saved.emplace_back(name, Alive(texture) ? SafePtr<UnityEngine::Texture>(texture) : SafePtr<UnityEngine::Texture>());
         }
       }
       ~GrabNameRestore() {
-        for (auto& [name, texture] : saved)
-          if (texture && Alive(texture.ptr())) UnityEngine::Shader::SetGlobalTexture(StringW(name), texture.ptr());
-      }
-    } grabNameRestore;
+        for (auto& [name, texture] : saved) {
+          if (texture && Alive(texture.ptr())) {
+            UnityEngine::Shader::SetGlobalTexture(StringW(name), texture.ptr());
+          } else {
+#ifdef VIVIFY_GAME_1_45_3
+            UnityEngine::Shader::SetGlobalTexture(StringW(name), static_cast<UnityEngine::Texture*>(nullptr));
 #endif
+          }
+        }
+      }
+    } grabNameRestore(activeGrabNames);
     for (int eye = 0; eye != 2; ++eye) {
       if (!cameras[eye] || !Alive(cameras[eye].ptr())) {
         auto* go = UnityEngine::GameObject::New_ctor(u"Vivify Experimental Eye Camera");
@@ -1767,6 +1797,34 @@ bool RenderEyes(UnityEngine::Camera* main, UnityEngine::RenderTextureDescriptor 
       camera->set_stereoTargetEye(UnityEngine::StereoTargetEyeMask::None);
       camera->set_targetTexture(colors[eye].ptr());
       InstallEyeGrabs(camera, eye, colors[eye].ptr());
+#ifdef VIVIFY_GAME_1_45_3
+      if (hasUrpGrabs) {
+        auto* addData = UnityEngine::Rendering::Universal::CameraExtensions::GetUniversalAdditionalCameraData(camera).unsafe_ptr();
+        if (Alive(addData) &&
+            addData->get_requiresColorOption().value__ != UnityEngine::Rendering::Universal::CameraOverrideOption::On.value__) {
+          addData->set_requiresColorOption(UnityEngine::Rendering::Universal::CameraOverrideOption::On);
+          static bool loggedEyeReqColor[2] = {false, false};
+          if (!loggedEyeReqColor[eye]) {
+            loggedEyeReqColor[eye] = true;
+            PaperLogger.info("Vivify separate-eye {} (URP): enabled requiresColorOption=On for per-eye grab textures", eye);
+          }
+        }
+        // Fallback only when a 2D opaque copy is already bound (never bind a Tex2DArray to sampler2D eye donors).
+        auto* opaqueTex = UnityEngine::Shader::GetGlobalTexture(u"_CameraOpaqueTexture").unsafe_ptr();
+        auto* opaqueRt = Alive(opaqueTex) ? il2cpp_utils::try_cast<UnityEngine::RenderTexture>(opaqueTex).value_or(nullptr) : nullptr;
+        bool const opaqueIs2D = Alive(opaqueRt) && opaqueRt->get_descriptor().get_dimension() == UnityEngine::Rendering::TextureDimension::Tex2D;
+        if (opaqueIs2D) {
+          std::string const eyeSuffix = "__VivifyEye" + std::to_string(eye);
+          for (auto const& base : activeGrabNames) {
+            std::string const eyeName = base + eyeSuffix;
+            auto* existing = UnityEngine::Shader::GetGlobalTexture(StringW(eyeName)).unsafe_ptr();
+            if (!Alive(existing)) {
+              UnityEngine::Shader::SetGlobalTexture(StringW(eyeName), opaqueRt);
+            }
+          }
+        }
+      }
+#endif
       camera->set_depthTextureMode(UnityEngine::DepthTextureMode(main->get_depthTextureMode().value__ | (needsDepth ? 1 : 0)));
       camera->set_allowMSAA(false); camera->set_allowDynamicResolution(false);
       camera->set_rect(UnityEngine::Rect(0, 0, 1, 1));
@@ -2038,6 +2096,9 @@ bool UrpPresentTarget(UnityEngine::Rendering::CommandBuffer* commands,
     PaperLogger.error("Vivify separate-eye (URP): presenting the eye images failed; normal rendering resumes next frame");
     return false;
   }
+}
+int UrpActiveEyeIndex() {
+  return (rendering && (captureEye == 0 || captureEye == 1)) ? captureEye : -1;
 }
 #endif
 } // namespace Vivify::SeparateEye

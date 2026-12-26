@@ -165,6 +165,8 @@ public:
   void SetPauseMenuActive(bool active);
   void RefreshMultipassRendering();
   void RefreshIsolationSettings();
+  // Drains deferred recorded blit temporaries and retired eye blit textures.
+  void ReleaseRecordedTemporaries();
 
   void RegisterSyncedObject(UnityEngine::GameObject* root, float startTime);
   void UnregisterSyncedObject(UnityEngine::GameObject* root);
@@ -705,6 +707,8 @@ private:
   // the commands that use them have been submitted.
   UnityEngine::Rendering::CommandBuffer* _recordingCommands = nullptr;
   std::vector<SafePtr<UnityEngine::RenderTexture>> _recordedTemporaries[2];
+  // New RenderTextures replaced mid-recording (cannot be passed to ReleaseTemporary).
+  std::vector<SafePtr<UnityEngine::RenderTexture>> _retiredEyeBlitTextures[2];
   int _recordedTemporariesFrame = -1;
   std::array<SafePtr<UnityEngine::Rendering::CommandBuffer>, kMidRenderOrderCount> _midCommandBufferPool;
   UnityEngine::Camera* _midCommandBufferCamera = nullptr;

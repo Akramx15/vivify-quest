@@ -154,8 +154,8 @@ std::string gUrpVertexLitCamName;
 bool gLoggedVertexLitTagSwap = false;
 bool gLoggedLightMeshClearMultiPass = false;
 struct VertexLitClearEntry {
-  UnityEngine::Renderer* renderer = nullptr;
-  UnityEngine::Material* material = nullptr;
+  SafePtr<UnityEngine::Renderer> renderer;
+  SafePtr<UnityEngine::Material> material;
   int origLayer = 0;
   bool hidLayer = false;
   int vertexPassCount = 0;
@@ -280,13 +280,20 @@ UnityEngine::Rendering::Universal::CameraOverrideOption gSavedRequiresDepthOptio
     UnityEngine::Rendering::Universal::CameraOverrideOption::UsePipelineSettings;
 bool gLoggedCopyColorAlias = false;
 bool gLoggedCopyColorMiss = false;
+bool gLoggedEyeCopyColorAlias[2] = {false, false};
 UnityEngine::Rendering::RenderGraphModule::TextureHandle gLastCopyColorDestHandle{};
 int gLastCopyColorDestFrame = -1;
+UnityEngine::Rendering::RenderGraphModule::TextureHandle gLastEyeCopyColorDestHandle[2]{};
+int gLastEyeCopyColorDestFrame[2] = {-1, -1};
 SafePtr<UnityEngine::Texture> gLastOpaqueAliasTex;
 bool gAliasedGrabTextures = false;
+std::set<std::string> gCachedGrabNames;
+std::vector<int32_t> gMainGrabAliasIds;
+std::vector<int32_t> gEyeGrabAliasIds[2];
+std::unordered_set<int32_t> gAliasedGrabIds;
 bool gStereoIdsReady = false;
-int32_t gIdStereoW2C = 0, gIdStereoC2W = 0, gIdStereoCProj = 0, gIdStereoScaleOff = 0;
-SafePtr<Array<UnityEngine::Matrix4x4>> gStereoW2C, gStereoC2W, gStereoCProj;
+int32_t gIdStereoW2C = 0, gIdStereoC2W = 0, gIdStereoCProj = 0, gIdStereoCInvProj = 0, gIdStereoScaleOff = 0;
+SafePtr<Array<UnityEngine::Matrix4x4>> gStereoW2C, gStereoC2W, gStereoCProj, gStereoCInvProj;
 SafePtr<Array<UnityEngine::Vector4>> gStereoSOff;
 std::unordered_set<uintptr_t> gSanitizedPrefabRTs;
 std::unordered_set<std::string> gLoggedPrefabTextureCams;
@@ -337,8 +344,14 @@ void ClearUrpMapDiagnostics() {
   gLoggedUrpActiveColorDiag = false;
   gLoggedCopyColorAlias = false;
   gLoggedCopyColorMiss = false;
+  gLoggedEyeCopyColorAlias[0] = false;
+  gLoggedEyeCopyColorAlias[1] = false;
   gLastCopyColorDestHandle = UnityEngine::Rendering::RenderGraphModule::TextureHandle{};
   gLastCopyColorDestFrame = -1;
+  for (int i = 0; i < 2; ++i) {
+    gLastEyeCopyColorDestHandle[i] = UnityEngine::Rendering::RenderGraphModule::TextureHandle{};
+    gLastEyeCopyColorDestFrame[i] = -1;
+  }
   gLoggedStereoGlobals = false;
   gSanitizedPrefabRTs.clear();
   gLoggedPrefabTextureCams.clear();
@@ -350,16 +363,45 @@ void ClearUrpMapDiagnostics() {
   gMapFirstFrame = -1;
 }
 
+void RefreshGrabAliasIds(Runtime& runtime, bool force = false) {
+  EnsureBuiltInLightingIds();
+  if (!force && !gMainGrabAliasIds.empty() && !gCachedGrabNames.empty()) return;
+  auto names = runtime.GrabTextureNames();
+  if (!force && !gMainGrabAliasIds.empty() && names == gCachedGrabNames) return;
+  gCachedGrabNames = std::move(names);
+  std::set<std::string> allBases = gCachedGrabNames;
+  allBases.insert("_GrabTexture");
+  allBases.insert("_MPSGrab");
+  allBases.insert("_SceneColor");
+  gMainGrabAliasIds.clear();
+  gEyeGrabAliasIds[0].clear();
+  gEyeGrabAliasIds[1].clear();
+  auto addUnique = [](std::vector<int32_t>& out, int32_t id) {
+    if (std::find(out.begin(), out.end(), id) == out.end()) out.push_back(id);
+  };
+  for (auto const& base : allBases) {
+    int32_t const plainId = UnityEngine::Shader::PropertyToID(StringW(base));
+    addUnique(gMainGrabAliasIds, plainId);
+    addUnique(gMainGrabAliasIds, UnityEngine::Shader::PropertyToID(StringW(base + "__VivifyMono")));
+    addUnique(gMainGrabAliasIds, UnityEngine::Shader::PropertyToID(StringW(base + "__VivifyNative")));
+    addUnique(gEyeGrabAliasIds[0], plainId);
+    addUnique(gEyeGrabAliasIds[0], UnityEngine::Shader::PropertyToID(StringW(base + "__VivifyEye0")));
+    addUnique(gEyeGrabAliasIds[1], plainId);
+    addUnique(gEyeGrabAliasIds[1], UnityEngine::Shader::PropertyToID(StringW(base + "__VivifyEye1")));
+  }
+}
+
 void AliasOpaqueTextureForGrabs() {
   if (!gMapHasGrabs) return;
   EnsureBuiltInLightingIds();
+  RefreshGrabAliasIds(Runtime::Instance());
   auto* opaque = UnityEngine::Shader::GetGlobalTexture(gIdCameraOpaqueTexture).unsafe_ptr();
   if (!IsManagedAlive(opaque)) return;
-  int32_t const aliasIds[3] = {gIdGrabTexture, gIdMpsGrab, gIdSceneColor};
-  for (int32_t aliasId : aliasIds) {
+  for (int32_t aliasId : gMainGrabAliasIds) {
     auto* existing = UnityEngine::Shader::GetGlobalTexture(aliasId).unsafe_ptr();
     if (!IsManagedAlive(existing) || (gLastOpaqueAliasTex && existing == gLastOpaqueAliasTex.ptr())) {
       UnityEngine::Shader::SetGlobalTexture(aliasId, opaque);
+      gAliasedGrabIds.insert(aliasId);
       gAliasedGrabTextures = true;
     }
   }
@@ -385,16 +427,20 @@ void ResetBuiltInLightingGlobals() {
     gBuiltInLightingSet = false;
   }
   if (gAliasedGrabTextures) {
-    int32_t const aliasIds[3] = {gIdGrabTexture, gIdMpsGrab, gIdSceneColor};
-    for (int32_t aliasId : aliasIds) {
+    for (int32_t aliasId : gAliasedGrabIds) {
       auto* existing = UnityEngine::Shader::GetGlobalTexture(aliasId).unsafe_ptr();
       if (existing != nullptr && gLastOpaqueAliasTex && existing == gLastOpaqueAliasTex.ptr()) {
         UnityEngine::Shader::SetGlobalTexture(aliasId, static_cast<UnityEngine::Texture*>(nullptr));
       }
     }
+    gAliasedGrabIds.clear();
     gAliasedGrabTextures = false;
     gLastOpaqueAliasTex = nullptr;
   }
+  gCachedGrabNames.clear();
+  gMainGrabAliasIds.clear();
+  gEyeGrabAliasIds[0].clear();
+  gEyeGrabAliasIds[1].clear();
   if (gSavedRequiresColor) {
     if (gSavedRequiresColorCam && IsManagedAlive(gSavedRequiresColorCam.ptr())) {
       auto addData = UnityEngine::Rendering::Universal::CameraExtensions::GetUniversalAdditionalCameraData(
@@ -468,9 +514,17 @@ void SyncBuiltInLightingGlobals(Runtime& runtime, int frame) {
     gLastBuiltInLightingFrame = -1;
     gMapHasGrabs = !runtime.GrabTextureNames().empty();
     gLastGrabCheckFrame = frame;
-  } else if (!gMapHasGrabs && (frame < gLastGrabCheckFrame || frame - gLastGrabCheckFrame >= 60)) {
+    if (gMapHasGrabs) RefreshGrabAliasIds(runtime, true);
+  } else if (frame < gLastGrabCheckFrame || frame - gLastGrabCheckFrame >= (gMapHasGrabs ? 60 : 15)) {
     gLastGrabCheckFrame = frame;
-    gMapHasGrabs = !runtime.GrabTextureNames().empty();
+    auto const grabNames = runtime.GrabTextureNames();
+    bool const hasGrabs = !grabNames.empty();
+    if (hasGrabs && (!gMapHasGrabs || grabNames != gCachedGrabNames)) {
+      gMapHasGrabs = true;
+      RefreshGrabAliasIds(runtime, true);
+    } else if (hasGrabs) {
+      gMapHasGrabs = true;
+    }
   }
   if (gLastBuiltInLightingFrame == frame) return;
   gLastBuiltInLightingFrame = frame;
@@ -538,20 +592,40 @@ void SyncBuiltInLightingGlobals(Runtime& runtime, int frame) {
   SanitizeVec4(sh.SHC);
   float const rawProbeDc = sh.SHAr.w + sh.SHAg.w + sh.SHAb.w;
 
-  if (!std::isfinite(rawProbeDc) || rawProbeDc <= 0.0f) {
-    sh = UnityEngine::Rendering::SHCoefficients{};
+  char const* ambientFallbackState = "no";
+  if (!std::isfinite(rawProbeDc) || rawProbeDc < 0.02f) {
+    UnityEngine::Rendering::SHCoefficients fb{};
     if (mode == UnityEngine::Rendering::AmbientMode::Flat.value__) {
-      sh.SHAr.w = FiniteOrZero(sky.r);
-      sh.SHAg.w = FiniteOrZero(sky.g);
-      sh.SHAb.w = FiniteOrZero(sky.b);
+      fb.SHAr.w = FiniteOrZero(sky.r);
+      fb.SHAg.w = FiniteOrZero(sky.g);
+      fb.SHAb.w = FiniteOrZero(sky.b);
     } else {
       float const scale = (mode == UnityEngine::Rendering::AmbientMode::Skybox.value__) ? ambInt : 1.0f;
-      sh.SHAr.w = (0.25f * (FiniteOrZero(sky.r) + FiniteOrZero(gr.r)) + 0.5f * FiniteOrZero(eq.r)) * scale;
-      sh.SHAg.w = (0.25f * (FiniteOrZero(sky.g) + FiniteOrZero(gr.g)) + 0.5f * FiniteOrZero(eq.g)) * scale;
-      sh.SHAb.w = (0.25f * (FiniteOrZero(sky.b) + FiniteOrZero(gr.b)) + 0.5f * FiniteOrZero(eq.b)) * scale;
-      sh.SHAr.y = 0.5f * (FiniteOrZero(sky.r) - FiniteOrZero(gr.r)) * scale;
-      sh.SHAg.y = 0.5f * (FiniteOrZero(sky.g) - FiniteOrZero(gr.g)) * scale;
-      sh.SHAb.y = 0.5f * (FiniteOrZero(sky.b) - FiniteOrZero(gr.b)) * scale;
+      fb.SHAr.w = (0.25f * (FiniteOrZero(sky.r) + FiniteOrZero(gr.r)) + 0.5f * FiniteOrZero(eq.r)) * scale;
+      fb.SHAg.w = (0.25f * (FiniteOrZero(sky.g) + FiniteOrZero(gr.g)) + 0.5f * FiniteOrZero(eq.g)) * scale;
+      fb.SHAb.w = (0.25f * (FiniteOrZero(sky.b) + FiniteOrZero(gr.b)) + 0.5f * FiniteOrZero(eq.b)) * scale;
+      fb.SHAr.y = 0.5f * (FiniteOrZero(sky.r) - FiniteOrZero(gr.r)) * scale;
+      fb.SHAg.y = 0.5f * (FiniteOrZero(sky.g) - FiniteOrZero(gr.g)) * scale;
+      fb.SHAb.y = 0.5f * (FiniteOrZero(sky.b) - FiniteOrZero(gr.b)) * scale;
+    }
+    if (!std::isfinite(rawProbeDc) || rawProbeDc <= 0.0f) {
+      sh = fb;
+      ambientFallbackState = "yes";
+    } else {
+      float const fbDc = fb.SHAr.w + fb.SHAg.w + fb.SHAb.w;
+      if (fbDc > rawProbeDc) {
+        float const t = std::clamp(1.0f - rawProbeDc / 0.02f, 0.0f, 1.0f);
+        auto lerpV = [t](UnityEngine::Vector4& dst, UnityEngine::Vector4 const& src) {
+          dst.x += (src.x - dst.x) * t;
+          dst.y += (src.y - dst.y) * t;
+          dst.z += (src.z - dst.z) * t;
+          dst.w += (src.w - dst.w) * t;
+        };
+        lerpV(sh.SHAr, fb.SHAr);
+        lerpV(sh.SHAg, fb.SHAg);
+        lerpV(sh.SHAb, fb.SHAb);
+        ambientFallbackState = "blend";
+      }
     }
   }
 
@@ -587,11 +661,11 @@ void SyncBuiltInLightingGlobals(Runtime& runtime, int frame) {
   if (firstForMap) {
     PaperLogger.info(
         "Vivify URP lighting: pre _LightColor0=({:.3f},{:.3f},{:.3f},{:.3f}) pre unity_SHAr=({:.3f},{:.3f},{:.3f},{:.3f}); "
-        "linear={} sun='{}' intensity={:.2f} dir=({:.2f},{:.2f},{:.2f}) mode={} ambInt={:.2f} probeDC={:.4f}; "
+        "linear={} sun='{}' intensity={:.2f} dir=({:.2f},{:.2f},{:.2f}) mode={} ambInt={:.2f} probeDC={:.4f} ambFallback={}; "
         "uploaded _LightColor0=({:.3f},{:.3f},{:.3f},{:.3f}) SHAr/g/b.w=({:.4f},{:.4f},{:.4f})",
         preLightColor.x, preLightColor.y, preLightColor.z, preLightColor.w,
         preSHAr.x, preSHAr.y, preSHAr.z, preSHAr.w,
-        isLinear, dirLightName, dirIntensity, lightPos.x, lightPos.y, lightPos.z, mode, ambInt, rawProbeDc,
+        isLinear, dirLightName, dirIntensity, lightPos.x, lightPos.y, lightPos.z, mode, ambInt, rawProbeDc, ambientFallbackState,
         lightColor.x, lightColor.y, lightColor.z, lightColor.w,
         sh.SHAr.w, sh.SHAg.w, sh.SHAb.w);
   }
@@ -673,16 +747,29 @@ void SyncMissingUrpStereoGlobals(UnityEngine::Camera* main) {
       gIdStereoW2C = UnityEngine::Shader::PropertyToID(u"unity_StereoWorldToCamera");
       gIdStereoC2W = UnityEngine::Shader::PropertyToID(u"unity_StereoCameraToWorld");
       gIdStereoCProj = UnityEngine::Shader::PropertyToID(u"unity_StereoCameraProjection");
+      gIdStereoCInvProj = UnityEngine::Shader::PropertyToID(u"unity_StereoCameraInvProjection");
       gIdStereoScaleOff = UnityEngine::Shader::PropertyToID(u"unity_StereoScaleOffset");
     }
     if (!gStereoW2C) gStereoW2C = static_cast<Array<UnityEngine::Matrix4x4>*>(ArrayW<UnityEngine::Matrix4x4>(static_cast<il2cpp_array_size_t>(2)));
     if (!gStereoC2W) gStereoC2W = static_cast<Array<UnityEngine::Matrix4x4>*>(ArrayW<UnityEngine::Matrix4x4>(static_cast<il2cpp_array_size_t>(2)));
     if (!gStereoCProj) gStereoCProj = static_cast<Array<UnityEngine::Matrix4x4>*>(ArrayW<UnityEngine::Matrix4x4>(static_cast<il2cpp_array_size_t>(2)));
+    if (!gStereoCInvProj) gStereoCInvProj = static_cast<Array<UnityEngine::Matrix4x4>*>(ArrayW<UnityEngine::Matrix4x4>(static_cast<il2cpp_array_size_t>(2)));
     if (!gStereoSOff) gStereoSOff = static_cast<Array<UnityEngine::Vector4>*>(ArrayW<UnityEngine::Vector4>(static_cast<il2cpp_array_size_t>(2)));
+    auto existingInvP = UnityEngine::Shader::GetGlobalMatrixArray(u"unity_StereoCameraInvProjection");
+    bool const needInvP = !existingInvP || existingInvP.size() < 2 ||
+                          (std::fabs(existingInvP[0].m00) <= 1e-6f && std::fabs(existingInvP[1].m00) <= 1e-6f);
+    auto existingScaleOff = UnityEngine::Shader::GetGlobalVectorArray(u"unity_StereoScaleOffset");
+    bool const needScaleOff = !existingScaleOff || existingScaleOff.size() < 2 ||
+                              (existingScaleOff[0].x == 0.0f && existingScaleOff[0].y == 0.0f &&
+                               existingScaleOff[1].x == 0.0f && existingScaleOff[1].y == 0.0f);
     auto w2c = ArrayW<UnityEngine::Matrix4x4>(gStereoW2C.ptr());
     auto c2w = ArrayW<UnityEngine::Matrix4x4>(gStereoC2W.ptr());
     auto cproj = ArrayW<UnityEngine::Matrix4x4>(gStereoCProj.ptr());
+    auto cinvproj = ArrayW<UnityEngine::Matrix4x4>(gStereoCInvProj.ptr());
     auto soff = ArrayW<UnityEngine::Vector4>(gStereoSOff.ptr());
+    // unity_StereoCameraProjection / InvProjection use Unity's camera projection
+    // convention (matching SeparateEye::UpdateStereo), NOT GL::GetGPUProjectionMatrix
+    // (which applies to unity_StereoMatrixP / unity_StereoMatrixVP).
     for (int eye = 0; eye < 2; ++eye) {
       auto const e = eye == 0 ? UnityEngine::Camera_StereoscopicEye::Left : UnityEngine::Camera_StereoscopicEye::Right;
       UnityEngine::Matrix4x4 const view = main->GetStereoViewMatrix(e);
@@ -690,12 +777,14 @@ void SyncMissingUrpStereoGlobals(UnityEngine::Camera* main) {
       w2c[eye] = view;
       c2w[eye] = UnityEngine::Matrix4x4::Inverse(view);
       cproj[eye] = proj;
-      soff[eye] = UnityEngine::Vector4(1.0f, 1.0f, 0.0f, 0.0f);
+      if (needInvP) cinvproj[eye] = UnityEngine::Matrix4x4::Inverse(proj);
+      if (needScaleOff) soff[eye] = UnityEngine::Vector4(1.0f, 1.0f, 0.0f, 0.0f);
     }
     UnityEngine::Shader::SetGlobalMatrixArray(gIdStereoW2C, w2c);
     UnityEngine::Shader::SetGlobalMatrixArray(gIdStereoC2W, c2w);
     UnityEngine::Shader::SetGlobalMatrixArray(gIdStereoCProj, cproj);
-    UnityEngine::Shader::SetGlobalVectorArray(gIdStereoScaleOff, soff);
+    if (needInvP) UnityEngine::Shader::SetGlobalMatrixArray(gIdStereoCInvProj, cinvproj);
+    if (needScaleOff) UnityEngine::Shader::SetGlobalVectorArray(gIdStereoScaleOff, soff);
   } catch (...) {
   }
 }
@@ -940,9 +1029,17 @@ MAKE_HOOK_MATCH(CopyColorPass_AddDownsampleAndCopyColorRenderPass,
                 bool useProceduralBlit,
                 StringW passName) {
   VivifyPart("CopyColorPass.AddDownsampleAndCopyColorRenderPass", [&] {
-    if (IsUrpMainCamera() && gMapHasGrabs) {
-      gLastCopyColorDestHandle = *destination;
-      gLastCopyColorDestFrame = UnityEngine::Time::get_frameCount();
+    int const activeEye = SeparateEye::UrpActiveEyeIndex();
+    bool const isEyeCam = (activeEye == 0 || activeEye == 1);
+    if ((IsUrpMainCamera() || isEyeCam) && gMapHasGrabs) {
+      int const frame = UnityEngine::Time::get_frameCount();
+      if (isEyeCam) {
+        gLastEyeCopyColorDestHandle[activeEye] = *destination;
+        gLastEyeCopyColorDestFrame[activeEye] = frame;
+      } else {
+        gLastCopyColorDestHandle = *destination;
+        gLastCopyColorDestFrame = frame;
+      }
     }
   });
   CopyColorPass_AddDownsampleAndCopyColorRenderPass(self, renderGraph, destination, source, useProceduralBlit, passName);
@@ -957,17 +1054,22 @@ MAKE_HOOK_MATCH(CopyColorPass_ExecutePass,
                 bool useDrawProceduralBlit) {
   CopyColorPass_ExecutePass(cmd, passData, source, useDrawProceduralBlit);
   VivifyPart("CopyColorPass.ExecutePass", [&] {
-    if (!IsUrpMainCamera() || !gMapHasGrabs || cmd == nullptr || passData == nullptr) return;
+    int const activeEye = SeparateEye::UrpActiveEyeIndex();
+    bool const isEyeCam = (activeEye == 0 || activeEye == 1);
+    if ((!IsUrpMainCamera() && !isEyeCam) || !gMapHasGrabs || cmd == nullptr || passData == nullptr) return;
     EnsureBuiltInLightingIds();
+    RefreshGrabAliasIds(Runtime::Instance());
     auto dest = ResolveUrpTextureHandle(passData->___destination);
     int const frame = UnityEngine::Time::get_frameCount();
-    if (!IsManagedAlive(dest.rt) && gLastCopyColorDestFrame >= frame - 1) {
-      dest = ResolveUrpTextureHandle(gLastCopyColorDestHandle);
+    auto const& fallbackHandle = isEyeCam ? gLastEyeCopyColorDestHandle[activeEye] : gLastCopyColorDestHandle;
+    int const fallbackFrame = isEyeCam ? gLastEyeCopyColorDestFrame[activeEye] : gLastCopyColorDestFrame;
+    if (!IsManagedAlive(dest.rt) && fallbackFrame >= frame - 1) {
+      dest = ResolveUrpTextureHandle(fallbackHandle);
     }
     if (!IsManagedAlive(dest.rt)) {
-      if (!gLoggedCopyColorMiss) {
+      if (!isEyeCam && !gLoggedCopyColorMiss) {
         gLoggedCopyColorMiss = true;
-        auto cached = ResolveUrpTextureHandle(gLastCopyColorDestHandle);
+        auto cached = ResolveUrpTextureHandle(fallbackHandle);
         PaperLogger.warn("Vivify URP CopyColorPass: destination unresolved (cached valid={} rtHandle={} rt={} nameIdType={} hasTargetId={})",
                          cached.validHandle, cached.gotRtHandle, cached.gotRt, cached.nameIdType, cached.hasTargetId);
       }
@@ -977,18 +1079,26 @@ MAKE_HOOK_MATCH(CopyColorPass_ExecutePass,
     auto d = dest.rt->get_descriptor();
     if (d.get_dimension() == UnityEngine::Rendering::TextureDimension::Tex2DArray) destId.m_DepthSlice = -1;
     auto* nativeCmd = cmd->___m_WrappedCommandBuffer;
-    int32_t const aliasIds[3] = {gIdGrabTexture, gIdMpsGrab, gIdSceneColor};
+    auto const& aliasIds = isEyeCam ? gEyeGrabAliasIds[activeEye] : gMainGrabAliasIds;
     for (int32_t aliasId : aliasIds) {
       if (nativeCmd != nullptr) nativeCmd->SetGlobalTexture(aliasId, destId);
       UnityEngine::Shader::SetGlobalTexture(aliasId, dest.rt);
+      gAliasedGrabIds.insert(aliasId);
     }
-    gLastOpaqueAliasTex = dest.rt;
+    if (!isEyeCam) gLastOpaqueAliasTex = dest.rt;
     gAliasedGrabTextures = true;
-    if (!gLoggedCopyColorAlias) {
+    if (isEyeCam) {
+      if (!gLoggedEyeCopyColorAlias[activeEye]) {
+        gLoggedEyeCopyColorAlias[activeEye] = true;
+        PaperLogger.info("Vivify URP CopyColorPass (eye {}): aliased '{}' ({}x{}x{}, dim={}, msaa={}) -> {} grab ID(s) incl. __VivifyEye{}",
+                         activeEye, std::string(dest.rt->get_name()), d.get_width(), d.get_height(), d.get_volumeDepth(),
+                         d.get_dimension().value__, d.get_msaaSamples(), aliasIds.size(), activeEye);
+      }
+    } else if (!gLoggedCopyColorAlias) {
       gLoggedCopyColorAlias = true;
-      PaperLogger.info("Vivify URP CopyColorPass: aliased '{}' ({}x{}x{}, dim={}, msaa={}) -> _GrabTexture/_MPSGrab/_SceneColor; _CameraDepthTexture={}",
+      PaperLogger.info("Vivify URP CopyColorPass: aliased '{}' ({}x{}x{}, dim={}, msaa={}) -> {} grab ID(s) incl. __VivifyMono/__VivifyNative; _CameraDepthTexture={}",
                        std::string(dest.rt->get_name()), d.get_width(), d.get_height(), d.get_volumeDepth(),
-                       d.get_dimension().value__, d.get_msaaSamples(), DescribeGlobalTex(u"_CameraDepthTexture"));
+                       d.get_dimension().value__, d.get_msaaSamples(), aliasIds.size(), DescribeGlobalTex(u"_CameraDepthTexture"));
     }
   });
 }
@@ -1014,14 +1124,18 @@ MAKE_HOOK(
       return;
     }
     for (auto const& entry : gVertexLitMultiPassClear) {
-      if (!IsManagedAlive(entry.renderer) || !IsManagedAlive(entry.material)) continue;
-      for (int p = 0; p < entry.vertexPassCount; ++p) {
-        cmd->DrawRenderer(entry.renderer, entry.material, 0, p);
+      auto* r = entry.renderer ? entry.renderer.ptr() : nullptr;
+      auto* m = entry.material ? entry.material.ptr() : nullptr;
+      if (!IsManagedAlive(r) || !IsManagedAlive(m)) continue;
+      // If we couldn't hide the renderer on layer 31, the original RendererList draws pass 0.
+      int const startPass = entry.hidLayer ? 0 : 1;
+      for (int p = startPass; p < entry.vertexPassCount; ++p) {
+        cmd->DrawRenderer(r, m, 0, p);
       }
       if (!gLoggedLightMeshClearMultiPass) {
         gLoggedLightMeshClearMultiPass = true;
-        PaperLogger.info("Vivify URP: drew LightMeshClear '{}' passes 0..{} on VertexLit camera '{}'",
-                         entry.name, entry.vertexPassCount - 1, gUrpVertexLitCamName);
+        PaperLogger.info("Vivify URP: drew LightMeshClear '{}' passes {}..{} on VertexLit camera '{}' (hidLayer={})",
+                         entry.name, startPass, entry.vertexPassCount - 1, gUrpVertexLitCamName, entry.hidLayer);
       }
     }
   });
@@ -1209,7 +1323,8 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
             hidLayer = true;
           }
           gVertexLitMultiPassClear.push_back(VertexLitClearEntry{
-              r, mat, origLayer, hidLayer, vertexPassCount, std::string(rGo->get_name())});
+              SafePtr<UnityEngine::Renderer>(r), SafePtr<UnityEngine::Material>(mat),
+              origLayer, hidLayer, vertexPassCount, std::string(rGo->get_name())});
         }
       }
     }
@@ -1246,15 +1361,17 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
     bool prevVertexLit;
     std::string const& prevVertexLitCamName;
     std::vector<SavedTagList> const& savedTagLists;
-    std::vector<VertexLitClearEntry> const& prevClearEntries;
+    std::vector<VertexLitClearEntry>& prevClearEntries;
     ~PostGuard() {
       VivifyPart("UniversalRenderPipeline.RenderSingleCamera.Post", [&] {
         if (ranSv && IsManagedAlive(sv)) sv->OnPostRender();
         else if (ranCull && IsManagedAlive(cull)) cull->CullingPostRender();
         if (restoreVertexLit) {
           for (auto const& entry : gVertexLitMultiPassClear) {
-            if (!entry.hidLayer || !IsManagedAlive(entry.renderer)) continue;
-            auto* rGo = entry.renderer->get_gameObject().unsafe_ptr();
+            if (!entry.hidLayer || !entry.renderer) continue;
+            auto* r = entry.renderer.ptr();
+            if (!IsManagedAlive(r)) continue;
+            auto* rGo = r->get_gameObject().unsafe_ptr();
             if (IsManagedAlive(rGo)) rGo->set_layer(entry.origLayer);
           }
           for (auto const& saved : savedTagLists) {
@@ -1262,7 +1379,7 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
             saved.list->Clear();
             for (auto const& tag : saved.tags) saved.list->Add(tag);
           }
-          gVertexLitMultiPassClear = prevClearEntries;
+          gVertexLitMultiPassClear = std::move(prevClearEntries);
           gUrpVertexLitCamera = prevVertexLit;
           try { gUrpVertexLitCamName = prevVertexLitCamName; } catch (...) { gUrpVertexLitCamName.clear(); }
         }

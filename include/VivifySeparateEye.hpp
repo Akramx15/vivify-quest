@@ -90,5 +90,7 @@ bool UrpPresent(UnityEngine::Rendering::CommandBuffer* commands, UnityEngine::Re
 #ifdef VIVIFY_GAME_1_45_3
 bool UrpPresentTarget(UnityEngine::Rendering::CommandBuffer* commands,
                       UnityEngine::Rendering::RenderTargetIdentifier targetId, char const* label = nullptr);
+// Returns 0 or 1 while SeparateEye is drawing that eye camera in URP, else -1.
+int UrpActiveEyeIndex();
 #endif
 }

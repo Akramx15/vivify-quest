@@ -131,10 +131,37 @@ void CheckMemory(std::vector<Entry>& cameras, std::vector<size_t> const& on, siz
     gReleasedForMemory = true;
     PaperLogger.warn("Vivify memory: only {} MB left; gave up the textures of {} stopped map camera(s)", availableMb,
                      released);
-  } else if (!gLoggedZeroRelease) {
+    return;
+  }
+  // Safe fallback when memory is critically low and few/no cameras are frozen:
+  // shrink oversized rotating cameras (> 512x512) without killing active newest cameras.
+  size_t const newest = static_cast<size_t>(Newest());
+  size_t const budget = static_cast<size_t>(Newest() + Rotating());
+  if (on.size() > budget && on.size() > newest) {
+    int shrunk = 0;
+    size_t const end = on.size() - newest;
+    for (size_t k = frozen; k < end; k++) {
+      auto* camera = cameras[on[k]].camera;
+      if (!IsManagedAlive(camera)) continue;
+      auto* texture = camera->get_targetTexture().unsafePtr();
+      if (!IsManagedAlive(texture) || !texture->IsCreated()) continue;
+      if (texture->get_width() * texture->get_height() <= 512 * 512) continue;
+      int const before = gHalved;
+      HalveTexture(camera);
+      if (gHalved > before) shrunk++;
+    }
+    if (shrunk > 0) {
+      PaperLogger.warn("Vivify memory: only {} MB left with {} live camera(s) (budget={}, frozen={}); "
+                       "halved {} oversized rotating camera texture(s) while preserving newest {}",
+                       availableMb, on.size(), budget, frozen, shrunk, newest);
+      return;
+    }
+  }
+  if (!gLoggedZeroRelease) {
     gLoggedZeroRelease = true;
-    PaperLogger.warn("Vivify memory: only {} MB left; no stopped map cameras to release yet (will retry when available)",
-                     availableMb);
+    PaperLogger.warn("Vivify memory: only {} MB left; no stopped or oversized rotating map cameras to release "
+                     "(on={}, budget={}, frozen={}; active cameras preserved)",
+                     availableMb, on.size(), budget, frozen);
   }
 }
 
