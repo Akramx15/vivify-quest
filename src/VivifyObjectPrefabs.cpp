@@ -908,6 +908,10 @@ bool Runtime::DestroyPrefabById(std::string const& id) {
   auto prefab = std::move(it->second);
   _livePrefabs.erase(it);
   if (prefab.gameObject != nullptr) {
+    // Clear cached instance pointers so teardown cannot destroy it a second time.
+    for (auto& [eventData, instantiate] : _instantiatePrefabs) {
+      if (instantiate.instance == prefab.gameObject) instantiate.instance = nullptr;
+    }
     UnregisterSyncedObject(prefab.gameObject);
     for (auto const& track : prefab.tracks) {
       track.UnregisterGameObject(prefab.gameObject);

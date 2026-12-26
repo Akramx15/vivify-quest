@@ -23,6 +23,12 @@
 
 namespace Vivify {
 
+namespace {
+// Camera names in _secondaryCameras that were enabled before pause opened.
+// Cleared on unpause, isolation clear, and ResetRuntime().
+std::unordered_set<std::string> gPausedEnabledSecondaryCameras;
+}  // namespace
+
 Runtime& Runtime::Instance() {
   static Runtime runtime;
   return runtime;
@@ -598,6 +604,7 @@ bool Runtime::IsReduceDebrisEnabled() {
 void Runtime::SetPauseMenuActive(bool active) {
   if (_currentBeatmapData == nullptr) {
     _pauseMenuActive = false;
+    gPausedEnabledSecondaryCameras.clear();
     return;
   }
   if (_pauseMenuActive == active) return;
@@ -609,8 +616,14 @@ void Runtime::SetPauseMenuActive(bool active) {
     if (_cameraApplier != nullptr && UnityEngine::Object::op_Implicit_bool(_cameraApplier)) {
       _cameraApplier->set_enabled(false);
     }
+    gPausedEnabledSecondaryCameras.clear();
     for (auto& [name, cam] : _secondaryCameras) {
-      if (IsAlive(cam.camera)) cam.camera->set_enabled(false);
+      if (IsAlive(cam.camera)) {
+        if (cam.camera->get_enabled()) {
+          gPausedEnabledSecondaryCameras.insert(name);
+        }
+        cam.camera->set_enabled(false);
+      }
     }
 
     RestoreGlobalProperties();
@@ -634,8 +647,11 @@ void Runtime::SetPauseMenuActive(bool active) {
     }
   } else {
     for (auto& [name, cam] : _secondaryCameras) {
-      if (IsAlive(cam.camera)) cam.camera->set_enabled(true);
+      if (IsAlive(cam.camera) && gPausedEnabledSecondaryCameras.contains(name)) {
+        cam.camera->set_enabled(true);
+      }
     }
+    gPausedEnabledSecondaryCameras.clear();
 
     ReapplyCurrentGlobalProperties();
     ReapplyCurrentRenderSettings();
@@ -682,6 +698,7 @@ void Runtime::RefreshIsolationSettings() {
       ReleaseSecondaryCameraData(camera);
     }
     _secondaryCameras.clear();
+    gPausedEnabledSecondaryCameras.clear();
     for (auto it = _cameraProperties.begin(); it != _cameraProperties.end();) {
       if (it->first != kMainCameraId) {
         it = _cameraProperties.erase(it);
@@ -823,6 +840,15 @@ void Runtime::ResetRuntime(std::string_view reason) {
   _selfDisabledThisLevel = false;
   _slowFrameStreak = 0;
   _worstFrameMs = 0.0;
+  std::unordered_set<UnityEngine::Texture*> destroyedDecodedTextures;
+  for (auto& [source, replacement] : _decodedTextures) {
+    (void)source;
+    if (replacement != nullptr && replacement->m_CachedPtr.m_value != nullptr &&
+        destroyedDecodedTextures.emplace(replacement).second &&
+        UnityEngine::Object::op_Implicit_bool(replacement)) {
+      UnityEngine::Object::Destroy(replacement);
+    }
+  }
   _decodedTextures.clear();
   ReleaseRetainedBundleAssets();
   _assets.clear();
@@ -835,10 +861,12 @@ void Runtime::ResetRuntime(std::string_view reason) {
   _declaredTextures.clear();
   for (auto& [name, cam] : _secondaryCameras) ReleaseSecondaryCameraData(cam);
   _secondaryCameras.clear();
+  gPausedEnabledSecondaryCameras.clear();
   _preEffects.clear();
   _postEffects.clear();
   for (auto& bucket : _midEffects) bucket.clear();
   RemoveMidRenderCommandBuffers();
+  ReleaseRecordedTemporaries();
   ReleaseMidRenderTextures();
   _hasMainDescriptor = false;
   _sceneDepthSkipLogged = false;

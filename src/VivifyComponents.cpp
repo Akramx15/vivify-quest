@@ -15,6 +15,9 @@
 // Defines SaberMovementData's interface conversion that InitFromSaber calls;
 // Saber.hpp only declares it, which compiles and then fails to link.
 #include "GlobalNamespace/SaberMovementData.hpp"
+#include <algorithm>
+#include <cmath>
+#include <limits>
 #ifdef VIVIFY_GAME_1_45_3
 #include "GlobalNamespace/TimeHelper.hpp"
 #include "GlobalNamespace/DeterminismConfig.hpp"
@@ -69,6 +72,42 @@ inline int StereoActiveEyePropertyId() {
 
   static int id = UnityEngine::Shader::PropertyToID(u"_StereoActiveEye");
   return id;
+}
+
+// The game's SaberTrail.LateUpdate adds one trail sample for every
+// 1/samplingFrequency s between _lastTrailElementTime and the newest saber
+// data in one frame. If a bogus timestamp creates a huge gap (e.g. millions of
+// seconds), LateUpdate spins for seconds inside TrailElementCollection. The
+// trail only keeps CeilToInt(duration * frequency) + 3 samples, so starting
+// the loop at most that many samples back draws the same trail without the
+// stall (YukonGMD e0c2bf32a).
+void LimitSaberTrailSampleGap(GlobalNamespace::SaberTrail* trail, GlobalNamespace::SaberTrail* followed) {
+  if (trail == nullptr || trail->____framesPassed <= 4 || trail->____movementData == nullptr) return;
+  int const frequency = trail->____samplingFrequency;
+  if (frequency <= 0) return;
+  auto const last = trail->____movementData->get_lastAddedData();
+  float const behind = last.time - trail->____lastTrailElementTime;
+  int const capacity =
+      static_cast<int>(std::ceil(std::max(trail->____trailDuration, 0.0f) * static_cast<float>(frequency))) + 3;
+  float const allowed = static_cast<float>(capacity + 2) / static_cast<float>(frequency);
+  if (!std::isfinite(behind) || behind <= allowed) return;
+  float const was = trail->____lastTrailElementTime;
+  trail->____lastTrailElementTime = last.time - static_cast<float>(capacity) / static_cast<float>(frequency);
+  static int logged = 0;
+  if (behind > 10.0f && logged < 5) {
+    logged++;
+    float followedLast = std::numeric_limits<float>::quiet_NaN();
+    float followedTime = std::numeric_limits<float>::quiet_NaN();
+    if (IsManagedAlive(followed)) {
+      followedLast = followed->____lastTrailElementTime;
+      if (followed->____movementData != nullptr) followedTime = followed->____movementData->get_lastAddedData().time;
+    }
+    PaperLogger.warn("Vivify saber trail: would have added {:.0f} samples in one frame (newest data {:.3f} s, "
+                     "last sample {:.3f} s, {} per s, {} frames in); started {} samples back instead "
+                     "(followed last {:.3f} s, newest {:.3f} s)",
+                     static_cast<double>(behind) * frequency, last.time, was, frequency, trail->____framesPassed,
+                     capacity, followedLast, followedTime);
+  }
 }
 }
 
@@ -336,6 +375,7 @@ void FollowedSaberTrail::LateUpdate() {
   _frames++;
   KeepRendererDrawn(trailRenderer, meshRenderer);
   try {
+    LimitSaberTrailSampleGap(this, _followed);
     static_cast<GlobalNamespace::SaberTrail*>(this)->LateUpdate();
   } catch (std::exception const& ex) {
     static bool reported = false;

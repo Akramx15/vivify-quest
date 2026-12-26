@@ -70,6 +70,25 @@ std::optional<MaterialPropertyChange> Runtime::ParseMaterialProperty(rapidjson::
   }
 }
 
+namespace {
+// A Color or Vector written as one flat list of numbers is Heck's single-point
+// shorthand: Heck appends a time of 0 and needs exactly four numbers before it.
+// Any other count (such as an [r,g,b] colour) fails Heck's assert, and PC
+// Vivify skips the whole event instead of applying alpha = 0.
+bool IsMalformedVectorShorthand(rapidjson::Value const& propertyJson) {
+  auto type = ReadStringView(propertyJson, "type");
+  if (!type.has_value()) return false;
+  auto const kind = ParseMaterialPropertyKind(*type);
+  if (kind != MaterialPropertyKind::Color && kind != MaterialPropertyKind::Vector) return false;
+  auto* value = ReadValuePtr(propertyJson, "value");
+  if (value == nullptr || !value->IsArray() || value->Empty()) return false;
+  for (auto const& entry : value->GetArray()) {
+    if (!entry.IsNumber()) return false;
+  }
+  return value->Size() != 4;
+}
+}  // namespace
+
 std::vector<MaterialPropertyChange> Runtime::ParseMaterialProperties(rapidjson::Value const& json) {
   std::vector<MaterialPropertyChange> properties;
   auto* propertiesValue = ReadValuePtr(json, "properties");
@@ -80,6 +99,14 @@ std::vector<MaterialPropertyChange> Runtime::ParseMaterialProperties(rapidjson::
   for (auto const& propertyJson : propertiesValue->GetArray()) {
     if (!propertyJson.IsObject()) {
       continue;
+    }
+    if (IsMalformedVectorShorthand(propertyJson)) {
+      PaperLogger.warn("Vivify: property '{}' is a {} written as {} numbers; it needs four ([r, g, b, a]). "
+                       "Skipping this event to match PC Vivify",
+                       ReadStringView(propertyJson, "id").value_or("<no id>"),
+                       ReadStringView(propertyJson, "type").value_or("?"),
+                       ReadValuePtr(propertyJson, "value")->Size());
+      return {};
     }
     if (auto property = ParseMaterialProperty(propertyJson); property.has_value()) {
       properties.emplace_back(std::move(*property));
