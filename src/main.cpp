@@ -181,6 +181,7 @@ constexpr std::string_view kEffectResolutionConfigKey = "effectResolutionPercent
 // animates from scale 0 or from a disabled renderer. Get Your Wish's lyrics
 // and other elements only appeared with culling off (#102).
 constexpr std::string_view kOffscreenCullingConfigKey = "offscreenCullingV2";
+constexpr std::string_view kPoolReplacementsConfigKey = "poolNoteReplacements";
 constexpr std::string_view kCrashGuardConfigKey = "crashGuard";
 constexpr std::string_view kPcBundleForMissingShadersConfigKey = "pcBundleForMissingShaders";
 constexpr std::string_view kFarCullingConfigKey = "farCullingDistance";
@@ -346,6 +347,7 @@ int gEffectResolution = 100;
 // Animators in a map's prefabs skip updating while none of their renderers is
 // on screen (0.14.23).
 bool gOffscreenCulling = false;
+bool gPoolReplacements = true;
 // Two loads of a converted bundle that never finish put it into the
 // untranslated (grey) fallback; off, that never happens (0.14.24).
 bool gCrashGuard = true;
@@ -1711,6 +1713,8 @@ void RegisterModSettings() {
           });
           toggle(u"Offscreen Culling (can hide objects)", gOffscreenCulling,
                  [](bool value) { SetBoolConfigValue(kOffscreenCullingConfigKey, value, gOffscreenCulling); });
+          toggle(u"Reuse Note And Debris Copies", gPoolReplacements,
+                 [](bool value) { SetBoolConfigValue(kPoolReplacementsConfigKey, value, gPoolReplacements); });
           // Draws nothing farther than this from the player; 0 is off. Steps of
           // 10 m (0.14.26).
           increment(u"Far Culling (m, 0 = off)", 10.0f, static_cast<float>(gFarCullingDistance), 0.0f, 1000.0f,
@@ -2694,6 +2698,10 @@ bool GetOffscreenCulling() {
          GetFieldOfViewPercent() <= 100;
 }
 
+bool GetPoolNoteReplacements() {
+  return gPoolReplacements;
+}
+
 int GetVivifyFoveationLevel() {
   return std::clamp(MapInt(kFoveationConfigKey, gFoveationLevel), 0, 4);
 }
@@ -2933,6 +2941,7 @@ void EnsureConfigDefaults() {
                                         gStandInShaderName);
   needsWrite |= EnsureIntConfigValue(kEffectResolutionConfigKey, 100, 25, 100, gEffectResolution);
   needsWrite |= EnsureBoolConfigValue(kOffscreenCullingConfigKey, false, gOffscreenCulling);
+  needsWrite |= EnsureBoolConfigValue(kPoolReplacementsConfigKey, true, gPoolReplacements);
   needsWrite |= EnsureBoolConfigValue(kWindowsBundleAllMapsConfigKey, false, gWindowsBundleAllMaps);
   needsWrite |= EnsureBoolConfigValue(kCrashGuardConfigKey, true, gCrashGuard);
   needsWrite |= EnsureBoolConfigValue(kPcBundleForMissingShadersConfigKey, false, gPcBundleForMissingShaders);

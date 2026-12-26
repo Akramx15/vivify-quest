@@ -456,6 +456,10 @@ void Runtime::RegisterSyncedObject(UnityEngine::GameObject* root, float startTim
     VIVIFY_DEBUG("Vivify sync: registered '{}' with {} video / {} animator / {} particle component(s), startTime={}",
                  IsAlive(root) ? ToStdString(root->get_name()) : std::string("?"),
                  synced.videoPlayers.size(), synced.animators.size(), synced.particleSystems.size(), startTime);
+    _levelPins.Pin(synced.root);
+    for (auto* player : synced.videoPlayers) _levelPins.Pin(player);
+    for (auto* animator : synced.animators) _levelPins.Pin(animator);
+    for (auto* system : synced.particleSystems) _levelPins.Pin(system);
     _syncedObjects.emplace_back(std::move(synced));
   }
 }
@@ -775,6 +779,7 @@ void Runtime::ResetRuntime(std::string_view reason) {
   step("camera effects removed");
   RestoreGlobalProperties();
   RestoreAllVisualReplacements();
+  ClearReplacementPool();
   step("note and saber visuals restored");
   RestoreOverlayRenderState();
   RestoreMainCameraOriginals();
@@ -909,6 +914,8 @@ void Runtime::ResetRuntime(std::string_view reason) {
   _inMultiplayerGameplay = false;
   _isResetting = false;
   ResetAutoEffectResolution();
+  // Everything this level kept has been put back or destroyed above.
+  _levelPins.ReleaseAll();
   step("done");
   // Upload only after the report and all teardown breadcrumbs have been flushed.
   if (levelWasRunning) LogUpload::UploadAfterLevelEnd();

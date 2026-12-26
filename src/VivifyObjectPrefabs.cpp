@@ -26,6 +26,8 @@
 #include "UnityEngine/Canvas.hpp"
 #include <exception>
 #include "UnityEngine/AnimatorCullingMode.hpp"
+#include "UnityEngine/ParticleSystemStopBehavior.hpp"
+#include "UnityEngine/MaterialPropertyBlock.hpp"
 #include "VivifySeparateEye.hpp"
 #include "UnityEngine/Camera.hpp"
 #include "UnityEngine/RenderTexture.hpp"
@@ -768,6 +770,7 @@ void Runtime::PreloadInstantiatePrefabs() {
         LoweredGeometry::Prepare(instance);
         instance->SetActive(false);
         data.instance = instance;
+        _levelPins.Pin(instance);
       }
     }
     if (!prefabFound) {
@@ -813,6 +816,7 @@ void Runtime::InstantiatePrefab(CustomJSONData::CustomEventData* customEventData
       return;
     }
     data.instance = UnityEngine::Object::Instantiate(prefab);
+    _levelPins.Pin(data.instance);
     if (!IsAlive(data.instance)) {
       data.instance = nullptr;
       PaperLogger.warn("Vivify InstantiatePrefab: Instantiate of '{}' returned null", data.asset);
@@ -890,6 +894,10 @@ void Runtime::InstantiatePrefab(CustomJSONData::CustomEventData* customEventData
   NoteSpawnedText(instance, data.asset);
   VIVIFY_DEBUG("Vivify InstantiatePrefab spawned: id='{}' asset='{}' tracks={} animators={} offscreenCulled={}",
                storageId, data.asset, data.tracks.size(), animators.size(), culledAnimators);
+  _levelPins.Pin(instance);
+  for (auto* animator : animators) _levelPins.Pin(animator);
+  for (auto* system : particleSystems) _levelPins.Pin(system);
+  for (auto* player : videoPlayers) _levelPins.Pin(player);
   _livePrefabs[storageId] = LivePrefab{
       .gameObject = instance,
       .tracks = data.tracks,
@@ -1070,7 +1078,7 @@ void Runtime::RestoreReplacementData(VisualReplacement& replacement) {
   for (auto* spawned : replacement.spawnedObjects) {
     if (IsAlive(spawned)) {
       UnregisterSyncedObject(spawned);
-      UnityEngine::Object::Destroy(spawned);
+      if (!ReleaseReplacement(spawned)) UnityEngine::Object::Destroy(spawned);
     }
   }
   replacement.disabledRenderers.clear();
@@ -1103,38 +1111,76 @@ void Runtime::InstantiateReplacementPrefab(AssignedPrefabInfo const& info,
                                            UnityEngine::Transform* parent,
                                            VisualReplacement& replacement, bool inheritParentLayer) {
   if (!IsAlive(parent)) return;
-  auto* prefab = GetAssetAs<UnityEngine::GameObject>(info.asset);
-  if (!IsManagedAlive(prefab)) return;
-  auto* spawned = UnityEngine::Object::Instantiate(prefab);
+  auto* spawned = AcquireReplacement(info, parent, inheritParentLayer);
   if (!IsAlive(spawned)) return;
-  CleanCustomObject(spawned);
-  RepairGameObjectMaterials(spawned, info.asset);
-  spawned->get_transform()->SetParent(parent, false);
+  RegisterSyncedObject(spawned, CurrentSongTime());
+  replacement.spawnedObjects.emplace_back(spawned);
+  if (auto pooled = _pooledReplacements.find(spawned); pooled != _pooledReplacements.end()) {
+    for (auto* renderer : pooled->second.renderers) {
+      if (IsAlive(renderer)) replacement.replacementRenderers.emplace_back(renderer);
+    }
+  } else {
+    CacheReplacementRenderers(spawned, replacement);
+  }
+}
 
-  // Note replacements go on the SAME layer as the note they stand in for, so
-  // they are culled and drawn by exactly the cameras that would have drawn the
-  // original.
-  //
-  // The rbatteries1-design/Lars27110 base instead forced them onto a hardcoded
-  // layer 4, described in its comment as Unity's "Ignore Raycast" layer. That
-  // description is wrong: Unity's built-in "Ignore Raycast" is layer 2, and
-  // layer 4 is "Water", which Beat Saber's gameplay cameras do not render. A
-  // replaced note was therefore moved somewhere nothing draws it while
-  // ReplaceNoteVisuals had already disabled the note's own renderers -- the
-  // note simply vanished. That is the "notes go invisible partway through a
-  // song" bug; it only starts once the map's AssignObjectPrefab has taken
-  // effect, which is why it looks like it begins mid-song.
-  //
-  // The raycast worry the old override was meant to address does not apply:
-  // raycasts hit colliders, not renderers, and CleanCustomObject above already
-  // disables every collider on the spawned prefab.
-  //
-  // Saber and debris replacements keep whatever layer the AssetBundle exported,
-  // which is what they have always done here.
+UnityEngine::GameObject* Runtime::AcquireReplacement(AssignedPrefabInfo const& info, UnityEngine::Transform* parent,
+                                                     bool inheritParentLayer) {
+  bool const pooling = GetPoolNoteReplacements() && !_unpoolableAssets.contains(info.asset);
+  std::string const key = info.asset + (inheritParentLayer ? "|note layer" : "|own layer");
+  UnityEngine::GameObject* spawned = nullptr;
+  PooledReplacement* pooled = nullptr;
+  if (pooling) {
+    auto& stack = _replacementPool[key];
+    while (!stack.empty() && spawned == nullptr) {
+      auto* candidate = stack.back();
+      stack.pop_back();
+      auto it = _pooledReplacements.find(candidate);
+      if (it != _pooledReplacements.end() && IsAlive(candidate)) {
+        spawned = candidate;
+        pooled = &it->second;
+      } else if (it != _pooledReplacements.end()) {
+        _pooledReplacements.erase(it);
+      }
+    }
+  }
+
+  if (pooled != nullptr) {
+    pooled->inPool = false;
+    _replacementsReused++;
+    auto* transform = spawned->get_transform().unsafePtr();
+    transform->SetParent(parent, false);
+    transform->set_localPosition(pooled->localPosition);
+    transform->set_localRotation(pooled->localRotation);
+    transform->set_localScale(pooled->localScale);
+    for (size_t i = 0; i < pooled->renderers.size(); i++) {
+      if (IsAlive(pooled->renderers[i])) pooled->renderers[i]->set_enabled(pooled->rendererEnabled[i]);
+    }
+    spawned->SetActive(true);
+  } else {
+    auto* prefab = GetAssetAs<UnityEngine::GameObject>(info.asset);
+    if (!IsManagedAlive(prefab)) return nullptr;
+    spawned = UnityEngine::Object::Instantiate(prefab);
+    if (!IsAlive(spawned)) return nullptr;
+    _replacementsCreated++;
+    CleanCustomObject(spawned);
+    RepairGameObjectMaterials(spawned, info.asset);
+    spawned->get_transform()->SetParent(parent, false);
+  }
+
   if (inheritParentLayer) {
     if (auto* parentObject = parent->get_gameObject().unsafePtr(); IsAlive(parentObject)) {
       SetLayerRecursively(spawned, parentObject->get_layer());
     }
+  }
+
+  if (pooled != nullptr) {
+    for (auto* animator : pooled->animators) {
+      if (!IsAlive(animator)) continue;
+      animator->Rebind();
+      animator->Update(0.01f);
+    }
+    return spawned;
   }
 
   auto animators = spawned->GetComponentsInChildren<UnityEngine::Animator*>(true);
@@ -1151,9 +1197,88 @@ void Runtime::InstantiateReplacementPrefab(AssignedPrefabInfo const& info,
   ReduceReflectionProbes(spawned);
   NoteReflectionProbes(spawned);
   CullOffscreenAnimators(spawned);
-  RegisterSyncedObject(spawned, CurrentSongTime());
-  replacement.spawnedObjects.emplace_back(spawned);
-  CacheReplacementRenderers(spawned, replacement);
+
+  if (pooling) {
+    PooledReplacement record;
+    record.key = key;
+    auto* transform = spawned->get_transform().unsafePtr();
+    record.localPosition = transform->get_localPosition();
+    record.localRotation = transform->get_localRotation();
+    record.localScale = transform->get_localScale();
+    auto renderers = spawned->GetComponentsInChildren<UnityEngine::Renderer*>(true);
+    bool trail = false;
+    for (int i = 0; i < renderers.size(); i++) {
+      auto* renderer = renderers[i];
+      if (!IsAlive(renderer)) continue;
+      auto* klass = reinterpret_cast<Il2CppObject*>(renderer)->klass;
+      if (klass != nullptr && klass->name != nullptr && std::string_view(klass->name) == "TrailRenderer") trail = true;
+      record.renderers.push_back(renderer);
+      record.rendererEnabled.push_back(renderer->get_enabled());
+    }
+    if (trail) {
+      _unpoolableAssets.insert(info.asset);
+      PaperLogger.info("Vivify replacement pool: '{}' has a trail renderer, so its copies are made fresh each time",
+                       info.asset);
+      return spawned;
+    }
+    for (int i = 0; i < animators.size(); i++) {
+      if (IsAlive(animators[i])) record.animators.push_back(animators[i]);
+    }
+    auto particles = spawned->GetComponentsInChildren<UnityEngine::ParticleSystem*>(true);
+    for (int i = 0; i < particles.size(); i++) {
+      if (IsAlive(particles[i])) record.particleSystems.push_back(particles[i]);
+    }
+    _pooledReplacements[spawned] = std::move(record);
+  }
+  return spawned;
+}
+
+bool Runtime::ReleaseReplacement(UnityEngine::GameObject* spawned) {
+  auto it = _pooledReplacements.find(spawned);
+  if (it == _pooledReplacements.end()) return false;
+  constexpr size_t kMaxPooledPerAsset = 48;
+  auto& stack = _replacementPool[it->second.key];
+  if (!GetPoolNoteReplacements() || it->second.inPool || stack.size() >= kMaxPooledPerAsset) {
+    _pooledReplacements.erase(it);
+    return false;
+  }
+  if (!IsManagedAlive(_replacementPoolRoot.unsafePtr())) {
+    auto* root = UnityEngine::GameObject::New_ctor(u"VivifyReplacementPool");
+    root->SetActive(false);
+    _replacementPoolRoot = root;
+  }
+  auto& record = it->second;
+  for (auto* renderer : record.renderers) {
+    if (IsAlive(renderer)) renderer->SetPropertyBlock(nullptr);
+  }
+  for (auto* particleSystem : record.particleSystems) {
+    if (IsAlive(particleSystem)) {
+      particleSystem->Stop(true, UnityEngine::ParticleSystemStopBehavior::StopEmittingAndClear);
+    }
+  }
+  spawned->SetActive(false);
+  spawned->get_transform()->SetParent(_replacementPoolRoot->get_transform(), false);
+  record.inPool = true;
+  stack.push_back(spawned);
+  return true;
+}
+
+void Runtime::ClearReplacementPool() {
+  if (_replacementsCreated > 0 || _replacementsReused > 0) {
+    PaperLogger.info("Vivify replacement pool: {} copies made, {} reused", _replacementsCreated, _replacementsReused);
+  }
+  for (auto& [spawned, record] : _pooledReplacements) {
+    if (record.inPool && IsAlive(spawned)) UnityEngine::Object::Destroy(spawned);
+  }
+  _pooledReplacements.clear();
+  _replacementPool.clear();
+  _unpoolableAssets.clear();
+  if (IsManagedAlive(_replacementPoolRoot.unsafePtr())) {
+    UnityEngine::Object::Destroy(_replacementPoolRoot.unsafePtr());
+  }
+  _replacementPoolRoot = nullptr;
+  _replacementsCreated = 0;
+  _replacementsReused = 0;
 }
 
 UnityEngine::Color Runtime::GetSaberColor(GlobalNamespace::SaberModelController* smc, GlobalNamespace::Saber* saber) {
@@ -2440,6 +2565,7 @@ void Runtime::ReplaceNoteVisuals(GlobalNamespace::NoteController* noteController
                hideOriginal, replacement.disabledRenderers.size());
   replacement.hideOriginal = hideOriginal;
   replacement.appliedFingerprint = ComputePrefabFingerprint(infos);
+  PinReplacement(noteController, replacement);
   _noteReplacements[noteController] = std::move(replacement);
 }
 
@@ -2572,6 +2698,7 @@ void Runtime::ApplySaberVisuals(GlobalNamespace::SaberModelController* smc, Glob
                replacement.replacementRenderers.size(), replacement.disabledRenderers.size());
   if (!replacement.spawnedObjects.empty() || !replacement.disabledRenderers.empty()) {
     replacement.appliedFingerprint = ComputeSaberFingerprint(modelInfos, trailInfos);
+    PinReplacement(smc, replacement);
     _saberReplacements[smc] = std::move(replacement);
   }
 }
@@ -2799,6 +2926,7 @@ void Runtime::ReplaceDebrisVisuals(GlobalNamespace::NoteDebris* debris) {
   }
   ApplyReplacementRenderersToMaterialBlock(debris->get_gameObject(), replacement, hideOriginal);
   if (!replacement.spawnedObjects.empty() || !replacement.disabledRenderers.empty()) {
+    PinReplacement(debris, replacement);
     _debrisReplacements[debris] = std::move(replacement);
   }
 }
@@ -2913,6 +3041,18 @@ void Runtime::SyncReplacementTintColors() {
   }
   for (auto& [debris, replacement] : _debrisReplacements) {
     if (IsAlive(debris)) sync(replacement);
+  }
+}
+
+void Runtime::PinReplacement(void const* key, VisualReplacement const& replacement) {
+  _levelPins.Pin(key);
+  for (auto* object : replacement.spawnedObjects) _levelPins.Pin(object);
+  for (auto* renderer : replacement.disabledRenderers) _levelPins.Pin(renderer);
+  for (auto* renderer : replacement.replacementRenderers) _levelPins.Pin(renderer);
+  for (auto* trail : replacement.followedTrails) _levelPins.Pin(trail);
+  _levelPins.Pin(replacement.materialPropertyBlockController);
+  if (replacement.originalMaterialBlockRenderers) {
+    _levelPins.Pin(replacement.originalMaterialBlockRenderers.convert());
   }
 }
 

@@ -46,6 +46,7 @@ bool GetDisableAllBlits();
 bool GetDisableCreateCameraDepth();
 bool GetDisableCustomNoteVisuals();
 bool GetMapSabers();
+bool GetPoolNoteReplacements();
 int GetFieldOfViewPercent();
 bool GetGeometryRightEyeCopy();
 int GetVivifyFoveationLevel();

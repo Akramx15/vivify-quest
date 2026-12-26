@@ -754,6 +754,30 @@ bool IsLiteralColorArray(rapidjson::Value const& value) {
   }
   return true;
 }
+
+void* ResolveEngineIcall(char const* symbol) {
+  static std::unordered_map<std::string_view, void*> resolved;
+  if (auto it = resolved.find(symbol); it != resolved.end()) return it->second;
+  if (il2cpp_functions::resolve_icall == nullptr) {
+    resolved.emplace(symbol, nullptr);
+    PaperLogger.warn("Vivify: il2cpp_functions::resolve_icall is null; skipping '{}'", symbol);
+    return nullptr;
+  }
+  auto* fn = reinterpret_cast<void*>(il2cpp_functions::resolve_icall(symbol));
+  resolved.emplace(symbol, fn);
+  if (fn == nullptr) {
+    PaperLogger.warn("Vivify: '{}' is not present in this game build", symbol);
+  }
+  return fn;
+}
+
+// PC calls DynamicGI.UpdateEnvironment() after setting a plain rendering value
+// so ambient light and reflections recompute from the active skybox/ambient
+// settings. Safe no-op if Unity 6 omits the icall.
+void UpdateEnvironmentLikePc() {
+  static auto* fn = reinterpret_cast<void (*)()>(ResolveEngineIcall("UnityEngine.DynamicGI::UpdateEnvironment"));
+  if (fn != nullptr) fn();
+}
 }
 
 void Runtime::HandleSetRenderingSettings(CustomJSONData::CustomEventData* customEventData,
@@ -831,6 +855,7 @@ void Runtime::ParseAndApplyRenderSetting(std::string const& key, rapidjson::Valu
       if (IsLiteralColorArray(val)) {
         if (auto color = ReadColorArray(val); color.has_value()) {
           ApplyRenderSettingColor(key, *color);
+          UpdateEnvironmentLikePc();
         }
         return;
       }
@@ -843,6 +868,7 @@ void Runtime::ParseAndApplyRenderSetting(std::string const& key, rapidjson::Valu
     case SettingType::Float: {
       if (val.IsNumber()) {
         ApplyRenderSettingFloat(key, val.GetFloat());
+        UpdateEnvironmentLikePc();
         return;
       }
       if (auto point = MakePointDefinition(parent, key, Tracks::ffi::WrapBaseValueType::Float); point.has_value()) {
@@ -861,12 +887,14 @@ void Runtime::ParseAndApplyRenderSetting(std::string const& key, rapidjson::Valu
                             : number == number        ? static_cast<int>(number)
                                                       : 0;  // NaN
         ApplyRenderSettingInt(key, clamped);
+        UpdateEnvironmentLikePc();
         return;
       }
       if (val.IsString()) {
         std::string_view const name(val.GetString(), val.GetStringLength());
         if (auto named = ParseNamedSettingValue(key, name); named.has_value()) {
           ApplyRenderSettingInt(key, *named);
+          UpdateEnvironmentLikePc();
         } else if (GetVivifyDebugLogging()) {
           PaperLogger.warn("Vivify SetRenderingSettings: '{}' has no value named '{}'", key, std::string(name));
         }
@@ -882,6 +910,7 @@ void Runtime::ParseAndApplyRenderSetting(std::string const& key, rapidjson::Valu
       if (val.IsBool() || val.IsNumber()) {
         bool b = val.IsBool() ? val.GetBool() : val.GetFloat() != 0.0f;
         ApplyRenderSettingBool(key, b);
+        UpdateEnvironmentLikePc();
         return;
       }
       if (auto point = MakePointDefinition(parent, key, Tracks::ffi::WrapBaseValueType::Float); point.has_value()) {
@@ -894,6 +923,7 @@ void Runtime::ParseAndApplyRenderSetting(std::string const& key, rapidjson::Valu
     case SettingType::LightPrefab: {
       if (val.IsString()) {
         ApplyRenderSettingObject(key, val.GetString());
+        UpdateEnvironmentLikePc();
       }
       return;
     }
