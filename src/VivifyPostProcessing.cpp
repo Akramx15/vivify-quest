@@ -185,10 +185,15 @@ void UrpCopySlice(UnityEngine::Rendering::CommandBuffer* cb, UnityEngine::Render
     auto* mat2d = UnityEngine::Rendering::Blitter::GetBlitMaterial(UnityEngine::Rendering::TextureDimension::Tex2D, false)
                       .unsafe_ptr();
     if (IsManagedAlive(mat2d)) {
-      bool const restoreStereo = toggleStereo && UnityEngine::Shader::IsKeywordEnabled(StringW("STEREO_MULTIVIEW_ON"));
-      if (restoreStereo) cb->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+      bool restoreStereo = false;
+      if (toggleStereo && IsManagedAlive(dst)) {
+        auto dd = dst->get_descriptor();
+        restoreStereo = dd.get_dimension() == UnityEngine::Rendering::TextureDimension::Tex2DArray &&
+                        dd.get_volumeDepth() >= 2;
+      }
+      if (restoreStereo) cb->DisableShaderKeyword(u"STEREO_MULTIVIEW_ON");
       UnityEngine::Rendering::Blitter::BlitTexture(cb, ToTargetId(src), dstId, mat2d, 1 /* Bilinear */);
-      if (restoreStereo) cb->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+      if (restoreStereo) cb->EnableShaderKeyword(u"STEREO_MULTIVIEW_ON");
       return;
     }
   }
@@ -319,6 +324,13 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
   }
   if (!recording && TryApplyStereoBlits(src, dest, cameraName, phase)) return;
 #ifdef VIVIFY_GAME_1_45_3
+  auto isNativeStereoDropsTexture = [&](UnityEngine::Material* mat) -> bool {
+    if (!IsAlive(mat) || LoadedBundleIsConverted() || _stereoDropsTextureShaders.empty()) return false;
+    auto* sh = mat->get_shader().unsafePtr();
+    if (!IsAlive(sh)) return false;
+    std::string const name = ShaderNameForLog(sh);
+    return _stereoDropsTextureShaders.contains(name) && !_singleViewOnlyNativeShaders.contains(name);
+  };
   if (recording && dest != nullptr && src == dest) {
     auto srcDesc = src->get_descriptor();
     if (srcDesc.get_dimension() == UnityEngine::Rendering::TextureDimension::Tex2DArray &&
@@ -336,6 +348,7 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
       if (phase == 0 || phase == 1) scan(_preEffects);
       if (phase == 0 || phase == 2) scan(_postEffects);
       if (usableCount == 1 && single != nullptr && single->data.material != nullptr &&
+          !isNativeStereoDropsTexture(single->data.material) &&
           single->data.source == kMainCameraId &&
           single->data.targets.size() == 1 && single->data.targets[0] == kMainCameraId) {
         auto* eyeIn = EnsureCachedEyeBlitTexture(_eyeInBlitTexture, _eyeInBlitAllocation, src, false);
@@ -363,8 +376,9 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
           }
           auto* cb = ImmediateCommandBuffer();
           RecordScreenParams(cb, eyeOut);
-          bool const stereoWasOn = UnityEngine::Shader::IsKeywordEnabled(StringW("STEREO_MULTIVIEW_ON"));
-          if (stereoWasOn) cb->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+          // Unity 6 URP toggles STEREO_MULTIVIEW_ON on the CommandBuffer via
+          // XRPass::StartSinglePass rather than global Shader keyword state.
+          cb->DisableShaderKeyword(u"STEREO_MULTIVIEW_ON");
           auto* eyeMaterial = BlitMaterialFor(single->data.material, eyeOut);
           int const pass = single->data.pass >= 0 ? single->data.pass : -1;
           for (int eye = 0; eye < 2; eye++) {
@@ -372,7 +386,7 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
             cb->Blit(ToTargetId(eyeIn), ToTargetId(eyeOut), eyeMaterial, pass);
             UrpCopySlice(cb, eyeOut, 0, dest, eye, false);
           }
-          if (stereoWasOn) cb->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+          cb->EnableShaderKeyword(u"STEREO_MULTIVIEW_ON");
           RecordScreenParams(cb, src);
           return;
         }
@@ -511,7 +525,8 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
     auto dstDescCheck = dst->get_descriptor();
     bool const forcePerEye = recording &&
                              dstDescCheck.get_dimension() == UnityEngine::Rendering::TextureDimension::Tex2DArray &&
-                             dstDescCheck.get_volumeDepth() >= 2;
+                             dstDescCheck.get_volumeDepth() >= 2 &&
+                             !isNativeStereoDropsTexture(material);
 #else
     bool const forcePerEye = false;
 #endif
@@ -575,15 +590,16 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
         flush(cb);
 #ifdef VIVIFY_GAME_1_45_3
         if (recording) {
-          bool const stereoWasOn = UnityEngine::Shader::IsKeywordEnabled(StringW("STEREO_MULTIVIEW_ON"));
-          if (stereoWasOn) cb->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+          // dst is guaranteed to be a stereo Tex2DArray (volumeDepth >= 2) here;
+          // toggle STEREO_MULTIVIEW_ON unconditionally on the CommandBuffer.
+          cb->DisableShaderKeyword(u"STEREO_MULTIVIEW_ON");
           auto* eyeMaterial = BlitMaterialFor(material, eyeOut);
           for (int eye = 0; eye < 2; eye++) {
             if (sourceArray) UrpCopySlice(cb, sourceTexture, eye, eyeIn, 0, false);
             cb->Blit(eyeInId, eyeOutId, eyeMaterial, pass >= 0 ? pass : -1);
             UrpCopySlice(cb, eyeOut, 0, dst, eye, false);
           }
-          if (stereoWasOn) cb->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+          cb->EnableShaderKeyword(u"STEREO_MULTIVIEW_ON");
           return;
         }
 #endif
@@ -709,10 +725,9 @@ void RecordEyeIntoLayer(UnityEngine::Rendering::CommandBuffer* commands, UnityEn
   auto* mat2d = UnityEngine::Rendering::Blitter::GetBlitMaterial(UnityEngine::Rendering::TextureDimension::Tex2D, false)
                     .unsafe_ptr();
   if (IsManagedAlive(mat2d)) {
-    bool const stereoWasOn = UnityEngine::Shader::IsKeywordEnabled(StringW("STEREO_MULTIVIEW_ON"));
-    if (stereoWasOn) commands->DisableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+    commands->DisableShaderKeyword(u"STEREO_MULTIVIEW_ON");
     UnityEngine::Rendering::Blitter::BlitTexture(commands, ToTargetId(image), targetId, mat2d, 1 /* Bilinear */);
-    if (stereoWasOn) commands->EnableShaderKeyword(StringW("STEREO_MULTIVIEW_ON"));
+    commands->EnableShaderKeyword(u"STEREO_MULTIVIEW_ON");
     return;
   }
 #endif
