@@ -1366,6 +1366,7 @@ void Runtime::ReselectCurrentLevel() {
   if (_mainBundle != nullptr && UnityEngine::Object::op_Implicit_bool(_mainBundle)) {
     _mainBundle->Unload(true);
     _mainBundle = nullptr;
+    _bundlePins.ReleaseAll();
   }
   _preloadedBundlePath.clear();
   _selectedBundlePath.clear();
@@ -2300,6 +2301,7 @@ void Runtime::GraftShadersFrom(std::string const& levelPath, std::string const& 
   if (_mainBundle != nullptr && UnityEngine::Object::op_Implicit_bool(_mainBundle)) {
     _mainBundle->Unload(true);
     _mainBundle = nullptr;
+    _bundlePins.ReleaseAll();
   }
   _preloadedBundlePath.clear();
   _graftedShaders.clear();
@@ -2541,6 +2543,8 @@ void Runtime::CacheBundleAssets() {
   auto assetNames = _mainBundle->GetAllAssetNames();
   if (!assetNames) return;
   ReleaseRetainedBundleAssets();
+  _bundlePins.ReleaseAll();
+  _bundlePins.Pin(_mainBundle);
   _assets.clear();
   _assetsByName.clear();
   _supportedShadersByName.clear();
@@ -2576,6 +2580,7 @@ void Runtime::CacheBundleAssets() {
     }
     RetainBundleAsset(asset);
     if (!key.empty()) _assets[key] = asset;
+    _bundlePins.Pin(asset);
     SeparateEye::RememberAsset(asset, originalAssetPath);
     // Establish fixed-feature safety while the map is still in the menu.
     // Ordinary shader repair waits until gameplay, which is too late for
@@ -2822,6 +2827,7 @@ void Runtime::PreloadBundle(std::string const& bundlePath) {
   if (_mainBundle != nullptr && UnityEngine::Object::op_Implicit_bool(_mainBundle)) {
     _mainBundle->Unload(true);
     _mainBundle = nullptr;
+    _bundlePins.ReleaseAll();
   }
   // Checked against its SHA-256 (0.16.12); a hash already checked this
   // launch is not read again, so this is free after selection.
@@ -2841,6 +2847,7 @@ void Runtime::PreloadBundle(std::string const& bundlePath) {
   }
   ArmLoadGuard(bundlePath);
   _mainBundle = UnityEngine::AssetBundle::LoadFromFile(StringW(bundlePath));
+  _bundlePins.Pin(_mainBundle);
   if (_mainBundle == nullptr) {
     if (GetVivifyDebugLogging()) {
       PaperLogger.warn("Vivify bundle preload failed: '{}'", bundlePath);
@@ -3361,6 +3368,7 @@ void Runtime::LoadMainBundle() {
       if (_mainBundle != nullptr && UnityEngine::Object::op_Implicit_bool(_mainBundle)) {
         _mainBundle->Unload(true);
         _mainBundle = nullptr;
+        _bundlePins.ReleaseAll();
       }
       _preloadedBundlePath.clear();
       bundlePath = replay;
@@ -3394,6 +3402,7 @@ void Runtime::LoadMainBundle() {
     return;
   }
   _mainBundle = UnityEngine::AssetBundle::LoadFromFile(StringW(bundlePath));
+  _bundlePins.Pin(_mainBundle);
   if (_mainBundle == nullptr) {
     if (GetVivifyDebugLogging()) {
       PaperLogger.warn("Vivify asset bundle load failed: path='{}'", bundlePath);
@@ -4378,6 +4387,7 @@ UnityEngine::Texture* Runtime::ResolveUsableTexture(UnityEngine::Texture* textur
   PaperLogger.info("Vivify texture decoded: '{}' {} {}x{} ({} mip(s)) -> RGBA32", name,
                    TextureDecode::FormatName(format), width, height, mipCount);
   _decodedTextures[texture] = replacement;
+  _levelPins.Pin(replacement);
   return replacement;
 }
 
@@ -4583,6 +4593,7 @@ void Runtime::ReleaseBundlesForReset() {
     _mainBundle->Unload(true);
   }
   _mainBundle = nullptr;
+  _bundlePins.ReleaseAll();
   _preloadedBundlePath.clear();
   _selectedBundlePath.clear();
   _selectedLevelPath.clear();

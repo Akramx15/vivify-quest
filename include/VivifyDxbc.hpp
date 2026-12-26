@@ -105,6 +105,9 @@ struct ConstantBufferInfo {
   bool explicitBinding = false;
   uint32_t instancedArrayOffset = 0;
   uint32_t instancedElementSize = 0;
+  // Named native-compatible struct members, when the complete serialized layout is known.
+  std::string instancedArrayName;
+  std::vector<ConstantBufferVariable> instancedMembers;
 };
 
 // A bound resource: a texture, a sampler, or a constant buffer's binding.

@@ -1,5 +1,8 @@
 #include <atomic>
 #include "VivifyBundleConvert.hpp"
+#include "VivifyAreaLitReconstruction.hpp"
+#include "VivifyAreaLitNativePrecision.hpp"
+#include "VivifyAreaLitArithmetic.hpp"
 #include "VivifyGeometryExpansion.hpp"
 #include "VivifyGeometryLowering.hpp"
 #include "VivifyGeometrySpecialization.hpp"
@@ -2016,6 +2019,9 @@ LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
                                                      program.code.size(), withReflection);
           if (result.ok) {
             out.programsTranslated++;
+            AreaLitReconstruction::Repair(shader.name, result.source);
+            AreaLitNativePrecision::Apply(shader.name, result.source);
+            AreaLitArithmetic::Apply(shader.name, result.source);
             ApplyAreaLitLightMeshBounds(shader.name, result.source);
             renameGrabTextures(result);
           } else {

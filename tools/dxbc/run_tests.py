@@ -340,9 +340,12 @@ check("integer loop translates", fields.get("ok") == "1", fields.get("error", ""
 check("temps are integer bit registers", "ivec4 r0;" in source and "vec4 r0;" not in source.replace("ivec4 r0;", ""),
       source)
 check("a -1 literal is copied as the integer -1", "r0.x = -1;" in source, source)
-check("the loop counter increments as an integer", "r0.x = r0.x + 1;" in source, source)
-check("the loop exit compares integers", "r0.y = (1 < r0.x) ? -1 : 0;" in source and
-      "if (r0.y != 0) break;" in source, source)
+check("counted loop emits a for loop",
+      "for (int vivify_loop0 = -1; vivify_loop0 <= 1; vivify_loop0++)" in source and
+      "r0.x = vivify_loop0;" in source and
+      "r0.y = (1 < r0.x) ? -1 : 0;" in source and
+      "r0.x = 2;" in source and
+      "r0.y = -1;" in source, source)
 check("no integer round-trips through a float", "intBitsToFloat(floatBitsToInt(" not in source and
       "floatBitsToInt(intBitsToFloat(" not in source, source)
 
@@ -1256,6 +1259,48 @@ for name in sorted(os.listdir(fixtures)) if os.path.isdir(fixtures) else []:
             b"AddressSanitizer" not in proc.stderr
         check("fixture %s (%s) is handled cleanly" % (name, mode), clean,
               proc.stderr.decode("utf-8", errors="replace")[:400])
+
+# Packed SV_RenderTargetArrayIndex + SV_IsFrontFace in the same pixel input register.
+packed_body = []
+packed_body += m.insn(ITOF, m.dest(TEMP, 0, 0x3), m.src(INPUT, 0, (X, Y, X, X)))
+packed_body += m.insn(MOV, m.dest(OUTPUT, 0, 0xf), m.src(TEMP, 0, (X, Y, X, Y)))
+packed_shader = pixel_shader(
+    packed_body,
+    inputs=[
+        {"name": "SV_RenderTargetArrayIndex", "index": 0, "register": 0, "sv": 4, "component_type": 1, "mask": 0x1, "rw_mask": 0x1},
+        {"name": "SV_IsFrontFace", "index": 0, "register": 0, "sv": 9, "component_type": 1, "mask": 0x2, "rw_mask": 0x2},
+    ],
+    temps=1,
+)
+_, fields, _, source = run("glsl-mv", packed_shader)
+check("packed eye/face pixel input translates", fields.get("ok") == "1", fields.get("error", ""))
+check("packed eye/face splits lanes into vPackedEyeFace0",
+      "ivec4 vPackedEyeFace0 = ivec4(vRTArrayIndex.x, vFrontFace.x, 0, 0);" in source, source)
+
+# Structured buffer stride 56 ABI (unity_ParticleInstanceData).
+DCL_RESOURCE_STRUCTURED, LD_STRUCTURED = 162, 167
+part_code = []
+part_code += m.insn(DCL_RESOURCE_STRUCTURED, m.dest(RESOURCE, 0), extra=[56])
+part_code += m.insn(DCL_OUTPUT, m.dest(OUTPUT, 0))
+part_code += m.insn(DCL_TEMPS, extra=[1])
+part_code += m.insn(LD_STRUCTURED, m.dest(TEMP, 0, 0x1), m.imm_int(2), m.imm_int(16),
+                    m.src(RESOURCE, 0, (X, X, X, X)))
+part_code += m.insn(MOV, m.dest(OUTPUT, 0, 0xf), m.src(TEMP, 0, (X, X, X, X)))
+part_code += m.insn(RET)
+part_shader = m.container([
+    m.rdef_chunk(
+        constant_buffers=[],
+        bindings=[{"name": "unity_ParticleInstanceData", "type": 5, "dimension": 11, "bind_point": 0}],
+    ),
+    m.signature_chunk([{"name": "SV_Position", "index": 0, "register": 0, "sv": 1, "mask": 0xf, "rw_mask": 0xf}], b"ISGN"),
+    m.signature_chunk([{"name": "SV_Target", "index": 0, "register": 0, "mask": 0xf, "rw_mask": 0}], b"OSGN"),
+    m.shex_chunk([part_code], stage=0),
+])
+_, fields, _, source = run("glsl", part_shader)
+check("unity_ParticleInstanceData stride-56 translates", fields.get("ok") == "1", fields.get("error", ""))
+check("unity_ParticleInstanceData uses HLSLcc 14-word struct ABI",
+      "struct unity_ParticleInstanceData_type { uint value[14]; };" in source and
+      "unity_ParticleInstanceData_buf[2u].value[(16u >> 2u) + 0u]" in source, source)
 
 if GLSLANG is None:
     print("note: glslangValidator not installed; translated programs were not compiled")

@@ -1158,6 +1158,7 @@ struct MappedVariable {
   uint32_t elementStride = 16;
   uint32_t componentCount = 4;
   bool scalarDeclaration = false;  // declared as a bare float/int, no swizzle
+  std::string rowReader;  // named instancing record accessor, not a flat UBO
   // HLSL cbuffer ints/bools are declared as GLSL ints, so a read of one in the
   // float register model has to bit-cast rather than convert.
   bool integerTyped = false;
@@ -1486,7 +1487,71 @@ bool GlslEmitter::BuildConstantBuffers() {
         if (!Require(310, "a uniform block binding")) return false;
         layout = "layout(std140, binding = " + std::to_string(buffer.bindPoint) + ")";
       }
-      entry.declaration = layout + " uniform " + buffer.name + " { vec4 " + entry.name + "[" + length + "]; };";
+      if (!buffer.instancedArrayName.empty() && !buffer.instancedMembers.empty()) {
+        auto validName = [](std::string const& name) {
+          return !name.empty() && !(name[0] >= '0' && name[0] <= '9') &&
+                 std::all_of(name.begin(), name.end(), [](char c) {
+                   return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+                          (c >= '0' && c <= '9') || c == '_';
+                 });
+        };
+        if (!validName(buffer.instancedArrayName)) {
+          Fail("invalid instance array name");
+          return false;
+        }
+        std::string const structType = buffer.instancedArrayName + "_Type";
+        entry.rowReader = "vivify_instance_row_" + buffer.name;
+        std::string members, reader;
+        uint32_t end = 0;
+        std::set<std::string> names;
+        for (auto const& member : buffer.instancedMembers) {
+          bool const matrix = member.variableClass == 3 && member.rows == 4 && member.columns == 4 &&
+                              member.size == 64;
+          bool const vector = member.variableClass == 1 && member.columns >= 1 && member.columns <= 4 &&
+                              member.size == 16;
+          if ((!matrix && !vector) || member.startOffset != end || member.variableType != 3 ||
+              !validName(member.name) || !names.insert(member.name).second) {
+            Fail("unsupported named instance layout");
+            return false;
+          }
+          std::string const field = (matrix ? "hlslcc_mtx4x4" : "") + member.name;
+          // std140 aligns the next full-register member to 16 bytes. For an
+          // isolated scalar/short vector, declare explicit unused padding so
+          // even adjacent scalar slots cannot be packed together.
+          auto const width = matrix ? 4u : member.columns;
+          std::string const fieldType = width == 1 ? "float" : "vec" + std::to_string(width);
+          members += "  " + fieldType + " " + field + (matrix ? "[4]" : "") + ";\n";
+          if (width < 4) {
+            for (uint32_t pad = width; pad < 4; pad++) {
+              members += "  float vivify_padding_" + std::to_string(end / 16) + "_" +
+                         std::to_string(pad) + ";\n";
+            }
+          }
+          uint32_t const first = end / 16;
+          end += member.size;
+          std::string value = buffer.instancedArrayName + "[instanceIndex]." + field +
+                              (matrix ? "[localRow - " + std::to_string(first) + "]" : "");
+          if (width < 4) {
+            value = "vec4(" + value;
+            for (uint32_t pad = width; pad < 4; pad++) value += ", 0.0";
+            value += ")";
+          }
+          reader += "  if (localRow < " + std::to_string(end / 16) + ") return " + value + ";\n";
+        }
+        if (end != buffer.instancedElementSize || buffer.instancedArrayOffset != 0) {
+          Fail("incomplete named instance layout");
+          return false;
+        }
+        std::string const stride = std::to_string(end / 16);
+        entry.declaration =
+            "// vivify:named-instancing-layout\nstruct " + structType + " {\n" + members + "};\n" +
+            layout + " uniform " + buffer.name + " { " + structType + " " +
+            buffer.instancedArrayName + "[UNITY_RUNTIME_INSTANCING_ARRAY_SIZE]; };\n" +
+            "vec4 " + entry.rowReader + "(int row) {\n  int instanceIndex = row / " + stride +
+            ";\n  int localRow = row % " + stride + ";\n" + reader + "  return vec4(0.0);\n}";
+      } else {
+        entry.declaration = layout + " uniform " + buffer.name + " { vec4 " + entry.name + "[" + length + "]; };";
+      }
       _declarations += entry.declaration + "\n";
       _uniformNames.push_back(buffer.name);
       mapped.push_back(std::move(entry));
@@ -2341,7 +2406,9 @@ std::string GlslEmitter::ConstantComponent(Operand const& operand, int component
     if (bias != 0) {
       index += (bias > 0 ? " + " : " - ") + std::to_string(bias > 0 ? bias : -bias);
     }
-    expression = found->name + "[" + index + "]." + kComponentNames[component];
+    expression = (found->rowReader.empty() ? found->name + "[" + index + "]"
+                                           : found->rowReader + "(" + index + ")") +
+                 "." + kComponentNames[component];
   } else if (found->isArray) {
     uint32_t const withinVariable = byteOffset - found->startOffset;
     uint32_t const element = withinVariable / found->elementStride;
@@ -2396,7 +2463,9 @@ std::string GlslEmitter::ConstantComponent(Operand const& operand, int component
            "', past the four of a register");
       return {};
     }
-    expression = found->name + "[" + index + "]." + kComponentNames[lane];
+    expression = (found->rowReader.empty() ? found->name + "[" + index + "]"
+                                           : found->rowReader + "(" + index + ")") +
+                 "." + kComponentNames[lane];
   } else if (found->scalarDeclaration) {
     expression = found->name;
   } else {
