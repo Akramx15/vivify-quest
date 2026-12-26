@@ -1648,7 +1648,8 @@ UnityEngine::RenderTexture* EnsureUrpProbeCubeRT(UnityEngine::ReflectionProbe* p
     }
     return nullptr;
   }
-  UnityEngine::RenderTextureDescriptor desc(targetRes, targetRes, colorFormat, 16);
+  UnityEngine::RenderTextureDescriptor desc{};
+  desc._ctor(targetRes, targetRes, colorFormat, 16);
   desc.set_dimension(UnityEngine::Rendering::TextureDimension::Cube);
   desc.set_volumeDepth(1);
   desc.set_msaaSamples(1);
