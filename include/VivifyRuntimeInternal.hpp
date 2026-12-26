@@ -110,9 +110,10 @@ public:
   bool HasSecondaryCameras() const { return !_secondaryCameras.empty(); }
   bool IsMultiplayerGameplayForEyeRenderer() { return IsInMultiplayerGameplay(); }
   bool GetPreEffectsEmpty() const { return _preEffects.empty(); }
-  std::set<std::string> GrabTextureNames() {
+  std::set<std::string> GrabTextureNames() const;
+  uint64_t GrabScanRevision() const {
     std::lock_guard lock(_depthScanMutex);
-    return _grabTextureNames;
+    return _grabScanRevision;
   }
   bool GetPostEffectsEmpty() const { return _postEffects.empty(); }
   // Replaying effects twice must not advance shared render-texture state twice.
@@ -808,9 +809,10 @@ private:
   bool _skipReflectionProbes = false;
   // Asset names already reported missing this level (GetAssetObject is const).
   mutable std::unordered_set<std::string> _loggedAssetMisses;
-  // GrabPass texture names seen in loaded bundles (under _depthScanMutex),
-  // reported by the visual check (0.15.29).
-  std::set<std::string> _grabTextureNames;
+  // GrabPass texture names seen per scanned bundle (under _depthScanMutex),
+  // unioned over active _depthSourceKeys and reported by the visual check.
+  std::unordered_map<std::string, std::set<std::string>> _grabTextureNamesByBundle;
+  uint64_t _grabScanRevision = 0;
   // Scan keys of bundles with a named GrabPass (0.15.48).
   std::set<std::string> _grabBundles;
   std::set<std::string> _depthNormalsBundles;  // scan keys of bundles reading depth-normals (AO)
@@ -901,7 +903,7 @@ private:
   std::string _graftDonorPath;
   // Whether a bundle's shaders read the scene depth texture, by
   // DepthScanKey(path); filled in by a worker thread (0.14.21).
-  std::mutex _depthScanMutex;
+  mutable std::mutex _depthScanMutex;
   std::unordered_map<std::string, bool> _depthScanResults;
   std::unordered_set<std::string> _depthScansRunning;
   bool _sceneDepthSkipLogged = false;

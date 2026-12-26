@@ -287,23 +287,36 @@ void Runtime::RunVisualCheck(std::string_view when) {
       auto probeObject = probe->get_gameObject();
       auto const position = probe->get_transform()->get_position();
       auto texture = probe->get_texture();
+      auto realtimeTexture = probe->get_realtimeTexture();
+      auto customBaked = probe->get_customBakedTexture();
       probeList += fmt::format("{}'{}' mode={} refresh={} resolution={} importance={} box={} pos=({:.1f},{:.1f},{:.1f}) "
-                               "texture='{}'",
+                               "texture='{}' realtimeTexture='{}' customBaked='{}'",
                                probeList.empty() ? "" : "; ",
                                IsAlive(probeObject.unsafePtr()) ? ToStdString(probeObject->get_name()) : "?",
                                static_cast<int>(probe->get_mode().value__),
                                static_cast<int>(probe->get_refreshMode().value__), probe->get_resolution(),
                                probe->get_importance(), BoolText(probe->get_boxProjection()), position.x, position.y,
                                position.z,
-                               IsAlive(texture.unsafePtr()) ? ToStdString(texture->get_name()) : std::string("<none>"));
+                               IsAlive(texture.unsafePtr()) ? ToStdString(texture->get_name()) : std::string("<none>"),
+                               IsAlive(realtimeTexture.unsafePtr()) ? ToStdString(realtimeTexture->get_name()) : std::string("<none>"),
+                               IsAlive(customBaked.unsafePtr()) ? ToStdString(customBaked->get_name()) : std::string("<none>"));
     }
     auto custom = UnityEngine::RenderSettings::get_customReflectionTexture();
+    auto specCube = UnityEngine::Shader::GetGlobalTexture(u"unity_SpecCube0");
+    auto const specHdr = UnityEngine::Shader::GetGlobalVector(u"unity_SpecCube0_HDR");
+    std::string specCubeDesc = "<none>";
+    if (IsAlive(specCube.unsafePtr())) {
+      specCubeDesc = fmt::format("'{}' dim={} {}x{}", ToStdString(specCube->get_name()),
+                                 static_cast<int>(specCube->get_dimension().value__),
+                                 specCube->get_width(), specCube->get_height());
+    }
     PaperLogger.info("Vivify visual check at {}: {} reflection probe(s) on{}{}; environment reflection mode={} "
-                     "custom='{}' intensity={:.2f}",
+                     "custom='{}' intensity={:.2f}; global unity_SpecCube0={} unity_SpecCube0_HDR=({:.3f},{:.3f},{:.3f},{:.3f})",
                      when, probeCount, probeList.empty() ? "" : ": ", probeList,
                      static_cast<int>(UnityEngine::RenderSettings::get_defaultReflectionMode().value__),
                      IsAlive(custom.unsafePtr()) ? ToStdString(custom->get_name()) : std::string("<none>"),
-                     UnityEngine::RenderSettings::get_reflectionIntensity());
+                     UnityEngine::RenderSettings::get_reflectionIntensity(),
+                     specCubeDesc, specHdr.x, specHdr.y, specHdr.z, specHdr.w);
   }
 
   // The game's own mirrors (0.15.1), for reflections that turn with the
@@ -399,11 +412,7 @@ void Runtime::RunVisualCheck(std::string_view when) {
   // (Luminescent's Silent/Clear Water) shows nothing if Unity binds a plain
   // 2D texture, or none, there.
   {
-    std::set<std::string> grabs;
-    {
-      std::lock_guard lock(_depthScanMutex);
-      grabs = _grabTextureNames;
-    }
+    auto const grabs = GrabTextureNames();
     for (auto const& name : grabs) {
       auto* texture = UnityEngine::Shader::GetGlobalTexture(StringW(name)).unsafePtr();
       if (!IsAlive(texture)) {
@@ -428,9 +437,13 @@ void Runtime::RunVisualCheck(std::string_view when) {
   if (IsAlive(camera.unsafePtr())) {
     int const mask = camera->get_cullingMask();
     if (firstCheck) {
-      PaperLogger.info("Vivify visual check: main camera cullingMask=0x{:08x} depthTextureMode={} clearFlags={}",
+      auto const bg = camera->get_backgroundColor();
+      PaperLogger.info("Vivify visual check: main camera cullingMask=0x{:08x} depthTextureMode={} clearFlags={} "
+                       "near={:.3f} far={:.1f} bg=({:.3f},{:.3f},{:.3f},{:.3f})",
                        static_cast<uint32_t>(mask), static_cast<int>(camera->get_depthTextureMode().value__),
-                       static_cast<int>(camera->get_clearFlags().value__));
+                       static_cast<int>(camera->get_clearFlags().value__),
+                       camera->get_nearClipPlane(), camera->get_farClipPlane(),
+                       bg.r, bg.g, bg.b, bg.a);
     }
     if (noteLayer >= 0 && (mask & (1 << noteLayer)) == 0) {
       NoteVisualProblem(fmt::format("the main camera does not draw layer {}, the notes' bodies, at {}", noteLayer,

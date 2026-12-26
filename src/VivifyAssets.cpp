@@ -211,6 +211,40 @@ static_assert(kBundleConversionVersion == BundleConvert::kConverterRevision,
 // (0.14.29).
 thread_local int tReplayVariantOverride = -1;
 thread_local int tRenderDependenciesOverride = -1;
+
+namespace {
+std::mutex gRenderDepsSnapshotMutex;
+std::unordered_map<std::string, bool> gRenderDepsSnapshotByLevel;
+std::unordered_map<std::string, std::map<std::string, std::set<std::string>>> gIntUniformsByBundle;
+
+std::string NormalizeLevelSnapshotKey(std::string const& levelPath) {
+  if (levelPath.empty()) return {};
+  return std::filesystem::path(levelPath).lexically_normal().string();
+}
+
+void SnapshotRenderDepsForLevel(std::string const& levelPath, bool enabled) {
+  std::string const key = NormalizeLevelSnapshotKey(levelPath);
+  if (key.empty()) return;
+  std::lock_guard lock(gRenderDepsSnapshotMutex);
+  gRenderDepsSnapshotByLevel[key] = enabled;
+}
+
+std::optional<bool> GetRenderDepsSnapshot(std::string const& levelPath) {
+  std::string const key = NormalizeLevelSnapshotKey(levelPath);
+  if (key.empty()) return std::nullopt;
+  std::lock_guard lock(gRenderDepsSnapshotMutex);
+  auto it = gRenderDepsSnapshotByLevel.find(key);
+  if (it == gRenderDepsSnapshotByLevel.end()) return std::nullopt;
+  return it->second;
+}
+
+bool RenderDependenciesWantedForLevel(std::string const& levelPath) {
+  if (tRenderDependenciesOverride >= 0) return tRenderDependenciesOverride == 1;
+  if (auto snap = GetRenderDepsSnapshot(levelPath)) return *snap;
+  return GetExperimentalSeparateEye();
+}
+}  // namespace
+
 bool RenderDependenciesWanted() {
   return tRenderDependenciesOverride >= 0 ? tRenderDependenciesOverride == 1 : GetExperimentalSeparateEye();
 }
@@ -554,7 +588,7 @@ BundleConversionOutcome RunBundleConversionUnclaimed(std::string const& source, 
   options.skipQuestUnusedVariants = !kLiteBuild;
   options.singleViewOnly = ReplayVariantWanted();
   options.specializeImmutableMaterialFeatures = MapAllowsImmutableMaterialFeatures(source);
-  options.exposeRenderDependencies = RenderDependenciesWanted();
+  options.exposeRenderDependencies = RenderDependenciesWantedForLevel(std::filesystem::path(source).parent_path().string());
   auto const conversion = BundleConvert::ConvertShadersToGles(source, dest, options);
   if (conversion.status == BundleConvert::Status::Success) MarkConversionCurrent(dest);
   // Logged here, on the worker, rather than folded into the message: a bundle
@@ -620,7 +654,7 @@ void PrepareReplayVariantInBackground(std::string const& pcBundlePath) {
       !GetConvertPcBundlesOnDevice() || GetReplayRenderMode()) {
     return;
   }
-  bool const exposeDependencies = RenderDependenciesWanted();
+  bool const exposeDependencies = RenderDependenciesWantedForLevel(std::filesystem::path(pcBundlePath).parent_path().string());
   std::thread([pcBundlePath, exposeDependencies]() {
     RenderDependencyScope const dependencyScope(exposeDependencies);
     try {
@@ -858,7 +892,7 @@ std::string ConvertedBundlePath(std::string const& sourceBundlePath) {
   mix("\x1f");
   mix(std::to_string(stamp));
   if (MapAllowsImmutableMaterialFeatures(sourceBundlePath)) mix(MaterialSpecialization::kCacheProof);
-  if (RenderDependenciesWanted()) mix(BundleConvert::kRenderDependencyCacheProof);
+  if (RenderDependenciesWantedForLevel(source.parent_path().string())) mix(BundleConvert::kRenderDependencyCacheProof);
 
   // Keep a readable prefix so the cache directory can be eyeballed against the
   // song list when something looks wrong.
@@ -1069,6 +1103,18 @@ std::optional<UnityEngine::Color> ReadMaterialFallbackColor(UnityEngine::Materia
     color.a = 1.0f;
     if (consider(color)) return NormalizeHdrColor(color);
   }
+  // On unsupported shaders (e.g. UsePass failure like You/PortalNote), Unity
+  // can report HasProperty() == false even while serialized primary colours
+  // remain stored on the material. Probe primary IDs directly if nothing was
+  // discovered through the shader property table.
+  if (!firstFound.has_value()) {
+    for (int id : primaryIds) {
+      auto color = material->GetColor(id);
+      if (color.a <= 0.01f || (color.r <= 0.001f && color.g <= 0.001f && color.b <= 0.001f)) continue;
+      color = NormalizeHdrColor(color);
+      if (consider(color)) return color;
+    }
+  }
   return firstFound;
 }
 
@@ -1207,6 +1253,8 @@ void Runtime::HandleLevelSelected(SongCore::API::LevelSelect::LevelWasSelectedEv
   LoweredGeometry::SelectLevel("");
   _selectedBundlePath.clear();
   _selectedMapHasVivifyRequirement = false;
+  _intUniformsByShader.clear();
+  _intFixedMaterials.clear();
   CancelPendingDownload();
   _stereoDropsTextureShaders.clear();
   if (!event.isCustom || event.customBeatmapLevel == nullptr) {
@@ -1250,6 +1298,7 @@ void Runtime::HandleLevelSelected(SongCore::API::LevelSelect::LevelWasSelectedEv
 // bundle to play, from member state alone, so ReselectCurrentLevel can run it
 // again after the map's Windows-bundle choice changes (0.14.29).
 void Runtime::SelectBundleForLevel() {
+  SnapshotRenderDepsForLevel(_selectedLevelPath, GetExperimentalSeparateEye());
   bool const submit = GetSubmitScoresOnVivifyMaps();
   MetaCore::Game::SetScoreSubmission("Vivify", submit);
   PaperLogger.info("Vivify score submission: {} for this Vivify map",
@@ -1519,7 +1568,7 @@ void Runtime::ConvertPcBundleAsync(std::string const& levelPath, std::string con
 
   // Conversion decompresses the whole archive, so it must not run on the main
   // thread. Results are handed back the same way the download path does it.
-  bool const exposeDependencies = RenderDependenciesWanted();
+  bool const exposeDependencies = RenderDependenciesWantedForLevel(levelPath);
   std::thread([this, levelPath, sourceBundlePath, destPath, exposeDependencies]() {
     RenderDependencyScope const dependencyScope(exposeDependencies);
     BundleConversionOutcome const result = RunBundleConversion(sourceBundlePath, destPath);
@@ -1643,6 +1692,8 @@ std::string TextureCameraMarkerPath(std::string const& pcBundlePath) {
 }
 
 void Runtime::PrepareBlitCompanion(std::string const& levelPath, std::string const& pcBundlePath) {
+  bool const exposeDependencies = RenderDependenciesWantedForLevel(levelPath);
+  RenderDependencyScope const callerDependencyScope(exposeDependencies);
   _companionPcBundlePath = pcBundlePath;
   if (!pcBundlePath.empty()) SeparateEye::Prepare(levelPath, pcBundlePath, ConvertedBundlePath(pcBundlePath));
   std::error_code ec;
@@ -1682,7 +1733,6 @@ void Runtime::PrepareBlitCompanion(std::string const& levelPath, std::string con
   if (ReplayVariantWanted() || !GetTranslateShadersOnConversion() || pcBundlePath.empty()) return;
   if (_blitCompanionLevel == levelPath && !_singleViewShaders.empty()) return;
   auto const generation = _blitCompanionGeneration;
-  bool const exposeDependencies = RenderDependenciesWanted();
   std::thread([this, levelPath, pcBundlePath, forBlits, camerasMarked, singleViewCameras, generation, exposeDependencies]() {
     RenderDependencyScope const dependencyScope(exposeDependencies);
     try {
@@ -2238,7 +2288,7 @@ void Runtime::ConvertPcForGraft(std::string const& levelPath, std::string const&
   std::string const merged = ConvertedBundlePath(androidBundlePath);
   bool const cached = DonorIsCurrent(donor);
   HoldPlay(cached ? "Merging PC shaders..." : "Converting PC shaders...");
-  bool const exposeDependencies = RenderDependenciesWanted();
+  bool const exposeDependencies = RenderDependenciesWantedForLevel(levelPath);
   std::thread([this, generation, levelPath, androidBundlePath, pcBundlePath, donor, merged, names, cached, exposeDependencies]() {
     RenderDependencyScope const dependencyScope(exposeDependencies);
     bool ok = cached;
@@ -2307,7 +2357,15 @@ void Runtime::GraftShadersFrom(std::string const& levelPath, std::string const& 
   _graftedShaders.clear();
   _graftLevelPath = levelPath;
   _graftDonorPath = convertedPath;
+  {
+    std::lock_guard lock(_depthScanMutex);
+    _depthSourcesFor.clear();
+    _depthSourceKeys.clear();
+    _depthDecision.reset();
+    ++_grabScanRevision;
+  }
   ScanBundleForSceneDepth(convertedPath);
+  MapShadersNeedSceneDepth();
   _graftApplied = 0;
 
   auto bundle = UnityEngine::AssetBundle::LoadFromFile(StringW(convertedPath));
@@ -2840,6 +2898,15 @@ void Runtime::PreloadBundle(std::string const& bundlePath) {
     return;
   }
   _preloadedBundlePath = bundlePath;
+  _intUniformsByShader.clear();
+  _intFixedMaterials.clear();
+  {
+    std::lock_guard lock(_depthScanMutex);
+    _depthSourcesFor.clear();
+    _depthSourceKeys.clear();
+    _depthDecision.reset();
+    ++_grabScanRevision;
+  }
   if (TranslationCrashedBefore(bundlePath)) {
     PaperLogger.warn("Vivify: '{}' is in the crash guard's grey fallback (converted without shader "
                      "translation after two loads that never finished). Force Reconvert All, or turning Crash "
@@ -2865,6 +2932,7 @@ void Runtime::PreloadBundle(std::string const& bundlePath) {
   DisarmLoadGuard();
   StartShaderWarmup(bundlePath);
   ScanBundleForSceneDepth(bundlePath);
+  MapShadersNeedSceneDepth();
 }
 
 // ---------------------------------------------------------------------------
@@ -2934,19 +3002,61 @@ void Runtime::ScanBundleForSceneDepth(std::string const& bundlePath) {
   bool cached = false, cachedGrabs = false;
   std::string cachedTessellation;
   std::vector<std::string> cachedGeometryShaders;
+  std::map<std::string, std::set<std::string>> cachedIntUniforms;
   {
     std::lock_guard lock(_depthScanMutex);
     cached = _depthScanResults.contains(key);
     cachedGrabs = cached && _grabBundles.contains(key);
-    if (auto found = _tessellationBundles.find(key); cached && found != _tessellationBundles.end())
-      cachedTessellation = found->second;
-    if (auto found = _geometryBundles.find(key); cached && found != _geometryBundles.end())
-      cachedGeometryShaders = found->second;
+    if (cachedGrabs && !_grabTextureNamesByBundle.contains(key)) {
+      cached = false;
+      cachedGrabs = false;
+    }
+    if (cached) {
+      if (auto found = gIntUniformsByBundle.find(key); found != gIntUniformsByBundle.end())
+        cachedIntUniforms = found->second;
+      if (auto found = _tessellationBundles.find(key); found != _tessellationBundles.end())
+        cachedTessellation = found->second;
+      if (auto found = _geometryBundles.find(key); found != _geometryBundles.end())
+        cachedGeometryShaders = found->second;
+    }
     if (!cached && !_depthScansRunning.insert(key).second) return;
   }
+  auto scheduleIntUniforms = [this, levelPath, bundlePath](std::map<std::string, std::set<std::string>> intUniforms) {
+    if (intUniforms.empty()) return;
+    BSML::MainThreadScheduler::Schedule([this, levelPath, bundlePath, intUniforms = std::move(intUniforms)]() {
+      if (levelPath != _selectedLevelPath || bundlePath != _preloadedBundlePath) return;
+      bool changed = false;
+      for (auto const& [shaderName, names] : intUniforms) {
+        auto& dst = _intUniformsByShader[shaderName];
+        for (auto const& n : names) changed |= dst.insert(n).second;
+      }
+      if (!changed) return;
+      _intFixedMaterials.clear();
+      // Re-apply to already-loaded materials in case RepairMaterialShader ran
+      // before this background scan finished.
+      for (auto const& [_, obj] : _assets) {
+        auto* material = il2cpp_utils::try_cast<UnityEngine::Material>(obj).value_or(nullptr);
+        if (!IsAlive(material)) continue;
+        auto* intShader = material->get_shader().unsafePtr();
+        if (!IsAlive(intShader)) continue;
+        auto found = _intUniformsByShader.find(ShaderNameForLog(intShader));
+        if (found == _intUniformsByShader.end()) continue;
+        if (!_intFixedMaterials.insert(material).second) continue;
+        for (auto const& name : found->second) {
+          int const id = UnityEngine::Shader::PropertyToID(StringW(name));
+          if (!material->HasFloat(id)) continue;
+          int const intVal = static_cast<int>(std::lround(material->GetFloat(id)));
+          material->SetInteger(id, intVal);
+          PaperLogger.info("Vivify material '{}': '{}' is an int in shader '{}'; set as integer {}",
+                           ToStdString(material->get_name()), name, found->first, intVal);
+        }
+      }
+    });
+  };
   if (cached) {
     // On the main thread, like the scan's own result.
     LoweredGeometry::NoteGeometryShaders(levelPath, cachedGeometryShaders);
+    scheduleIntUniforms(std::move(cachedIntUniforms));
     if (cachedGrabs) BSML::MainThreadScheduler::Schedule([levelPath]() { NoteMapGrabsScreenInMenu(levelPath); });
     if (!cachedTessellation.empty())
       BSML::MainThreadScheduler::Schedule(
@@ -2955,7 +3065,7 @@ void Runtime::ScanBundleForSceneDepth(std::string const& bundlePath) {
       BSML::MainThreadScheduler::Schedule([levelPath]() { NoteMapNeedsGeometrySeparateEyeInMenu(levelPath); });
     return;
   }
-  std::thread([this, bundlePath, key, levelPath]() {
+  std::thread([this, bundlePath, key, levelPath, scheduleIntUniforms]() {
     setpriority(PRIO_PROCESS, static_cast<id_t>(gettid()), 10);
     bool needed = true;
     bool known = false;
@@ -3020,13 +3130,29 @@ void Runtime::ScanBundleForSceneDepth(std::string const& bundlePath) {
         }
         LoweredGeometry::NoteGeometryShaders(levelPath, loweredNames);
       }
+      if (!scan.intUniformNames.empty()) {
+        PaperLogger.info("Vivify int uniforms: '{}' has {} shader(s) with int uniforms",
+                         bundlePath, scan.intUniformNames.size());
+        {
+          std::lock_guard lock(_depthScanMutex);
+          gIntUniformsByBundle[key] = scan.intUniformNames;
+        }
+        scheduleIntUniforms(scan.intUniformNames);
+      }
       if (!scan.grabTextureNames.empty()) {
         std::string grabs;
-        for (auto const& name : scan.grabTextureNames) grabs += (grabs.empty() ? "" : ", ") + name;
+        std::set<std::string> grabSet(scan.grabTextureNames.begin(), scan.grabTextureNames.end());
+        for (auto const& name : grabSet) grabs += (grabs.empty() ? "" : ", ") + name;
         PaperLogger.info("Vivify grab passes: '{}' grabs {}", bundlePath, grabs);
-        std::lock_guard lock(_depthScanMutex);
-        for (auto const& name : scan.grabTextureNames) _grabTextureNames.insert(name);
-        _grabBundles.insert(key);
+        {
+          std::lock_guard lock(_depthScanMutex);
+          auto& dst = _grabTextureNamesByBundle[key];
+          if (dst != grabSet) {
+            dst = std::move(grabSet);
+            ++_grabScanRevision;
+          }
+          _grabBundles.insert(key);
+        }
         BSML::MainThreadScheduler::Schedule([levelPath]() { NoteMapGrabsScreenInMenu(levelPath); });
       }
       if (!scan.tessellationShaderNames.empty()) {
@@ -3050,6 +3176,18 @@ void Runtime::ScanBundleForSceneDepth(std::string const& bundlePath) {
   }).detach();
 }
 
+// Active map bundles' GrabPass texture names only (never leaked across maps).
+std::set<std::string> Runtime::GrabTextureNames() const {
+  std::lock_guard lock(_depthScanMutex);
+  std::set<std::string> names;
+  for (auto const& key : _depthSourceKeys) {
+    auto found = _grabTextureNamesByBundle.find(key);
+    if (found == _grabTextureNamesByBundle.end()) continue;
+    names.insert(found->second.begin(), found->second.end());
+  }
+  return names;
+}
+
 // A map whose shaders read _CameraDepthNormalsTexture (0.17.0).
 bool Runtime::MapShadersNeedDepthNormals() {
   MapShadersNeedSceneDepth();  // brings _depthSourceKeys up to date
@@ -3063,11 +3201,14 @@ std::optional<bool> Runtime::MapShadersNeedSceneDepth() {
   bool const grafted = !_graftedShaders.empty() && !_graftDonorPath.empty();
   std::string const sourcesFor = _preloadedBundlePath + "\n" + (grafted ? _graftDonorPath : std::string());
   if (sourcesFor != _depthSourcesFor) {
+    std::vector<std::string> nextKeys;
+    if (!_preloadedBundlePath.empty()) nextKeys.push_back(DepthScanKey(_preloadedBundlePath));
+    if (grafted) nextKeys.push_back(DepthScanKey(_graftDonorPath));
+    std::lock_guard lock(_depthScanMutex);
     _depthSourcesFor = sourcesFor;
     _depthDecision.reset();
-    _depthSourceKeys.clear();
-    if (!_preloadedBundlePath.empty()) _depthSourceKeys.push_back(DepthScanKey(_preloadedBundlePath));
-    if (grafted) _depthSourceKeys.push_back(DepthScanKey(_graftDonorPath));
+    _depthSourceKeys = std::move(nextKeys);
+    ++_grabScanRevision;
   }
   if (_depthDecision.has_value() || _depthSourceKeys.empty()) return _depthDecision;
   bool needed = false;
@@ -3996,10 +4137,17 @@ void Runtime::RepairMaterialShader(UnityEngine::Material* material, std::string_
   auto* rawShader = shader.unsafePtr();
   auto originalShaderName = ShaderNameForLog(rawShader);
   int const originalPassCount = IsAlive(rawShader) ? material->get_passCount() : 0;
-  if (GetVivifyDebugLogging() &&
-      (!IsAlive(rawShader) || IsInternalErrorShaderName(originalShaderName) ||
-       (IsAlive(rawShader) && !rawShader->get_isSupported()))) {
-    PaperLogger.warn("Vivify shader diagnostic: context={} material='{}' shader='{}' supported={} internalError={} passes={}",
+  static std::string sUnsupportedLogLevel;
+  static std::set<std::string> sUnsupportedLoggedShaders;
+  if (sUnsupportedLogLevel != _selectedLevelPath) {
+    sUnsupportedLogLevel = _selectedLevelPath;
+    sUnsupportedLoggedShaders.clear();
+  }
+  bool const shaderUnsupported = IsAlive(rawShader) && !rawShader->get_isSupported();
+  if ((GetVivifyDebugLogging() &&
+       (!IsAlive(rawShader) || IsInternalErrorShaderName(originalShaderName) || shaderUnsupported)) ||
+      (shaderUnsupported && sUnsupportedLoggedShaders.insert(originalShaderName).second)) {
+    PaperLogger.warn("Vivify shader diagnostic: context={} material='{}' shader='{}' supported={} internalError={} passes={} (unsupported shaders commonly fail due to UsePass or an unsupported stage/target)",
                      context,
                      ToStdString(material->get_name()),
                      originalShaderName,

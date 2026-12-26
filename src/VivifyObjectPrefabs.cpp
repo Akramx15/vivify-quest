@@ -11,6 +11,15 @@
 #ifdef VIVIFY_GAME_1_45_3
 #include "GlobalNamespace/OVRManager.hpp"
 #include "Meta/XR/MetaXRFoveationFeature.hpp"
+#include "UnityEngine/Experimental/Rendering/GraphicsFormat.hpp"
+#include "UnityEngine/Experimental/Rendering/GraphicsFormatUsage.hpp"
+#include "UnityEngine/HideFlags.hpp"
+#include "UnityEngine/RenderSettings.hpp"
+#include "UnityEngine/RenderTextureDescriptor.hpp"
+#include "UnityEngine/Rendering/DefaultReflectionMode.hpp"
+#include "UnityEngine/Rendering/TextureDimension.hpp"
+#include "UnityEngine/Shader.hpp"
+#include "UnityEngine/Vector4.hpp"
 #else
 #include "Unity/XR/Oculus/Utils.hpp"
 #endif
@@ -1077,7 +1086,11 @@ void Runtime::RestoreReplacementData(VisualReplacement& replacement) {
   }
   for (auto* spawned : replacement.spawnedObjects) {
     if (IsAlive(spawned)) {
-      UnregisterSyncedObject(spawned);
+      auto pooled = _pooledReplacements.find(spawned);
+      if (pooled == _pooledReplacements.end() || !pooled->second.animators.empty() ||
+          !pooled->second.particleSystems.empty()) {
+        UnregisterSyncedObject(spawned);
+      }
       if (!ReleaseReplacement(spawned)) UnityEngine::Object::Destroy(spawned);
     }
   }
@@ -1113,13 +1126,36 @@ void Runtime::InstantiateReplacementPrefab(AssignedPrefabInfo const& info,
   if (!IsAlive(parent)) return;
   auto* spawned = AcquireReplacement(info, parent, inheritParentLayer);
   if (!IsAlive(spawned)) return;
-  RegisterSyncedObject(spawned, CurrentSongTime());
   replacement.spawnedObjects.emplace_back(spawned);
   if (auto pooled = _pooledReplacements.find(spawned); pooled != _pooledReplacements.end()) {
-    for (auto* renderer : pooled->second.renderers) {
+    auto const& record = pooled->second;
+    if (!record.animators.empty() || !record.particleSystems.empty()) {
+      UnregisterSyncedObject(spawned);
+      SyncedObject synced;
+      synced.root = spawned;
+      synced.startTime = CurrentSongTime();
+      for (auto* animator : record.animators) {
+        if (IsAlive(animator)) {
+          synced.animators.emplace_back(animator);
+          _levelPins.Pin(animator);
+        }
+      }
+      for (auto* particleSystem : record.particleSystems) {
+        if (IsAlive(particleSystem)) {
+          synced.particleSystems.emplace_back(particleSystem);
+          _levelPins.Pin(particleSystem);
+        }
+      }
+      if (!synced.animators.empty() || !synced.particleSystems.empty()) {
+        _levelPins.Pin(synced.root);
+        _syncedObjects.emplace_back(std::move(synced));
+      }
+    }
+    for (auto* renderer : record.renderers) {
       if (IsAlive(renderer)) replacement.replacementRenderers.emplace_back(renderer);
     }
   } else {
+    RegisterSyncedObject(spawned, CurrentSongTime());
     CacheReplacementRenderers(spawned, replacement);
   }
 }
@@ -1176,8 +1212,13 @@ UnityEngine::GameObject* Runtime::AcquireReplacement(AssignedPrefabInfo const& i
 
   if (pooled != nullptr) {
     for (auto* animator : pooled->animators) {
-      if (!IsAlive(animator)) continue;
-      animator->Rebind();
+      if (!IsAlive(animator) || !animator->get_enabled()) continue;
+      if (!IsAlive(animator->get_runtimeAnimatorController().unsafePtr())) continue;
+      // SetActive(true) already resets animators whose keepAnimatorStateOnDisable is false.
+      // Rebind only when state persists across disable or the animator isn't initialized yet.
+      if (!animator->get_isInitialized() || animator->get_keepAnimatorStateOnDisable()) {
+        animator->Rebind();
+      }
       animator->Update(0.01f);
     }
     return spawned;
@@ -1215,10 +1256,12 @@ UnityEngine::GameObject* Runtime::AcquireReplacement(AssignedPrefabInfo const& i
       record.renderers.push_back(renderer);
       record.rendererEnabled.push_back(renderer->get_enabled());
     }
-    if (trail) {
+    auto videoPlayers = spawned->GetComponentsInChildren<UnityEngine::Video::VideoPlayer*>(true);
+    bool const hasVideoPlayer = videoPlayers && videoPlayers.size() > 0;
+    if (trail || hasVideoPlayer) {
       _unpoolableAssets.insert(info.asset);
-      PaperLogger.info("Vivify replacement pool: '{}' has a trail renderer, so its copies are made fresh each time",
-                       info.asset);
+      PaperLogger.info("Vivify replacement pool: '{}' has a {}, so its copies are made fresh each time",
+                       info.asset, trail ? "trail renderer" : "video player");
       return spawned;
     }
     for (int i = 0; i < animators.size(); i++) {
@@ -1528,6 +1571,167 @@ void Runtime::NoteReflectionProbes(UnityEngine::GameObject* root) {
   }
 }
 
+namespace {
+#ifdef VIVIFY_GAME_1_45_3
+struct UrpProbeCubeState {
+  SafePtrUnity<UnityEngine::RenderTexture> rt;
+  int32_t renderId = -1;
+  int resolution = 0;
+  bool createdLogged = false;
+  bool finishedLogged = false;
+  bool customBakedBound = false;
+  bool renderFailLogged = false;
+};
+
+std::unordered_map<UnityEngine::ReflectionProbe*, UrpProbeCubeState> gUrpProbeCubes;
+bool gSavedSpecCubeGlobals = false;
+SafePtrUnity<UnityEngine::Texture> gPrevGlobalSpecCube0;
+UnityEngine::Vector4 gPrevGlobalSpecCube0Hdr{0.0f, 0.0f, 0.0f, 0.0f};
+bool gSavedCustomReflection = false;
+SafePtrUnity<UnityEngine::Texture> gPrevCustomReflection;
+UnityEngine::Rendering::DefaultReflectionMode gPrevDefaultReflectionMode{0};
+SafePtrUnity<UnityEngine::RenderTexture> gActiveGlobalSpecCubeRt;
+bool gSpecCubeGlobalLogged = false;
+bool gSpecCubeCreateFailedLogged = false;
+
+void DestroyUrpProbeCube(UrpProbeCubeState& state) {
+  if (state.rt) {
+    auto* rt = state.rt.ptr();
+    if (IsManagedAlive(rt)) {
+      if (rt->IsCreated()) rt->Release();
+      UnityEngine::Object::Destroy(rt);
+    }
+  }
+  state.rt = nullptr;
+  state.renderId = -1;
+  state.resolution = 0;
+  state.customBakedBound = false;
+}
+
+UnityEngine::Experimental::Rendering::GraphicsFormat ChooseUrpProbeColorFormat(bool& useMipMaps) {
+  using GF = UnityEngine::Experimental::Rendering::GraphicsFormat;
+  using GFU = UnityEngine::Experimental::Rendering::GraphicsFormatUsage;
+  // Prefer non-HDR 8-bit formats to match ReduceReflectionProbes (hdr=false) and keep memory small;
+  // sRGB matches MainCamera's linear-space sampling.
+  GF const kCandidates[] = {
+      GF::R8G8B8A8_SRGB,
+      GF::R8G8B8A8_UNorm,
+      GF::R16G16B16A16_SFloat,
+  };
+  for (GF candidate : kCandidates) {
+    if (UnityEngine::SystemInfo::IsFormatSupported(candidate, GFU::Render) &&
+        UnityEngine::SystemInfo::IsFormatSupported(candidate, GFU::Sample)) {
+      useMipMaps = UnityEngine::SystemInfo::IsFormatSupported(candidate, GFU::Linear);
+      return candidate;
+    }
+  }
+  useMipMaps = false;
+  return GF::None;
+}
+
+UnityEngine::RenderTexture* EnsureUrpProbeCubeRT(UnityEngine::ReflectionProbe* probe, UrpProbeCubeState& state) {
+  int const targetRes = std::clamp(probe->get_resolution(), 16, 128);
+  if (state.rt) {
+    auto* existing = state.rt.ptr();
+    if (IsManagedAlive(existing) && existing->IsCreated() && state.resolution == targetRes) {
+      return existing;
+    }
+  }
+  DestroyUrpProbeCube(state);
+  using GF = UnityEngine::Experimental::Rendering::GraphicsFormat;
+  bool useMipMaps = false;
+  GF const colorFormat = ChooseUrpProbeColorFormat(useMipMaps);
+  if (colorFormat.value__ == GF::None.value__) {
+    if (!gSpecCubeCreateFailedLogged) {
+      gSpecCubeCreateFailedLogged = true;
+      PaperLogger.warn("Vivify URP reflection probe: no supported cube RenderTexture format (Render+Sample)");
+    }
+    return nullptr;
+  }
+  UnityEngine::RenderTextureDescriptor desc(targetRes, targetRes, colorFormat, 16);
+  desc.set_dimension(UnityEngine::Rendering::TextureDimension::Cube);
+  desc.set_volumeDepth(1);
+  desc.set_msaaSamples(1);
+  desc.set_useMipMap(useMipMaps);
+  desc.set_autoGenerateMips(useMipMaps);
+  auto* rt = UnityEngine::RenderTexture::New_ctor(desc);
+  if (!IsManagedAlive(rt)) return nullptr;
+  rt->set_name(u"Vivify URP ReflectionProbe Cube");
+  rt->set_hideFlags(UnityEngine::HideFlags::HideAndDontSave);
+  rt->set_dimension(UnityEngine::Rendering::TextureDimension::Cube);
+  rt->set_useMipMap(useMipMaps);
+  rt->set_autoGenerateMips(useMipMaps);
+  if (!rt->Create()) {
+    if (useMipMaps) {
+      rt->set_useMipMap(false);
+      rt->set_autoGenerateMips(false);
+      useMipMaps = false;
+    }
+    if (!rt->Create()) {
+      UnityEngine::Object::Destroy(rt);
+      if (!gSpecCubeCreateFailedLogged) {
+        gSpecCubeCreateFailedLogged = true;
+        PaperLogger.warn("Vivify URP reflection probe: failed to create {}x{} Cube RT (gf={})",
+                         targetRes, targetRes, colorFormat.value__);
+      }
+      return nullptr;
+    }
+  }
+  state.rt = rt;
+  state.resolution = targetRes;
+  state.renderId = -1;
+  state.customBakedBound = false;
+  if (!state.createdLogged) {
+    state.createdLogged = true;
+    auto go = probe->get_gameObject();
+    PaperLogger.info("Vivify URP reflection probe: created {}x{} Cube RT (gf={}, mips={}) for '{}'",
+                     targetRes, targetRes, colorFormat.value__, BoolText(useMipMaps),
+                     IsManagedAlive(go.unsafePtr()) ? ToStdString(go->get_name()) : "?");
+  }
+  return rt;
+}
+#endif
+}  // namespace
+
+void ReleaseUrpProbeCubeTextures() {
+#ifdef VIVIFY_GAME_1_45_3
+  auto* activeRt = gActiveGlobalSpecCubeRt ? gActiveGlobalSpecCubeRt.ptr() : nullptr;
+  if (gSavedSpecCubeGlobals) {
+    auto* curTex = UnityEngine::Shader::GetGlobalTexture(StringW(u"unity_SpecCube0")).unsafePtr();
+    if (curTex == nullptr || curTex == activeRt) {
+      auto* prevTex = gPrevGlobalSpecCube0 ? gPrevGlobalSpecCube0.ptr() : nullptr;
+      UnityEngine::Shader::SetGlobalTexture(StringW(u"unity_SpecCube0"), IsManagedAlive(prevTex) ? prevTex : nullptr);
+    }
+    UnityEngine::Shader::SetGlobalVector(StringW(u"unity_SpecCube0_HDR"), gPrevGlobalSpecCube0Hdr);
+    gSavedSpecCubeGlobals = false;
+    gPrevGlobalSpecCube0 = nullptr;
+  }
+  if (gSavedCustomReflection) {
+    auto* curCustom = UnityEngine::RenderSettings::get_customReflectionTexture().unsafePtr();
+    if (curCustom == nullptr || curCustom == activeRt) {
+      auto* prevCustom = gPrevCustomReflection ? gPrevCustomReflection.ptr() : nullptr;
+      UnityEngine::RenderSettings::set_customReflectionTexture(IsManagedAlive(prevCustom) ? prevCustom : nullptr);
+    }
+    UnityEngine::RenderSettings::set_defaultReflectionMode(gPrevDefaultReflectionMode);
+    gSavedCustomReflection = false;
+    gPrevCustomReflection = nullptr;
+  }
+  gActiveGlobalSpecCubeRt = nullptr;
+  for (auto& [probe, state] : gUrpProbeCubes) {
+    if (state.customBakedBound && IsManagedAlive(probe) && state.rt) {
+      auto* rt = state.rt.ptr();
+      if (IsManagedAlive(rt) && probe->get_customBakedTexture().unsafePtr() == rt) {
+        probe->set_customBakedTexture(nullptr);
+      }
+    }
+    DestroyUrpProbeCube(state);
+  }
+  gUrpProbeCubes.clear();
+  gSpecCubeGlobalLogged = false;
+  gSpecCubeCreateFailedLogged = false;
+#endif
+}
+
 // Starts a refresh of each probe the mod drives, about once a second. A
 // refresh spreads over several frames (one face a frame), so this is roughly
 // an eighth of the work of refreshing continuously.
@@ -1539,11 +1743,90 @@ void Runtime::RefreshSlowProbes() {
   _slowProbes.erase(std::remove_if(_slowProbes.begin(), _slowProbes.end(),
                                    [this](UnityEngine::ReflectionProbe* probe) { return !IsAlive(probe); }),
                     _slowProbes.end());
+#ifdef VIVIFY_GAME_1_45_3
+  for (auto it = gUrpProbeCubes.begin(); it != gUrpProbeCubes.end();) {
+    if (!IsAlive(it->first)) {
+      DestroyUrpProbeCube(it->second);
+      it = gUrpProbeCubes.erase(it);
+    } else {
+      ++it;
+    }
+  }
+  UnityEngine::ReflectionProbe* bestProbe = nullptr;
+  UnityEngine::RenderTexture* bestRt = nullptr;
+  int bestImportance = 0;
+#endif
   for (auto* probe : _slowProbes) {
     auto gameObject = probe->get_gameObject();
     if (!probe->get_enabled() || !IsAlive(gameObject.unsafePtr()) || !gameObject->get_activeInHierarchy()) continue;
+#ifdef VIVIFY_GAME_1_45_3
+    auto& state = gUrpProbeCubes[probe];
+    auto* rt = EnsureUrpProbeCubeRT(probe, state);
+    if (!IsManagedAlive(rt)) {
+      probe->RenderProbe();
+      continue;
+    }
+    bool const inFlight = state.renderId >= 0 && !probe->IsFinishedRendering(state.renderId);
+    if (!inFlight) {
+      if (state.renderId >= 0 && !state.finishedLogged) {
+        state.finishedLogged = true;
+        PaperLogger.info("Vivify URP reflection probe: Cube RT finished rendering (id={}, {}x{}) for '{}'",
+                         state.renderId, state.resolution, state.resolution,
+                         IsManagedAlive(gameObject.unsafePtr()) ? ToStdString(gameObject->get_name()) : "?");
+      }
+      state.renderId = probe->RenderProbe(rt);
+      if (state.renderId < 0 && !state.renderFailLogged) {
+        state.renderFailLogged = true;
+        PaperLogger.warn("Vivify URP reflection probe: RenderProbe(cubeRT) returned {} for '{}'",
+                         state.renderId,
+                         IsManagedAlive(gameObject.unsafePtr()) ? ToStdString(gameObject->get_name()) : "?");
+      }
+    }
+    if (!state.customBakedBound) {
+      probe->set_customBakedTexture(rt);
+      state.customBakedBound = true;
+    }
+    int const importance = probe->get_importance();
+    if (bestProbe == nullptr || importance > bestImportance) {
+      bestProbe = probe;
+      bestRt = rt;
+      bestImportance = importance;
+    }
+#else
     probe->RenderProbe();
+#endif
   }
+#ifdef VIVIFY_GAME_1_45_3
+  if (IsManagedAlive(bestRt)) {
+    if (!gSavedSpecCubeGlobals) {
+      gSavedSpecCubeGlobals = true;
+      gPrevGlobalSpecCube0 = UnityEngine::Shader::GetGlobalTexture(StringW(u"unity_SpecCube0")).unsafePtr();
+      gPrevGlobalSpecCube0Hdr = UnityEngine::Shader::GetGlobalVector(StringW(u"unity_SpecCube0_HDR"));
+    }
+    // HDR decode formula: HDR.x * exp2(log2(HDR.w * (s.w - 1.0) + 1.0) * HDR.y).
+    // With HDR = (1, 1, 0, 0), alpha term is 1.0 even when s.w == 0 (no log2(0) NaN),
+    // and both linear/gamma DecodeHDR evaluate to 1.0 * rgb for our non-HDR Cube RT.
+    UnityEngine::Shader::SetGlobalTexture(StringW(u"unity_SpecCube0"), static_cast<UnityEngine::Texture*>(bestRt));
+    UnityEngine::Shader::SetGlobalVector(StringW(u"unity_SpecCube0_HDR"),
+                                         UnityEngine::Vector4(1.0f, 1.0f, 0.0f, 0.0f));
+    if (!gSavedCustomReflection) {
+      gSavedCustomReflection = true;
+      gPrevCustomReflection = UnityEngine::RenderSettings::get_customReflectionTexture().unsafePtr();
+      gPrevDefaultReflectionMode = UnityEngine::RenderSettings::get_defaultReflectionMode();
+    }
+    UnityEngine::RenderSettings::set_customReflectionTexture(bestRt);
+    UnityEngine::RenderSettings::set_defaultReflectionMode(UnityEngine::Rendering::DefaultReflectionMode::Custom);
+    gActiveGlobalSpecCubeRt = bestRt;
+    if (!gSpecCubeGlobalLogged) {
+      gSpecCubeGlobalLogged = true;
+      auto go = bestProbe->get_gameObject();
+      PaperLogger.info("Vivify URP reflection probe: bound Cube RT ({}x{}) as unity_SpecCube0 + "
+                       "RenderSettings.customReflectionTexture (HDR=(1,1,0,0), importance={}) from '{}'",
+                       bestRt->get_width(), bestRt->get_height(), bestImportance,
+                       IsManagedAlive(go.unsafePtr()) ? ToStdString(go->get_name()) : "?");
+    }
+  }
+#endif
 }
 
 // The camera the Replay mod renders a replay with: VivifyMainCamera() picks it

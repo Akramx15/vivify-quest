@@ -2198,10 +2198,29 @@ bool SelectedMapNeedsTessellation() {
 }
 
 namespace {
-// The selected map tessellates, Auto Tessellation Maps is on, and the player
-// did not turn Triangle Tessellation off for this map.
+// The selected map tessellates, Auto Tessellation Maps is on, the device
+// supports tessellation shaders, and the player did not turn Triangle
+// Tessellation off for this map.
+std::atomic<int> gTessellationDeviceSupported{-1};  // -1 unknown, 0 unsupported, 1 supported
+
+bool QueryDeviceSupportsTessellationShaders() {
+  int const cached = gTessellationDeviceSupported.load();
+  if (cached >= 0) return cached == 1;
+  bool supported = false;
+  try {
+    using Supports = bool (*)();
+    static auto supports = reinterpret_cast<Supports>(
+        il2cpp_functions::resolve_icall("UnityEngine.SystemInfo::SupportsTessellationShaders"));
+    supported = supports && supports();
+  } catch (...) {
+  }
+  gTessellationDeviceSupported.store(supported ? 1 : 0);
+  return supported;
+}
+
 bool AutoTessellation() {
   if (kLiteBuild || !gAutoTessellationMaps || !SelectedMapNeedsTessellation()) return false;
+  if (gTessellationDeviceSupported.load() != 1) return false;
   auto const own = MapOverride(kUniformTriangleTessellationKey);
   return !own.has_value() || *own;
 }
@@ -2210,10 +2229,17 @@ bool AutoTessellation() {
 bool NoteMapNeedsTessellation(std::string const& levelPath, std::string const& shaders) {
   if (kLiteBuild || levelPath.empty()) return false;
   std::string const key = MapKeyOf(levelPath);
+  bool const deviceSupported = QueryDeviceSupportsTessellationShaders();
   {
     std::lock_guard lock(gMapOverridesMutex);
     if (key == gTessMapKey) return false;
     gTessMapKey = key;
+  }
+  if (!deviceSupported) {
+    PaperLogger.info("Vivify: '{}' tessellates ({}); Unity reports tessellation shaders are unavailable on this "
+                     "device, so Auto Tessellation Maps will not enable Separate-Eye or re-convert",
+                     key, shaders);
+    return false;
   }
   bool const separateBefore = MapOverride(kExperimentalSeparateEyeKey).value_or(GlobalSeparateEye());
   bool const tessBefore = MapBool(kUniformTriangleTessellationKey, gUniformTriangleTessellation);

@@ -23,6 +23,8 @@
 
 namespace Vivify {
 
+void ReleaseUrpProbeCubeTextures();
+
 namespace {
 // Camera names in _secondaryCameras that were enabled before pause opened.
 // Cleared on unpause, isolation clear, and ResetRuntime().
@@ -642,6 +644,7 @@ void Runtime::SetPauseMenuActive(bool active) {
     _animatorAnimations.clear();
     _renderSettingAnimations.clear();
     RestoreOverlayRenderState();
+    UpdateDesktopHud();
     for (auto& synced : _syncedObjects) {
       for (auto* vp : synced.videoPlayers) {
         if (IsManagedAlive(vp) && vp->get_isPlaying()) {
@@ -813,6 +816,8 @@ void Runtime::ResetRuntime(std::string_view reason) {
   _blitMaterialValidCache.clear();
   _blitGuardWatches.clear();
   _slowProbes.clear();
+  _lastSlowProbeRefresh = 0.0f;
+  ReleaseUrpProbeCubeTextures();
   RestoreForeignSaberLights();
   RestoreSaberMods();
   TextureCameraBudget::Reset();
@@ -878,6 +883,13 @@ void Runtime::ResetRuntime(std::string_view reason) {
   _sceneDepthEnableLogged = false;
   _scoreSubmissionChecked = false;
   _depthNormalsEnableLogged = false;
+  {
+    std::lock_guard lock(_depthScanMutex);
+    _depthSourcesFor.clear();
+    _depthSourceKeys.clear();
+    _depthDecision.reset();
+    ++_grabScanRevision;
+  }
   _cullingMaskChangesLogged = 0;
   _recoverySkipLogged.clear();
   _lastGameplayFrame = {};
