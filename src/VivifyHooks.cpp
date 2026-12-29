@@ -25,6 +25,7 @@
 #include "GlobalNamespace/MainEffectRendererFeature.hpp"
 #include "UnityEngine/Color.hpp"
 #include "UnityEngine/ColorSpace.hpp"
+#include "UnityEngine/Experimental/Rendering/DefaultFormat.hpp"
 #include "UnityEngine/Experimental/Rendering/GraphicsFormat.hpp"
 #include "UnityEngine/Experimental/Rendering/GraphicsFormatUsage.hpp"
 #include "UnityEngine/FilterMode.hpp"
@@ -63,14 +64,19 @@
 #include "UnityEngine/Rendering/Universal/CameraData.hpp"
 #include "UnityEngine/Rendering/Universal/CameraExtensions.hpp"
 #include "UnityEngine/Rendering/Universal/CameraOverrideOption.hpp"
+#include "UnityEngine/Rendering/Universal/CopyDepthMode.hpp"
 #include "UnityEngine/Rendering/Universal/Internal/CopyColorPass.hpp"
+#include "UnityEngine/Rendering/Universal/Internal/CopyDepthPass.hpp"
 #include "UnityEngine/Rendering/Universal/Internal/DrawObjectsPass.hpp"
 #include "UnityEngine/Rendering/Universal/RenderingData.hpp"
 #include "UnityEngine/Rendering/Universal/ScriptableRenderer.hpp"
 #include "UnityEngine/Rendering/Universal/UniversalAdditionalCameraData.hpp"
 #include "UnityEngine/Rendering/Universal/UniversalCameraData.hpp"
+#include "UnityEngine/Rendering/Universal/UniversalLightData.hpp"
 #include "UnityEngine/Rendering/Universal/UniversalRenderPipeline.hpp"
 #include "UnityEngine/Rendering/Universal/UniversalRenderer.hpp"
+#include "UnityEngine/Rendering/Universal/UniversalRenderingData.hpp"
+#include "UnityEngine/Rendering/VisibleLight.hpp"
 #include "UnityEngine/Rendering/UnsafeCommandBuffer.hpp"
 #include "UnityEngine/Shader.hpp"
 #include "UnityEngine/SystemInfo.hpp"
@@ -148,8 +154,10 @@ bool IsUrpMainCamera() {
   return gUrpCamera != nullptr && main != nullptr && gUrpCamera == main;
 }
 bool gUrpTagsAdded = false;
-bool gUrpTagsLogged = false;
+void const* gUrpTagsLogLevel = nullptr;
+std::unordered_set<uintptr_t> gUrpTagsLoggedRenderers;
 bool gUrpNonUniversalLogged = false;
+bool gLoggedDepthPrimingSuppressed = false;
 int32_t gForwardBaseTagId = 0;
 int32_t gAlwaysTagId = 0;
 int32_t gVertexTagId = 0;
@@ -166,6 +174,8 @@ SafePtrUnity<UnityEngine::RenderTexture> gDiagLightMeshRt;
 SafePtrUnity<UnityEngine::RenderTexture> gDiagOrthoPlayerRt;
 bool gReadbackLightMeshDone = false;
 bool gReadbackOrthoDone = false;
+bool gLoggedPauseCenterReadback = false;
+int gPauseDiagFrames = 0;
 struct VertexLitClearEntry {
   SafePtr<UnityEngine::Renderer> renderer;
   SafePtr<UnityEngine::Material> material;
@@ -242,15 +252,27 @@ void SyncUrpBuiltInShaderTags(UnityEngine::Rendering::Universal::ScriptableRende
     }
   }
   if (wantVivifyTags) {
+    auto const* level = Runtime::Instance().GetCurrentBeatmapData();
+    if (level != gUrpTagsLogLevel) {
+      gUrpTagsLogLevel = level;
+      gUrpTagsLoggedRenderers.clear();
+    }
     if (touched > 0 || !gUrpTagsAdded) {
       gUrpTagsAdded = true;
-      if (!gUrpTagsLogged) {
-        gUrpTagsLogged = true;
-        PaperLogger.info("Vivify URP: added ForwardBase/Always/Vertex/VivifyPass1/VivifyPass2 shader tags to {} DrawObjectsPass(es)", touched);
-      }
+    }
+    if (gUrpTagsLoggedRenderers.insert(reinterpret_cast<uintptr_t>(universal)).second) {
+      int const opaqueTagCount =
+          (universal->___m_RenderOpaqueForwardPass != nullptr &&
+           universal->___m_RenderOpaqueForwardPass->___m_ShaderTagIdList != nullptr)
+              ? universal->___m_RenderOpaqueForwardPass->___m_ShaderTagIdList->get_Count()
+              : -1;
+      PaperLogger.info("Vivify URP: added ForwardBase/Always/Vertex/VivifyPass1/VivifyPass2 shader tags on renderer={} (touched={}, opaqueTagCount={})",
+                       static_cast<void*>(universal), touched, opaqueTagCount);
     }
   } else {
     gUrpTagsAdded = false;
+    gUrpTagsLogLevel = nullptr;
+    gUrpTagsLoggedRenderers.clear();
   }
 }
 
@@ -264,11 +286,22 @@ int32_t gIdSHBr = 0, gIdSHBg = 0, gIdSHBb = 0;
 int32_t gIdSHC = 0;
 int32_t gIdAmbientSky = 0, gIdAmbientEquator = 0, gIdAmbientGround = 0;
 int32_t gIdCameraOpaqueTexture = 0;
+int32_t gIdCameraDepthTexture = 0;
 int32_t gIdGrabTexture = 0;
 int32_t gIdMpsGrab = 0;
 int32_t gIdSceneColor = 0;
 
 bool gBuiltInLightingSet = false;
+bool gSavedDirectionalKeyword = false;
+bool gSavedDirectionalKeywordValue = false;
+bool gLoggedUrpLightDataFallback = false;
+struct UrpMainLightFallback {
+  bool valid = false;
+  int frame = -1000;
+  UnityEngine::Vector4 pos{0.0f, 1.0f, 0.0f, 0.0f};
+  UnityEngine::Vector4 color{0.0f, 0.0f, 0.0f, 0.0f};
+};
+UrpMainLightFallback gUrpMainLightFallback;
 void const* gCurrentUrpMap = nullptr;
 int gMapFirstFrame = -1;
 int gLastBuiltInLightingFrame = -1;
@@ -288,6 +321,12 @@ bool gSavedRequiresDepth = false;
 SafePtr<UnityEngine::Camera> gSavedRequiresDepthCam;
 UnityEngine::Rendering::Universal::CameraOverrideOption gSavedRequiresDepthOption =
     UnityEngine::Rendering::Universal::CameraOverrideOption::UsePipelineSettings;
+bool gSavedCopyDepthMode = false;
+SafePtr<UnityEngine::Rendering::Universal::UniversalRenderer> gSavedCopyDepthRenderer;
+UnityEngine::Rendering::Universal::CopyDepthMode gSavedCopyDepthModeValue =
+    UnityEngine::Rendering::Universal::CopyDepthMode::AfterTransparents;
+bool gLoggedCopyDepthAlias = false;
+bool gLoggedCopyDepthMiss = false;
 bool gLoggedCopyColorAlias = false;
 bool gLoggedCopyColorMiss = false;
 bool gLoggedEyeCopyColorAlias[2] = {false, false};
@@ -297,11 +336,16 @@ UnityEngine::Rendering::RenderGraphModule::TextureHandle gLastEyeCopyColorDestHa
 int gLastEyeCopyColorDestFrame[2] = {-1, -1};
 SafePtr<UnityEngine::Texture> gLastOpaqueAliasTex;
 bool gAliasedGrabTextures = false;
+struct GrabAliasEntry {
+  int32_t texId = 0;
+  int32_t texelSizeId = 0;
+};
 std::set<std::string> gCachedGrabNames;
-std::vector<int32_t> gMainGrabAliasIds;
+std::vector<GrabAliasEntry> gMainGrabAliasIds;
 std::unordered_set<int32_t> gMonoGrabAliasIds;
-std::vector<int32_t> gEyeGrabAliasIds[2];
+std::vector<GrabAliasEntry> gEyeGrabAliasIds[2];
 std::unordered_set<int32_t> gAliasedGrabIds;
+std::unordered_set<int32_t> gAliasedGrabTexelIds;
 bool gStereoIdsReady = false;
 int32_t gIdStereoW2C = 0, gIdStereoC2W = 0, gIdStereoCProj = 0, gIdStereoCInvProj = 0, gIdStereoScaleOff = 0;
 bool gStereoInvProjValid = false;
@@ -328,6 +372,7 @@ void EnsureBuiltInLightingIds() {
   gIdAmbientEquator = UnityEngine::Shader::PropertyToID(u"unity_AmbientEquator");
   gIdAmbientGround = UnityEngine::Shader::PropertyToID(u"unity_AmbientGround");
   gIdCameraOpaqueTexture = UnityEngine::Shader::PropertyToID(u"_CameraOpaqueTexture");
+  gIdCameraDepthTexture = UnityEngine::Shader::PropertyToID(u"_CameraDepthTexture");
   gIdGrabTexture = UnityEngine::Shader::PropertyToID(u"_GrabTexture");
   gIdMpsGrab = UnityEngine::Shader::PropertyToID(u"_MPSGrab");
   gIdSceneColor = UnityEngine::Shader::PropertyToID(u"_SceneColor");
@@ -358,6 +403,10 @@ void ClearUrpMapDiagnostics() {
   gLoggedUrpActiveColorDiag = false;
   gLoggedCopyColorAlias = false;
   gLoggedCopyColorMiss = false;
+  gLoggedCopyDepthAlias = false;
+  gLoggedCopyDepthMiss = false;
+  gLoggedDepthPrimingSuppressed = false;
+  gLoggedUrpLightDataFallback = false;
   gLoggedEyeCopyColorAlias[0] = false;
   gLoggedEyeCopyColorAlias[1] = false;
   gLastCopyColorDestHandle = UnityEngine::Rendering::RenderGraphModule::TextureHandle{};
@@ -377,6 +426,8 @@ void ClearUrpMapDiagnostics() {
   gDiagOrthoPlayerRt = nullptr;
   gReadbackLightMeshDone = false;
   gReadbackOrthoDone = false;
+  gLoggedPauseCenterReadback = false;
+  gPauseDiagFrames = 0;
   gMapHasGrabs = false;
   gLastGrabCheckFrame = -1000;
   gLastGrabScanRevision = UINT64_MAX;
@@ -387,6 +438,31 @@ void ClearUrpMapDiagnostics() {
   gMapFirstFrame = -1;
 }
 
+UnityEngine::Vector4 MakeTexelSize(int w, int h) {
+  float const fw = static_cast<float>(std::max(1, w));
+  float const fh = static_cast<float>(std::max(1, h));
+  return UnityEngine::Vector4(1.0f / fw, 1.0f / fh, fw, fh);
+}
+
+void RestoreRequiresDepthAndCopyDepthMode() {
+  if (gSavedRequiresDepth) {
+    if (gSavedRequiresDepthCam && IsManagedAlive(gSavedRequiresDepthCam.ptr())) {
+      auto addData = UnityEngine::Rendering::Universal::CameraExtensions::GetUniversalAdditionalCameraData(
+                         gSavedRequiresDepthCam.ptr()).unsafe_ptr();
+      if (IsManagedAlive(addData)) addData->set_requiresDepthOption(gSavedRequiresDepthOption);
+    }
+    gSavedRequiresDepth = false;
+    gSavedRequiresDepthCam = nullptr;
+  }
+  if (gSavedCopyDepthMode) {
+    if (gSavedCopyDepthRenderer && gSavedCopyDepthRenderer.ptr() != nullptr) {
+      gSavedCopyDepthRenderer.ptr()->___m_CopyDepthMode = gSavedCopyDepthModeValue;
+    }
+    gSavedCopyDepthMode = false;
+    gSavedCopyDepthRenderer = nullptr;
+  }
+}
+
 void ClearAliasedGrabTextures() {
   if (gAliasedGrabTextures) {
     for (int32_t aliasId : gAliasedGrabIds) {
@@ -395,7 +471,12 @@ void ClearAliasedGrabTextures() {
         UnityEngine::Shader::SetGlobalTexture(aliasId, static_cast<UnityEngine::Texture*>(nullptr));
       }
     }
+    UnityEngine::Vector4 const zero(0.0f, 0.0f, 0.0f, 0.0f);
+    for (int32_t texelId : gAliasedGrabTexelIds) {
+      UnityEngine::Shader::SetGlobalVector(texelId, zero);
+    }
     gAliasedGrabIds.clear();
+    gAliasedGrabTexelIds.clear();
     gAliasedGrabTextures = false;
     gLastOpaqueAliasTex = nullptr;
   }
@@ -416,20 +497,24 @@ void RefreshGrabAliasIds(Runtime& runtime, bool force = false) {
   allBases.insert("_GrabTexture");
   allBases.insert("_MPSGrab");
   allBases.insert("_SceneColor");
-  auto addUnique = [](std::vector<int32_t>& out, int32_t id) {
-    if (std::find(out.begin(), out.end(), id) == out.end()) out.push_back(id);
+  auto addUnique = [](std::vector<GrabAliasEntry>& out, std::string const& name) {
+    int32_t const id = UnityEngine::Shader::PropertyToID(StringW(name));
+    if (std::find_if(out.begin(), out.end(), [id](GrabAliasEntry const& e) { return e.texId == id; }) != out.end()) {
+      return id;
+    }
+    int32_t const texelId = UnityEngine::Shader::PropertyToID(StringW(name + "_TexelSize"));
+    out.push_back(GrabAliasEntry{id, texelId});
+    return id;
   };
   for (auto const& base : allBases) {
-    int32_t const plainId = UnityEngine::Shader::PropertyToID(StringW(base));
-    int32_t const monoId = UnityEngine::Shader::PropertyToID(StringW(base + "__VivifyMono"));
-    addUnique(gMainGrabAliasIds, plainId);
-    addUnique(gMainGrabAliasIds, monoId);
+    addUnique(gMainGrabAliasIds, base);
+    int32_t const monoId = addUnique(gMainGrabAliasIds, base + "__VivifyMono");
     gMonoGrabAliasIds.insert(monoId);
-    addUnique(gMainGrabAliasIds, UnityEngine::Shader::PropertyToID(StringW(base + "__VivifyNative")));
-    addUnique(gEyeGrabAliasIds[0], plainId);
-    addUnique(gEyeGrabAliasIds[0], UnityEngine::Shader::PropertyToID(StringW(base + "__VivifyEye0")));
-    addUnique(gEyeGrabAliasIds[1], plainId);
-    addUnique(gEyeGrabAliasIds[1], UnityEngine::Shader::PropertyToID(StringW(base + "__VivifyEye1")));
+    addUnique(gMainGrabAliasIds, base + "__VivifyNative");
+    addUnique(gEyeGrabAliasIds[0], base);
+    addUnique(gEyeGrabAliasIds[0], base + "__VivifyEye0");
+    addUnique(gEyeGrabAliasIds[1], base);
+    addUnique(gEyeGrabAliasIds[1], base + "__VivifyEye1");
   }
 }
 
@@ -441,12 +526,15 @@ void AliasOpaqueTextureForGrabs() {
   if (!IsManagedAlive(opaque)) return;
   bool const opaqueIsArray =
       opaque->get_dimension().value__ == UnityEngine::Rendering::TextureDimension::Tex2DArray.value__;
-  for (int32_t aliasId : gMainGrabAliasIds) {
-    if (opaqueIsArray && gMonoGrabAliasIds.contains(aliasId)) continue;
-    auto* existing = UnityEngine::Shader::GetGlobalTexture(aliasId).unsafe_ptr();
+  UnityEngine::Vector4 const texelSize = MakeTexelSize(opaque->get_width(), opaque->get_height());
+  for (auto const& alias : gMainGrabAliasIds) {
+    if (opaqueIsArray && gMonoGrabAliasIds.contains(alias.texId)) continue;
+    auto* existing = UnityEngine::Shader::GetGlobalTexture(alias.texId).unsafe_ptr();
     if (!IsManagedAlive(existing) || (gLastOpaqueAliasTex && existing == gLastOpaqueAliasTex.ptr())) {
-      UnityEngine::Shader::SetGlobalTexture(aliasId, opaque);
-      gAliasedGrabIds.insert(aliasId);
+      UnityEngine::Shader::SetGlobalTexture(alias.texId, opaque);
+      UnityEngine::Shader::SetGlobalVector(alias.texelSizeId, texelSize);
+      gAliasedGrabIds.insert(alias.texId);
+      gAliasedGrabTexelIds.insert(alias.texelSizeId);
       gAliasedGrabTextures = true;
     }
   }
@@ -471,6 +559,12 @@ void ResetBuiltInLightingGlobals() {
     UnityEngine::Shader::SetGlobalVector(gIdAmbientGround, zero);
     gBuiltInLightingSet = false;
   }
+  if (gSavedDirectionalKeyword) {
+    if (gSavedDirectionalKeywordValue) UnityEngine::Shader::EnableKeyword(StringW("DIRECTIONAL"));
+    else UnityEngine::Shader::DisableKeyword(StringW("DIRECTIONAL"));
+    gSavedDirectionalKeyword = false;
+  }
+  gUrpMainLightFallback.valid = false;
   ClearAliasedGrabTextures();
   gCachedGrabNames.clear();
   gMainGrabAliasIds.clear();
@@ -486,15 +580,7 @@ void ResetBuiltInLightingGlobals() {
     gSavedRequiresColor = false;
     gSavedRequiresColorCam = nullptr;
   }
-  if (gSavedRequiresDepth) {
-    if (gSavedRequiresDepthCam && IsManagedAlive(gSavedRequiresDepthCam.ptr())) {
-      auto addData = UnityEngine::Rendering::Universal::CameraExtensions::GetUniversalAdditionalCameraData(
-                         gSavedRequiresDepthCam.ptr()).unsafe_ptr();
-      if (IsManagedAlive(addData)) addData->set_requiresDepthOption(gSavedRequiresDepthOption);
-    }
-    gSavedRequiresDepth = false;
-    gSavedRequiresDepthCam = nullptr;
-  }
+  RestoreRequiresDepthAndCopyDepthMode();
   gCachedDirLight = nullptr;
   gCurrentUrpMap = nullptr;
   gLastBuiltInLightingFrame = -1;
@@ -602,7 +688,8 @@ void SyncBuiltInLightingGlobals(Runtime& runtime, int frame) {
   std::string dirLightName = "<none>";
   float dirIntensity = 0.0f;
   UnityEngine::Light* dirLight = FindActiveDirectionalLight(frame);
-  if (IsManagedAlive(dirLight)) {
+  bool hasDirLight = IsManagedAlive(dirLight);
+  if (hasDirLight) {
     auto tr = dirLight->get_transform().unsafe_ptr();
     if (IsManagedAlive(tr)) {
       UnityEngine::Vector3 const fwd = tr->get_forward();
@@ -624,6 +711,31 @@ void SyncBuiltInLightingGlobals(Runtime& runtime, int frame) {
       auto go = dirLight->get_gameObject().unsafe_ptr();
       dirLightName = IsManagedAlive(go) ? std::string(go->get_name()) : std::string("?");
     }
+  } else if (gUrpMainLightFallback.valid && frame >= gUrpMainLightFallback.frame &&
+             frame - gUrpMainLightFallback.frame <= 2) {
+    lightPos = gUrpMainLightFallback.pos;
+    lightColor = gUrpMainLightFallback.color;
+    dirIntensity = std::max({lightColor.x, lightColor.y, lightColor.z});
+    dirLightName = "<UniversalLightData>";
+    hasDirLight = true;
+    if (!gLoggedUrpLightDataFallback) {
+      gLoggedUrpLightDataFallback = true;
+      PaperLogger.info("Vivify URP lighting: using UniversalLightData mainLight fallback color=({:.3f},{:.3f},{:.3f}) dir=({:.2f},{:.2f},{:.2f})",
+                       lightColor.x, lightColor.y, lightColor.z, lightPos.x, lightPos.y, lightPos.z);
+    }
+  }
+  if (hasDirLight) {
+    if (!gSavedDirectionalKeyword) {
+      gSavedDirectionalKeyword = true;
+      gSavedDirectionalKeywordValue = UnityEngine::Shader::IsKeywordEnabled(StringW("DIRECTIONAL"));
+    }
+    if (!UnityEngine::Shader::IsKeywordEnabled(StringW("DIRECTIONAL"))) {
+      UnityEngine::Shader::EnableKeyword(StringW("DIRECTIONAL"));
+    }
+  } else if (gSavedDirectionalKeyword) {
+    if (gSavedDirectionalKeywordValue) UnityEngine::Shader::EnableKeyword(StringW("DIRECTIONAL"));
+    else UnityEngine::Shader::DisableKeyword(StringW("DIRECTIONAL"));
+    gSavedDirectionalKeyword = false;
   }
 
   UnityEngine::Color sky = UnityEngine::RenderSettings::get_ambientSkyColor();
@@ -748,7 +860,10 @@ void SanitizePrefabRenderTarget(UnityEngine::Camera* cam) {
   bool const isSNorm = (gfVal >= 9 && gfVal <= 12) || (gfVal >= 25 && gfVal <= 28) || (gfVal == 60 || gfVal == 61);
   bool const isLightMesh = ContainsIgnoreCase(camName, "lightmesh") || ContainsIgnoreCase(rtName, "lightmesh");
   if (isLightMesh && !gDiagLightMeshRt) gDiagLightMeshRt = target;
-  if (ContainsIgnoreCase(rtName, "orthocameraplayer") && !gDiagOrthoPlayerRt) gDiagOrthoPlayerRt = target;
+  if (!gDiagOrthoPlayerRt &&
+      (ContainsIgnoreCase(rtName, "orthocameraplayer") || ContainsIgnoreCase(camName, "orthocamera"))) {
+    gDiagOrthoPlayerRt = target;
+  }
 
   auto isRenderSampleSupported = [](GF gf, bool needsLinear) {
     return UnityEngine::SystemInfo::IsFormatSupported(gf, GFU::Render) &&
@@ -780,8 +895,15 @@ void SanitizePrefabRenderTarget(UnityEngine::Camera* cam) {
   if (aaBefore > 1 && (isLightMesh || !UnityEngine::SystemInfo::IsFormatSupported(gfAfter, GFU::MSAA2x))) {
     aaAfter = 1;
   }
-  if (firstForRt && (rewritingGf || aaAfter != aaBefore || disableMips)) {
-    GF const ds = target->get_depthStencilFormat();
+  GF const dsBefore = target->get_depthStencilFormat();
+  GF dsAfter = dsBefore;
+  if (dsBefore.value__ == GF::None.value__) {
+    GF const defDs = UnityEngine::SystemInfo::GetGraphicsFormat(
+        UnityEngine::Experimental::Rendering::DefaultFormat::DepthStencil);
+    if (defDs.value__ != GF::None.value__) dsAfter = defDs;
+  }
+  bool const repairDs = (dsAfter.value__ != dsBefore.value__);
+  if (firstForRt && (rewritingGf || aaAfter != aaBefore || disableMips || repairDs)) {
     if (target->IsCreated()) target->Release();
     if (rewritingGf) target->set_graphicsFormat(gfAfter);
     if (aaAfter != aaBefore) target->set_antiAliasing(aaAfter);
@@ -789,7 +911,7 @@ void SanitizePrefabRenderTarget(UnityEngine::Camera* cam) {
       target->set_useMipMap(false);
       target->set_autoGenerateMips(false);
     }
-    if (ds.value__ != GF::None.value__) target->set_depthStencilFormat(ds);
+    if (dsAfter.value__ != GF::None.value__) target->set_depthStencilFormat(dsAfter);
     target->Create();
   }
   if (shouldLog) {
@@ -798,10 +920,10 @@ void SanitizePrefabRenderTarget(UnityEngine::Camera* cam) {
     bool const finalFilterLinear = target->get_filterMode().value__ != UnityEngine::FilterMode::Point.value__;
     bool const finalSampleOk = UnityEngine::SystemInfo::IsFormatSupported(finalGf, GFU::Sample) &&
                                (!finalFilterLinear || UnityEngine::SystemInfo::IsFormatSupported(finalGf, GFU::Linear));
-    PaperLogger.info("Vivify URP prefab RT: cam='{}' rt='{}' ({}x{}, gf {}->{}, ds={}, aa {}->{}, "
+    PaperLogger.info("Vivify URP prefab RT: cam='{}' rt='{}' ({}x{}, gf {}->{}, ds={}->{}, aa {}->{}, "
                      "mip={}->{} autoGen={}->{} filter={} sampleOk={}, rp={}, mask=0x{:08x}, created={}, renderOk={})",
                      camName, rtName, target->get_width(), target->get_height(),
-                     gfBefore.value__, finalGf.value__, target->get_depthStencilFormat().value__,
+                     gfBefore.value__, finalGf.value__, dsBefore.value__, target->get_depthStencilFormat().value__,
                      aaBefore, target->get_antiAliasing(),
                      useMipBefore, target->get_useMipMap(),
                      autoGenBefore, finalDesc.get_autoGenerateMips(),
@@ -886,7 +1008,7 @@ void RunOneShotRtReadbackDiagnostics(int frame) {
   if (gMapFirstFrame < 0 || frame < gMapFirstFrame + 30) return;
   using GF = UnityEngine::Experimental::Rendering::GraphicsFormat;
   using GFU = UnityEngine::Experimental::Rendering::GraphicsFormatUsage;
-  auto readRowOrPixel = [](UnityEngine::RenderTexture* rt, char const* label, bool readTopRow) {
+  auto readRowOrPixel = [](UnityEngine::RenderTexture* rt, char const* label, bool readRows) {
     if (!IsManagedAlive(rt) || !rt->IsCreated()) return;
     int const w = rt->get_width();
     int const h = rt->get_height();
@@ -905,33 +1027,35 @@ void RunOneShotRtReadbackDiagnostics(int frame) {
     auto previous = UnityEngine::RenderTexture::get_active();
     UnityEngine::Texture2D* reader = nullptr;
     try {
-      reader = UnityEngine::Texture2D::New_ctor(readTopRow ? 2 : 1, 1, fmt, false);
+      int const cols = readRows ? std::min(6, w) : 1;
+      reader = UnityEngine::Texture2D::New_ctor(cols, 1, fmt, false);
       if (!IsManagedAlive(reader)) {
         UnityEngine::RenderTexture::set_active(previous);
         return;
       }
       UnityEngine::RenderTexture::set_active(rt);
-      if (readTopRow) {
-        reader->ReadPixels(UnityEngine::Rect(0.0f, 0.0f, 2.0f, 1.0f), 0, 0, false);
-        auto const b0 = reader->GetPixel(0, 0);
-        auto const b1 = reader->GetPixel(1, 0);
-        reader->ReadPixels(UnityEngine::Rect(0.0f, static_cast<float>(h - 1), 2.0f, 1.0f), 0, 0, false);
-        auto const t0 = reader->GetPixel(0, 0);
-        auto const t1 = reader->GetPixel(1, 0);
-        PaperLogger.info("Vivify URP RT readback '{}': {}x{} gf={} sRGB={} mip={} "
-                         "row0[0]=({:.4f},{:.4f},{:.4f},{:.4f}) row0[1]=({:.4f},{:.4f},{:.4f},{:.4f}) "
-                         "rowTop[0]=({:.4f},{:.4f},{:.4f},{:.4f}) rowTop[1]=({:.4f},{:.4f},{:.4f},{:.4f})",
-                         label, w, h, gf.value__, rt->get_sRGB(), rt->get_useMipMap(),
-                         b0.r, b0.g, b0.b, b0.a, b1.r, b1.g, b1.b, b1.a,
-                         t0.r, t0.g, t0.b, t0.a, t1.r, t1.g, t1.b, t1.a);
+      if (readRows) {
+        int const rows = std::min(3, h);
+        std::string summary;
+        for (int r = 0; r < rows; ++r) {
+          reader->ReadPixels(UnityEngine::Rect(0.0f, static_cast<float>(r), static_cast<float>(cols), 1.0f), 0, 0, false);
+          summary += " row" + std::to_string(r) + "[0.." + std::to_string(cols - 1) + "]=";
+          for (int c = 0; c < cols; ++c) {
+            auto const p = reader->GetPixel(c, 0);
+            summary += fmt::format("({:.3f},{:.3f},{:.3f},{:.3f})", p.r, p.g, p.b, p.a);
+          }
+        }
+        PaperLogger.info("Vivify URP RT readback '{}' ('{}'): {}x{} gf={} sRGB={} mip={}{}",
+                         label, std::string(rt->get_name()), w, h, gf.value__, rt->get_sRGB(), rt->get_useMipMap(),
+                         summary);
       } else {
         int const cx = w / 2;
         int const cy = h / 2;
         reader->ReadPixels(UnityEngine::Rect(static_cast<float>(cx), static_cast<float>(cy), 1.0f, 1.0f), 0, 0, false);
         auto const p = reader->GetPixel(0, 0);
-        PaperLogger.info("Vivify URP RT readback '{}': {}x{} gf={} sRGB={} mip={} "
+        PaperLogger.info("Vivify URP RT readback '{}' ('{}'): {}x{} gf={} sRGB={} mip={} "
                          "center({},{})=({:.4f},{:.4f},{:.4f},{:.4f})",
-                         label, w, h, gf.value__, rt->get_sRGB(), rt->get_useMipMap(),
+                         label, std::string(rt->get_name()), w, h, gf.value__, rt->get_sRGB(), rt->get_useMipMap(),
                          cx, cy, p.r, p.g, p.b, p.a);
       }
     } catch (...) {
@@ -1142,6 +1266,37 @@ MAKE_HOOK_MATCH(MainEffectPostRenderPass_ExecutePyramidBloomPass, &GlobalNamespa
                        active.gotRt, active.gotExt, active.nameIdType, active.nameIdInstance,
                        active.rtW, active.rtH, active.rtDepth);
     }
+    if (runtime.GetCurrentBeatmapData() != nullptr && runtime.IsPauseMenuActive() &&
+        !gLoggedPauseCenterReadback && IsManagedAlive(active.rt) && active.rt->IsCreated() &&
+        ++gPauseDiagFrames >= 2) {
+      gLoggedPauseCenterReadback = true;
+      using GFU = UnityEngine::Experimental::Rendering::GraphicsFormatUsage;
+      auto const gf = active.rt->get_graphicsFormat();
+      if (UnityEngine::SystemInfo::IsFormatSupported(gf, GFU::ReadPixels)) {
+        auto previous = UnityEngine::RenderTexture::get_active();
+        UnityEngine::Texture2D* reader = nullptr;
+        try {
+          reader = UnityEngine::Texture2D::New_ctor(1, 1, UnityEngine::TextureFormat::RGBA32, false);
+          if (IsManagedAlive(reader)) {
+            int const w = active.rt->get_width();
+            int const h = active.rt->get_height();
+            UnityEngine::RenderTexture::set_active(active.rt);
+            reader->ReadPixels(UnityEngine::Rect(0.0f, 0.0f, 1.0f, 1.0f), 0, 0, false);
+            auto const corner = reader->GetPixel(0, 0);
+            reader->ReadPixels(UnityEngine::Rect(static_cast<float>(w / 2), static_cast<float>(h / 2), 1.0f, 1.0f), 0, 0, false);
+            auto const center = reader->GetPixel(0, 0);
+            PaperLogger.info("Vivify URP pause readback '{}': {}x{} gf={} corner=({:.3f},{:.3f},{:.3f},{:.3f}) center=({:.3f},{:.3f},{:.3f},{:.3f})",
+                             std::string(active.rt->get_name()), w, h, gf.value__,
+                             corner.r, corner.g, corner.b, corner.a,
+                             center.r, center.g, center.b, center.a);
+          }
+        } catch (...) {
+          PaperLogger.warn("Vivify URP pause readback threw");
+        }
+        UnityEngine::RenderTexture::set_active(previous);
+        if (IsManagedAlive(reader)) UnityEngine::Object::Destroy(reader);
+      }
+    }
     AliasOpaqueTextureForGrabs();
     // The Separate-Eye Renderer's two eye images, drawn before the frame
     // (UrpPrepareFrame), go into the main image first.
@@ -1240,13 +1395,19 @@ MAKE_HOOK_MATCH(CopyColorPass_ExecutePass,
     auto d = dest.rt->get_descriptor();
     bool const destIsArray = (d.get_dimension() == UnityEngine::Rendering::TextureDimension::Tex2DArray);
     if (destIsArray) destId.m_DepthSlice = -1;
+    UnityEngine::Vector4 const texelSize = MakeTexelSize(d.get_width(), d.get_height());
     auto* nativeCmd = cmd->___m_WrappedCommandBuffer;
     auto const& aliasIds = isEyeCam ? gEyeGrabAliasIds[activeEye] : gMainGrabAliasIds;
-    for (int32_t aliasId : aliasIds) {
-      if (!isEyeCam && destIsArray && gMonoGrabAliasIds.contains(aliasId)) continue;
-      if (nativeCmd != nullptr) nativeCmd->SetGlobalTexture(aliasId, destId);
-      UnityEngine::Shader::SetGlobalTexture(aliasId, dest.rt);
-      gAliasedGrabIds.insert(aliasId);
+    for (auto const& alias : aliasIds) {
+      if (!isEyeCam && destIsArray && gMonoGrabAliasIds.contains(alias.texId)) continue;
+      if (nativeCmd != nullptr) {
+        nativeCmd->SetGlobalTexture(alias.texId, destId);
+        nativeCmd->SetGlobalVector(alias.texelSizeId, texelSize);
+      }
+      UnityEngine::Shader::SetGlobalTexture(alias.texId, dest.rt);
+      UnityEngine::Shader::SetGlobalVector(alias.texelSizeId, texelSize);
+      gAliasedGrabIds.insert(alias.texId);
+      gAliasedGrabTexelIds.insert(alias.texelSizeId);
     }
     if (!isEyeCam) gLastOpaqueAliasTex = dest.rt;
     gAliasedGrabTextures = true;
@@ -1274,6 +1435,99 @@ MAKE_HOOK_MATCH(CopyColorPass_ExecutePass,
       }
     }
   });
+}
+
+MAKE_HOOK_MATCH(CopyDepthPass_ExecutePass,
+                &UnityEngine::Rendering::Universal::Internal::CopyDepthPass::ExecutePass,
+                void,
+                UnityEngine::Rendering::RasterCommandBuffer* cmd,
+                UnityEngine::Rendering::Universal::Internal::CopyDepthPass_PassData* passData,
+                UnityEngine::Rendering::RTHandle* source,
+                bool yflip) {
+  CopyDepthPass_ExecutePass(cmd, passData, source, yflip);
+  VivifyPart("CopyDepthPass.ExecutePass", [&] {
+    if (!IsUrpMainCamera() || !Runtime::Instance().MapShadersNeedSceneDepth().value_or(false) ||
+        cmd == nullptr || passData == nullptr) {
+      return;
+    }
+    EnsureBuiltInLightingIds();
+    auto dest = ResolveUrpTextureHandle(passData->___destination);
+    if (!IsManagedAlive(dest.rt)) {
+      if (!gLoggedCopyDepthMiss) {
+        gLoggedCopyDepthMiss = true;
+        PaperLogger.warn("Vivify URP CopyDepthPass: destination unresolved (valid={} rtHandle={} rt={} nameIdType={} hasTargetId={})",
+                         dest.validHandle, dest.gotRtHandle, dest.gotRt, dest.nameIdType, dest.hasTargetId);
+      }
+      return;
+    }
+    auto destId = UnityEngine::Rendering::RenderTargetIdentifier::op_Implicit___UnityEngine__Rendering__RenderTargetIdentifier(dest.rt);
+    auto d = dest.rt->get_descriptor();
+    bool const destIsArray = (d.get_dimension() == UnityEngine::Rendering::TextureDimension::Tex2DArray);
+    if (destIsArray) destId.m_DepthSlice = -1;
+    auto* nativeCmd = cmd->___m_WrappedCommandBuffer;
+    if (nativeCmd != nullptr) nativeCmd->SetGlobalTexture(gIdCameraDepthTexture, destId);
+    UnityEngine::Shader::SetGlobalTexture(gIdCameraDepthTexture, dest.rt);
+    if (!gLoggedCopyDepthAlias) {
+      gLoggedCopyDepthAlias = true;
+      PaperLogger.info("Vivify URP CopyDepthPass: bound '{}' ({}x{}x{}, dim={}, msaa={}) -> _CameraDepthTexture",
+                       std::string(dest.rt->get_name()), d.get_width(), d.get_height(), d.get_volumeDepth(),
+                       d.get_dimension().value__, d.get_msaaSamples());
+    }
+  });
+}
+
+MAKE_HOOK_MATCH(DrawObjectsPass_CanDisableZWrite,
+                &UnityEngine::Rendering::Universal::Internal::DrawObjectsPass::CanDisableZWrite,
+                bool,
+                UnityEngine::Rendering::Universal::UniversalCameraData* cameraData,
+                bool isOpaque) {
+  bool const result = DrawObjectsPass_CanDisableZWrite(cameraData, isOpaque);
+  bool suppress = false;
+  VivifyPart("DrawObjectsPass.CanDisableZWrite", [&] {
+    if (result && Runtime::Instance().GetCurrentBeatmapData() != nullptr) {
+      suppress = true;
+      if (!gLoggedDepthPrimingSuppressed) {
+        gLoggedDepthPrimingSuppressed = true;
+        PaperLogger.info("Vivify URP: suppressed DrawObjectsPass.CanDisableZWrite (isOpaque={}) so legacy shaders keep depth writes/tests",
+                         isOpaque);
+      }
+    }
+  });
+  return suppress ? false : result;
+}
+
+MAKE_HOOK_MATCH(UniversalRenderer_SetupRenderGraphLights,
+                &UnityEngine::Rendering::Universal::UniversalRenderer::SetupRenderGraphLights,
+                void,
+                UnityEngine::Rendering::Universal::UniversalRenderer* self,
+                UnityEngine::Rendering::RenderGraphModule::RenderGraph* renderGraph,
+                UnityEngine::Rendering::Universal::UniversalRenderingData* renderingData,
+                UnityEngine::Rendering::Universal::UniversalCameraData* cameraData,
+                UnityEngine::Rendering::Universal::UniversalLightData* lightData) {
+  VivifyPart("UniversalRenderer.SetupRenderGraphLights", [&] {
+    if (Runtime::Instance().GetCurrentBeatmapData() == nullptr || cameraData == nullptr || lightData == nullptr) return;
+    auto* cam = cameraData->camera.unsafe_ptr();
+    if (!IsManagedAlive(cam) || cam != VivifyMainCamera()) return;
+    auto lights = lightData->___visibleLights;
+    int const idx = lightData->___mainLightIndex;
+    int const frame = UnityEngine::Time::get_frameCount();
+    if (lights.get_IsCreated() && idx >= 0 && idx < lights.get_Length()) {
+      auto vl = lights.get_Item(idx);
+      if (vl.m_LightType.value__ == UnityEngine::LightType::Directional.value__) {
+        auto const fwd4 = vl.m_LocalToWorldMatrix.GetColumn(2);
+        UnityEngine::Vector4 pos(-FiniteOrZero(fwd4.x), -FiniteOrZero(fwd4.y), -FiniteOrZero(fwd4.z), 0.0f);
+        // VisibleLight.finalColor is already intensity-scaled in the active color space.
+        UnityEngine::Vector4 col(std::max(0.0f, FiniteOrZero(vl.m_FinalColor.r)),
+                                 std::max(0.0f, FiniteOrZero(vl.m_FinalColor.g)),
+                                 std::max(0.0f, FiniteOrZero(vl.m_FinalColor.b)),
+                                 1.0f);
+        gUrpMainLightFallback = {true, frame, pos, col};
+        return;
+      }
+    }
+    gUrpMainLightFallback.valid = false;
+  });
+  UniversalRenderer_SetupRenderGraphLights(self, renderGraph, renderingData, cameraData, lightData);
 }
 
 // IL2CPP 1.45.3 dead-arg-eliminated objectsWithErrorRendererList (x3 is null at
@@ -1360,7 +1614,8 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
   VivifyPart("UniversalRenderPipeline.RenderSingleCamera.Pre", [&] {
     auto& runtime = Runtime::Instance();
     if (runtime.GetCurrentBeatmapData() == nullptr) {
-      if (gBuiltInLightingSet || gSavedRequiresColor || gSavedRequiresDepth || gAliasedGrabTextures || gCurrentUrpMap != nullptr) {
+      if (gBuiltInLightingSet || gSavedRequiresColor || gSavedRequiresDepth || gSavedCopyDepthMode ||
+          gSavedDirectionalKeyword || gAliasedGrabTextures || gCurrentUrpMap != nullptr) {
         ResetBuiltInLightingGlobals();
         prevUrpCamera = nullptr;
       }
@@ -1425,7 +1680,7 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
         gSavedRequiresColor = false;
         gSavedRequiresColorCam = nullptr;
       }
-      if (runtime.MapShadersNeedSceneDepth().value_or(true)) {
+      if (GetSceneDepthTexture() && runtime.MapShadersNeedSceneDepth().value_or(true)) {
         auto addData = UnityEngine::Rendering::Universal::CameraExtensions::GetUniversalAdditionalCameraData(cam).unsafe_ptr();
         if (IsManagedAlive(addData) &&
             addData->get_requiresDepthOption().value__ != UnityEngine::Rendering::Universal::CameraOverrideOption::On.value__) {
@@ -1437,6 +1692,24 @@ MAKE_HOOK_MATCH(UniversalRenderPipeline_RenderSingleCamera,
           addData->set_requiresDepthOption(UnityEngine::Rendering::Universal::CameraOverrideOption::On);
           PaperLogger.info("Vivify URP: enabled requiresDepthOption=On on MainCamera for map scene depth");
         }
+        cameraData->___requiresDepthTexture = true;
+        auto universalOpt = il2cpp_utils::try_cast<UnityEngine::Rendering::Universal::UniversalRenderer>(cameraData->___renderer);
+        if (universalOpt.has_value() && *universalOpt != nullptr) {
+          auto* universal = *universalOpt;
+          if (universal->___m_CopyDepthMode.value__ != UnityEngine::Rendering::Universal::CopyDepthMode::AfterOpaques.value__) {
+            if (!gSavedCopyDepthMode) {
+              gSavedCopyDepthMode = true;
+              gSavedCopyDepthRenderer = universal;
+              gSavedCopyDepthModeValue = universal->___m_CopyDepthMode;
+            }
+            universal->___m_CopyDepthMode = UnityEngine::Rendering::Universal::CopyDepthMode::AfterOpaques;
+            PaperLogger.info("Vivify URP: set UniversalRenderer.m_CopyDepthMode=AfterOpaques (was {}) for map scene depth",
+                             gSavedCopyDepthModeValue.value__);
+          }
+        }
+      } else if (gSavedRequiresDepth || gSavedCopyDepthMode) {
+        RestoreRequiresDepthAndCopyDepthMode();
+        PaperLogger.info("Vivify URP: restored requiresDepthOption/m_CopyDepthMode (scene depth not needed)");
       }
       SyncMissingUrpStereoGlobals(cam, frame);
       LogStereoGlobalsDiagnosticsOnce(cam, frame);
@@ -2133,7 +2406,10 @@ void LateLoad() {
   INSTALL_HOOK(PaperLogger, MainEffectPostRenderPass_ExecuteNoPostProcessPass);
   INSTALL_HOOK(PaperLogger, CopyColorPass_AddDownsampleAndCopyColorRenderPass);
   INSTALL_HOOK(PaperLogger, CopyColorPass_ExecutePass);
+  INSTALL_HOOK(PaperLogger, CopyDepthPass_ExecutePass);
+  INSTALL_HOOK(PaperLogger, DrawObjectsPass_CanDisableZWrite);
   INSTALL_HOOK(PaperLogger, DrawObjectsPass_ExecutePass);
+  INSTALL_HOOK(PaperLogger, UniversalRenderer_SetupRenderGraphLights);
   INSTALL_HOOK(PaperLogger, UniversalRenderPipeline_RenderSingleCamera);
 #endif
   INSTALL_HOOK(PaperLogger, GameNoteController_Init);

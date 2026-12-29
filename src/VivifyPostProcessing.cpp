@@ -7,6 +7,7 @@
 #include "UnityEngine/Canvas.hpp"
 #include "VivifyRecovery.hpp"
 #ifdef VIVIFY_GAME_1_45_3
+#include "UnityEngine/Experimental/Rendering/XRBuiltinShaderConstants.hpp"
 #include "UnityEngine/Rendering/Blitter.hpp"
 #include "UnityEngine/Rendering/RenderTextureSubElement.hpp"
 #endif
@@ -112,6 +113,102 @@ void SanitizeBlitDescriptor(UnityEngine::RenderTextureDescriptor& desc, bool mak
 }
 
 #ifdef VIVIFY_GAME_1_45_3
+struct FullscreenOrthoStereoGuard {
+  UnityEngine::Rendering::CommandBuffer* cb = nullptr;
+  bool active = false;
+  bool usedXrRestore = false;
+  std::array<SafePtr<Array<UnityEngine::Matrix4x4>>, 6> saved;
+  std::array<bool, 6> hasSaved{};
+  static constexpr char const* kNames[6] = {
+      "unity_StereoMatrixV", "unity_StereoMatrixP", "unity_StereoMatrixVP",
+      "unity_StereoMatrixInvV", "unity_StereoMatrixInvP", "unity_StereoMatrixInvVP"};
+  static std::array<int32_t, 6>& Ids() {
+    static std::array<int32_t, 6> ids = [] {
+      std::array<int32_t, 6> out{};
+      for (size_t i = 0; i < 6; ++i) out[i] = UnityEngine::Shader::PropertyToID(StringW(kNames[i]));
+      return out;
+    }();
+    return ids;
+  }
+  static UnityEngine::Matrix4x4 GpuOrtho() {
+    using ProjFn = void (*)(UnityEngine::Matrix4x4*, bool, UnityEngine::Matrix4x4*);
+    static auto fn = reinterpret_cast<ProjFn>(
+        il2cpp_functions::resolve_icall("UnityEngine.GL::GetGPUProjectionMatrix_Injected"));
+    auto ortho = UnityEngine::Matrix4x4::Ortho(0.0f, 1.0f, 0.0f, 1.0f, -1.0f, 1.0f);
+    if (!fn) return ortho;
+    UnityEngine::Matrix4x4 gpu{};
+    fn(&ortho, true, &gpu);
+    return gpu;
+  }
+  static bool HasXrConstants() {
+    using XR = UnityEngine::Experimental::Rendering::XRBuiltinShaderConstants;
+    auto okMat = [](ArrayW<UnityEngine::Matrix4x4> const& a) { return a && a.size() >= 2; };
+    auto okVec = [](ArrayW<UnityEngine::Vector4> const& a) { return a && a.size() >= 2; };
+    return okMat(XR::getStaticF_s_viewMatrix()) && okMat(XR::getStaticF_s_projMatrix()) &&
+           okMat(XR::getStaticF_s_viewProjMatrix()) && okMat(XR::getStaticF_s_invViewMatrix()) &&
+           okMat(XR::getStaticF_s_invProjMatrix()) && okMat(XR::getStaticF_s_invViewProjMatrix()) &&
+           okMat(XR::getStaticF_s_cameraProjMatrix()) && okMat(XR::getStaticF_s_invCameraProjMatrix()) &&
+           okVec(XR::getStaticF_s_worldSpaceCameraPos());
+  }
+  FullscreenOrthoStereoGuard(UnityEngine::Rendering::CommandBuffer* commands, bool enable)
+      : cb(commands) {
+    if (!enable || cb == nullptr) return;
+    try {
+      auto& ids = Ids();
+      static SafePtr<Array<UnityEngine::Matrix4x4>> sIdArr, sOrthoArr, sInvOrthoArr;
+      if (!sIdArr) {
+        auto idVals = ArrayW<UnityEngine::Matrix4x4>(static_cast<il2cpp_array_size_t>(2));
+        auto orthoVals = ArrayW<UnityEngine::Matrix4x4>(static_cast<il2cpp_array_size_t>(2));
+        auto invVals = ArrayW<UnityEngine::Matrix4x4>(static_cast<il2cpp_array_size_t>(2));
+        auto const id = UnityEngine::Matrix4x4::get_identity();
+        auto const gpu = GpuOrtho();
+        auto const inv = UnityEngine::Matrix4x4::Inverse(gpu);
+        idVals[0] = idVals[1] = id;
+        orthoVals[0] = orthoVals[1] = gpu;
+        invVals[0] = invVals[1] = inv;
+        sIdArr = static_cast<Array<UnityEngine::Matrix4x4>*>(idVals);
+        sOrthoArr = static_cast<Array<UnityEngine::Matrix4x4>*>(orthoVals);
+        sInvOrthoArr = static_cast<Array<UnityEngine::Matrix4x4>*>(invVals);
+      }
+      usedXrRestore = HasXrConstants();
+      if (!usedXrRestore) {
+        for (size_t i = 0; i < 6; ++i) {
+          auto cur = UnityEngine::Shader::GetGlobalMatrixArray(ids[i]);
+          if (cur && cur.size() >= 2) {
+            saved[i] = static_cast<Array<UnityEngine::Matrix4x4>*>(cur);
+            hasSaved[i] = true;
+          }
+        }
+      }
+      cb->SetGlobalMatrixArray(ids[0], ArrayW<UnityEngine::Matrix4x4>(sIdArr.ptr()));
+      cb->SetGlobalMatrixArray(ids[1], ArrayW<UnityEngine::Matrix4x4>(sOrthoArr.ptr()));
+      cb->SetGlobalMatrixArray(ids[2], ArrayW<UnityEngine::Matrix4x4>(sOrthoArr.ptr()));
+      cb->SetGlobalMatrixArray(ids[3], ArrayW<UnityEngine::Matrix4x4>(sIdArr.ptr()));
+      cb->SetGlobalMatrixArray(ids[4], ArrayW<UnityEngine::Matrix4x4>(sInvOrthoArr.ptr()));
+      cb->SetGlobalMatrixArray(ids[5], ArrayW<UnityEngine::Matrix4x4>(sInvOrthoArr.ptr()));
+      active = true;
+    } catch (...) {
+      active = false;
+    }
+  }
+  ~FullscreenOrthoStereoGuard() noexcept {
+    if (!active || cb == nullptr) return;
+    try {
+      if (usedXrRestore) {
+        UnityEngine::Experimental::Rendering::XRBuiltinShaderConstants::SetBuiltinShaderConstants(cb);
+        return;
+      }
+      auto& ids = Ids();
+      for (size_t i = 0; i < 6; ++i) {
+        if (hasSaved[i] && saved[i]) {
+          cb->SetGlobalMatrixArray(ids[i], ArrayW<UnityEngine::Matrix4x4>(saved[i].ptr()));
+        }
+      }
+    } catch (...) {
+    }
+  }
+};
+
 bool CanDirectCopy(UnityEngine::RenderTexture* src, UnityEngine::RenderTexture* dst, bool compareDepth) {
   if (!IsManagedAlive(src) || !IsManagedAlive(dst)) return false;
   auto sd = src->get_descriptor();
@@ -119,6 +216,10 @@ bool CanDirectCopy(UnityEngine::RenderTexture* src, UnityEngine::RenderTexture* 
   if (sd.get_msaaSamples() != 1 || dd.get_msaaSamples() != 1) return false;
   if (sd.get_width() != dd.get_width() || sd.get_height() != dd.get_height()) return false;
   if (sd.get_graphicsFormat().value__ != dd.get_graphicsFormat().value__) return false;
+  if (sd.get_useDynamicScale() != dd.get_useDynamicScale()) return false;
+  if (sd.get_vrUsage().value__ != dd.get_vrUsage().value__) return false;
+  if (sd.get_memoryless().value__ != dd.get_memoryless().value__) return false;
+  if (sd.get_bindMS() != dd.get_bindMS()) return false;
   if (compareDepth && (sd.get_dimension().value__ != dd.get_dimension().value__ ||
                        sd.get_volumeDepth() != dd.get_volumeDepth()))
     return false;
@@ -146,6 +247,11 @@ void RecordBlit(UnityEngine::Rendering::CommandBuffer* cb,
                 UnityEngine::Rendering::RenderTargetIdentifier destination,
                 UnityEngine::Material* material = nullptr, int pass = -1) {
   if (destination.m_DepthSlice == -1) {
+#ifdef VIVIFY_GAME_1_45_3
+    // Keep [0,1] fullscreen blit quads from being projected by 3D head-tracked
+    // unity_StereoMatrixVP when STEREO_MULTIVIEW_ON remains active.
+    FullscreenOrthoStereoGuard orthoGuard(cb, material != nullptr);
+#endif
     BlitSlice(cb, source, -1, destination, -1, material, pass);
   } else if (material) cb->Blit(source, destination, material, pass);
   else cb->Blit(source, destination);
@@ -331,8 +437,32 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
     std::string const name = ShaderNameForLog(sh);
     return _stereoDropsTextureShaders.contains(name) && !_singleViewOnlyNativeShaders.contains(name);
   };
+  auto isRedundantOverlayPassthrough = [&](UnityEngine::Material* mat) -> bool {
+    if (!isNativeStereoDropsTexture(mat)) return false;
+    auto* sh = mat->get_shader().unsafePtr();
+    if (!IsAlive(sh)) return false;
+    std::string const name = ShaderNameForLog(sh);
+    constexpr std::string_view kIdentityOverlay = "aeroluna/overlayuitex";
+    return name.size() == kIdentityOverlay.size() &&
+           std::equal(name.begin(), name.end(), kIdentityOverlay.begin(), [](char a, char b) {
+             char const lower = (a >= 'A' && a <= 'Z') ? static_cast<char>(a + ('a' - 'A')) : a;
+             return lower == b;
+           });
+  };
   if (recording && dest != nullptr && src == dest) {
     auto srcDesc = src->get_descriptor();
+    bool allRedundant = true;
+    auto scanAll = [&](std::vector<ActiveBlitEffect> const& vec) {
+      for (auto it = vec.rbegin(); it != vec.rend(); ++it) {
+        auto const& d = it->data;
+        if (d.material != nullptr && !CanUseBlitMaterial(d.material, d.pass)) continue;
+        bool const onlyMain = d.source == kMainCameraId && d.targets.size() == 1 && d.targets[0] == kMainCameraId;
+        if (!onlyMain || !isRedundantOverlayPassthrough(d.material)) allRedundant = false;
+      }
+    };
+    if (phase == 0 || phase == 1) scanAll(_preEffects);
+    if (phase == 0 || phase == 2) scanAll(_postEffects);
+    if (allRedundant) return;
     if (srcDesc.get_dimension() == UnityEngine::Rendering::TextureDimension::Tex2DArray &&
         srcDesc.get_volumeDepth() >= 2) {
       ActiveBlitEffect const* single = nullptr;
@@ -657,6 +787,11 @@ void Runtime::ApplyBlits(UnityEngine::RenderTexture* src, UnityEngine::RenderTex
       for (auto const& targetName : data.targets) {
         if (targetName == kMainCameraId) {
           if (sourceIsMain) {
+#ifdef VIVIFY_GAME_1_45_3
+            // Pure-passthrough desktop overlay (e.g. Aeroluna/OverlayUITex) leaves
+            // pixels untouched in stereo; UpdateDesktopHud() still shows the panel.
+            if (recording && isRedundantOverlayPassthrough(data.material)) continue;
+#endif
             emitBlit(blitSrc, mainScratch, data.material, data.pass);
             std::swap(mainCurrent, mainScratch);
 
