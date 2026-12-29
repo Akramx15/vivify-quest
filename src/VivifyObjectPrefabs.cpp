@@ -171,7 +171,7 @@ void EnsureMainCameraFarClipForBounds(UnityEngine::GameObject* root) {
   for (int i = 0; i < renderers.size(); i++) {
     auto* renderer = renderers[i];
     if (!IsManagedAlive(renderer) || !renderer->get_enabled()) continue;
-    auto const bounds = renderer->get_bounds();
+    auto bounds = renderer->get_bounds();
     auto const center = bounds.get_center();
     auto const extents = bounds.get_extents();
     if (!std::isfinite(center.x) || !std::isfinite(center.y) || !std::isfinite(center.z) ||
