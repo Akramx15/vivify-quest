@@ -2604,6 +2604,69 @@ std::string GlslEmitter::SrcInt(Operand const& operand, uint8_t mask) {
       }
       text += ")";
     }
+  } else if (operand.type == kOperandConstantBuffer || operand.type == kOperandImmediateConstantBuffer) {
+    std::vector<std::string> rawParts;
+    std::vector<std::string> intParts;
+    bool anyInt = false;
+    for (int i = 0; i < 4; i++) {
+      if (!(mask & (1u << i))) continue;
+      int const component = operand.numComponents == 1 ? 0 : static_cast<int>(operand.swizzle[i] & 0x3u);
+      std::string part = ConstantComponent(operand, component);
+      if (_failed) return {};
+      if (auto bits = UnwrapCall(part, "intBitsToFloat")) {
+        intParts.push_back(*bits);
+        anyInt = true;
+      } else if (auto bits = UnwrapCall(part, "uintBitsToFloat")) {
+        intParts.push_back("int(" + *bits + ")");
+        anyInt = true;
+      } else {
+        intParts.push_back("floatBitsToInt(" + part + ")");
+      }
+      rawParts.push_back(std::move(part));
+    }
+    auto collapseSwizzle = [](std::vector<std::string> const& parts) -> std::optional<std::string> {
+      if (parts.size() <= 1) return std::nullopt;
+      std::string prefix;
+      std::string components;
+      for (auto const& part : parts) {
+        if (part.size() < 3 || part[part.size() - 2] != '.') return std::nullopt;
+        char const c = part.back();
+        if (c != 'x' && c != 'y' && c != 'z' && c != 'w') return std::nullopt;
+        std::string const partPrefix = part.substr(0, part.size() - 2);
+        if (components.empty()) {
+          prefix = partPrefix;
+        } else if (partPrefix != prefix) {
+          return std::nullopt;
+        }
+        components += c;
+      }
+      return prefix + "." + components;
+    };
+    if (anyInt) {
+      if (count == 1) {
+        text = intParts[0];
+      } else if (auto collapsed = collapseSwizzle(intParts)) {
+        text = *collapsed;
+      } else {
+        text = "ivec" + std::to_string(count) + "(";
+        for (size_t i = 0; i < intParts.size(); i++) {
+          if (i != 0) text += ", ";
+          text += intParts[i];
+        }
+        text += ")";
+      }
+    } else if (count == 1) {
+      text = "floatBitsToInt(" + rawParts[0] + ")";
+    } else if (auto collapsed = collapseSwizzle(rawParts)) {
+      text = "floatBitsToInt(" + *collapsed + ")";
+    } else {
+      text = "floatBitsToInt(vec" + std::to_string(count) + "(";
+      for (size_t i = 0; i < rawParts.size(); i++) {
+        if (i != 0) text += ", ";
+        text += rawParts[i];
+      }
+      text += "))";
+    }
   } else {
     std::string const base = SrcBase(operand, mask);
     if (_failed) return {};
@@ -2638,6 +2701,63 @@ std::string GlslEmitter::SrcUint(Operand const& operand, uint8_t mask) {
       text += parts[i];
     }
     return text + ")";
+  }
+  if (operand.type == kOperandConstantBuffer || operand.type == kOperandImmediateConstantBuffer) {
+    std::vector<std::string> rawParts;
+    std::vector<std::string> uintParts;
+    bool anyInt = false;
+    for (int i = 0; i < 4; i++) {
+      if (!(mask & (1u << i))) continue;
+      int const component = operand.numComponents == 1 ? 0 : static_cast<int>(operand.swizzle[i] & 0x3u);
+      std::string part = ConstantComponent(operand, component);
+      if (_failed) return {};
+      if (auto bits = UnwrapCall(part, "uintBitsToFloat")) {
+        uintParts.push_back(*bits);
+        anyInt = true;
+      } else if (auto bits = UnwrapCall(part, "intBitsToFloat")) {
+        uintParts.push_back("uint(" + *bits + ")");
+        anyInt = true;
+      } else {
+        uintParts.push_back("floatBitsToUint(" + part + ")");
+      }
+      rawParts.push_back(std::move(part));
+    }
+    auto collapseSwizzle = [](std::vector<std::string> const& parts) -> std::optional<std::string> {
+      if (parts.size() <= 1) return std::nullopt;
+      std::string prefix;
+      std::string components;
+      for (auto const& part : parts) {
+        if (part.size() < 3 || part[part.size() - 2] != '.') return std::nullopt;
+        char const c = part.back();
+        if (c != 'x' && c != 'y' && c != 'z' && c != 'w') return std::nullopt;
+        std::string const partPrefix = part.substr(0, part.size() - 2);
+        if (components.empty()) {
+          prefix = partPrefix;
+        } else if (partPrefix != prefix) {
+          return std::nullopt;
+        }
+        components += c;
+      }
+      return prefix + "." + components;
+    };
+    if (anyInt) {
+      if (count == 1) return uintParts[0];
+      if (auto collapsed = collapseSwizzle(uintParts)) return "uvec" + std::to_string(count) + "(" + *collapsed + ")";
+      std::string text = "uvec" + std::to_string(count) + "(";
+      for (size_t i = 0; i < uintParts.size(); i++) {
+        if (i != 0) text += ", ";
+        text += uintParts[i];
+      }
+      return text + ")";
+    }
+    if (count == 1) return "floatBitsToUint(" + rawParts[0] + ")";
+    if (auto collapsed = collapseSwizzle(rawParts)) return "floatBitsToUint(" + *collapsed + ")";
+    std::string text = "floatBitsToUint(vec" + std::to_string(count) + "(";
+    for (size_t i = 0; i < rawParts.size(); i++) {
+      if (i != 0) text += ", ";
+      text += rawParts[i];
+    }
+    return text + "))";
   }
   std::string const base = SrcBase(operand, mask);
   if (_failed) return {};

@@ -13,6 +13,7 @@
 #include "VivifyTriangleTessellation.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -60,6 +61,149 @@ unsigned ApplyAreaLitLightMeshBounds(std::string_view shader, std::string& code)
   }
   return count;
 }
+
+namespace InstanceContractR126 {
+inline bool IsIdentChar(char c) {
+  return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
+}
+inline void ReplaceIdentifier(std::string& text, std::string const& from, std::string const& to) {
+  for (size_t p = 0; (p = text.find(from, p)) != std::string::npos;) {
+    bool const leftOk = p == 0 || !IsIdentChar(text[p - 1]);
+    bool const rightOk = p + from.size() == text.size() || !IsIdentChar(text[p + from.size()]);
+    if (leftOk && rightOk) {
+      text.replace(p, from.size(), to);
+      p += to.size();
+    } else {
+      p += from.size();
+    }
+  }
+}
+// Keep DXBC register arithmetic, but transmit instance IDs as integer bits
+// through the rasterizer so Adreno interpolation/FTZ cannot corrupt them.
+inline bool IntegerInstanceVarying(std::string& vertex, std::string& fragment) {
+  std::string const name = "vs_SV_InstanceID0";
+  if (vertex.find(name) == std::string::npos && fragment.find(name) == std::string::npos) return true;
+  auto replaceDeclaration = [&](std::string& stage, bool output) {
+    std::string const dir = output ? "out" : "in";
+    std::string decl = dir + " vec4 " + name + ";";
+    size_t at = stage.find(decl);
+    if (at == std::string::npos) return false;
+    if (at >= 5 && stage.substr(at - 5, 5) == "flat ") decl = "flat " + decl;
+    size_t const mainAt = stage.find("void main()");
+    if (mainAt == std::string::npos || stage.find("void vivify_instance_main()") != std::string::npos) return false;
+    std::string const replacement = "flat " + dir + " highp uvec4 " + name + ";\nvec4 vivify_instance_register;";
+    ReplaceIdentifier(stage, name, "vivify_instance_register");
+    ReplaceIdentifier(decl, name, "vivify_instance_register");
+    at = stage.find(decl);
+    if (at == std::string::npos) return false;
+    stage.replace(at, decl.size(), replacement);
+    size_t const newMain = stage.find("void main()");
+    if (newMain == std::string::npos) return false;
+    stage.replace(newMain, 11, "void vivify_instance_main()");
+    stage += output
+                 ? "\nvoid main() {\n  vivify_instance_register = vec4(0.0);\n  vivify_instance_main();\n  "
+                   "vs_SV_InstanceID0 = floatBitsToUint(vivify_instance_register);\n}\n"
+                 : "\nvoid main() {\n  vivify_instance_register = uintBitsToFloat(vs_SV_InstanceID0);\n  "
+                   "vivify_instance_main();\n}\n";
+    return true;
+  };
+  std::string v = vertex;
+  std::string f = fragment;
+  if (!replaceDeclaration(v, true)) return false;
+  if (f.find(name) != std::string::npos && !replaceDeclaration(f, false)) return false;
+  vertex.swap(v);
+  fragment.swap(f);
+  return true;
+}
+// Exact native 1088-byte stereo layout (matches Unity 2021 and Unity 6).
+inline bool NamedStereo(std::string& stage) {
+  if (stage.find("vivify_cb_UnityStereoGlobals") == std::string::npos) return true;
+  static const std::regex decl(
+      R"(layout\(std140(?:, binding = ([0-9]+))?\) uniform UnityStereoGlobals \{ vec4 vivify_cb_UnityStereoGlobals\[68\]; \};)");
+  std::smatch m;
+  if (!std::regex_search(stage, m, decl)) return false;
+  static constexpr std::array<char const*, 8> matrices = {
+      "unity_StereoMatrixP", "unity_StereoMatrixV", "unity_StereoMatrixInvV", "unity_StereoMatrixVP",
+      "unity_StereoCameraProjection", "unity_StereoCameraInvProjection", "unity_StereoWorldToCamera",
+      "unity_StereoCameraToWorld"};
+  std::string text = m[1].matched
+                         ? "layout(std140, binding = " + m[1].str() + ") uniform UnityStereoGlobals {\n"
+                         : "layout(std140) uniform UnityStereoGlobals {\n";
+  for (auto const* matrixName : matrices) text += "  vec4 hlslcc_mtx4x4" + std::string(matrixName) + "[8];\n";
+  text += "  vec3 unity_StereoWorldSpaceCameraPos[2];\n  vec4 unity_StereoScaleOffset[2];\n};\nvec4 vivify_stereo_row(int row) {\n";
+  for (size_t i = 0; i < matrices.size(); ++i)
+    text += "  if (row < " + std::to_string((i + 1) * 8) + ") return hlslcc_mtx4x4" + matrices[i] +
+            "[row - " + std::to_string(i * 8) + "];\n";
+  text += "  if (row < 66) return vec4(unity_StereoWorldSpaceCameraPos[row - 64], 0.0);\n  return unity_StereoScaleOffset[row - 66];\n}";
+  std::string updated = stage;
+  updated.replace(static_cast<size_t>(m.position()), static_cast<size_t>(m.length()), text);
+  std::string const from = "vivify_cb_UnityStereoGlobals[";
+  for (size_t at = 0; (at = updated.find(from, at)) != std::string::npos;) {
+    size_t const start = at + from.size();
+    size_t end = start;
+    int depth = 1;
+    for (; end < updated.size(); ++end) {
+      if (updated[end] == '[') ++depth;
+      else if (updated[end] == ']' && --depth == 0) break;
+    }
+    if (end == updated.size()) return false;
+    std::string const index = updated.substr(start, end - start);
+    std::string const repl = "vivify_stereo_row(" + index + ")";
+    updated.replace(at, end - at + 1, repl);
+    at += repl.size();
+  }
+  if (updated.find("vivify_cb_UnityStereoGlobals") != std::string::npos) return false;
+  stage.swap(updated);
+  return true;
+}
+}  // namespace InstanceContractR126
+
+namespace ClearWaterDepth {
+// Silent/Clear Water perspective depth reconstruction compiled for reversed-Z
+// Direct3D. GLES supplies its own projection matrices and _ZBufferParams.
+inline bool Repair(std::string_view shader, bool namedWater, std::string& glsl) {
+  if (shader != "Silent/Clear Water" || !namedWater ||
+      glsl.find("uniform vec4 _ZBufferParams;") == std::string::npos ||
+      glsl.find("uniform float _WaveReflectionDistortion;") == std::string::npos ||
+      glsl.find("texture(_CameraDepthTexture,") == std::string::npos)
+    return false;
+  for (int variant : {0, 1, 2}) {
+    bool const stereo = variant == 0;
+    std::string const scene = stereo ? "r3.y" : "r3.x";
+    std::string const surface = stereo ? "r3.x" : "r2.w";
+    std::string const eyeDepth = variant == 1 ? "r3.y" : "r3.z";
+    std::string const sample = stereo ? "r5.x" : "r3.x";
+    std::string const clip = stereo ? "r5.z" : "r4.z";
+    std::string const projection = variant == 0 ? "vivify_cb_UnityStereoGlobals[r0.x + 3].z"
+                                   : variant == 1 ? "hlslcc_mtx4x4glstate_matrix_projection[3].z"
+                                                  : "vivify_cb_UnityStereoGlobals[r3.y + 3].z";
+    auto reconstruction = [&](std::string const& dest, std::string const& value) {
+      return "  " + dest + " = floatBitsToInt((intBitsToFloat(" + value + ") / " + projection + "));\n" +
+             "  " + dest + " = floatBitsToInt((intBitsToFloat(" + dest + ") + vs_TEXCOORD4.x));\n" +
+             "  " + dest + " = floatBitsToInt((1.0 / intBitsToFloat(" + dest + ")));\n";
+    };
+    auto const a = reconstruction(scene, sample);
+    auto const b = reconstruction(surface, clip);
+    auto const c = "  " + eyeDepth + " = floatBitsToInt((vs_TEXCOORD3.z / _ProjectionParams.y));\n" +
+                   "  " + eyeDepth + " = floatBitsToInt(((-intBitsToFloat(" + eyeDepth + ")) + 1.0));\n" +
+                   "  " + eyeDepth + " = floatBitsToInt((intBitsToFloat(" + eyeDepth + ") * _ProjectionParams.z));\n" +
+                   "  " + eyeDepth + " = floatBitsToInt(max(intBitsToFloat(" + eyeDepth + "), 0.0));\n";
+    auto unique = [&](std::string const& x) {
+      size_t const at = glsl.find(x);
+      return at != std::string::npos && glsl.find(x, at + x.size()) == std::string::npos;
+    };
+    if (!unique(a) || !unique(b) || !unique(c) || glsl.find(a) >= glsl.find(b) || glsl.find(b) >= glsl.find(c))
+      continue;
+    glsl.replace(glsl.find(a), a.size(),
+                 "  " + scene + " = floatBitsToInt((1.0 / (_ZBufferParams.z * intBitsToFloat(" + sample +
+                     ") + _ZBufferParams.w)));\n");
+    glsl.replace(glsl.find(b), b.size(), "  " + surface + " = floatBitsToInt(vs_TEXCOORD3.w);\n");
+    glsl.replace(glsl.find(c), c.size(), "  " + eyeDepth + " = floatBitsToInt(max(vs_TEXCOORD3.w, 0.0));\n");
+    return true;
+  }
+  return false;
+}
+}  // namespace ClearWaterDepth
 
 // ---------------------------------------------------------------------------
 // Small endian-aware readers over an in-memory buffer.
@@ -1453,6 +1597,22 @@ std::string LinkStages(Vivify::Dxbc::GlslResult const& vertex, Vivify::Dxbc::Gls
     }
   }
 
+  bool contractApplied = false;
+  if (fragment != nullptr && geometry == nullptr && tessellation == nullptr) {
+    if (InstanceContractR126::IntegerInstanceVarying(vs, fs)) {
+      contractApplied = (vs.find("void vivify_instance_main()") != std::string::npos);
+    }
+    if (vs.find("vivify:named-instancing-layout") != std::string::npos) {
+      std::string v = vs;
+      std::string f = fs;
+      if (InstanceContractR126::NamedStereo(v) && InstanceContractR126::NamedStereo(f)) {
+        vs.swap(v);
+        fs.swap(f);
+        contractApplied = true;
+      }
+    }
+  }
+
   std::string linked = "#ifdef VERTEX\n" + vs + "#endif\n";
   if (fragment != nullptr) linked += "#ifdef FRAGMENT\n" + fs + "#endif\n";
   if (geometry != nullptr) linked += "#ifdef GEOMETRY\n" + gs + "#endif\n";
@@ -1462,6 +1622,7 @@ std::string LinkStages(Vivify::Dxbc::GlslResult const& vertex, Vivify::Dxbc::Gls
     linked += "#ifdef HULL\n" + WithVersion(tessellation->control.source, version) + "#endif\n";
     linked += "#ifdef DOMAIN\n" + WithVersion(tessellation->evaluation.source, version) + "#endif\n";
   }
+  if (contractApplied) linked += "// vivify:r126-native-instance-contract\n";
   return linked;
 }
 
@@ -2034,6 +2195,254 @@ void InjectMultiPassLightModeTags(SerializedShaderTagLayout const* layout,
                 edit.bytes.begin(), edit.bytes.end());
   }
 }
+
+using SubProgramKey = std::tuple<int32_t, int32_t, int32_t, bool, int32_t, int32_t>;
+
+int32_t StageForTagProgramField(std::string_view name) {
+  if (name == "progVertex") return SerializedFileParse::kProgramStageVertex;
+  if (name == "progFragment") return SerializedFileParse::kProgramStageFragment;
+  if (name == "progGeometry") return SerializedFileParse::kProgramStageGeometry;
+  if (name == "progHull") return SerializedFileParse::kProgramStageHull;
+  if (name == "progDomain") return SerializedFileParse::kProgramStageDomain;
+  if (name == "progRayTracing") return SerializedFileParse::kProgramStageRayTracing;
+  return -1;
+}
+
+// When a plain variant (e.g. VS[0]) is repointed to its stereo twin's blob
+// (e.g. VS[1] with STEREO_INSTANCING_ON), copy the twin's serialized
+// m_ConstantBuffers / m_ConstantBufferBindings (2019-2021.3.9) and
+// m_ParameterBlobIndices entry (2021.3.10+) into m_ParsedForm so Unity binds
+// UnityStereoGlobals (1088 B) instead of stale UnityPerFrame metadata.
+void SyncRemappedSubProgramConstantBuffers(
+    SerializedShaderTagLayout const* layout,
+    std::vector<std::pair<SubProgramKey, SubProgramKey>> const& remappedPairs,
+    std::vector<uint8_t>& body) {
+  if (layout == nullptr || !layout->valid || remappedPairs.empty() || body.empty()) return;
+
+  struct Span {
+    bool valid = false;
+    size_t start = 0;
+    size_t end = 0;
+  };
+  struct SubProgramCbSpans {
+    Span constantBuffers;
+    Span constantBufferBindings;
+  };
+  struct ParamBlobEntry {
+    size_t offset = 0;
+    uint32_t value = 0;
+  };
+  struct WalkCtx {
+    bool inParsedForm = false;
+    int32_t subShader = -1;
+    int32_t pass = -1;
+    int32_t stage = -1;
+    int container = 0;  // 0=none, 1=m_SubPrograms, 2=m_PlayerSubPrograms, 3=m_ParameterBlobIndices
+    int32_t list = 0;
+    int32_t index = -1;
+    bool inParameters = false;
+    bool inSubProgramMeta = false;
+  };
+
+  bool const be = layout->bigEndian;
+  size_t pos = 0;
+  bool ok = true;
+  std::map<SubProgramKey, SubProgramCbSpans> cbSpans;
+  std::map<SubProgramKey, ParamBlobEntry> paramBlobs;
+
+  auto align4 = [&]() { pos = (pos + 3u) & ~size_t(3u); };
+  auto readStr = [&]() -> bool {
+    if (body.size() - pos < 4) return false;
+    uint32_t const len = TagReadU32(body.data(), pos, be);
+    pos += 4;
+    if (len > 65536 || len > body.size() - pos) return false;
+    pos += len;
+    align4();
+    return pos <= body.size();
+  };
+
+  std::function<void(size_t, int, WalkCtx const&)> walk =
+      [&](size_t idx, int depth, WalkCtx const& ctx) {
+        if (!ok || depth > 64 || idx >= layout->nodes.size()) { ok = false; return; }
+        auto const& node = layout->nodes[idx];
+        auto const& kids = layout->children[idx];
+        std::string_view const tn = layout->TypeName(idx);
+        std::string_view const fn = layout->FieldName(idx);
+
+        bool const isCbList = (ctx.container == 1 || ctx.container == 2) && ctx.index >= 0 &&
+                              !ctx.inSubProgramMeta &&
+                              (fn == "m_ConstantBuffers" || fn == "m_ConstantBufferBindings");
+        size_t const fieldStart = pos;
+
+        if (tn == "SerializedTagMap") {
+          if (body.size() - pos < 4) { ok = false; return; }
+          uint32_t const count = TagReadU32(body.data(), pos, be);
+          pos += 4;
+          if (count > 256) { ok = false; return; }
+          for (uint32_t k = 0; k < count; ++k) {
+            if (!readStr() || !readStr()) { ok = false; return; }
+          }
+        } else if (tn == "string") {
+          if (!readStr()) { ok = false; return; }
+        } else if ((node.typeFlags & 1u) != 0u) {
+          if (kids.size() < 2 || body.size() - pos < 4) { ok = false; return; }
+          uint32_t const count = TagReadU32(body.data(), pos, be);
+          pos += 4;
+          size_t const dataNode = kids[1];
+          auto const& dn = layout->nodes[dataNode];
+          if (dn.byteSize > 0 && layout->children[dataNode].empty()) {
+            uint64_t const bytes = uint64_t(count) * uint64_t(dn.byteSize);
+            if (bytes > body.size() - pos) { ok = false; return; }
+            if (ctx.container == 3 && ctx.subShader >= 0 && ctx.pass >= 0 && ctx.stage >= 0 &&
+                dn.byteSize == 4 && ctx.list >= 0) {
+              for (uint32_t i = 0; i < count; ++i) {
+                size_t const entryOff = pos + static_cast<size_t>(i) * 4u;
+                SubProgramKey const key{ctx.subShader, ctx.pass, ctx.stage, true, ctx.list,
+                                        static_cast<int32_t>(i)};
+                paramBlobs[key] = {entryOff, TagReadU32(body.data(), entryOff, be)};
+              }
+            }
+            pos += static_cast<size_t>(bytes);
+          } else {
+            if (count > body.size() - pos) { ok = false; return; }
+            for (uint32_t i = 0; i < count && ok; ++i) {
+              WalkCtx elem = ctx;
+              std::string_view const dtn = layout->TypeName(dataNode);
+              if (ctx.inParsedForm && ctx.subShader == -2 && dtn == "SerializedSubShader") {
+                elem.subShader = static_cast<int32_t>(i);
+                elem.pass = -1;
+                elem.stage = -1;
+                elem.container = 0;
+              } else if (ctx.subShader >= 0 && ctx.pass == -2 && dtn == "SerializedPass") {
+                elem.pass = static_cast<int32_t>(i);
+                elem.stage = -1;
+                elem.container = 0;
+              } else if (ctx.container == 1 && ctx.index == -2) {
+                elem.list = 0;
+                elem.index = static_cast<int32_t>(i);
+                elem.inParameters = false;
+                elem.inSubProgramMeta = false;
+              } else if (ctx.container == 2) {
+                if (ctx.list == -2) {
+                  elem.list = static_cast<int32_t>(i);
+                  elem.index = -2;
+                } else if (ctx.index == -2) {
+                  elem.index = static_cast<int32_t>(i);
+                  elem.inParameters = false;
+                  elem.inSubProgramMeta = false;
+                }
+              } else if (ctx.container == 3 && ctx.list == -2) {
+                elem.list = static_cast<int32_t>(i);
+              }
+              walk(dataNode, depth + 1, elem);
+            }
+          }
+        } else if (kids.empty()) {
+          if (node.byteSize < 0 || static_cast<size_t>(node.byteSize) > body.size() - pos) { ok = false; return; }
+          pos += static_cast<size_t>(node.byteSize);
+        } else {
+          WalkCtx child = ctx;
+          if (depth == 1 && fn == "m_ParsedForm") {
+            child.inParsedForm = true;
+          } else if (ctx.inParsedForm && ctx.subShader < 0 && fn == "m_SubShaders") {
+            child.subShader = -2;
+          } else if (ctx.subShader >= 0 && ctx.pass < 0 && fn == "m_Passes") {
+            child.pass = -2;
+          } else if (ctx.pass >= 0 && ctx.stage < 0) {
+            if (int32_t const st = StageForTagProgramField(fn); st >= 0) child.stage = st;
+          } else if (ctx.stage >= 0 && ctx.container == 0) {
+            if (fn == "m_SubPrograms") {
+              child.container = 1;
+              child.list = 0;
+              child.index = -2;
+            } else if (fn == "m_PlayerSubPrograms") {
+              child.container = 2;
+              child.list = -2;
+              child.index = -1;
+            } else if (fn == "m_ParameterBlobIndices") {
+              child.container = 3;
+              child.list = -2;
+              child.index = -1;
+            }
+          } else if ((ctx.container == 1 || ctx.container == 2) && ctx.index >= 0) {
+            if (fn == "m_Parameters") {
+              child.inParameters = true;
+            } else if (fn == "m_ConstantBuffers" || fn == "m_ConstantBufferBindings") {
+              child.inSubProgramMeta = true;
+            }
+          }
+          for (size_t c : kids) {
+            if (!ok) break;
+            walk(c, depth + 1, child);
+          }
+        }
+        if ((node.metaFlag & 0x4000u) != 0u) align4();
+        if (pos > body.size()) { ok = false; return; }
+        if (isCbList && ctx.subShader >= 0 && ctx.pass >= 0 && ctx.stage >= 0) {
+          SubProgramKey const key{ctx.subShader, ctx.pass, ctx.stage, ctx.container == 2, ctx.list, ctx.index};
+          auto& entry = cbSpans[key];
+          Span& span = (fn == "m_ConstantBuffers") ? entry.constantBuffers : entry.constantBufferBindings;
+          span = {true, fieldStart, pos};
+        }
+      };
+
+  WalkCtx root;
+  walk(0, 0, root);
+  if (!ok || pos != body.size()) return;
+
+  struct Edit {
+    size_t start = 0;
+    size_t end = 0;
+    std::vector<uint8_t> bytes;
+  };
+  std::vector<Edit> edits;
+  std::set<SubProgramKey> seenPlain;
+
+  for (auto const& [plainKey, twinKey] : remappedPairs) {
+    if (!seenPlain.insert(plainKey).second) continue;
+    auto plainCb = cbSpans.find(plainKey);
+    auto twinCb = cbSpans.find(twinKey);
+    if (plainCb != cbSpans.end() && twinCb != cbSpans.end()) {
+      auto copySpan = [&](Span const& dst, Span const& src) {
+        if (!dst.valid || !src.valid || dst.end > body.size() || src.end > body.size()) return;
+        size_t const srcLen = src.end - src.start;
+        size_t const dstLen = dst.end - dst.start;
+        if (srcLen == dstLen &&
+            std::memcmp(body.data() + dst.start, body.data() + src.start, srcLen) == 0) {
+          return;
+        }
+        edits.push_back({dst.start, dst.end,
+                         std::vector<uint8_t>(body.begin() + static_cast<std::ptrdiff_t>(src.start),
+                                              body.begin() + static_cast<std::ptrdiff_t>(src.end))});
+      };
+      copySpan(plainCb->second.constantBuffers, twinCb->second.constantBuffers);
+      copySpan(plainCb->second.constantBufferBindings, twinCb->second.constantBufferBindings);
+    }
+    auto plainBlob = paramBlobs.find(plainKey);
+    auto twinBlob = paramBlobs.find(twinKey);
+    if (plainBlob != paramBlobs.end() && twinBlob != paramBlobs.end() &&
+        plainBlob->second.value != twinBlob->second.value) {
+      std::vector<uint8_t> encoded;
+      TagWriteU32(encoded, twinBlob->second.value, be);
+      edits.push_back({plainBlob->second.offset, plainBlob->second.offset + 4, std::move(encoded)});
+    }
+  }
+  if (edits.empty()) return;
+  std::sort(edits.begin(), edits.end(), [](Edit const& a, Edit const& b) {
+    if (a.start != b.start) return a.start > b.start;
+    return a.end > b.end;
+  });
+  for (size_t i = 1; i < edits.size(); ++i) {
+    if (edits[i].end > edits[i - 1].start) return;
+  }
+  for (auto const& edit : edits) {
+    if (edit.start > edit.end || edit.end > body.size()) return;
+    body.erase(body.begin() + static_cast<std::ptrdiff_t>(edit.start),
+               body.begin() + static_cast<std::ptrdiff_t>(edit.end));
+    body.insert(body.begin() + static_cast<std::ptrdiff_t>(edit.start),
+                edit.bytes.begin(), edit.bytes.end());
+  }
+}
 }  // namespace
 
 LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
@@ -2222,6 +2631,14 @@ LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
     return nullptr;
   };
 
+  // Record every (plain, twin) pair whose blobIndex is repointed so their
+  // serialized m_ConstantBuffers / m_ConstantBufferBindings / parameter blob
+  // index stay in sync with the translated twin program.
+  std::vector<std::pair<SubProgramKey, SubProgramKey>> remappedSubProgramPairs;
+  auto keyOfRef = [](ParsedProgramRef const& r) -> SubProgramKey {
+    return {r.subShader, r.pass, r.stage, r.player, r.list, r.index};
+  };
+
   if (conversionOptions.singleViewOnly) {
     // Replay render mode: every program single-view, each variant its own
     // code, no keyword renamed. Only single-screen cameras can draw these.
@@ -2243,6 +2660,7 @@ LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
             plain.blobIndex = twin->blobIndex;
             plain.parameters = twin->parameters;
             patchU32(plain.blobIndexFileOffset, plain.blobIndex);
+            remappedSubProgramPairs.emplace_back(keyOfRef(plain), keyOfRef(*twin));
             out.stereoRemapped++;
           }
           plain.stereoRemapped = true;
@@ -2305,6 +2723,7 @@ LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
             // The twin's code reads the twin's parameters.
             plain.parameters = spi.parameters;
             patchU32(plain.blobIndexFileOffset, spi.blobIndex);
+            remappedSubProgramPairs.emplace_back(keyOfRef(plain), keyOfRef(spi));
             out.stereoRemapped++;
           }
           plain.stereoRemapped = true;
@@ -2399,6 +2818,10 @@ LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
             AreaLitNativePrecision::Apply(shader.name, result.source);
             AreaLitArithmetic::Apply(shader.name, result.source);
             ApplyAreaLitLightMeshBounds(shader.name, result.source);
+            bool const hasWaterGrab =
+                std::find(shader.grabTextures.begin(), shader.grabTextures.end(), "_GrabTextureWater") !=
+                shader.grabTextures.end();
+            ClearWaterDepth::Repair(shader.name, hasWaterGrab, result.source);
             renameGrabTextures(result);
           } else {
             out.variantReasons.insert(result.error);
@@ -3048,6 +3471,7 @@ LinkedShader ConvertThroughParsedForm(uint8_t const* nodeData, size_t nodeSize,
     }
   }
   InjectMultiPassLightModeTags(tagLayout, shader.name, rebuilt.body);
+  SyncRemappedSubProgramConstantBuffers(tagLayout, remappedSubProgramPairs, rebuilt.body);
   out.converted = true;
   out.body = std::move(rebuilt.body);
   return out;

@@ -1302,6 +1302,65 @@ check("unity_ParticleInstanceData uses HLSLcc 14-word struct ABI",
       "struct unity_ParticleInstanceData_type { uint value[14]; };" in source and
       "unity_ParticleInstanceData_buf[2u].value[(16u >> 2u) + 0u]" in source, source)
 
+# Scalar uniform int packing (AreaLit/LightMesh _LightTexIndex/_LightChannel/_CustomColors):
+# multi-component mov/movc/itof over integerTyped uniforms must emit ivecN(...) directly
+# instead of floatBitsToInt(vecN(intBitsToFloat(...))), avoiding subnormal FTZ and -1 NaN
+# canonicalization on Adreno GPUs.
+SCALAR_UINT = {"class": 0, "type": 19, "rows": 1, "columns": 1}
+int_pack_body = []
+int_pack_body += m.insn(MOV, m.dest(TEMP, 0, 0xc), m.src_cb(0, 0, (X, X, X, Y)))
+int_pack_body += m.insn(MOVC, m.dest(TEMP, 1, 0x7), m.src_cb(0, 0, (Z, Z, Z, Z)),
+                        m.src(TEMP, 0, (Z, W, Z, Z)), m.src(TEMP, 0, (W, Z, W, W)))
+int_pack_body += m.insn(ITOF, m.dest(TEMP, 2, 0x3), m.src_cb(0, 0, (X, Y, X, X)))
+int_pack_body += m.insn(MOV, m.dest(TEMP, 3, 0x3), m.src_cb(0, 0, (W, X, X, X)))
+int_pack_body += m.insn(UTOF, m.dest(TEMP, 4, 0x3), m.src_cb(0, 0, (W, X, X, X)))
+int_pack_body += m.insn(MOV, m.dest(OUTPUT, 0, 0xf), m.src(TEMP, 2, (X, Y, X, Y)))
+int_pack_shader = pixel_shader(
+    int_pack_body,
+    variables=(
+        variable("_LightTexIndex", 0, 4, SCALAR_INT),
+        variable("_LightChannel", 4, 4, SCALAR_INT),
+        variable("_CustomColors", 8, 4, SCALAR_INT),
+        variable("_LightFlags", 12, 4, SCALAR_UINT),
+    ),
+    size=16,
+    textures=(),
+    temps=5,
+)
+_, fields, _, source = run("glsl", int_pack_shader)
+check("uniform int scalar packing translates", fields.get("ok") == "1", fields.get("error", ""))
+check("uniform int mov emits direct ivec2 without float round-trip",
+      "r0.zw = ivec2(_LightTexIndex, _LightChannel);" in source and
+      "intBitsToFloat(_LightTexIndex)" not in source and
+      "intBitsToFloat(_LightChannel)" not in source, source)
+check("uniform int movc selector emits direct ivec3 without float round-trip",
+      "ivec3(_CustomColors, _CustomColors, _CustomColors)" in source and
+      "intBitsToFloat(_CustomColors)" not in source, source)
+check("uniform int itof emits direct ivec2 without float round-trip",
+      "vec2(ivec2(_LightTexIndex, _LightChannel))" in source, source)
+check("uniform uint+int utof emits direct uvec2 without float round-trip",
+      "vec2(uvec2(uint(_LightFlags), uint(_LightTexIndex)))" in source and
+      "BitsToFloat(_LightFlags)" not in source and "floatBitsToUint(" not in source, source)
+
+# Mixed int + float uniform packing must still unwrap the int lane directly.
+mixed_pack_body = []
+mixed_pack_body += m.insn(MOV, m.dest(TEMP, 0, 0x3), m.src_cb(0, 0, (X, Y, X, X)))
+mixed_pack_body += m.insn(MOV, m.dest(OUTPUT, 0, 0xf), m.src(TEMP, 0, (X, Y, X, Y)))
+mixed_pack_shader = pixel_shader(
+    mixed_pack_body,
+    variables=(
+        variable("_LightTexIndex", 0, 4, SCALAR_INT),
+        variable("_Gain", 4, 4, SCALAR),
+    ),
+    size=16,
+    textures=(),
+    temps=1,
+)
+_, fields, _, source = run("glsl", mixed_pack_shader)
+check("mixed int+float uniform mov unwraps int lane directly",
+      fields.get("ok") == "1" and "r0.xy = ivec2(_LightTexIndex, floatBitsToInt(_Gain));" in source,
+      source)
+
 if GLSLANG is None:
     print("note: glslangValidator not installed; translated programs were not compiled")
 else:

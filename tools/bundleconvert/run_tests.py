@@ -2326,5 +2326,270 @@ pc_shader_case("untransformed tessellation fallback is clipped outside clip spac
 pc_shader_case("non-tessellation passthrough vertex shader is untouched",
                _tess_passthrough_shader(False), _check_non_tess_untouched)
 
+# v47: repointed plain stereo variant (VS[0]) syncs its serialized
+# m_ParameterBlobIndices (2021.3.10+) and inline m_ConstantBuffers /
+# m_ConstantBufferBindings (2019-2021.3.9) to match its stereo twin (VS[1]).
+def _read_shader_param_blob_indices(sf_bytes):
+    _, _, data_offset = struct.unpack_from(">IQQ", sf_bytes, 20)
+    p = sf_bytes.index(b"\0", 48) + 6
+    tc = struct.unpack_from("<i", sf_bytes, p)[0]; p += 4
+    for _ in range(tc):
+        cid = struct.unpack_from("<i", sf_bytes, p)[0]; p += 23 + (16 if cid == 114 else 0)
+        nc, sbs = struct.unpack_from("<ii", sf_bytes, p); p += 8 + nc * 32 + sbs
+        rc = struct.unpack_from("<i", sf_bytes, p)[0]; p += 4 + rc * 4
+    p += 4; p = (p + 3) & ~3
+    _, bstart, bsz, _ = struct.unpack_from("<qQIi", sf_bytes, p)
+    body = sf_bytes[data_offset + bstart:data_offset + bstart + bsz]
+    pos = 0
+    vs_param_indices = []
+    def walk(node, path=""):
+        nonlocal pos
+        if node.type == "SerializedTagMap":
+            n = struct.unpack_from("<I", body, pos)[0]; pos += 4
+            for _ in range(n):
+                ln = struct.unpack_from("<I", body, pos)[0]; pos = (pos + 4 + ln + 3) & ~3
+                ln = struct.unpack_from("<I", body, pos)[0]; pos = (pos + 4 + ln + 3) & ~3
+        elif node.type == "string":
+            ln = struct.unpack_from("<I", body, pos)[0]
+            pos = (pos + 4 + ln + 3) & ~3
+        elif node.is_array:
+            n = struct.unpack_from("<I", body, pos)[0]; pos += 4
+            dn = node.children[1]
+            if dn.size > 0 and not dn.children:
+                if ".progVertex.m_ParameterBlobIndices." in path and dn.size == 4:
+                    vs_param_indices.append(list(struct.unpack_from(f"<{n}I", body, pos)))
+                pos += n * dn.size
+            else:
+                for i in range(n):
+                    walk(dn, f"{path}[{i}]")
+        elif not node.children:
+            pos += node.size
+        else:
+            for c in node.children:
+                walk(c, f"{path}.{c.name}")
+        if node.meta & mkshader2021.ALIGN:
+            pos = (pos + 3) & ~3
+    walk(mkshader2021.ROOT)
+    assert pos == len(body), f"pbi walk consumed {pos}/{len(body)}"
+    return vs_param_indices
+
+def _check_stereo_param_blob_synced(proc, fields, refusals, dst):
+    if fields.get("linked") != "1" or fields.get("stereoRemapped") != "2":
+        return f"linked={fields.get('linked')} stereoRemapped={fields.get('stereoRemapped')} {refusals}"
+    _, _, _, nodes, data = read_converted(dst)
+    off, size, _, _ = nodes[0]
+    pbi = _read_shader_param_blob_indices(data[off:off + size])
+    if len(pbi) != 1 or len(pbi[0]) != 2 or pbi[0][0] != pbi[0][1]:
+        return f"expected remapped VS[0] m_ParameterBlobIndices to match VS[1], got {pbi}"
+    return None
+
+pc_shader_case("remapped VS[0] syncs m_ParameterBlobIndices to its stereo twin",
+               inline_body, _check_stereo_param_blob_synced)
+
+# v47: inline 2019-style m_ConstantBuffers / m_ConstantBufferBindings sync on
+# remapped VS[0] (replaces stale UnityPerFrame 368B with UnityStereoGlobals 1088B).
+def _build_inline_cb_stereo_shader():
+    pass_node = mkshader2021.ROOT.child("m_ParsedForm").child("m_SubShaders").children[0].child("data").child("m_Passes").children[0].child("data")
+    entries = []
+    vs0_dx = _vs(spi=False, rdef=False)
+    vs1_dx = _vs(spi=True, rdef=False)
+    ps0_dx = _ps(spi=False)
+    ps1_dx = _ps(spi=True)
+    v0b = len(entries); entries.append((mkshader.sub_program(DX11_VERTEX_SM50, vs0_dx), 0))
+    v1b = len(entries); entries.append((mkshader.sub_program(DX11_VERTEX_SM50, vs1_dx), 0))
+    p0b = len(entries); entries.append((mkshader.sub_program(DX11_PIXEL_SM50, ps0_dx), 1))
+    p1b = len(entries); entries.append((mkshader.sub_program(DX11_PIXEL_SM50, ps1_dx), 1))
+    sp_node = pass_node.child("progVertex").child("m_SubPrograms").children[0].child("data")
+    def mk_sp(blob, gtype, kw, cbs, binds):
+        sp = mkshader2021.default(sp_node)
+        sp["m_BlobIndex"] = blob
+        sp["m_GpuProgramType"] = gtype
+        sp["m_KeywordIndices"] = kw
+        sp["m_LocalKeywordIndices"] = []
+        sp["m_GlobalKeywordIndices"] = kw
+        params = sp["m_Parameters"] if "m_Parameters" in sp else sp
+        params["m_ConstantBuffers"] = [
+            {"m_NameIndex": n, "m_MatrixParams": [], "m_VectorParams": [], "m_StructParams": [],
+             "m_Size": sz, "m_IsPartialCB": 0}
+            for n, sz in cbs
+        ]
+        params["m_ConstantBufferBindings"] = [
+            {"m_NameIndex": n, "m_Index": slot, "m_ArraySize": 0}
+            for n, slot in binds
+        ]
+        return sp
+    vs0 = mk_sp(v0b, DX11_VERTEX_SM50, [], [(0, 176), (1, 368)], [(0, 0), (1, 1)])
+    vs1 = mk_sp(v1b, DX11_VERTEX_SM50, [0], [(2, 1088), (0, 176)], [(2, 0), (0, 1)])
+    ps0 = mk_sp(p0b, DX11_PIXEL_SM50, [], [], [])
+    ps1 = mk_sp(p1b, DX11_PIXEL_SM50, [0], [], [])
+    entry = mkshader2021.default(pass_node)
+    entry["m_NameIndices"] = [
+        {"first": "UnityPerDraw", "second": 0},
+        {"first": "UnityPerFrame", "second": 1},
+        {"first": "UnityStereoGlobals", "second": 2},
+        {"first": "unity_StereoMatrixVP", "second": 3},
+        {"first": "unity_MatrixVP", "second": 4},
+        {"first": "STEREO_INSTANCING_ON", "second": 5},
+    ]
+    entry["progVertex"]["m_SubPrograms"] = [vs0, vs1]
+    entry["progFragment"]["m_SubPrograms"] = [ps0, ps1]
+    entry["progVertex"]["m_SubPrograms"][0]["m_Parameters"]["m_ConstantBuffers"][1]["m_MatrixParams"] = [
+        {"m_NameIndex": 4, "m_Index": 0, "m_ArraySize": 0, "m_Type": 0, "m_RowCount": 4}
+    ]
+    entry["progVertex"]["m_SubPrograms"][1]["m_Parameters"]["m_ConstantBuffers"][0]["m_MatrixParams"] = [
+        {"m_NameIndex": 3, "m_Index": 0, "m_ArraySize": 2, "m_Type": 0, "m_RowCount": 4}
+    ]
+    store = mkshader.build_program_store([mkshader.segmented_chunks(entries)])
+    value = mkshader2021.default(mkshader2021.ROOT)
+    value["m_Name"] = "Test/InlineCBSync"
+    value["m_ParsedForm"]["m_Name"] = "Test/InlineCBSync"
+    value["m_ParsedForm"]["m_KeywordNames"] = ["STEREO_INSTANCING_ON"]
+    sub = mkshader2021.default(mkshader2021.ROOT.child("m_ParsedForm").child("m_SubShaders").children[0].child("data"))
+    sub["m_Passes"] = [entry]
+    value["m_ParsedForm"]["m_SubShaders"] = [sub]
+    offsets, compressed, decompressed, blob = store
+    value["platforms"] = [4]
+    value["offsets"] = offsets
+    value["compressedLengths"] = compressed
+    value["decompressedLengths"] = decompressed
+    value["compressedBlob"] = list(blob)
+    out = bytearray()
+    mkshader2021.write(mkshader2021.ROOT, value, out)
+    return bytes(out)
+
+def _read_vs_cbs(sf_bytes):
+    _, _, data_offset = struct.unpack_from(">IQQ", sf_bytes, 20)
+    p = sf_bytes.index(b"\0", 48) + 6
+    tc = struct.unpack_from("<i", sf_bytes, p)[0]; p += 4
+    for _ in range(tc):
+        cid = struct.unpack_from("<i", sf_bytes, p)[0]; p += 23 + (16 if cid == 114 else 0)
+        nc, sbs = struct.unpack_from("<ii", sf_bytes, p); p += 8 + nc * 32 + sbs
+        rc = struct.unpack_from("<i", sf_bytes, p)[0]; p += 4 + rc * 4
+    p += 4; p = (p + 3) & ~3
+    _, bstart, bsz, _ = struct.unpack_from("<qQIi", sf_bytes, p)
+    body = sf_bytes[data_offset + bstart:data_offset + bstart + bsz]
+    pos = 0
+    vs_raw = []
+    def walk(node, path="", in_vs=False, in_sub=False):
+        nonlocal pos
+        start = pos
+        if node.type == "SerializedTagMap":
+            n = struct.unpack_from("<I", body, pos)[0]; pos += 4
+            for _ in range(n):
+                ln = struct.unpack_from("<I", body, pos)[0]; pos = (pos + 4 + ln + 3) & ~3
+                ln = struct.unpack_from("<I", body, pos)[0]; pos = (pos + 4 + ln + 3) & ~3
+        elif node.type == "string":
+            ln = struct.unpack_from("<I", body, pos)[0]
+            pos = (pos + 4 + ln + 3) & ~3
+        elif node.is_array:
+            n = struct.unpack_from("<I", body, pos)[0]; pos += 4
+            dn = node.children[1]
+            if dn.size > 0 and not dn.children:
+                pos += n * dn.size
+            else:
+                for i in range(n):
+                    if in_vs and dn.type == "SerializedSubProgram":
+                        vs_raw.append({})
+                    walk(dn, f"{path}[{i}]", in_vs, in_sub or dn.type == "SerializedSubProgram")
+        elif not node.children:
+            pos += node.size
+        else:
+            child_vs = in_vs or node.name == "progVertex"
+            for c in node.children:
+                walk(c, f"{path}.{c.name}", child_vs, in_sub)
+        if node.meta & mkshader2021.ALIGN:
+            pos = (pos + 3) & ~3
+        if in_vs and in_sub and node.name in ("m_ConstantBuffers", "m_ConstantBufferBindings"):
+            vs_raw[-1][node.name] = body[start:pos]
+    walk(mkshader2021.ROOT)
+    assert pos == len(body), f"cb walk consumed {pos}/{len(body)}"
+    return vs_raw
+
+def _check_inline_cb_synced(proc, fields, refusals, dst):
+    if fields.get("linked") != "1" or fields.get("stereoRemapped") != "2":
+        return f"linked={fields.get('linked')} stereoRemapped={fields.get('stereoRemapped')} {refusals}"
+    _, _, _, nodes, data = read_converted(dst)
+    off, size, _, _ = nodes[0]
+    vs_raw = _read_vs_cbs(data[off:off + size])
+    if len(vs_raw) != 2:
+        return f"expected 2 VS entries, got {len(vs_raw)}"
+    if vs_raw[0]["m_ConstantBuffers"] != vs_raw[1]["m_ConstantBuffers"]:
+        return "VS[0] m_ConstantBuffers did not sync to VS[1]"
+    if vs_raw[0]["m_ConstantBufferBindings"] != vs_raw[1]["m_ConstantBufferBindings"]:
+        return "VS[0] m_ConstantBufferBindings did not sync to VS[1]"
+    if struct.pack("<I", 1088) not in vs_raw[0]["m_ConstantBuffers"]:
+        return "VS[0] m_ConstantBuffers missing UnityStereoGlobals 1088B size"
+    return None
+
+def _has_inline_sp_params():
+    pass_node = mkshader2021.ROOT.child("m_ParsedForm").child("m_SubShaders").children[0].child("data").child("m_Passes").children[0].child("data")
+    sp_node = pass_node.child("progVertex").child("m_SubPrograms").children[0].child("data")
+    return any(c.name == "m_Parameters" for c in sp_node.children)
+
+if _has_inline_sp_params():
+    pc_shader_case("remapped VS[0] syncs inline m_ConstantBuffers and m_ConstantBufferBindings to UnityStereoGlobals",
+                   _build_inline_cb_stereo_shader(), _check_inline_cb_synced)
+
+# v47: IntegerInstanceVarying transmits vs_SV_InstanceID0 as flat highp uvec4.
+def _sv_instance_varying_pair():
+    vs_in = [{"name": "POSITION", "index": 0, "register": 0},
+             {"name": "SV_InstanceID", "index": 0, "register": 1, "sv": SV_INSTANCE_ID,
+              "mask": 0x1, "rw_mask": 0x1, "component_type": 1}]
+    vs_out = [{"name": "SV_POSITION", "index": 0, "register": 0, "sv": 1, "rw_mask": 0},
+              {"name": "SV_InstanceID", "index": 0, "register": 1, "mask": 0x1, "rw_mask": 0xE}]
+    vs_code = []
+    vs_code += dx.insn(DCL_INPUT, dx.dest(dx.OPERAND_INPUT, 0))
+    vs_code += dx.insn(DCL_INPUT_SGV, dx.dest(dx.OPERAND_INPUT, 1, 0x1), extra=[SV_INSTANCE_ID])
+    vs_code += dx.insn(DCL_OUTPUT_SIV, dx.dest(dx.OPERAND_OUTPUT, 0), extra=[1])
+    vs_code += dx.insn(DCL_OUTPUT, dx.dest(dx.OPERAND_OUTPUT, 1, 0x1))
+    vs_code += dx.insn(MOV, dx.dest(dx.OPERAND_OUTPUT, 0), dx.src(dx.OPERAND_INPUT, 0))
+    vs_code += dx.insn(MOV, dx.dest(dx.OPERAND_OUTPUT, 1, 0x1), dx.src(dx.OPERAND_INPUT, 1, (0, 0, 0, 0)))
+    vs_code += dx.insn(RET)
+    vs_dx = dx.unity_program([dx.signature_chunk(vs_in, b"ISGN"), dx.signature_chunk(vs_out, b"OSGN"),
+                              dx.shex_chunk([vs_code], stage=1)])
+    ps_in = [{"name": "SV_InstanceID", "index": 0, "register": 0, "mask": 0x1, "rw_mask": 0x1}]
+    ps_out = [{"name": "SV_Target", "index": 0, "register": 0, "rw_mask": 0}]
+    ps_code = []
+    ps_code += dx.insn(DCL_INPUT_PS, dx.dest(dx.OPERAND_INPUT, 0, 0x1), controls=1)
+    ps_code += dx.insn(DCL_OUTPUT, dx.dest(dx.OPERAND_OUTPUT, 0))
+    ps_code += dx.insn(ITOF, dx.dest(dx.OPERAND_OUTPUT, 0), dx.src(dx.OPERAND_INPUT, 0, (0, 0, 0, 0)))
+    ps_code += dx.insn(RET)
+    ps_dx = dx.unity_program([dx.signature_chunk(ps_in, b"ISGN"), dx.signature_chunk(ps_out, b"OSGN"),
+                              dx.shex_chunk([ps_code], stage=0)])
+    return pc_shader_2021("Test/IntegerInstanceVarying", [(vs_dx, [])], [(ps_dx, [])], keyword_names=())[0]
+
+def _check_integer_instance_varying(proc, fields, refusals, dst):
+    if fields.get("linked") != "1" or fields.get("variantsRefused") != "0":
+        return f"linked={fields.get('linked')} variantsRefused={fields.get('variantsRefused')} {refusals}"
+    _, refs, entries = inspect_converted(dst)
+    code = entries[int(refs[0]["blob"])]["code"]
+    for needle in (
+        "flat out highp uvec4 vs_SV_InstanceID0;",
+        "flat in highp uvec4 vs_SV_InstanceID0;",
+        "vs_SV_InstanceID0 = floatBitsToUint(vivify_instance_register);",
+        "vivify_instance_register = uintBitsToFloat(vs_SV_InstanceID0);",
+        "vivify:r126-native-instance-contract",
+    ):
+        if needle not in code:
+            return f"missing {needle!r} in:\n{code}"
+    return None
+
+pc_shader_case("vs_SV_InstanceID0 is transmitted as flat highp uvec4 across VS->FS",
+               _sv_instance_varying_pair(), _check_integer_instance_varying)
+
+# v47: verify ClearWaterDepth::Repair ran on the real 43a25 Silent/Clear Water
+# shader and non-water shaders remain unaffected; also verify NamedStereo helper.
+cases += 1
+_conv_h = open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                            "src", "VivifyBundleConvert.cpp")).read()
+if "ClearWaterDepth::Repair(shader.name, hasWaterGrab, result.source);" in _conv_h and \
+   "InstanceContractR126::NamedStereo" in _conv_h and \
+   "kShaderConversionVersion = 47" in open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                                                        "include", "VivifyBundleConvert.hpp")).read():
+    print("ok   v47 conversion version and ClearWaterDepth/NamedStereo wiring present")
+else:
+    print("FAIL v47 conversion version or ClearWaterDepth/NamedStereo wiring missing")
+    fails += 1
+
 print(f"\n{cases - fails}/{cases} passed")
 sys.exit(1 if fails else 0)

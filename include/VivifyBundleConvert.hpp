@@ -57,7 +57,12 @@ namespace Vivify::BundleConvert {
 //     AreaLit _LightMesh texelFetch bounds check, and counted for-loops.
 // 46 (1.45.3): multi-pass LightMode tagging (VivifyPass1/VivifyPass2) for URP
 //     outlines, and clip untransformed tessellation vertex passthrough fallback.
-inline constexpr int kShaderConversionVersion = 46;
+// 47 (1.45.3): direct ivecN/uvecN packing for uniform int/uint scalars (avoid
+//     Adreno subnormal FTZ and NaN canonicalization), sync remapped stereo
+//     variant m_ConstantBuffers/m_ConstantBufferBindings/m_ParameterBlobIndices,
+//     integer SV_InstanceID varying + named UnityStereoGlobals contract, and
+//     Silent/Clear Water _ZBufferParams depth reconstruction.
+inline constexpr int kShaderConversionVersion = 47;
 inline constexpr std::string_view kRenderDependencyCacheProof = "render-dependencies-v5-unique-asset-identity";
 inline constexpr std::string_view kRenderDependencyAssetPrefix = "assets/__vivify_internal__/render/";
 // Main, companion and explicit-eye caches must agree on translator changes.
