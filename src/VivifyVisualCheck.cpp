@@ -37,6 +37,7 @@ namespace {
 // Song seconds at which a check runs: early (the opening has spawned notes),
 // after the intro, and well into the song.
 constexpr float kVisualCheckTimes[] = {5.0f, 30.0f, 90.0f};
+bool gDumpedLiveNote = false;
 
 int CutoutPropertyId() {
   static int id = UnityEngine::Shader::PropertyToID(u"_Cutout");
@@ -44,6 +45,10 @@ int CutoutPropertyId() {
 }
 
 }  // namespace
+
+void ResetVisualCheckState() {
+  gDumpedLiveNote = false;
+}
 
 void Runtime::NoteVisualProblem(std::string problem) {
   if (std::find(_visualProblems.begin(), _visualProblems.end(), problem) != _visualProblems.end()) return;
@@ -142,10 +147,12 @@ void Runtime::RunTextChecks() {
 
 void Runtime::RunVisualCheck(std::string_view when) {
   bool const firstCheck = _visualChecksRun == 1;
+  if (firstCheck) gDumpedLiveNote = false;
 
   // What a renderer amounts to on screen: drawn at all, and by what.
   auto describe = [this](UnityEngine::Renderer* renderer) {
     auto gameObject = renderer->get_gameObject();
+    auto* transform = renderer->get_transform().unsafePtr();
     auto* material = renderer->get_sharedMaterial().unsafePtr();
     auto* shader = IsAlive(material) ? material->get_shader().unsafePtr() : nullptr;
     std::string text = fmt::format(
@@ -157,6 +164,27 @@ void Runtime::RunVisualCheck(std::string_view when) {
         IsAlive(material) ? ToStdString(material->get_name()) : std::string("<none>"),
         IsAlive(shader) ? ToStdString(shader->get_name()) : std::string("<none>"),
         BoolText(IsAlive(shader) && shader->get_isSupported()), IsAlive(material) ? material->get_renderQueue() : -1);
+    if (IsAlive(transform)) {
+      auto const pos = transform->get_position();
+      auto const scale = transform->get_lossyScale();
+      text += fmt::format(" pos=({:.2f},{:.2f},{:.2f}) lossyScale=({:.3f},{:.3f},{:.3f})", pos.x, pos.y, pos.z,
+                          scale.x, scale.y, scale.z);
+    }
+    if (IsAlive(shader)) {
+      static int const lightModeTagId = UnityEngine::Shader::TagToID(StringW("LightMode"));
+      int const passCount = shader->get_passCount();
+      std::string passes;
+      for (int p = 0; p < passCount && p < 8; p++) {
+        int const valId = shader->Internal_FindPassTagValue(p, lightModeTagId);
+        std::string tag;
+        if (valId > 0) {
+          auto tagStr = UnityEngine::Shader::IDToTag(valId);
+          if (tagStr) tag = ToStdString(tagStr);
+        }
+        passes += fmt::format("{}{}:{}", p == 0 ? "" : ",", p, tag.empty() ? "<none>" : tag);
+      }
+      text += fmt::format(" passes({}):[{}]", passCount, passes);
+    }
     // The game dissolves a note through _Cutout in its property block (Noodle's
     // dissolve animates it), and tints it through _Color: a body at cutout 1 or
     // alpha 0 is there, enabled, and invisible. An unset block reads 0 for both.
@@ -231,12 +259,13 @@ void Runtime::RunVisualCheck(std::string_view when) {
                                   "invisible)",
                                   replacedNothingDrawable, replaced, when));
   }
-  // One full dump per level, of the first live note: enough to see which part
-  // is missing and why.
-  if (firstCheck && IsAlive(sample)) {
+  // One full dump per level, of the first check where a live note exists:
+  // enough to see which part is missing and why even when 5s had 0 notes.
+  if (!gDumpedLiveNote && IsAlive(sample)) {
+    gDumpedLiveNote = true;
     auto renderers = sample->GetComponentsInChildren<UnityEngine::Renderer*>(true);
-    PaperLogger.info("Vivify visual check: a live note has {} renderer(s){}:", renderers ? renderers.size() : 0,
-                     _noteReplacements.contains(sample) ? " (map prefab)" : "");
+    PaperLogger.info("Vivify visual check at {}: a live note has {} renderer(s){}:", when,
+                     renderers ? renderers.size() : 0, _noteReplacements.contains(sample) ? " (map prefab)" : "");
     for (int r = 0; renderers && r < renderers.size() && r < 16; r++) {
       if (IsAlive(renderers[r])) PaperLogger.info("Vivify visual check:   {}", describe(renderers[r]));
     }

@@ -32,7 +32,9 @@
 #include "VivifyComponents.hpp"
 #include "GlobalNamespace/ColorNoteVisuals.hpp"
 #include "UnityEngine/AudioSource.hpp"
+#include "UnityEngine/Bounds.hpp"
 #include "UnityEngine/Canvas.hpp"
+#include <cmath>
 #include <exception>
 #include "UnityEngine/AnimatorCullingMode.hpp"
 #include "UnityEngine/ParticleSystemStopBehavior.hpp"
@@ -57,16 +59,143 @@ int CullOffscreenAnimators(UnityEngine::GameObject* root) {
   if (!GetOffscreenCulling() || !IsManagedAlive(root)) return 0;
   int culled = 0;
   auto animators = root->GetComponentsInChildren<UnityEngine::Animator*>(true);
-  for (int i = 0; i < animators.size(); i++) {
+  for (int i = 0; animators && i < animators.size(); i++) {
     auto* animator = animators[i];
     if (!IsManagedAlive(animator)) continue;
     if (animator->get_cullingMode() != UnityEngine::AnimatorCullingMode::AlwaysAnimate) continue;
     auto renderers = animator->GetComponentsInChildren<UnityEngine::Renderer*>(true);
-    if (renderers.size() == 0) continue;
+    if (!renderers || renderers.size() == 0) continue;
     animator->set_cullingMode(UnityEngine::AnimatorCullingMode::CullUpdateTransforms);
     culled++;
   }
   return culled;
+}
+
+// End Times (43a24) Darkness sky dome ships a pure-black unlit
+// Swifter/SimpleMaterialPointLight material whose specular/attenuation math hits
+// log2(0.0) on every sky pixel -> Adreno NaN -> solid white background.
+struct SavedMainCamFarClip {
+  SafePtrUnity<UnityEngine::Camera> camera;
+  float originalFar = 0.0f;
+  bool saved = false;
+};
+
+SavedMainCamFarClip gSavedMainCamFar{};
+bool gDarknessSwapLogged = false;
+
+bool NearlyZero(float value) {
+  return std::abs(value) <= 1e-4f;
+}
+
+bool IsBlackOpaque(UnityEngine::Color const& c) {
+  return NearlyZero(c.r) && NearlyZero(c.g) && NearlyZero(c.b) && std::abs(c.a - 1.0f) <= 1e-4f;
+}
+
+template <typename ResolveShaderFn>
+void GuardNaNBlackDarknessMaterials(UnityEngine::GameObject* root, ResolveShaderFn&& resolveShader) {
+  if (!IsManagedAlive(root)) return;
+  static int const colorId = UnityEngine::Shader::PropertyToID(u"_Color");
+  static int const lightColorId = UnityEngine::Shader::PropertyToID(u"_LightColor");
+  static int const ambientLightId = UnityEngine::Shader::PropertyToID(u"_AmbientLight");
+  static int const specularId = UnityEngine::Shader::PropertyToID(u"_Specular");
+  static int const overallBrightnessId = UnityEngine::Shader::PropertyToID(u"_OverallBrightness");
+  static int const lightRangeId = UnityEngine::Shader::PropertyToID(u"_LightRange");
+
+  auto renderers = root->GetComponentsInChildren<UnityEngine::Renderer*>(true);
+  if (!renderers) return;
+  UnityEngine::Shader* replacement = nullptr;
+  std::string replacementName;
+  for (int i = 0; i < renderers.size(); i++) {
+    auto* renderer = renderers[i];
+    if (!IsManagedAlive(renderer)) continue;
+    auto materials = renderer->get_sharedMaterials();
+    if (!materials) continue;
+    for (int j = 0; j < materials.size(); j++) {
+      auto* material = materials[j].unsafePtr();
+      if (!IsManagedAlive(material)) continue;
+      auto* shader = material->get_shader().unsafePtr();
+      if (!IsManagedAlive(shader)) continue;
+      if (ToStdString(shader->get_name()) != "Swifter/SimpleMaterialPointLight") continue;
+      if (!material->HasProperty(colorId) || !material->HasProperty(lightColorId) ||
+          !material->HasProperty(ambientLightId) || !material->HasProperty(specularId) ||
+          !material->HasProperty(overallBrightnessId) || !material->HasProperty(lightRangeId)) {
+        continue;
+      }
+      if (!IsBlackOpaque(material->GetColor(colorId)) || !IsBlackOpaque(material->GetColor(lightColorId))) continue;
+      if (!NearlyZero(material->GetFloat(ambientLightId)) || !NearlyZero(material->GetFloat(specularId))) continue;
+      if (std::abs(material->GetFloat(overallBrightnessId) - 1.0f) > 1e-4f) continue;
+      if (material->GetFloat(lightRangeId) > 1.01f) continue;
+
+      if (!IsManagedAlive(replacement)) {
+        for (char const* candidate : {"Unlit/Color", "Sprites/Default", "Hidden/Internal-Colored"}) {
+          auto* found = resolveShader(std::string(candidate));
+          if (IsManagedAlive(found) && found->get_isSupported()) {
+            replacement = found;
+            replacementName = candidate;
+            break;
+          }
+        }
+        if (!IsManagedAlive(replacement)) {
+          if (!gDarknessSwapLogged) {
+            gDarknessSwapLogged = true;
+            PaperLogger.warn("Vivify: detected NaN-prone pure-black Darkness shader, but no unlit fallback shader was usable");
+          }
+          return;
+        }
+      }
+      material->set_shader(replacement);
+      material->SetColor(colorId, UnityEngine::Color{0.0f, 0.0f, 0.0f, 1.0f});
+      if (!gDarknessSwapLogged) {
+        gDarknessSwapLogged = true;
+        PaperLogger.info("Vivify: replaced NaN-prone pure-black Darkness shader with '{}'", replacementName);
+      }
+    }
+  }
+}
+
+void EnsureMainCameraFarClipForBounds(UnityEngine::GameObject* root) {
+  if (!IsManagedAlive(root)) return;
+  auto* mainCam = VivifyMainCamera();
+  if (!IsManagedAlive(mainCam)) return;
+  auto* camTransform = mainCam->get_transform().unsafePtr();
+  if (!IsManagedAlive(camTransform)) return;
+  auto const camPos = camTransform->get_position();
+  float const currentFar = mainCam->get_farClipPlane();
+  constexpr float kMinBumpedFar = 5100.0f;
+  constexpr float kMaxBumpedFar = 20000.0f;
+  if (!std::isfinite(currentFar) || currentFar >= kMaxBumpedFar) return;
+
+  auto renderers = root->GetComponentsInChildren<UnityEngine::Renderer*>(true);
+  if (!renderers) return;
+  float maxNeeded = 0.0f;
+  for (int i = 0; i < renderers.size(); i++) {
+    auto* renderer = renderers[i];
+    if (!IsManagedAlive(renderer) || !renderer->get_enabled()) continue;
+    auto const bounds = renderer->get_bounds();
+    auto const center = bounds.get_center();
+    auto const extents = bounds.get_extents();
+    if (!std::isfinite(center.x) || !std::isfinite(center.y) || !std::isfinite(center.z) ||
+        !std::isfinite(extents.x) || !std::isfinite(extents.y) || !std::isfinite(extents.z)) {
+      continue;
+    }
+    float const dx = center.x - camPos.x;
+    float const dy = center.y - camPos.y;
+    float const dz = center.z - camPos.z;
+    float const radius = std::max({extents.x, extents.y, extents.z});
+    float const needed = std::sqrt(dx * dx + dy * dy + dz * dz) + radius;
+    if (std::isfinite(needed) && needed > maxNeeded) maxNeeded = needed;
+  }
+  if (maxNeeded <= currentFar) return;
+  float const targetFar = std::min(kMaxBumpedFar, std::max(kMinBumpedFar, maxNeeded + 100.0f));
+  if (targetFar <= currentFar) return;
+  if (!gSavedMainCamFar.saved) {
+    gSavedMainCamFar.camera = mainCam;
+    gSavedMainCamFar.originalFar = currentFar;
+    gSavedMainCamFar.saved = true;
+  }
+  mainCam->set_farClipPlane(targetFar);
+  PaperLogger.info("Vivify: bumped main camera farClipPlane {:.1f} -> {:.1f} for prefab '{}' bounds ({:.1f})",
+                   currentFar, targetFar, ToStdString(root->get_name()), maxNeeded);
 }
 
 // Cameras a map's prefab brings to render into a texture (0.15.1): Through
@@ -206,6 +335,17 @@ int ReduceReflectionProbes(UnityEngine::GameObject* root) {
 }
 
 namespace Vivify {
+
+void RestoreMainCameraFarClip() {
+  if (gSavedMainCamFar.saved && gSavedMainCamFar.camera) {
+    auto* cam = gSavedMainCamFar.camera.ptr();
+    if (IsManagedAlive(cam)) {
+      cam->set_farClipPlane(gSavedMainCamFar.originalFar);
+    }
+  }
+  gSavedMainCamFar = {};
+  gDarknessSwapLogged = false;
+}
 
 std::vector<AssignedPrefabInfo*> Runtime::FindAssignedPrefabs(std::string_view objectType,
                                                               GlobalNamespace::NoteData* noteData,
@@ -853,30 +993,38 @@ void Runtime::InstantiatePrefab(CustomJSONData::CustomEventData* customEventData
   }
   auto animatorArray = instance->GetComponentsInChildren<UnityEngine::Animator*>(true);
   std::vector<UnityEngine::Animator*> animators;
-  animators.reserve(animatorArray.size());
-  for (auto animator : animatorArray) {
-    if (animator != nullptr) {
-      animators.emplace_back(animator);
+  if (animatorArray) {
+    animators.reserve(animatorArray.size());
+    for (auto animator : animatorArray) {
+      if (IsAlive(animator)) {
+        animators.emplace_back(animator);
+      }
     }
   }
 
   auto particleArray = instance->GetComponentsInChildren<UnityEngine::ParticleSystem*>(true);
   std::vector<UnityEngine::ParticleSystem*> particleSystems;
-  particleSystems.reserve(particleArray.size());
-  for (auto particleSystem : particleArray) {
-    if (particleSystem != nullptr) {
-      particleSystems.emplace_back(particleSystem);
+  if (particleArray) {
+    particleSystems.reserve(particleArray.size());
+    for (auto particleSystem : particleArray) {
+      if (IsAlive(particleSystem)) {
+        particleSystems.emplace_back(particleSystem);
+      }
     }
   }
 
   auto videoArray = instance->GetComponentsInChildren<UnityEngine::Video::VideoPlayer*>(true);
   std::vector<UnityEngine::Video::VideoPlayer*> videoPlayers;
-  for (auto videoPlayer : videoArray) {
-    if (videoPlayer != nullptr) videoPlayers.emplace_back(videoPlayer);
+  if (videoArray) {
+    for (auto videoPlayer : videoArray) {
+      if (IsAlive(videoPlayer)) videoPlayers.emplace_back(videoPlayer);
+    }
   }
 
   NoteTextureCameras(MakeTextureCamerasSingleView(instance));
   RegisterSingleViewMaterials(instance);
+  GuardNaNBlackDarknessMaterials(instance, [this](std::string const& name) { return FindUsableShader(name); });
+  EnsureMainCameraFarClipForBounds(instance);
   ReduceReflectionProbes(instance);
   NoteReflectionProbes(instance);
   // Recorded for crash recovery (0.15.28): a crash with nothing else to
@@ -1225,7 +1373,7 @@ UnityEngine::GameObject* Runtime::AcquireReplacement(AssignedPrefabInfo const& i
   }
 
   auto animators = spawned->GetComponentsInChildren<UnityEngine::Animator*>(true);
-  for (int i = 0; i < animators.size(); i++) {
+  for (int i = 0; animators && i < animators.size(); i++) {
     auto* animator = animators[i];
     if (!IsAlive(animator)) continue;
     animator->Rebind();
@@ -1234,6 +1382,7 @@ UnityEngine::GameObject* Runtime::AcquireReplacement(AssignedPrefabInfo const& i
 
   NoteTextureCameras(MakeTextureCamerasSingleView(spawned));
   RegisterSingleViewMaterials(spawned);
+  GuardNaNBlackDarknessMaterials(spawned, [this](std::string const& name) { return FindUsableShader(name); });
   if (LoadedBundleIsConverted()) DisableParticleInstancing(spawned);
   ReduceReflectionProbes(spawned);
   NoteReflectionProbes(spawned);
@@ -1264,7 +1413,7 @@ UnityEngine::GameObject* Runtime::AcquireReplacement(AssignedPrefabInfo const& i
                        info.asset, trail ? "trail renderer" : "video player");
       return spawned;
     }
-    for (int i = 0; i < animators.size(); i++) {
+    for (int i = 0; animators && i < animators.size(); i++) {
       if (IsAlive(animators[i])) record.animators.push_back(animators[i]);
     }
     auto particles = spawned->GetComponentsInChildren<UnityEngine::ParticleSystem*>(true);

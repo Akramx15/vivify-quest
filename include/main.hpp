@@ -140,7 +140,11 @@ bool GetPrepareShadersBeforePlaying();
 bool GetDrawGeometryShaderEffects();
 void DisableGeometryShaderSettingsForWatchdog();
 // Conservative chart proof, shared by every main/helper/donor conversion.
-namespace Vivify { bool MapAllowsImmutableMaterialFeatures(std::string const& sourceBundlePath); }
+namespace Vivify {
+bool MapAllowsImmutableMaterialFeatures(std::string const& sourceBundlePath);
+void RestoreMainCameraFarClip();
+void ResetVisualCheckState();
+}
 // Whether a shader a map's Quest bundle shipped empty is replaced by the PC
 // build of it, converted (VivifyAssets.cpp).
 bool GetUsePcShadersForEmptyShaders();

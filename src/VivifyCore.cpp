@@ -346,7 +346,16 @@ float Runtime::CurrentSongTime() {
   if (!IsAlive(_audioTimeSyncController)) {
     _audioTimeSyncController = UnityEngine::Object::FindObjectOfType<GlobalNamespace::AudioTimeSyncController*>();
   }
-  _songTimeCache = IsAlive(_audioTimeSyncController) ? _audioTimeSyncController->get_songTime() : 0.0f;
+  if (IsAlive(_audioTimeSyncController)) {
+    float songTime = _audioTimeSyncController->get_songTime();
+    // IAudioTimeSource_State::Stopped == 2: clamp to startSongTime during pre-start replay.
+    if (_audioTimeSyncController->get_state().value__ == 2) {
+      songTime = std::max(songTime, _audioTimeSyncController->____startSongTime);
+    }
+    _songTimeCache = songTime;
+  } else {
+    _songTimeCache = 0.0f;
+  }
   return _songTimeCache;
 }
 
@@ -786,6 +795,8 @@ void Runtime::ResetRuntime(std::string_view reason) {
   step("note and saber visuals restored");
   RestoreOverlayRenderState();
   RestoreMainCameraOriginals();
+  RestoreMainCameraFarClip();
+  ResetVisualCheckState();
   step("camera restored");
   std::unordered_set<UnityEngine::GameObject*> destroyed;
   for (auto& [id, prefab] : _livePrefabs) {
